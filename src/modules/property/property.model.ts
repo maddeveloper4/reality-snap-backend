@@ -50,6 +50,7 @@ export interface IPropertyDocument extends Document<Types.ObjectId> {
   reportsCount?: number;
   isVerified: boolean;
   isFeatured?: boolean;
+  expiresAt?: Date;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -122,6 +123,7 @@ const propertySchema = new Schema<IPropertyDocument>(
     reportsCount: { type: Number, default: 0, min: 0 },
     isVerified: { type: Boolean, default: false, index: true },
     isFeatured: { type: Boolean, default: false, index: true },
+    expiresAt: { type: Date, index: true },
   },
   { timestamps: true }
 );

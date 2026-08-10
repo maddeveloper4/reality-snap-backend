@@ -81,6 +81,39 @@ const envSchema = z.object({
   OPENAI_MODEL: z.string().default('gpt-4o'),
 
   GOOGLE_MAPS_API_KEY: z.string().optional()
+}).superRefine((data, ctx) => {
+  // Only enforce strict secret validation in production
+  if (data.NODE_ENV !== 'production') return;
+
+  /** Known dev-default placeholder values that must never reach production. */
+  const DEV_DEFAULTS = new Set([
+    're_marketplace_jwt_secret_key_2026_prod',
+    're_marketplace_refresh_secret_key_2026_prod',
+    'dev_cookie_secret_reality_snap_key',
+  ]);
+
+  const secrets: Array<{ name: string; value: string }> = [
+    { name: 'JWT_SECRET', value: data.JWT_SECRET },
+    { name: 'JWT_REFRESH_SECRET', value: data.JWT_REFRESH_SECRET },
+    { name: 'COOKIE_SECRET', value: data.COOKIE_SECRET },
+  ];
+
+  for (const { name, value } of secrets) {
+    if (value.length < 32) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: [name],
+        message: `[Production] ${name} must be at least 32 characters long. Got ${value.length}.`,
+      });
+    }
+    if (DEV_DEFAULTS.has(value)) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: [name],
+        message: `[Production] ${name} is set to a known dev default. Use a strong, unique secret.`,
+      });
+    }
+  }
 });
 
 const parsed = envSchema.safeParse(process.env);

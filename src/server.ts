@@ -1,10 +1,14 @@
 import app from './app';
 import { config, connectDatabase, disconnectDatabase, connectRedis, disconnectRedis } from './config';
+import { startScheduledJobs, stopScheduledJobs } from './jobs';
 
 const startServer = async () => {
   // Connect to MongoDB & Redis
   await connectDatabase();
   await connectRedis();
+
+  // Start background jobs scheduler
+  startScheduledJobs();
 
   const server = app.listen(config.app.port, () => {
     console.log(`[Server] Server running in ${config.env} mode on port ${config.app.port}`);
@@ -12,6 +16,7 @@ const startServer = async () => {
 
   const gracefulShutdown = async (signal: string) => {
     console.log(`\n[Server] Received ${signal}. Starting graceful shutdown...`);
+    stopScheduledJobs();
     server.close(async () => {
       console.log('[Server] HTTP server closed.');
       await disconnectDatabase();

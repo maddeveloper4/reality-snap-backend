@@ -9,7 +9,7 @@ import {
   RequestOtpInput,
   VerifyOtpInput,
 } from './auth.validator';
-import { AppError, hashToken } from '../../utils';
+import { AppError, hashToken, sendEmail, sendSms } from '../../utils';
 import { config } from '../../config';
 
 export interface TokenPair {
@@ -135,9 +135,15 @@ export class AuthService {
     };
     await user.save();
 
+    await sendEmail({
+      to: user.email,
+      subject: 'Password Reset OTP',
+      text: `Your password reset OTP code is ${otpCode}. It will expire in 10 minutes.`,
+    });
+
     return {
       message: 'Password reset OTP has been generated successfully',
-      otp: otpCode, // Included for API testing & developer workflows
+      ...(config.isDevelopment || config.isTest ? { otp: otpCode } : {}),
     };
   }
 
@@ -200,9 +206,19 @@ export class AuthService {
     };
     await user.save();
 
+    if (input.type === 'phone') {
+      await sendSms(user.phone || input.identifier, `Your OTP code is ${otpCode}. Valid for 10 minutes.`);
+    } else {
+      await sendEmail({
+        to: user.email || input.identifier,
+        subject: 'Verification OTP',
+        text: `Your verification OTP code is ${otpCode}. It will expire in 10 minutes.`,
+      });
+    }
+
     return {
       message: `OTP sent successfully for ${input.type}`,
-      otp: otpCode,
+      ...(config.isDevelopment || config.isTest ? { otp: otpCode } : {}),
     };
   }
 
