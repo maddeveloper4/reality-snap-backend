@@ -61,9 +61,9 @@ export class PaymentService {
       throw new AppError('Financial Integrity Error: Price mismatch detected', 400);
     }
 
-    if (config.razorpay.keySecret) {
+    if (config.payment.razorpay.keySecret) {
       const generatedSignature = crypto
-        .createHmac('sha256', config.razorpay.keySecret)
+        .createHmac('sha256', config.payment.razorpay.keySecret)
         .update(`${input.razorpayOrderId}|${input.razorpayPaymentId}`)
         .digest('hex');
 
