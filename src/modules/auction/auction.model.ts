@@ -14,6 +14,9 @@ export interface IAuctionDocument extends Document<Types.ObjectId> {
   startTime: Date;
   endTime: Date;
   terms?: string;
+  brochureUrl?: string;
+  images?: string[];
+  documents?: Array<{ name: string; url: string }>;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -36,6 +39,14 @@ const auctionSchema = new Schema<IAuctionDocument>(
     startTime: { type: Date, required: true, index: true },
     endTime: { type: Date, required: true, index: true },
     terms: { type: String, trim: true, maxlength: 3000 },
+    brochureUrl: { type: String, trim: true },
+    images: [{ type: String, trim: true }],
+    documents: [
+      {
+        name: { type: String, required: true },
+        url: { type: String, required: true },
+      },
+    ],
   },
   { timestamps: true }
 );

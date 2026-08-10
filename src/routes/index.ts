@@ -20,6 +20,9 @@ import { aiRoutes } from '../modules/ai/ai.routes';
 import { searchRoutes, savedSearchRoutes, comparisonRoutes } from '../modules/search/search.routes';
 import { analyticsRoutes } from '../modules/analytics/analytics.routes';
 import { uploadRoutes } from '../modules/upload/upload.routes';
+import { newsletterRoutes } from '../modules/newsletter';
+import { supportRoutes } from '../modules/support';
+import { chatRoutes } from '../modules/chat';
 
 const apiRouter = Router();
 
@@ -46,5 +49,8 @@ apiRouter.use('/saved-searches', savedSearchRoutes);
 apiRouter.use('/comparisons', comparisonRoutes);
 apiRouter.use('/analytics', analyticsRoutes);
 apiRouter.use('/uploads', uploadRoutes);
+apiRouter.use('/newsletter', newsletterRoutes);
+apiRouter.use('/support', supportRoutes);
+apiRouter.use('/chat', chatRoutes);
 
 export const router = apiRouter;

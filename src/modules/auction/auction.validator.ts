@@ -9,6 +9,16 @@ export const createAuctionSchema = z.object({
   startTime: z.coerce.date(),
   endTime: z.coerce.date(),
   terms: z.string().max(3000).optional(),
+  brochureUrl: z.string().url('Invalid brochure URL').optional(),
+  images: z.array(z.string().url('Invalid image URL')).optional(),
+  documents: z
+    .array(
+      z.object({
+        name: z.string().min(1),
+        url: z.string().url('Invalid document URL'),
+      })
+    )
+    .optional(),
 });
 
 export const placeBidSchema = z.object({

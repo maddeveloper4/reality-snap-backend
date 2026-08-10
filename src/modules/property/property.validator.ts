@@ -41,6 +41,8 @@ export const createPropertySchema = z.object({
       })
     )
     .default([]),
+  videoUrl: z.string().url('Invalid video URL').optional(),
+  videoUrls: z.array(z.string().url()).optional(),
   builder: z.string().optional(),
   project: z.string().optional(),
 });

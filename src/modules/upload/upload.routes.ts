@@ -23,11 +23,19 @@ router.post(
   handleFileUploadController
 );
 
-// Documents / Brochures / Floorplans (PDF, JPEG, PNG)
+// Documents / Floorplans (PDF, JPEG, PNG)
 router.post(
   '/documents',
   uploadMemory.array('documents', 5),
   validateMagicNumberMiddleware(['application/pdf', 'image/jpeg', 'image/png']),
+  handleFileUploadController
+);
+
+// Brochures (PDF, JPEG, PNG, WEBP)
+router.post(
+  '/brochures',
+  uploadMemory.array('brochures', 5),
+  validateMagicNumberMiddleware(['application/pdf', 'image/jpeg', 'image/png', 'image/webp']),
   handleFileUploadController
 );
 
