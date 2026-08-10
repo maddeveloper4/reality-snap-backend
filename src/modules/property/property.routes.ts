@@ -17,7 +17,7 @@ import {
   updatePropertyController,
   deletePropertyController,
 } from './property.controller';
-import { authenticate, authorizeRoles, validateRequest } from '../../middlewares';
+import { authenticate, authorizeRoles, validateRequest, cacheResponse } from '../../middlewares';
 import {
   createPropertySchema,
   updatePropertySchema,
@@ -33,12 +33,12 @@ import {
 const router = Router();
 
 // --- Public Catalogue Endpoints ---
-router.get('/', validateRequest({ query: propertyQuerySchema }), getPropertiesController);
-router.get('/featured', getFeaturedPropertiesController);
-router.get('/nearby', validateRequest({ query: nearbyQuerySchema }), getNearbyPropertiesController);
+router.get('/', cacheResponse('property:list', 120), validateRequest({ query: propertyQuerySchema }), getPropertiesController);
+router.get('/featured', cacheResponse('property:list', 120), getFeaturedPropertiesController);
+router.get('/nearby', cacheResponse('property:list', 120), validateRequest({ query: nearbyQuerySchema }), getNearbyPropertiesController);
 router.get('/map', validateRequest({ query: mapQuerySchema }), getMapPropertiesController);
 router.get('/compare', validateRequest({ query: compareQuerySchema }), comparePropertiesController);
-router.get('/locality-stats', getLocalityStatsController);
+router.get('/locality-stats', cacheResponse('property:list', 300), getLocalityStatsController);
 
 // --- Authenticated User Listings & Saved Properties ---
 router.get('/my-listings', authenticate, getMyListingsController);

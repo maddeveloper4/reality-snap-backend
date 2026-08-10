@@ -1,9 +1,10 @@
 import app from './app';
-import { config, connectDatabase, disconnectDatabase } from './config';
+import { config, connectDatabase, disconnectDatabase, connectRedis, disconnectRedis } from './config';
 
 const startServer = async () => {
-  // Connect to MongoDB
+  // Connect to MongoDB & Redis
   await connectDatabase();
+  await connectRedis();
 
   const server = app.listen(config.app.port, () => {
     console.log(`[Server] Server running in ${config.env} mode on port ${config.app.port}`);
@@ -14,6 +15,7 @@ const startServer = async () => {
     server.close(async () => {
       console.log('[Server] HTTP server closed.');
       await disconnectDatabase();
+      await disconnectRedis();
       process.exit(0);
     });
 

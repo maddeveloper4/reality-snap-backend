@@ -61,7 +61,8 @@ const envSchema = z.object({
   ELASTICSEARCH_INDEX_PROPERTIES: z.string().default('properties'),
   ELASTICSEARCH_INDEX_PROJECTS: z.string().default('projects'),
 
-  REDIS_URL: z.string().optional(),
+  REDIS_URL: z.string().default('redis://localhost:6379'),
+  REDIS_ENABLED: z.coerce.boolean().default(true),
 
   OPENAI_API_KEY: z.string().optional(),
   OPENAI_MODEL: z.string().default('gpt-4o'),
@@ -181,6 +182,7 @@ export const config = {
 
   redis: {
     url: envData.REDIS_URL,
+    enabled: envData.REDIS_ENABLED,
   },
 
   openai: {

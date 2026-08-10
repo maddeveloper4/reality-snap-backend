@@ -1,9 +1,10 @@
 import { Request, Response } from 'express';
 import { PropertyService } from './property.service';
-import { sendSuccess, asyncHandler } from '../../utils';
+import { sendSuccess, asyncHandler, cacheInvalidateNamespace, CACHE_KEYS } from '../../utils';
 
 export const createPropertyController = asyncHandler(async (req: Request, res: Response) => {
   const property = await PropertyService.createProperty(req.user!.id, req.body);
+  await cacheInvalidateNamespace(CACHE_KEYS.propertyList);
   return sendSuccess(res, 201, 'Property listing created successfully', property);
 });
 
@@ -62,6 +63,7 @@ export const updateListingStatusController = asyncHandler(async (req: Request, r
     req.user!.role,
     req.body
   );
+  await cacheInvalidateNamespace(CACHE_KEYS.propertyList);
   return sendSuccess(res, 200, 'Listing status updated successfully', property);
 });
 
@@ -72,6 +74,7 @@ export const upgradeListingController = asyncHandler(async (req: Request, res: R
     req.user!.role,
     req.body
   );
+  await cacheInvalidateNamespace(CACHE_KEYS.propertyList);
   return sendSuccess(res, 200, 'Listing tier upgraded successfully', property);
 });
 
@@ -92,10 +95,12 @@ export const updatePropertyController = asyncHandler(async (req: Request, res: R
     req.user!.role,
     req.body
   );
+  await cacheInvalidateNamespace(CACHE_KEYS.propertyList);
   return sendSuccess(res, 200, 'Property listing updated successfully', property);
 });
 
 export const deletePropertyController = asyncHandler(async (req: Request, res: Response) => {
   await PropertyService.deleteProperty(req.params.id, req.user!.id, req.user!.role);
+  await cacheInvalidateNamespace(CACHE_KEYS.propertyList);
   return sendSuccess(res, 200, 'Property listing deleted successfully');
 });
