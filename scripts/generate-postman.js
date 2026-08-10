@@ -1,0 +1,1889 @@
+const fs = require('fs');
+const path = require('path');
+
+const collection = {
+  info: {
+    name: "Reality Snap Backend API - Production Collection",
+    description: "Industry-level Postman collection covering 100% of all API endpoints for Reality Snap property platform, module-wise numbered from 01 to 24. Includes pre-request scripts, automated token persistence test scripts, complete query parameters, path variables, and sample JSON payloads matching Zod validation schemas.",
+    schema: "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  variable: [
+    { key: "baseUrl", value: "http://localhost:5000/api/v1", type: "string" },
+    { key: "authToken", value: "", type: "string" },
+    { key: "refreshToken", value: "", type: "string" },
+    { key: "adminToken", value: "", type: "string" },
+    { key: "userId", value: "650000000000000000000001", type: "string" },
+    { key: "propertyId", value: "650000000000000000000002", type: "string" },
+    { key: "builderId", value: "650000000000000000000003", type: "string" },
+    { key: "projectId", value: "650000000000000000000004", type: "string" },
+    { key: "vendorId", value: "650000000000000000000005", type: "string" },
+    { key: "agentId", value: "650000000000000000000006", type: "string" },
+    { key: "leadId", value: "650000000000000000000007", type: "string" },
+    { key: "auctionId", value: "650000000000000000000008", type: "string" },
+    { key: "ticketId", value: "650000000000000000000009", type: "string" },
+    { key: "conversationId", value: "650000000000000000000010", type: "string" },
+    { key: "articleId", value: "650000000000000000000011", type: "string" },
+    { key: "savedSearchId", value: "650000000000000000000012", type: "string" },
+    { key: "subscriptionId", value: "650000000000000000000013", type: "string" },
+    { key: "sessionId", value: "sess_123456789", type: "string" },
+    { key: "addressId", value: "addr_123456789", type: "string" }
+  ],
+  auth: {
+    type: "bearer",
+    bearer: [
+      { key: "token", value: "{{authToken}}", type: "string" }
+    ]
+  },
+  event: [
+    {
+      listen: "prerequest",
+      script: {
+        type: "text/javascript",
+        exec: [
+          "// Collection level pre-request script",
+          "pm.request.headers.add({ key: 'Accept', value: 'application/json' });"
+        ]
+      }
+    },
+    {
+      listen: "test",
+      script: {
+        type: "text/javascript",
+        exec: [
+          "// Global response validation",
+          "pm.test('Response status code is valid', function () {",
+          "    pm.expect(pm.response.code).to.be.oneOf([200, 201, 204, 400, 401, 403, 404, 409, 422, 429]);",
+          "});",
+          "pm.test('Response header is application/json', function () {",
+          "    if (pm.response.code !== 204) {",
+          "        pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json');",
+          "    }",
+          "});"
+        ]
+      }
+    }
+  ],
+  item: []
+};
+
+// Helper function to build postman item
+function createRequestItem({ name, method, urlPath, query = [], pathVars = [], body = null, headers = [], isFormData = false, formDataFields = [], testScripts = [], auth = null }) {
+  const itemHeaders = [...headers];
+  let reqBody = undefined;
+
+  if (body && !isFormData) {
+    if (!itemHeaders.some(h => h.key.toLowerCase() === 'content-type')) {
+      itemHeaders.push({ key: 'Content-Type', value: 'application/json', type: 'text' });
+    }
+    reqBody = {
+      mode: 'raw',
+      raw: JSON.stringify(body, null, 2),
+      options: {
+        raw: { language: 'json' }
+      }
+    };
+  } else if (isFormData) {
+    reqBody = {
+      mode: 'formdata',
+      formdata: formDataFields.map(f => ({
+        key: f.key,
+        type: f.type || 'file',
+        src: f.src || '',
+        value: f.value || '',
+        description: f.description || ''
+      }))
+    };
+  }
+
+  const urlSegments = urlPath.replace(/^\//, '').split('/');
+  const postmanUrl = {
+    raw: `{{baseUrl}}/${urlSegments.join('/')}${query.length ? '?' + query.map(q => `${q.key}=${q.value}`).join('&') : ''}`,
+    host: ["{{baseUrl}}"],
+    path: urlSegments,
+    query: query.map(q => ({ key: q.key, value: String(q.value), description: q.description || '', disabled: q.disabled || false })),
+    variable: pathVars.map(p => ({ key: p.key, value: String(p.value), description: p.description || '' }))
+  };
+
+  const item = {
+    name,
+    request: {
+      method,
+      header: itemHeaders,
+      url: postmanUrl
+    }
+  };
+
+  if (auth !== null) {
+    item.request.auth = auth;
+  }
+
+  if (reqBody) {
+    item.request.body = reqBody;
+  }
+
+  if (testScripts && testScripts.length > 0) {
+    item.event = [
+      {
+        listen: "test",
+        script: {
+          type: "text/javascript",
+          exec: testScripts
+        }
+      }
+    ];
+  }
+
+  return item;
+}
+
+// -------------------------------------------------------------
+// MODULE 01: HEALTH
+// -------------------------------------------------------------
+const healthModule = {
+  name: "01. Health",
+  description: "API Health and Status endpoints",
+  item: [
+    createRequestItem({
+      name: "Check Health Status",
+      method: "GET",
+      urlPath: "health",
+      auth: { type: "noauth" },
+      testScripts: [
+        "pm.test('Health status is OK', function () {",
+        "    pm.response.to.have.status(200);",
+        "    var res = pm.response.json();",
+        "    pm.expect(res.status).to.be.oneOf(['ok', 'success', true]);",
+        "});"
+      ]
+    })
+  ]
+};
+
+// -------------------------------------------------------------
+// MODULE 02: AUTHENTICATION
+// -------------------------------------------------------------
+const authModule = {
+  name: "02. Authentication",
+  description: "User Registration, Authentication, Password & Session Management",
+  item: [
+    createRequestItem({
+      name: "Register User",
+      method: "POST",
+      urlPath: "auth/register",
+      auth: { type: "noauth" },
+      body: {
+        name: "John Doe",
+        email: "john.doe@example.com",
+        password: "Password123!",
+        phone: "+919876543210",
+        role: "buyer"
+      },
+      testScripts: [
+        "pm.test('User registration successful', function () {",
+        "    pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+        "    var jsonData = pm.response.json();",
+        "    if (jsonData.data && jsonData.data.accessToken) {",
+        "        pm.collectionVariables.set('authToken', jsonData.data.accessToken);",
+        "    }",
+        "    if (jsonData.data && jsonData.data.refreshToken) {",
+        "        pm.collectionVariables.set('refreshToken', jsonData.data.refreshToken);",
+        "    }",
+        "    if (jsonData.data && jsonData.data.user && jsonData.data.user._id) {",
+        "        pm.collectionVariables.set('userId', jsonData.data.user._id);",
+        "    }",
+        "});"
+      ]
+    }),
+    createRequestItem({
+      name: "Login User",
+      method: "POST",
+      urlPath: "auth/login",
+      auth: { type: "noauth" },
+      body: {
+        email: "john.doe@example.com",
+        password: "Password123!"
+      },
+      testScripts: [
+        "pm.test('Login successful and tokens persisted', function () {",
+        "    pm.response.to.have.status(200);",
+        "    var jsonData = pm.response.json();",
+        "    if (jsonData.data && jsonData.data.accessToken) {",
+        "        pm.collectionVariables.set('authToken', jsonData.data.accessToken);",
+        "    }",
+        "    if (jsonData.data && jsonData.data.refreshToken) {",
+        "        pm.collectionVariables.set('refreshToken', jsonData.data.refreshToken);",
+        "    }",
+        "    if (jsonData.data && jsonData.data.user && jsonData.data.user._id) {",
+        "        pm.collectionVariables.set('userId', jsonData.data.user._id);",
+        "    }",
+        "});"
+      ]
+    }),
+    createRequestItem({
+      name: "Forgot Password - Request OTP",
+      method: "POST",
+      urlPath: "auth/password/forgot",
+      auth: { type: "noauth" },
+      body: {
+        email: "john.doe@example.com"
+      }
+    }),
+    createRequestItem({
+      name: "Reset Password with OTP",
+      method: "POST",
+      urlPath: "auth/password/reset",
+      auth: { type: "noauth" },
+      body: {
+        email: "john.doe@example.com",
+        otp: "123456",
+        newPassword: "NewSecurePassword123!"
+      }
+    }),
+    createRequestItem({
+      name: "Request OTP (Email / Phone)",
+      method: "POST",
+      urlPath: "auth/otp/request",
+      auth: { type: "noauth" },
+      body: {
+        identifier: "john.doe@example.com",
+        type: "email"
+      }
+    }),
+    createRequestItem({
+      name: "Verify OTP",
+      method: "POST",
+      urlPath: "auth/otp/verify",
+      auth: { type: "noauth" },
+      body: {
+        identifier: "john.doe@example.com",
+        otp: "123456",
+        type: "email"
+      }
+    }),
+    createRequestItem({
+      name: "Refresh Access Token",
+      method: "POST",
+      urlPath: "auth/refresh",
+      auth: { type: "noauth" },
+      body: {
+        refreshToken: "{{refreshToken}}"
+      },
+      testScripts: [
+        "pm.test('Token refreshed successfully', function () {",
+        "    pm.response.to.have.status(200);",
+        "    var jsonData = pm.response.json();",
+        "    if (jsonData.data && jsonData.data.accessToken) {",
+        "        pm.collectionVariables.set('authToken', jsonData.data.accessToken);",
+        "    }",
+        "});"
+      ]
+    }),
+    createRequestItem({
+      name: "Get Authenticated User Profile (Me)",
+      method: "GET",
+      urlPath: "auth/me"
+    }),
+    createRequestItem({
+      name: "Change Password (Authenticated)",
+      method: "POST",
+      urlPath: "auth/password/change",
+      body: {
+        currentPassword: "Password123!",
+        newPassword: "NewSecurePassword123!"
+      }
+    }),
+    createRequestItem({
+      name: "Verify Email with OTP (Authenticated)",
+      method: "POST",
+      urlPath: "auth/email/verify",
+      body: {
+        otp: "123456"
+      }
+    }),
+    createRequestItem({
+      name: "List Active User Sessions",
+      method: "GET",
+      urlPath: "auth/sessions"
+    }),
+    createRequestItem({
+      name: "Revoke Specific Session",
+      method: "DELETE",
+      urlPath: "auth/sessions/:sessionId",
+      pathVars: [{ key: "sessionId", value: "{{sessionId}}", description: "ID of session to revoke" }]
+    }),
+    createRequestItem({
+      name: "Logout Everywhere (Revoke All Sessions)",
+      method: "POST",
+      urlPath: "auth/logout-all"
+    }),
+    createRequestItem({
+      name: "Logout User",
+      method: "POST",
+      urlPath: "auth/logout"
+    })
+  ]
+};
+
+// -------------------------------------------------------------
+// MODULE 03: USER MANAGEMENT
+// -------------------------------------------------------------
+const userModule = {
+  name: "03. User Management",
+  description: "User Profile, Address Book, Search History, Preferences & Admin Controls",
+  item: [
+    createRequestItem({
+      name: "Get User Profile",
+      method: "GET",
+      urlPath: "users/profile"
+    }),
+    createRequestItem({
+      name: "Update User Profile",
+      method: "PATCH",
+      urlPath: "users/profile",
+      body: {
+        name: "John Updated Doe",
+        phone: "+919876543211",
+        avatar: "https://example.com/images/avatar.jpg"
+      }
+    }),
+    createRequestItem({
+      name: "Delete My Account",
+      method: "DELETE",
+      urlPath: "users/me"
+    }),
+    createRequestItem({
+      name: "Change Password (User Route)",
+      method: "POST",
+      urlPath: "users/change-password",
+      body: {
+        currentPassword: "Password123!",
+        newPassword: "NewSecurePassword123!"
+      }
+    }),
+    createRequestItem({
+      name: "Toggle Save Property",
+      method: "POST",
+      urlPath: "users/save-property/:propertyId",
+      pathVars: [{ key: "propertyId", value: "{{propertyId}}", description: "ID of property to save/unsave" }]
+    }),
+    createRequestItem({
+      name: "Save Search Criteria",
+      method: "POST",
+      urlPath: "users/save-search",
+      body: {
+        title: "3BHK Apartments in Gachibowli",
+        query: {
+          city: "Hyderabad",
+          locality: "Gachibowli",
+          bedrooms: 3,
+          propertyType: "apartment"
+        }
+      }
+    }),
+    createRequestItem({
+      name: "Get Saved Addresses",
+      method: "GET",
+      urlPath: "users/addresses"
+    }),
+    createRequestItem({
+      name: "Add Saved Address",
+      method: "POST",
+      urlPath: "users/addresses",
+      body: {
+        label: "home",
+        line1: "Flat 402, Highrise Heights",
+        landmark: "Near Cyber Towers",
+        locality: "HITECH City",
+        city: "Hyderabad",
+        state: "Telangana",
+        pincode: "500081",
+        isDefault: true,
+        lat: 17.4435,
+        lng: 78.3772
+      }
+    }),
+    createRequestItem({
+      name: "Delete Saved Address",
+      method: "DELETE",
+      urlPath: "users/addresses/:addressId",
+      pathVars: [{ key: "addressId", value: "{{addressId}}", description: "ID of saved address to remove" }]
+    }),
+    createRequestItem({
+      name: "Update Preferences",
+      method: "PUT",
+      urlPath: "users/preferences",
+      body: {
+        notifications: true,
+        currency: "INR",
+        language: "en"
+      }
+    }),
+    createRequestItem({
+      name: "Get Search History",
+      method: "GET",
+      urlPath: "users/search-history"
+    }),
+    createRequestItem({
+      name: "Clear Search History",
+      method: "DELETE",
+      urlPath: "users/search-history"
+    }),
+    createRequestItem({
+      name: "List Users (Admin Only)",
+      method: "GET",
+      urlPath: "users",
+      query: [
+        { key: "page", value: "1", description: "Page number" },
+        { key: "limit", value: "20", description: "Results per page" },
+        { key: "search", value: "john", description: "Name/email keyword" },
+        { key: "role", value: "buyer", description: "Filter by role" },
+        { key: "isBanned", value: "false", description: "Filter banned users" }
+      ]
+    }),
+    createRequestItem({
+      name: "Get User By ID (Admin Only)",
+      method: "GET",
+      urlPath: "users/:id",
+      pathVars: [{ key: "id", value: "{{userId}}", description: "Target User ID" }]
+    }),
+    createRequestItem({
+      name: "Update User (Admin Only)",
+      method: "PATCH",
+      urlPath: "users/:id",
+      pathVars: [{ key: "id", value: "{{userId}}", description: "Target User ID" }],
+      body: {
+        name: "John Admin Update",
+        phone: "+919876543210",
+        role: "agent",
+        isBanned: false,
+        isActive: true
+      }
+    }),
+    createRequestItem({
+      name: "Ban User (Admin Only)",
+      method: "POST",
+      urlPath: "users/:id/ban",
+      pathVars: [{ key: "id", value: "{{userId}}", description: "Target User ID" }],
+      body: {
+        reason: "Violation of terms of service"
+      }
+    }),
+    createRequestItem({
+      name: "Unban User (Admin Only)",
+      method: "POST",
+      urlPath: "users/:id/unban",
+      pathVars: [{ key: "id", value: "{{userId}}", description: "Target User ID" }]
+    }),
+    createRequestItem({
+      name: "Delete User (Admin Only)",
+      method: "DELETE",
+      urlPath: "users/:id",
+      pathVars: [{ key: "id", value: "{{userId}}", description: "Target User ID" }]
+    })
+  ]
+};
+
+// -------------------------------------------------------------
+// MODULE 04: PROPERTIES
+// -------------------------------------------------------------
+const propertyModule = {
+  name: "04. Properties",
+  description: "Property Catalogues, Spatial & Geospatial Search, Listings Management & Analytics",
+  item: [
+    createRequestItem({
+      name: "Get Properties List (Catalogue with Filters)",
+      method: "GET",
+      urlPath: "properties",
+      auth: { type: "noauth" },
+      query: [
+        { key: "city", value: "Hyderabad", description: "City filter" },
+        { key: "locality", value: "Gachibowli", description: "Locality filter" },
+        { key: "listingType", value: "sale", description: "sale | rent | lease" },
+        { key: "propertyType", value: "apartment", description: "apartment | villa | plot | commercial | office | land | house" },
+        { key: "minPrice", value: "5000000", description: "Minimum price in INR" },
+        { key: "maxPrice", value: "25000000", description: "Maximum price in INR" },
+        { key: "bedrooms", value: "3", description: "BHK bedroom count" },
+        { key: "search", value: "luxury", description: "Search keyword" },
+        { key: "nearLat", value: "17.4401", description: "Geospatial latitude" },
+        { key: "nearLng", value: "78.3489", description: "Geospatial longitude" },
+        { key: "radiusKm", value: "10", description: "Search radius in km" },
+        { key: "page", value: "1", description: "Page number" },
+        { key: "limit", value: "10", description: "Page limit" },
+        { key: "sort", value: "newest", description: "price_asc | price_desc | newest | views" }
+      ]
+    }),
+    createRequestItem({
+      name: "Get Featured Properties",
+      method: "GET",
+      urlPath: "properties/featured",
+      auth: { type: "noauth" }
+    }),
+    createRequestItem({
+      name: "Get Nearby Properties",
+      method: "GET",
+      urlPath: "properties/nearby",
+      auth: { type: "noauth" },
+      query: [
+        { key: "lat", value: "17.4401", description: "Latitude" },
+        { key: "lng", value: "78.3489", description: "Longitude" },
+        { key: "maxDistanceKm", value: "10", description: "Radius limit" }
+      ]
+    }),
+    createRequestItem({
+      name: "Get Properties in Map Bounding Box",
+      method: "GET",
+      urlPath: "properties/map",
+      auth: { type: "noauth" },
+      query: [
+        { key: "swLat", value: "17.4000", description: "South-West Lat" },
+        { key: "swLng", value: "78.3000", description: "South-West Lng" },
+        { key: "neLat", value: "17.5000", description: "North-East Lat" },
+        { key: "neLng", value: "78.4000", description: "North-East Lng" }
+      ]
+    }),
+    createRequestItem({
+      name: "Compare Properties by Query IDs",
+      method: "GET",
+      urlPath: "properties/compare",
+      auth: { type: "noauth" },
+      query: [
+        { key: "ids", value: "650000000000000000000002,650000000000000000000099", description: "Comma separated property IDs" }
+      ]
+    }),
+    createRequestItem({
+      name: "Get Locality Statistics",
+      method: "GET",
+      urlPath: "properties/locality-stats",
+      auth: { type: "noauth" }
+    }),
+    createRequestItem({
+      name: "Get My Listings (Seller / Agent)",
+      method: "GET",
+      urlPath: "properties/my-listings"
+    }),
+    createRequestItem({
+      name: "Get My Saved Properties",
+      method: "GET",
+      urlPath: "properties/saved"
+    }),
+    createRequestItem({
+      name: "Get Property Details by ID",
+      method: "GET",
+      urlPath: "properties/:id",
+      auth: { type: "noauth" },
+      pathVars: [{ key: "id", value: "{{propertyId}}", description: "Property ID" }]
+    }),
+    createRequestItem({
+      name: "Create New Property Listing",
+      method: "POST",
+      urlPath: "properties",
+      body: {
+        title: "Luxurious 3BHK Apartment in Gachibowli",
+        description: "Spacious 3 BHK apartment with high-end amenities, club house, and 24/7 security.",
+        price: 12500000,
+        listingType: "sale",
+        propertyType: "apartment",
+        address: {
+          line1: "Flat 501, Oak Tower",
+          locality: "Gachibowli",
+          city: "Hyderabad",
+          state: "Telangana",
+          pincode: "500032",
+          country: "India"
+        },
+        location: {
+          type: "Point",
+          coordinates: [78.3489, 17.4401]
+        },
+        features: {
+          bedrooms: 3,
+          bathrooms: 3,
+          balconies: 2,
+          areaSqFt: 1850,
+          furnishing: "semi-furnished",
+          parking: 2,
+          floorNumber: 5,
+          totalFloors: 15
+        },
+        amenities: ["Swimming Pool", "Gym", "Clubhouse", "24x7 Power Backup", "Security"],
+        media: [
+          {
+            url: "https://images.unsplash.com/photo-1545324418-cc1a3fa10c00",
+            thumbnailUrl: "https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?w=200",
+            caption: "Living Room View",
+            order: 1
+          }
+        ],
+        videoUrl: "https://www.youtube.com/watch?v=sample",
+        builder: "{{builderId}}",
+        project: "{{projectId}}"
+      },
+      testScripts: [
+        "pm.test('Property created successfully', function () {",
+        "    pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+        "    var jsonData = pm.response.json();",
+        "    if (jsonData.data && jsonData.data._id) {",
+        "        pm.collectionVariables.set('propertyId', jsonData.data._id);",
+        "    }",
+        "});"
+      ]
+    }),
+    createRequestItem({
+      name: "Update Property Listing",
+      method: "PATCH",
+      urlPath: "properties/:id",
+      pathVars: [{ key: "id", value: "{{propertyId}}", description: "Property ID" }],
+      body: {
+        title: "Updated Luxury 3BHK Apartment",
+        price: 13000000
+      }
+    }),
+    createRequestItem({
+      name: "Delete Property Listing",
+      method: "DELETE",
+      urlPath: "properties/:id",
+      pathVars: [{ key: "id", value: "{{propertyId}}", description: "Property ID" }]
+    }),
+    createRequestItem({
+      name: "Get Property Listing Analytics",
+      method: "GET",
+      urlPath: "properties/:id/analytics",
+      pathVars: [{ key: "id", value: "{{propertyId}}", description: "Property ID" }]
+    }),
+    createRequestItem({
+      name: "Update Listing Status (Available/Sold/Rented)",
+      method: "PUT",
+      urlPath: "properties/:id/status",
+      pathVars: [{ key: "id", value: "{{propertyId}}", description: "Property ID" }],
+      body: {
+        status: "available"
+      }
+    }),
+    createRequestItem({
+      name: "Upgrade Listing Tier (Basic/Featured/Premium)",
+      method: "PUT",
+      urlPath: "properties/:id/upgrade",
+      pathVars: [{ key: "id", value: "{{propertyId}}", description: "Property ID" }],
+      body: {
+        listingTier: "featured"
+      }
+    }),
+    createRequestItem({
+      name: "Report Listing (Spam/Fraud)",
+      method: "POST",
+      urlPath: "properties/:id/report",
+      pathVars: [{ key: "id", value: "{{propertyId}}", description: "Property ID" }],
+      body: {
+        reason: "Incorrect price information",
+        description: "The quoted price is different from actual site visit quote."
+      }
+    })
+  ]
+};
+
+// -------------------------------------------------------------
+// MODULE 05: BUILDERS
+// -------------------------------------------------------------
+const builderModule = {
+  name: "05. Builders",
+  description: "Real Estate Developer / Builder Profiles",
+  item: [
+    createRequestItem({
+      name: "Get Builders List",
+      method: "GET",
+      urlPath: "builders",
+      auth: { type: "noauth" },
+      query: [
+        { key: "city", value: "Hyderabad", description: "City filter" },
+        { key: "search", value: "Prestige", description: "Search keyword" },
+        { key: "isVerified", value: "true", description: "Filter verified builders" },
+        { key: "page", value: "1", description: "Page" },
+        { key: "limit", value: "10", description: "Limit" }
+      ]
+    }),
+    createRequestItem({
+      name: "Get Builder Details by ID",
+      method: "GET",
+      urlPath: "builders/:id",
+      auth: { type: "noauth" },
+      pathVars: [{ key: "id", value: "{{builderId}}", description: "Builder ID" }]
+    }),
+    createRequestItem({
+      name: "Create Builder Profile",
+      method: "POST",
+      urlPath: "builders",
+      body: {
+        name: "Aparna Constructions",
+        logo: "https://example.com/logos/aparna.png",
+        description: "Leading real estate builder in South India with over 25 years of experience.",
+        establishedYear: 1996,
+        contactEmail: "info@aparnaconstructions.com",
+        contactPhone: "+914023351484",
+        website: "https://www.aparnaconstructions.com",
+        city: "Hyderabad"
+      },
+      testScripts: [
+        "pm.test('Builder created', function () {",
+        "    pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+        "    var jsonData = pm.response.json();",
+        "    if (jsonData.data && jsonData.data._id) {",
+        "        pm.collectionVariables.set('builderId', jsonData.data._id);",
+        "    }",
+        "});"
+      ]
+    }),
+    createRequestItem({
+      name: "Update Builder Profile",
+      method: "PATCH",
+      urlPath: "builders/:id",
+      pathVars: [{ key: "id", value: "{{builderId}}", description: "Builder ID" }],
+      body: {
+        description: "Updated description for Aparna Constructions with new portfolio details.",
+        contactPhone: "+914023351485"
+      }
+    })
+  ]
+};
+
+// -------------------------------------------------------------
+// MODULE 06: PROJECTS
+// -------------------------------------------------------------
+const projectModule = {
+  name: "06. Projects",
+  description: "Gated Communities & Mega Project Developments",
+  item: [
+    createRequestItem({
+      name: "Get Projects List",
+      method: "GET",
+      urlPath: "projects",
+      auth: { type: "noauth" },
+      query: [
+        { key: "builder", value: "{{builderId}}", description: "Builder ID filter" },
+        { key: "city", value: "Hyderabad", description: "City filter" },
+        { key: "projectType", value: "residential", description: "residential | commercial | mixed" },
+        { key: "status", value: "under_construction", description: "upcoming | under_construction | ready_to_move" },
+        { key: "search", value: "Zenith", description: "Search keyword" },
+        { key: "page", value: "1", description: "Page" },
+        { key: "limit", value: "10", description: "Limit" }
+      ]
+    }),
+    createRequestItem({
+      name: "Get Project Details by ID",
+      method: "GET",
+      urlPath: "projects/:id",
+      auth: { type: "noauth" },
+      pathVars: [{ key: "id", value: "{{projectId}}", description: "Project ID" }]
+    }),
+    createRequestItem({
+      name: "Create Project Development",
+      method: "POST",
+      urlPath: "projects",
+      body: {
+        name: "Aparna Zenith",
+        builder: "{{builderId}}",
+        description: "Ultra-luxury residential project located at Nallagandla.",
+        projectType: "residential",
+        status: "under_construction",
+        possessionDate: "2027-12-31",
+        reraNumber: "P02400001234",
+        location: {
+          type: "Point",
+          coordinates: [78.3123, 17.4721]
+        },
+        address: {
+          locality: "Nallagandla",
+          city: "Hyderabad",
+          state: "Telangana",
+          pincode: "500019"
+        },
+        amenities: ["Swimming Pool", "Tennis Court", "Supermarket", "Pharmacy"],
+        unitConfigurations: [
+          {
+            name: "2 BHK Deluxe",
+            minAreaSqFt: 1250,
+            maxAreaSqFt: 1350,
+            minPrice: 8500000,
+            maxPrice: 9500000
+          },
+          {
+            name: "3 BHK Premium",
+            minAreaSqFt: 1850,
+            maxAreaSqFt: 2150,
+            minPrice: 13500000,
+            maxPrice: 16000000
+          }
+        ],
+        media: [
+          {
+            url: "https://images.unsplash.com/photo-1545324418-cc1a3fa10c00",
+            caption: "Project Elevation Render",
+            order: 1
+          }
+        ]
+      },
+      testScripts: [
+        "pm.test('Project created', function () {",
+        "    pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+        "    var jsonData = pm.response.json();",
+        "    if (jsonData.data && jsonData.data._id) {",
+        "        pm.collectionVariables.set('projectId', jsonData.data._id);",
+        "    }",
+        "});"
+      ]
+    }),
+    createRequestItem({
+      name: "Update Project Development",
+      method: "PATCH",
+      urlPath: "projects/:id",
+      pathVars: [{ key: "id", value: "{{projectId}}", description: "Project ID" }],
+      body: {
+        status: "ready_to_move",
+        description: "Project ready for possession ahead of schedule."
+      }
+    })
+  ]
+};
+
+// -------------------------------------------------------------
+// MODULE 07: VENDORS
+// -------------------------------------------------------------
+const vendorModule = {
+  name: "07. Vendors",
+  description: "Home Improvement & Allied Service Providers (Interior, Legal, Architecture, Movers)",
+  item: [
+    createRequestItem({
+      name: "Get Vendors Directory",
+      method: "GET",
+      urlPath: "vendors",
+      auth: { type: "noauth" },
+      query: [
+        { key: "category", value: "interior_design", description: "interior_design | legal_advisory | architecture | home_loans | cleaning | packers_movers | general_maintenance" },
+        { key: "city", value: "Hyderabad", description: "City filter" },
+        { key: "search", value: "Designers", description: "Search term" },
+        { key: "page", value: "1", description: "Page" },
+        { key: "limit", value: "10", description: "Limit" }
+      ]
+    }),
+    createRequestItem({
+      name: "Get Vendor Details by ID",
+      method: "GET",
+      urlPath: "vendors/:id",
+      auth: { type: "noauth" },
+      pathVars: [{ key: "id", value: "{{vendorId}}", description: "Vendor ID" }]
+    }),
+    createRequestItem({
+      name: "Create Vendor Profile",
+      method: "POST",
+      urlPath: "vendors",
+      body: {
+        name: "Livspace Interiors Hyderabad",
+        category: "interior_design",
+        description: "Complete modular kitchen and turnkey home interior solutions.",
+        phone: "+919876543210",
+        email: "hyderabad@livspace.com",
+        website: "https://www.livspace.com",
+        city: "Hyderabad",
+        address: "Road No 36, Jubilee Hills, Hyderabad",
+        portfolio: [
+          {
+            title: "Modern 3BHK Interior at Financial District",
+            url: "https://example.com/portfolio/livspace-1.jpg"
+          }
+        ]
+      },
+      testScripts: [
+        "pm.test('Vendor created', function () {",
+        "    pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+        "    var jsonData = pm.response.json();",
+        "    if (jsonData.data && jsonData.data._id) {",
+        "        pm.collectionVariables.set('vendorId', jsonData.data._id);",
+        "    }",
+        "});"
+      ]
+    }),
+    createRequestItem({
+      name: "Update Vendor Profile",
+      method: "PATCH",
+      urlPath: "vendors/:id",
+      pathVars: [{ key: "id", value: "{{vendorId}}", description: "Vendor ID" }],
+      body: {
+        description: "Award-winning modular kitchen and luxury interiors.",
+        phone: "+919876543299"
+      }
+    })
+  ]
+};
+
+// -------------------------------------------------------------
+// MODULE 08: AGENTS
+// -------------------------------------------------------------
+const agentModule = {
+  name: "08. Agents",
+  description: "Real Estate Brokers & Licensed Agents Directory",
+  item: [
+    createRequestItem({
+      name: "Get Agents Directory",
+      method: "GET",
+      urlPath: "agents",
+      auth: { type: "noauth" },
+      query: [
+        { key: "city", value: "Hyderabad", description: "City filter" },
+        { key: "locality", value: "Kondapur", description: "Locality filter" },
+        { key: "page", value: "1", description: "Page" },
+        { key: "limit", value: "10", description: "Limit" }
+      ]
+    }),
+    createRequestItem({
+      name: "Get Agent Details by ID",
+      method: "GET",
+      urlPath: "agents/:id",
+      auth: { type: "noauth" },
+      pathVars: [{ key: "id", value: "{{agentId}}", description: "Agent ID" }]
+    }),
+    createRequestItem({
+      name: "Create Agent Profile",
+      method: "POST",
+      urlPath: "agents",
+      body: {
+        licenseNumber: "TS-RERA-AGT-2023-0042",
+        experienceYears: 8,
+        agencyName: "RE/MAX Premier Realty",
+        city: "Hyderabad",
+        operatingLocalities: ["Gachibowli", "Kondapur", "HITECH City", "Financial District"]
+      },
+      testScripts: [
+        "pm.test('Agent created', function () {",
+        "    pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+        "    var jsonData = pm.response.json();",
+        "    if (jsonData.data && jsonData.data._id) {",
+        "        pm.collectionVariables.set('agentId', jsonData.data._id);",
+        "    }",
+        "});"
+      ]
+    }),
+    createRequestItem({
+      name: "Update Agent Profile",
+      method: "PATCH",
+      urlPath: "agents/:id",
+      pathVars: [{ key: "id", value: "{{agentId}}", description: "Agent ID" }],
+      body: {
+        experienceYears: 9,
+        operatingLocalities: ["Gachibowli", "Kondapur", "HITECH City", "Financial District", "Tellapur"]
+      }
+    })
+  ]
+};
+
+// -------------------------------------------------------------
+// MODULE 09: LEADS & INQUIRIES
+// -------------------------------------------------------------
+const leadModule = {
+  name: "09. Leads & Inquiries",
+  description: "Property Inquiries and Buyer Lead Submissions",
+  item: [
+    createRequestItem({
+      name: "Submit Lead / Property Inquiry",
+      method: "POST",
+      urlPath: "leads",
+      auth: { type: "noauth" },
+      body: {
+        property: "{{propertyId}}",
+        project: "{{projectId}}",
+        name: "Alice Smith",
+        email: "alice.smith@example.com",
+        phone: "+919876500001",
+        message: "I am interested in scheduling a site visit this weekend for this 3BHK flat."
+      },
+      testScripts: [
+        "pm.test('Lead created successfully', function () {",
+        "    pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+        "    var jsonData = pm.response.json();",
+        "    if (jsonData.data && jsonData.data._id) {",
+        "        pm.collectionVariables.set('leadId', jsonData.data._id);",
+        "    }",
+        "});"
+      ]
+    }),
+    createRequestItem({
+      name: "Get Leads List (Authenticated)",
+      method: "GET",
+      urlPath: "leads",
+      query: [
+        { key: "status", value: "new", description: "new | contacted | qualified | closed | rejected" },
+        { key: "property", value: "{{propertyId}}", description: "Property filter" },
+        { key: "page", value: "1", description: "Page" },
+        { key: "limit", value: "10", description: "Limit" }
+      ]
+    }),
+    createRequestItem({
+      name: "Get My Received Leads (Agent / Seller)",
+      method: "GET",
+      urlPath: "leads/my-leads",
+      query: [
+        { key: "status", value: "new", description: "Filter status" },
+        { key: "page", value: "1", description: "Page" },
+        { key: "limit", value: "10", description: "Limit" }
+      ]
+    }),
+    createRequestItem({
+      name: "Update Lead Status",
+      method: "PATCH",
+      urlPath: "leads/:id/status",
+      pathVars: [{ key: "id", value: "{{leadId}}", description: "Lead ID" }],
+      body: {
+        status: "contacted",
+        notes: "Called buyer and scheduled site visit for Saturday 11 AM."
+      }
+    })
+  ]
+};
+
+// -------------------------------------------------------------
+// MODULE 10: AUCTIONS
+// -------------------------------------------------------------
+const auctionModule = {
+  name: "10. Auctions",
+  description: "Property Auctions, Registrations & Live Bidding System",
+  item: [
+    createRequestItem({
+      name: "Get Auctions List",
+      method: "GET",
+      urlPath: "auctions",
+      auth: { type: "noauth" },
+      query: [
+        { key: "status", value: "active", description: "upcoming | active | completed | cancelled" },
+        { key: "property", value: "{{propertyId}}", description: "Property filter" },
+        { key: "page", value: "1", description: "Page" },
+        { key: "limit", value: "10", description: "Limit" }
+      ]
+    }),
+    createRequestItem({
+      name: "Get Auction Details by ID",
+      method: "GET",
+      urlPath: "auctions/:id",
+      auth: { type: "noauth" },
+      pathVars: [{ key: "id", value: "{{auctionId}}", description: "Auction ID" }]
+    }),
+    createRequestItem({
+      name: "Create Property Auction",
+      method: "POST",
+      urlPath: "auctions",
+      body: {
+        property: "{{propertyId}}",
+        title: "Prime Commercial Plot Auction in Madhapur",
+        startingBid: 15000000,
+        reservePrice: 18000000,
+        minBidIncrement: 100000,
+        startTime: "2026-09-01T10:00:00.000Z",
+        endTime: "2026-09-01T17:00:00.000Z",
+        terms: "10% EMD required prior to registration.",
+        brochureUrl: "https://example.com/auctions/brochure-01.pdf",
+        images: ["https://images.unsplash.com/photo-1500382017468-9049fed747ef"],
+        documents: [
+          {
+            name: "Title Clearance Report",
+            url: "https://example.com/auctions/title-report.pdf"
+          }
+        ]
+      },
+      testScripts: [
+        "pm.test('Auction created successfully', function () {",
+        "    pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+        "    var jsonData = pm.response.json();",
+        "    if (jsonData.data && jsonData.data._id) {",
+        "        pm.collectionVariables.set('auctionId', jsonData.data._id);",
+        "    }",
+        "});"
+      ]
+    }),
+    createRequestItem({
+      name: "Register for Auction",
+      method: "POST",
+      urlPath: "auctions/:id/register",
+      pathVars: [{ key: "id", value: "{{auctionId}}", description: "Auction ID" }]
+    }),
+    createRequestItem({
+      name: "Place Bid in Auction",
+      method: "POST",
+      urlPath: "auctions/:id/bid",
+      pathVars: [{ key: "id", value: "{{auctionId}}", description: "Auction ID" }],
+      body: {
+        bidAmount: 15500000
+      }
+    })
+  ]
+};
+
+// -------------------------------------------------------------
+// MODULE 11: PAYMENTS & SUBSCRIPTIONS
+// -------------------------------------------------------------
+const paymentModule = {
+  name: "11. Payments & Subscriptions",
+  description: "Razorpay Payments, Order Creation, Signature Verification & Listing Upgrades",
+  item: [
+    createRequestItem({
+      name: "Create Payment Order",
+      method: "POST",
+      urlPath: "payments/create-order",
+      body: {
+        plan: "gold",
+        billingCycle: "yearly"
+      }
+    }),
+    createRequestItem({
+      name: "Verify Payment Signature",
+      method: "POST",
+      urlPath: "payments/verify",
+      body: {
+        razorpayOrderId: "order_Kxyz123456",
+        razorpayPaymentId: "pay_Kxyz987654",
+        razorpaySignature: "a1b2c3d4e5f6g7h8i9j0",
+        plan: "gold",
+        billingCycle: "yearly"
+      }
+    }),
+    createRequestItem({
+      name: "Upgrade Listing Tier via Payment",
+      method: "POST",
+      urlPath: "payments/upgrade-listing",
+      body: {
+        propertyId: "{{propertyId}}",
+        tier: "featured"
+      }
+    }),
+    createRequestItem({
+      name: "Get My Active Subscription",
+      method: "GET",
+      urlPath: "payments/subscription"
+    }),
+    createRequestItem({
+      name: "Get My Subscription Details (Alias)",
+      method: "GET",
+      urlPath: "payments/subscription/my"
+    }),
+    createRequestItem({
+      name: "Get Billing & Transaction History",
+      method: "GET",
+      urlPath: "payments/subscription/history"
+    }),
+    createRequestItem({
+      name: "Cancel Active Subscription",
+      method: "PUT",
+      urlPath: "payments/subscription/:id/cancel",
+      pathVars: [{ key: "id", value: "{{subscriptionId}}", description: "Subscription ID" }]
+    })
+  ]
+};
+
+// -------------------------------------------------------------
+// MODULE 12: REVIEWS & RATINGS
+// -------------------------------------------------------------
+const reviewModule = {
+  name: "12. Reviews & Ratings",
+  description: "User Reviews and Star Ratings for Properties, Builders & Vendors",
+  item: [
+    createRequestItem({
+      name: "Get Reviews List",
+      method: "GET",
+      urlPath: "reviews",
+      auth: { type: "noauth" },
+      query: [
+        { key: "targetType", value: "property", description: "property | builder | vendor" },
+        { key: "targetId", value: "{{propertyId}}", description: "ID of property/builder/vendor" },
+        { key: "page", value: "1", description: "Page" },
+        { key: "limit", value: "10", description: "Limit" }
+      ]
+    }),
+    createRequestItem({
+      name: "Post Review & Rating",
+      method: "POST",
+      urlPath: "reviews",
+      body: {
+        targetType: "property",
+        targetId: "{{propertyId}}",
+        rating: 5,
+        comment: "Excellent property layout, clean maintenance, and super responsive builder!"
+      }
+    })
+  ]
+};
+
+// -------------------------------------------------------------
+// MODULE 13: CONTENT & ARTICLES
+// -------------------------------------------------------------
+const contentModule = {
+  name: "13. Content & Articles",
+  description: "Real Estate News, Guides, Location Suggestions & Digital Magazine",
+  item: [
+    createRequestItem({
+      name: "Location Suggestions (Autocomplete)",
+      method: "GET",
+      urlPath: "content/locations/suggest",
+      auth: { type: "noauth" },
+      query: [
+        { key: "q", value: "Gachi", description: "Location search keyword" }
+      ]
+    }),
+    createRequestItem({
+      name: "Get Popular Localities",
+      method: "GET",
+      urlPath: "content/locations/popular",
+      auth: { type: "noauth" }
+    }),
+    createRequestItem({
+      name: "Get Articles List",
+      method: "GET",
+      urlPath: "content",
+      auth: { type: "noauth" },
+      query: [
+        { key: "category", value: "market_trends", description: "news | buying_guide | market_trends | magazine_edition" },
+        { key: "search", value: "Hyderabad", description: "Search keyword" },
+        { key: "page", value: "1", description: "Page" },
+        { key: "limit", value: "10", description: "Limit" }
+      ]
+    }),
+    createRequestItem({
+      name: "Get Article by Slug",
+      method: "GET",
+      urlPath: "content/:slug",
+      auth: { type: "noauth" },
+      pathVars: [{ key: "slug", value: "hyderabad-real-estate-trends-2026", description: "Article slug string" }]
+    }),
+    createRequestItem({
+      name: "Create Article (Admin Only)",
+      method: "POST",
+      urlPath: "content",
+      body: {
+        title: "Hyderabad Real Estate Market Forecast 2026",
+        content: "Detailed analysis on price appreciation across Financial District, Neopolis, and Kokapet...",
+        summary: "Discover top performing localities in Hyderabad real estate market.",
+        coverImage: "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab",
+        category: "market_trends",
+        status: "published"
+      },
+      testScripts: [
+        "pm.test('Article created', function () {",
+        "    pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+        "    var jsonData = pm.response.json();",
+        "    if (jsonData.data && jsonData.data._id) {",
+        "        pm.collectionVariables.set('articleId', jsonData.data._id);",
+        "    }",
+        "});"
+      ]
+    }),
+    createRequestItem({
+      name: "Publish Article (Admin Only)",
+      method: "POST",
+      urlPath: "content/:id/publish",
+      pathVars: [{ key: "id", value: "{{articleId}}", description: "Article ID" }]
+    }),
+    createRequestItem({
+      name: "Update Article (Admin Only)",
+      method: "PATCH",
+      urlPath: "content/:id",
+      pathVars: [{ key: "id", value: "{{articleId}}", description: "Article ID" }],
+      body: {
+        summary: "Updated market report summary for 2026."
+      }
+    })
+  ]
+};
+
+// -------------------------------------------------------------
+// MODULE 14: NOTIFICATIONS
+// -------------------------------------------------------------
+const notificationModule = {
+  name: "14. Notifications",
+  description: "User Notifications & Read/Unread Status Management",
+  item: [
+    createRequestItem({
+      name: "Get User Notifications",
+      method: "GET",
+      urlPath: "notifications"
+    }),
+    createRequestItem({
+      name: "Mark All Notifications as Read",
+      method: "PATCH",
+      urlPath: "notifications/read-all"
+    }),
+    createRequestItem({
+      name: "Mark Notification as Read by ID",
+      method: "PATCH",
+      urlPath: "notifications/:id/read",
+      pathVars: [{ key: "id", value: "650000000000000000000099", description: "Notification ID" }]
+    })
+  ]
+};
+
+// -------------------------------------------------------------
+// MODULE 15: ADMIN MANAGEMENT
+// -------------------------------------------------------------
+const adminModule = {
+  name: "15. Admin Management",
+  description: "Admin Operations, Dashboard Stats, Listing Verification & Revenue Reports",
+  item: [
+    createRequestItem({
+      name: "Get Admin Dashboard Statistics",
+      method: "GET",
+      urlPath: "admin/dashboard-stats"
+    }),
+    createRequestItem({
+      name: "Get Moderation Queue (Pending Listings)",
+      method: "GET",
+      urlPath: "admin/moderation-queue"
+    }),
+    createRequestItem({
+      name: "Verify / Approve Property Listing",
+      method: "PATCH",
+      urlPath: "admin/properties/:propertyId/verify",
+      pathVars: [{ key: "propertyId", value: "{{propertyId}}", description: "Property ID" }],
+      body: {
+        status: "verified",
+        reason: "All property documents and physical inspection passed."
+      }
+    }),
+    createRequestItem({
+      name: "Toggle User Verification Badge",
+      method: "PUT",
+      urlPath: "admin/users/:userId/verify-badge",
+      pathVars: [{ key: "userId", value: "{{userId}}", description: "User ID" }]
+    }),
+    createRequestItem({
+      name: "Bulk Approve Properties",
+      method: "POST",
+      urlPath: "admin/bulk-approve",
+      body: {
+        propertyIds: ["{{propertyId}}"]
+      }
+    }),
+    createRequestItem({
+      name: "Get Revenue Report Analytics",
+      method: "GET",
+      urlPath: "admin/revenue"
+    }),
+    createRequestItem({
+      name: "Get System Export Data",
+      method: "GET",
+      urlPath: "admin/export"
+    }),
+    createRequestItem({
+      name: "Get System Audit Logs",
+      method: "GET",
+      urlPath: "admin/audit-logs"
+    })
+  ]
+};
+
+// -------------------------------------------------------------
+// MODULE 16: AI SERVICES
+// -------------------------------------------------------------
+const aiModule = {
+  name: "16. AI Services",
+  description: "AI Investment Score, Growth Prediction, Valuation, EMI & Virtual Staging",
+  item: [
+    createRequestItem({
+      name: "Get Property Investment Score",
+      method: "GET",
+      urlPath: "ai/investment-score/:propertyId",
+      auth: { type: "noauth" },
+      pathVars: [{ key: "propertyId", value: "{{propertyId}}", description: "Property ID" }]
+    }),
+    createRequestItem({
+      name: "Get Price Growth Prediction",
+      method: "GET",
+      urlPath: "ai/growth-prediction/:propertyId",
+      auth: { type: "noauth" },
+      pathVars: [{ key: "propertyId", value: "{{propertyId}}", description: "Property ID" }]
+    }),
+    createRequestItem({
+      name: "Get AI Legal Analysis Report",
+      method: "GET",
+      urlPath: "ai/legal-analysis/:propertyId",
+      auth: { type: "noauth" },
+      pathVars: [{ key: "propertyId", value: "{{propertyId}}", description: "Property ID" }]
+    }),
+    createRequestItem({
+      name: "Predict Property Valuation",
+      method: "POST",
+      urlPath: "ai/valuation",
+      auth: { type: "noauth" },
+      body: {
+        locality: "Gachibowli",
+        city: "Hyderabad",
+        areaSqFt: 1850,
+        bedrooms: 3,
+        propertyType: "apartment"
+      }
+    }),
+    createRequestItem({
+      name: "Get Locality Market Trends",
+      method: "GET",
+      urlPath: "ai/market-trends",
+      auth: { type: "noauth" },
+      query: [
+        { key: "locality", value: "Gachibowli", description: "Locality name" },
+        { key: "city", value: "Hyderabad", description: "City name" }
+      ]
+    }),
+    createRequestItem({
+      name: "Generate AI Property Description",
+      method: "POST",
+      urlPath: "ai/generate-description",
+      auth: { type: "noauth" },
+      body: {
+        title: "3 BHK Flat in Gachibowli",
+        propertyType: "apartment",
+        locality: "Gachibowli",
+        city: "Hyderabad",
+        bedrooms: 3,
+        amenities: ["Swimming Pool", "Gym", "Clubhouse"]
+      }
+    }),
+    createRequestItem({
+      name: "Generate AI Virtual Staging",
+      method: "POST",
+      urlPath: "ai/staging/:propertyId",
+      pathVars: [{ key: "propertyId", value: "{{propertyId}}", description: "Property ID (Optional)" }],
+      body: {
+        roomDescription: "Empty living room with large glass windows overlooking skyline",
+        style: "scandinavian_modern"
+      }
+    }),
+    createRequestItem({
+      name: "Calculate Home Loan EMI",
+      method: "GET",
+      urlPath: "ai/emi-calculator",
+      auth: { type: "noauth" },
+      query: [
+        { key: "principal", value: "8000000", description: "Loan principal amount" },
+        { key: "rateOfInterest", value: "8.5", description: "Annual interest rate %" },
+        { key: "tenureYears", value: "20", description: "Loan tenure in years" }
+      ]
+    }),
+    createRequestItem({
+      name: "Calculate Home Affordability",
+      method: "GET",
+      urlPath: "ai/affordability",
+      auth: { type: "noauth" },
+      query: [
+        { key: "monthlyIncome", value: "200000", description: "Monthly gross income" },
+        { key: "existingEmi", value: "20000", description: "Existing monthly obligations" },
+        { key: "downPayment", value: "2000000", description: "Available down payment" },
+        { key: "rateOfInterest", value: "8.5", description: "Interest rate %" },
+        { key: "tenureYears", value: "20", description: "Tenure in years" }
+      ]
+    })
+  ]
+};
+
+// -------------------------------------------------------------
+// MODULE 17: GLOBAL SEARCH
+// -------------------------------------------------------------
+const searchModule = {
+  name: "17. Global Search",
+  description: "Unified Multi-Entity Global Search and Autocomplete Engine",
+  item: [
+    createRequestItem({
+      name: "Global Multi-Entity Search",
+      method: "GET",
+      urlPath: "search",
+      auth: { type: "noauth" },
+      query: [
+        { key: "q", value: "Gachibowli", description: "Search query keyword" },
+        { key: "type", value: "properties", description: "properties | projects | builders | vendors" }
+      ]
+    }),
+    createRequestItem({
+      name: "Autocomplete Search Suggestions",
+      method: "GET",
+      urlPath: "search/autocomplete",
+      auth: { type: "noauth" },
+      query: [
+        { key: "q", value: "Apar", description: "Search prefix" }
+      ]
+    })
+  ]
+};
+
+// -------------------------------------------------------------
+// MODULE 18: SAVED SEARCHES
+// -------------------------------------------------------------
+const savedSearchModule = {
+  name: "18. Saved Searches",
+  description: "User Saved Search Filters & Email Alerts",
+  item: [
+    createRequestItem({
+      name: "Get User Saved Searches",
+      method: "GET",
+      urlPath: "saved-searches"
+    }),
+    createRequestItem({
+      name: "Create Saved Search",
+      method: "POST",
+      urlPath: "saved-searches",
+      body: {
+        title: "2BHK Apartments in Kondapur under 80L",
+        filters: {
+          city: "Hyderabad",
+          locality: "Kondapur",
+          maxPrice: 8000000,
+          bedrooms: 2
+        },
+        notifyEmail: true,
+        frequency: "daily"
+      },
+      testScripts: [
+        "pm.test('Saved search created', function () {",
+        "    pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+        "    var jsonData = pm.response.json();",
+        "    if (jsonData.data && jsonData.data._id) {",
+        "        pm.collectionVariables.set('savedSearchId', jsonData.data._id);",
+        "    }",
+        "});"
+      ]
+    }),
+    createRequestItem({
+      name: "Update Saved Search",
+      method: "PATCH",
+      urlPath: "saved-searches/:id",
+      pathVars: [{ key: "id", value: "{{savedSearchId}}", description: "Saved Search ID" }],
+      body: {
+        title: "Updated 2BHK Search Alert",
+        frequency: "weekly"
+      }
+    }),
+    createRequestItem({
+      name: "Delete Saved Search",
+      method: "DELETE",
+      urlPath: "saved-searches/:id",
+      pathVars: [{ key: "id", value: "{{savedSearchId}}", description: "Saved Search ID" }]
+    })
+  ]
+};
+
+// -------------------------------------------------------------
+// MODULE 19: PROPERTY COMPARISONS
+// -------------------------------------------------------------
+const comparisonModule = {
+  name: "19. Property Comparisons",
+  description: "Side-by-side Multi-Property Specification Comparison",
+  item: [
+    createRequestItem({
+      name: "Compare Multiple Properties",
+      method: "POST",
+      urlPath: "comparisons",
+      auth: { type: "noauth" },
+      body: {
+        propertyIds: [
+          "{{propertyId}}",
+          "650000000000000000000099"
+        ]
+      }
+    })
+  ]
+};
+
+// -------------------------------------------------------------
+// MODULE 20: ANALYTICS
+// -------------------------------------------------------------
+const analyticsModule = {
+  name: "20. Analytics",
+  description: "User Dashboard Analytics & Listing Performance Summary",
+  item: [
+    createRequestItem({
+      name: "Get User Dashboard Analytics",
+      method: "GET",
+      urlPath: "analytics/dashboard"
+    })
+  ]
+};
+
+// -------------------------------------------------------------
+// MODULE 21: FILE UPLOADS
+// -------------------------------------------------------------
+const uploadModule = {
+  name: "21. File Uploads",
+  description: "Media Uploads (Images, Videos, Documents, Brochures & Profile Avatars)",
+  item: [
+    createRequestItem({
+      name: "Upload Property Images (Multipart)",
+      method: "POST",
+      urlPath: "uploads/property-images",
+      isFormData: true,
+      formDataFields: [
+        { key: "images", type: "file", description: "Select JPEG / PNG / WEBP property image files" }
+      ]
+    }),
+    createRequestItem({
+      name: "Upload Property Videos (MP4)",
+      method: "POST",
+      urlPath: "uploads/property-videos",
+      isFormData: true,
+      formDataFields: [
+        { key: "videos", type: "file", description: "Select MP4 property video files" }
+      ]
+    }),
+    createRequestItem({
+      name: "Upload Documents / Floorplans",
+      method: "POST",
+      urlPath: "uploads/documents",
+      isFormData: true,
+      formDataFields: [
+        { key: "documents", type: "file", description: "Select PDF / JPEG floorplan document files" }
+      ]
+    }),
+    createRequestItem({
+      name: "Upload Project Brochures",
+      method: "POST",
+      urlPath: "uploads/brochures",
+      isFormData: true,
+      formDataFields: [
+        { key: "brochures", type: "file", description: "Select PDF / JPEG project brochure files" }
+      ]
+    }),
+    createRequestItem({
+      name: "Upload User Profile Image",
+      method: "POST",
+      urlPath: "uploads/profile-image",
+      isFormData: true,
+      formDataFields: [
+        { key: "image", type: "file", description: "Select avatar JPEG / PNG file" }
+      ]
+    })
+  ]
+};
+
+// -------------------------------------------------------------
+// MODULE 22: NEWSLETTER
+// -------------------------------------------------------------
+const newsletterModule = {
+  name: "22. Newsletter",
+  description: "Email Newsletter Subscription Management",
+  item: [
+    createRequestItem({
+      name: "Subscribe to Newsletter",
+      method: "POST",
+      urlPath: "newsletter/subscribe",
+      auth: { type: "noauth" },
+      body: {
+        email: "subscriber@example.com",
+        preferences: ["magazine", "market_updates"]
+      }
+    }),
+    createRequestItem({
+      name: "Unsubscribe from Newsletter",
+      method: "POST",
+      urlPath: "newsletter/unsubscribe",
+      auth: { type: "noauth" },
+      body: {
+        email: "subscriber@example.com"
+      }
+    }),
+    createRequestItem({
+      name: "List Subscribers (Admin Only)",
+      method: "GET",
+      urlPath: "newsletter/subscribers",
+      query: [
+        { key: "status", value: "subscribed", description: "subscribed | unsubscribed" },
+        { key: "page", value: "1", description: "Page" },
+        { key: "limit", value: "20", description: "Limit" }
+      ]
+    })
+  ]
+};
+
+// -------------------------------------------------------------
+// MODULE 23: SUPPORT & TICKETING
+// -------------------------------------------------------------
+const supportModule = {
+  name: "23. Support & Ticketing",
+  description: "Customer Support Desk, Ticket Submissions & Admin Moderation",
+  item: [
+    createRequestItem({
+      name: "Create Support Ticket (Guest / User)",
+      method: "POST",
+      urlPath: "support/tickets",
+      auth: { type: "noauth" },
+      body: {
+        name: "Jane Doe",
+        email: "jane.doe@example.com",
+        phone: "+919876543210",
+        subject: "Issue with payment verification",
+        category: "billing",
+        priority: "high",
+        message: "My Razorpay payment succeeded but subscription status did not update automatically.",
+        attachments: ["https://example.com/receipts/payment-receipt.pdf"]
+      },
+      testScripts: [
+        "pm.test('Ticket created', function () {",
+        "    pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+        "    var jsonData = pm.response.json();",
+        "    if (jsonData.data && jsonData.data._id) {",
+        "        pm.collectionVariables.set('ticketId', jsonData.data._id);",
+        "    }",
+        "});"
+      ]
+    }),
+    createRequestItem({
+      name: "Get My Support Tickets",
+      method: "GET",
+      urlPath: "support/tickets/my-tickets",
+      query: [
+        { key: "status", value: "open", description: "open | in_progress | resolved | closed" },
+        { key: "category", value: "billing", description: "Category filter" },
+        { key: "page", value: "1", description: "Page" },
+        { key: "limit", value: "10", description: "Limit" }
+      ]
+    }),
+    createRequestItem({
+      name: "Get Ticket Details by ID",
+      method: "GET",
+      urlPath: "support/tickets/:id",
+      auth: { type: "noauth" },
+      pathVars: [{ key: "id", value: "{{ticketId}}", description: "Ticket ID" }]
+    }),
+    createRequestItem({
+      name: "Add Reply to Ticket",
+      method: "POST",
+      urlPath: "support/tickets/:id/reply",
+      auth: { type: "noauth" },
+      pathVars: [{ key: "id", value: "{{ticketId}}", description: "Ticket ID" }],
+      body: {
+        message: "Here is the Razorpay Payment ID pay_Kxyz987654 for reference.",
+        attachments: ["https://example.com/receipts/screenshot.png"]
+      }
+    }),
+    createRequestItem({
+      name: "Update Support Ticket Status",
+      method: "PATCH",
+      urlPath: "support/tickets/:id/status",
+      pathVars: [{ key: "id", value: "{{ticketId}}", description: "Ticket ID" }],
+      body: {
+        status: "in_progress"
+      }
+    }),
+    createRequestItem({
+      name: "Get All Support Tickets (Admin Only)",
+      method: "GET",
+      urlPath: "support/admin/tickets",
+      query: [
+        { key: "status", value: "open", description: "Filter by status" },
+        { key: "priority", value: "high", description: "Filter by priority" },
+        { key: "page", value: "1", description: "Page" },
+        { key: "limit", value: "10", description: "Limit" }
+      ]
+    })
+  ]
+};
+
+// -------------------------------------------------------------
+// MODULE 24: REAL-TIME CHAT
+// -------------------------------------------------------------
+const chatModule = {
+  name: "24. Real-time Chat",
+  description: "User-to-User & Buyer-to-Agent Messaging System",
+  item: [
+    createRequestItem({
+      name: "Start Conversation",
+      method: "POST",
+      urlPath: "chat/conversations",
+      body: {
+        recipientId: "650000000000000000000006",
+        propertyId: "{{propertyId}}",
+        initialMessage: "Hi, is this 3BHK flat still available for site visit?"
+      },
+      testScripts: [
+        "pm.test('Conversation started', function () {",
+        "    pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+        "    var jsonData = pm.response.json();",
+        "    if (jsonData.data && jsonData.data._id) {",
+        "        pm.collectionVariables.set('conversationId', jsonData.data._id);",
+        "    }",
+        "});"
+      ]
+    }),
+    createRequestItem({
+      name: "Get User Active Conversations",
+      method: "GET",
+      urlPath: "chat/conversations",
+      query: [
+        { key: "page", value: "1", description: "Page" },
+        { key: "limit", value: "20", description: "Limit" }
+      ]
+    }),
+    createRequestItem({
+      name: "Get Conversation Details by ID",
+      method: "GET",
+      urlPath: "chat/conversations/:id",
+      pathVars: [{ key: "id", value: "{{conversationId}}", description: "Conversation ID" }]
+    }),
+    createRequestItem({
+      name: "Get Message History for Conversation",
+      method: "GET",
+      urlPath: "chat/conversations/:id/messages",
+      pathVars: [{ key: "id", value: "{{conversationId}}", description: "Conversation ID" }],
+      query: [
+        { key: "page", value: "1", description: "Page" },
+        { key: "limit", value: "50", description: "Limit" }
+      ]
+    }),
+    createRequestItem({
+      name: "Send Message in Conversation",
+      method: "POST",
+      urlPath: "chat/conversations/:id/messages",
+      pathVars: [{ key: "id", value: "{{conversationId}}", description: "Conversation ID" }],
+      body: {
+        content: "Yes, it is available! Would Saturday 11 AM work for you?",
+        attachments: [
+          {
+            url: "https://example.com/docs/brochure.pdf",
+            fileType: "application/pdf",
+            fileName: "Brochure.pdf"
+          }
+        ]
+      }
+    }),
+    createRequestItem({
+      name: "Mark Conversation as Read",
+      method: "PATCH",
+      urlPath: "chat/conversations/:id/read",
+      pathVars: [{ key: "id", value: "{{conversationId}}", description: "Conversation ID" }]
+    })
+  ]
+};
+
+// Assemble all 24 modules into the collection
+collection.item.push(
+  healthModule,
+  authModule,
+  userModule,
+  propertyModule,
+  builderModule,
+  projectModule,
+  vendorModule,
+  agentModule,
+  leadModule,
+  auctionModule,
+  paymentModule,
+  reviewModule,
+  contentModule,
+  notificationModule,
+  adminModule,
+  aiModule,
+  searchModule,
+  savedSearchModule,
+  comparisonModule,
+  analyticsModule,
+  uploadModule,
+  newsletterModule,
+  supportModule,
+  chatModule
+);
+
+const outputPath = path.resolve(__dirname, '..', '..', 'Reality_Snap_Postman_Collection.json');
+fs.writeFileSync(outputPath, JSON.stringify(collection, null, 2), 'utf-8');
+
+console.log(`Successfully generated Postman Collection at: ${outputPath}`);
+console.log(`Total Modules: ${collection.item.length}`);
+const totalRequests = collection.item.reduce((sum, mod) => sum + mod.item.length, 0);
+console.log(`Total Endpoints extracted & included: ${totalRequests}`);
