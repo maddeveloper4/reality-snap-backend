@@ -1,10 +1,11 @@
 import { Router } from 'express';
 import { handleFileUploadController } from './upload.controller';
-import { authenticate, uploadMemory, validateMagicNumberMiddleware } from '../../middlewares';
+import { authenticate, uploadMemory, validateMagicNumberMiddleware, writeRateLimiter } from '../../middlewares';
 
 const router = Router();
 
 router.use(authenticate);
+router.use(writeRateLimiter);
 
 // Property Images (JPEG, PNG, WEBP)
 router.post(

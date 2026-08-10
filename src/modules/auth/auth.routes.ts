@@ -15,7 +15,7 @@ import {
   logoutController,
   getMeController,
 } from './auth.controller';
-import { validateRequest, authRateLimiter, authenticate } from '../../middlewares';
+import { validateRequest, authRateLimiter, otpRateLimiter, authenticate } from '../../middlewares';
 import {
   registerSchema,
   loginSchema,
@@ -61,14 +61,14 @@ router.post(
 
 router.post(
   '/otp/request',
-  authRateLimiter,
+  otpRateLimiter,
   validateRequest({ body: requestOtpSchema }),
   requestOtpController
 );
 
 router.post(
   '/otp/verify',
-  authRateLimiter,
+  otpRateLimiter,
   validateRequest({ body: verifyOtpSchema }),
   verifyOtpController
 );

@@ -17,7 +17,7 @@ import {
   updatePropertyController,
   deletePropertyController,
 } from './property.controller';
-import { authenticate, authorizeRoles, validateRequest, cacheResponse } from '../../middlewares';
+import { authenticate, authorizeRoles, validateRequest, cacheResponse, writeRateLimiter } from '../../middlewares';
 import {
   createPropertySchema,
   updatePropertySchema,
@@ -50,6 +50,7 @@ router.get('/:id', getPropertyByIdController);
 router.post(
   '/',
   authenticate,
+  writeRateLimiter,
   authorizeRoles('agent', 'owner', 'builder', 'vendor', 'admin'),
   validateRequest({ body: createPropertySchema }),
   createPropertyController
@@ -58,17 +59,19 @@ router.post(
 router.patch(
   '/:id',
   authenticate,
+  writeRateLimiter,
   validateRequest({ body: updatePropertySchema }),
   updatePropertyController
 );
 
-router.delete('/:id', authenticate, deletePropertyController);
+router.delete('/:id', authenticate, writeRateLimiter, deletePropertyController);
 
 router.get('/:id/analytics', authenticate, getListingAnalyticsController);
 
 router.put(
   '/:id/status',
   authenticate,
+  writeRateLimiter,
   validateRequest({ body: updateStatusSchema }),
   updateListingStatusController
 );
@@ -76,6 +79,7 @@ router.put(
 router.put(
   '/:id/upgrade',
   authenticate,
+  writeRateLimiter,
   validateRequest({ body: upgradeTierSchema }),
   upgradeListingController
 );
@@ -83,6 +87,7 @@ router.put(
 router.post(
   '/:id/report',
   authenticate,
+  writeRateLimiter,
   validateRequest({ body: reportPropertySchema }),
   reportPropertyController
 );

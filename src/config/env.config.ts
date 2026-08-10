@@ -64,6 +64,19 @@ const envSchema = z.object({
   REDIS_URL: z.string().default('redis://localhost:6379'),
   REDIS_ENABLED: z.coerce.boolean().default(true),
 
+  RATE_LIMIT_WINDOW_MS: z.coerce.number().default(15 * 60 * 1000),
+  RATE_LIMIT_MAX: z.coerce.number().default(100),
+  AUTH_RATE_LIMIT_MAX: z.coerce.number().default(15),
+
+  OTP_RATE_LIMIT_WINDOW_MS: z.coerce.number().default(15 * 60 * 1000),
+  OTP_RATE_LIMIT_MAX: z.coerce.number().default(5),
+
+  WRITE_RATE_LIMIT_WINDOW_MS: z.coerce.number().default(60 * 1000),
+  WRITE_RATE_LIMIT_MAX: z.coerce.number().default(30),
+
+  LEAD_RATE_LIMIT_WINDOW_MS: z.coerce.number().default(60 * 60 * 1000),
+  LEAD_RATE_LIMIT_MAX: z.coerce.number().default(20),
+
   OPENAI_API_KEY: z.string().optional(),
   OPENAI_MODEL: z.string().default('gpt-4o'),
 
@@ -183,6 +196,18 @@ export const config = {
   redis: {
     url: envData.REDIS_URL,
     enabled: envData.REDIS_ENABLED,
+  },
+
+  rateLimit: {
+    windowMs: envData.RATE_LIMIT_WINDOW_MS,
+    max: envData.RATE_LIMIT_MAX,
+    authMax: envData.AUTH_RATE_LIMIT_MAX,
+    otpWindowMs: envData.OTP_RATE_LIMIT_WINDOW_MS,
+    otpMax: envData.OTP_RATE_LIMIT_MAX,
+    writeWindowMs: envData.WRITE_RATE_LIMIT_WINDOW_MS,
+    writeMax: envData.WRITE_RATE_LIMIT_MAX,
+    leadWindowMs: envData.LEAD_RATE_LIMIT_WINDOW_MS,
+    leadMax: envData.LEAD_RATE_LIMIT_MAX,
   },
 
   openai: {

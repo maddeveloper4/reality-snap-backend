@@ -4,12 +4,12 @@ import {
   getLeadsController,
   updateLeadStatusController,
 } from './lead.controller';
-import { authenticate, validateRequest } from '../../middlewares';
+import { authenticate, validateRequest, leadRateLimiter } from '../../middlewares';
 import { createLeadSchema, updateLeadStatusSchema, leadQuerySchema } from './lead.validator';
 
 const router = Router();
 
-router.post('/', validateRequest({ body: createLeadSchema }), createLeadController);
+router.post('/', leadRateLimiter, validateRequest({ body: createLeadSchema }), createLeadController);
 
 router.get(
   '/',
