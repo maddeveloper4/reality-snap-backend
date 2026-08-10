@@ -1,9 +1,10 @@
 import { Request, Response } from 'express';
 import { ContentService } from './content.service';
-import { sendSuccess, asyncHandler } from '../../utils';
+import { sendSuccess, asyncHandler, cacheInvalidateNamespace, CACHE_KEYS } from '../../utils';
 
 export const createArticleController = asyncHandler(async (req: Request, res: Response) => {
   const article = await ContentService.createArticle(req.user!.id, req.body);
+  await cacheInvalidateNamespace(CACHE_KEYS.content);
   return sendSuccess(res, 201, 'Article published successfully', article);
 });
 
@@ -19,6 +20,7 @@ export const getArticleBySlugController = asyncHandler(async (req: Request, res:
 
 export const publishArticleController = asyncHandler(async (req: Request, res: Response) => {
   const article = await ContentService.publishArticle(req.params.id, req.user!.id, req.user!.role);
+  await cacheInvalidateNamespace(CACHE_KEYS.content);
   return sendSuccess(res, 200, 'Article published successfully', article);
 });
 
@@ -39,5 +41,6 @@ export const updateArticleController = asyncHandler(async (req: Request, res: Re
     req.user!.role,
     req.body
   );
+  await cacheInvalidateNamespace(CACHE_KEYS.content);
   return sendSuccess(res, 200, 'Article updated successfully', article);
 });

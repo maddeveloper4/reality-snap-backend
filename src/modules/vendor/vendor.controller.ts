@@ -1,9 +1,10 @@
 import { Request, Response } from 'express';
 import { VendorService } from './vendor.service';
-import { sendSuccess, asyncHandler } from '../../utils';
+import { sendSuccess, asyncHandler, cacheInvalidateNamespace, CACHE_KEYS } from '../../utils';
 
 export const createVendorController = asyncHandler(async (req: Request, res: Response) => {
   const vendor = await VendorService.createVendor(req.user!.id, req.body);
+  await cacheInvalidateNamespace(CACHE_KEYS.vendorList);
   return sendSuccess(res, 201, 'Vendor profile created successfully', vendor);
 });
 
@@ -24,5 +25,7 @@ export const updateVendorController = asyncHandler(async (req: Request, res: Res
     req.user!.role,
     req.body
   );
+  await cacheInvalidateNamespace(CACHE_KEYS.vendorList);
+  await cacheInvalidateNamespace(CACHE_KEYS.vendorDetail);
   return sendSuccess(res, 200, 'Vendor profile updated successfully', vendor);
 });

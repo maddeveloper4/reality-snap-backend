@@ -5,7 +5,7 @@ import {
   getAgentByIdController,
   updateAgentController,
 } from './agent.controller';
-import { authenticate, authorizeRoles, validateRequest } from '../../middlewares';
+import { authenticate, authorizeRoles, validateRequest, cacheResponse } from '../../middlewares';
 import {
   createAgentSchema,
   updateAgentSchema,
@@ -14,8 +14,8 @@ import {
 
 const router = Router();
 
-router.get('/', validateRequest({ query: agentQuerySchema }), getAgentsController);
-router.get('/:id', getAgentByIdController);
+router.get('/', cacheResponse('agent:list', 300), validateRequest({ query: agentQuerySchema }), getAgentsController);
+router.get('/:id', cacheResponse('agent:detail', 300), getAgentByIdController);
 
 router.post(
   '/',

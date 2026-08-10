@@ -6,7 +6,7 @@ import {
   getAuctionsController,
   getAuctionByIdController,
 } from './auction.controller';
-import { authenticate, validateRequest } from '../../middlewares';
+import { authenticate, validateRequest, cacheResponse } from '../../middlewares';
 import {
   createAuctionSchema,
   placeBidSchema,
@@ -15,8 +15,8 @@ import {
 
 const router = Router();
 
-router.get('/', validateRequest({ query: auctionQuerySchema }), getAuctionsController);
-router.get('/:id', getAuctionByIdController);
+router.get('/', cacheResponse('auction:list', 60), validateRequest({ query: auctionQuerySchema }), getAuctionsController);
+router.get('/:id', cacheResponse('auction:detail', 30), getAuctionByIdController);
 
 router.post(
   '/',

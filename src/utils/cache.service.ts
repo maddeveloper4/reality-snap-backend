@@ -6,12 +6,18 @@ export const CACHE_KEYS = {
   propertyList: 'property:list',
   propertyDetail: 'property:detail',
   projectList: 'project:list',
+  projectDetail: 'project:detail',
   search: 'search:global',
   content: 'content:article',
+  contentLocation: 'content:location',
   builderList: 'builder:list',
+  builderDetail: 'builder:detail',
   vendorList: 'vendor:list',
+  vendorDetail: 'vendor:detail',
   agentList: 'agent:list',
+  agentDetail: 'agent:detail',
   auctionList: 'auction:list',
+  auctionDetail: 'auction:detail',
 } as const;
 
 export type CacheNamespace = (typeof CACHE_KEYS)[keyof typeof CACHE_KEYS] | string;

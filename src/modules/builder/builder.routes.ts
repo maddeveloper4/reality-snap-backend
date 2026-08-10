@@ -5,7 +5,7 @@ import {
   getBuilderByIdController,
   updateBuilderController,
 } from './builder.controller';
-import { authenticate, authorizeRoles, validateRequest } from '../../middlewares';
+import { authenticate, authorizeRoles, validateRequest, cacheResponse } from '../../middlewares';
 import {
   createBuilderSchema,
   updateBuilderSchema,
@@ -14,8 +14,8 @@ import {
 
 const router = Router();
 
-router.get('/', validateRequest({ query: builderQuerySchema }), getBuildersController);
-router.get('/:id', getBuilderByIdController);
+router.get('/', cacheResponse('builder:list', 300), validateRequest({ query: builderQuerySchema }), getBuildersController);
+router.get('/:id', cacheResponse('builder:detail', 300), getBuilderByIdController);
 
 router.post(
   '/',

@@ -36,7 +36,7 @@ const router = Router();
 router.get('/', cacheResponse('property:list', 120), validateRequest({ query: propertyQuerySchema }), getPropertiesController);
 router.get('/featured', cacheResponse('property:list', 120), getFeaturedPropertiesController);
 router.get('/nearby', cacheResponse('property:list', 120), validateRequest({ query: nearbyQuerySchema }), getNearbyPropertiesController);
-router.get('/map', validateRequest({ query: mapQuerySchema }), getMapPropertiesController);
+router.get('/map', cacheResponse('property:list', 120), validateRequest({ query: mapQuerySchema }), getMapPropertiesController);
 router.get('/compare', validateRequest({ query: compareQuerySchema }), comparePropertiesController);
 router.get('/locality-stats', cacheResponse('property:list', 300), getLocalityStatsController);
 
@@ -45,7 +45,7 @@ router.get('/my-listings', authenticate, getMyListingsController);
 router.get('/saved', authenticate, getSavedPropertiesController);
 
 // Literal routes must be declared before `/:id`
-router.get('/:id', getPropertyByIdController);
+router.get('/:id', cacheResponse('property:detail', 120), getPropertyByIdController);
 
 router.post(
   '/',

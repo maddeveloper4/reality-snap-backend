@@ -1,9 +1,10 @@
 import { Request, Response } from 'express';
 import { AgentService } from './agent.service';
-import { sendSuccess, asyncHandler } from '../../utils';
+import { sendSuccess, asyncHandler, cacheInvalidateNamespace, CACHE_KEYS } from '../../utils';
 
 export const createAgentController = asyncHandler(async (req: Request, res: Response) => {
   const agent = await AgentService.createAgent(req.user!.id, req.body);
+  await cacheInvalidateNamespace(CACHE_KEYS.agentList);
   return sendSuccess(res, 201, 'Agent profile created successfully', agent);
 });
 
@@ -24,5 +25,7 @@ export const updateAgentController = asyncHandler(async (req: Request, res: Resp
     req.user!.role,
     req.body
   );
+  await cacheInvalidateNamespace(CACHE_KEYS.agentList);
+  await cacheInvalidateNamespace(CACHE_KEYS.agentDetail);
   return sendSuccess(res, 200, 'Agent profile updated successfully', agent);
 });

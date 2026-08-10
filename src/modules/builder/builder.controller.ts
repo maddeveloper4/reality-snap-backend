@@ -1,9 +1,10 @@
 import { Request, Response } from 'express';
 import { BuilderService } from './builder.service';
-import { sendSuccess, asyncHandler } from '../../utils';
+import { sendSuccess, asyncHandler, cacheInvalidateNamespace, CACHE_KEYS } from '../../utils';
 
 export const createBuilderController = asyncHandler(async (req: Request, res: Response) => {
   const builder = await BuilderService.createBuilder(req.user!.id, req.body);
+  await cacheInvalidateNamespace(CACHE_KEYS.builderList);
   return sendSuccess(res, 201, 'Builder profile created successfully', builder);
 });
 
@@ -24,5 +25,7 @@ export const updateBuilderController = asyncHandler(async (req: Request, res: Re
     req.user!.role,
     req.body
   );
+  await cacheInvalidateNamespace(CACHE_KEYS.builderList);
+  await cacheInvalidateNamespace(CACHE_KEYS.builderDetail);
   return sendSuccess(res, 200, 'Builder profile updated successfully', builder);
 });

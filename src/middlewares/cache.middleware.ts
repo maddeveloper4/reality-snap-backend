@@ -23,6 +23,7 @@ export const cacheResponse = (namespace: CacheNamespace, ttlSeconds = 120) => {
       const cached = await cacheGet<any>(key);
       if (cached) {
         res.setHeader('X-Cache', 'HIT');
+        res.setHeader('X-Cache-TTL', ttlSeconds.toString());
         res.status(200).json(cached);
         return;
       }
@@ -31,6 +32,7 @@ export const cacheResponse = (namespace: CacheNamespace, ttlSeconds = 120) => {
     }
 
     res.setHeader('X-Cache', 'MISS');
+    res.setHeader('X-Cache-TTL', ttlSeconds.toString());
 
     // Intercept res.json to capture response payload before sending
     const originalJson = res.json.bind(res);

@@ -5,7 +5,7 @@ import {
   getVendorByIdController,
   updateVendorController,
 } from './vendor.controller';
-import { authenticate, authorizeRoles, validateRequest } from '../../middlewares';
+import { authenticate, authorizeRoles, validateRequest, cacheResponse } from '../../middlewares';
 import {
   createVendorSchema,
   updateVendorSchema,
@@ -14,8 +14,8 @@ import {
 
 const router = Router();
 
-router.get('/', validateRequest({ query: vendorQuerySchema }), getVendorsController);
-router.get('/:id', getVendorByIdController);
+router.get('/', cacheResponse('vendor:list', 300), validateRequest({ query: vendorQuerySchema }), getVendorsController);
+router.get('/:id', cacheResponse('vendor:detail', 300), getVendorByIdController);
 
 router.post(
   '/',

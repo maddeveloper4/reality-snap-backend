@@ -8,7 +8,7 @@ import {
   getPopularLocalitiesController,
   updateArticleController,
 } from './content.controller';
-import { authenticate, authorizeRoles, validateRequest } from '../../middlewares';
+import { authenticate, authorizeRoles, validateRequest, cacheResponse } from '../../middlewares';
 import {
   createArticleSchema,
   updateArticleSchema,
@@ -18,12 +18,12 @@ import {
 const router = Router();
 
 // Location routes
-router.get('/locations/suggest', suggestLocationsController);
-router.get('/locations/popular', getPopularLocalitiesController);
+router.get('/locations/suggest', cacheResponse('content:location', 600), suggestLocationsController);
+router.get('/locations/popular', cacheResponse('content:location', 600), getPopularLocalitiesController);
 
 // Magazine routes
-router.get('/', validateRequest({ query: articleQuerySchema }), getArticlesController);
-router.get('/:slug', getArticleBySlugController);
+router.get('/', cacheResponse('content:article', 300), validateRequest({ query: articleQuerySchema }), getArticlesController);
+router.get('/:slug', cacheResponse('content:article', 300), getArticleBySlugController);
 
 router.post(
   '/',

@@ -5,7 +5,7 @@ import {
   getProjectByIdController,
   updateProjectController,
 } from './project.controller';
-import { authenticate, authorizeRoles, validateRequest } from '../../middlewares';
+import { authenticate, authorizeRoles, validateRequest, cacheResponse } from '../../middlewares';
 import {
   createProjectSchema,
   updateProjectSchema,
@@ -14,8 +14,8 @@ import {
 
 const router = Router();
 
-router.get('/', validateRequest({ query: projectQuerySchema }), getProjectsController);
-router.get('/:id', getProjectByIdController);
+router.get('/', cacheResponse('project:list', 300), validateRequest({ query: projectQuerySchema }), getProjectsController);
+router.get('/:id', cacheResponse('project:detail', 300), getProjectByIdController);
 
 router.post(
   '/',
