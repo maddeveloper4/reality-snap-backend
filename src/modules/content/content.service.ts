@@ -1,0 +1,153 @@
+import { Article } from './article.model';
+import { Property } from '../property/property.model';
+import { CreateArticleInput, UpdateArticleInput, ArticleQueryInput } from './content.validator';
+import { AppError, createSafeSearchRegExp } from '../../utils';
+import { Types } from 'mongoose';
+
+export class ContentService {
+  private static generateSlug(title: string): string {
+    const cleanTitle = title
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/(^-|-$)+/g, '');
+    const randomSuffix = Math.random().toString(36).substring(2, 6);
+    return `${cleanTitle}-${randomSuffix}`;
+  }
+
+  static async createArticle(authorId: string, input: CreateArticleInput) {
+    const slug = this.generateSlug(input.title);
+
+    const article = await Article.create({
+      ...input,
+      slug,
+      author: new Types.ObjectId(authorId),
+      publishedAt: input.status === 'published' ? new Date() : undefined,
+    });
+
+    return article;
+  }
+
+  static async getArticles(query: ArticleQueryInput) {
+    const filter: Record<string, any> = { status: 'published' };
+
+    if (query.category) {
+      filter.category = query.category;
+    }
+
+    if (query.search) {
+      const safeRegex = createSafeSearchRegExp(query.search);
+      filter.$or = [{ title: safeRegex }, { summary: safeRegex }, { content: safeRegex }];
+    }
+
+    const skip = (query.page - 1) * query.limit;
+
+    const [articles, total] = await Promise.all([
+      Article.find(filter)
+        .populate('author', 'name avatar')
+        .sort({ publishedAt: -1, createdAt: -1 })
+        .skip(skip)
+        .limit(query.limit),
+      Article.countDocuments(filter),
+    ]);
+
+    const totalPages = Math.ceil(total / query.limit);
+
+    return {
+      articles,
+      meta: {
+        page: query.page,
+        limit: query.limit,
+        total,
+        totalPages,
+      },
+    };
+  }
+
+  static async getArticleBySlug(slug: string) {
+    const article = await Article.findOne({ slug }).populate('author', 'name avatar');
+    if (!article) {
+      throw new AppError('Article not found', 404);
+    }
+    return article;
+  }
+
+  static async publishArticle(id: string, authorId: string, userRole: string) {
+    const article = await Article.findById(id);
+    if (!article) throw new AppError('Article not found', 404);
+
+    if (article.author.toString() !== authorId && userRole !== 'admin') {
+      throw new AppError('Unauthorized to publish this article', 403);
+    }
+
+    article.status = 'published';
+    article.publishedAt = new Date();
+    await article.save();
+
+    return article;
+  }
+
+  static async suggestLocations(queryText?: string) {
+    if (!queryText || queryText.trim().length === 0) return [];
+
+    const safeRegex = createSafeSearchRegExp(queryText);
+    const results = await Property.aggregate([
+      {
+        $match: {
+          $or: [{ 'address.locality': safeRegex }, { 'address.city': safeRegex }],
+        },
+      },
+      {
+        $group: {
+          _id: { locality: '$address.locality', city: '$address.city' },
+          count: { $sum: 1 },
+        },
+      },
+      { $limit: 10 },
+    ]);
+
+    return results.map((item) => ({
+      locality: item._id.locality,
+      city: item._id.city,
+      count: item.count,
+    }));
+  }
+
+  static async getPopularLocalities(city = 'Hyderabad') {
+    const safeRegex = createSafeSearchRegExp(city);
+    const localities = await Property.aggregate([
+      { $match: { 'address.city': safeRegex } },
+      {
+        $group: {
+          _id: '$address.locality',
+          city: { $first: '$address.city' },
+          count: { $sum: 1 },
+          avgPrice: { $avg: '$price' },
+        },
+      },
+      { $sort: { count: -1 } },
+      { $limit: 12 },
+    ]);
+
+    return localities;
+  }
+
+  static async updateArticle(id: string, authorId: string, userRole: string, input: UpdateArticleInput) {
+    const article = await Article.findById(id);
+    if (!article) {
+      throw new AppError('Article not found', 404);
+    }
+
+    if (article.author.toString() !== authorId && userRole !== 'admin') {
+      throw new AppError('Unauthorized to update this article', 403);
+    }
+
+    if (input.status === 'published' && article.status !== 'published') {
+      article.publishedAt = new Date();
+    }
+
+    Object.assign(article, input);
+    await article.save();
+
+    return article;
+  }
+}

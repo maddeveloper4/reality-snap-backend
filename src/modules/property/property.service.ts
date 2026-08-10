@@ -1,0 +1,314 @@
+import { Property, IPropertyDocument } from './property.model';
+import { User } from '../user/user.model';
+import {
+  CreatePropertyInput,
+  UpdatePropertyInput,
+  PropertyQueryInput,
+  NearbyQueryInput,
+  MapQueryInput,
+  UpdateStatusInput,
+  UpgradeTierInput,
+  ReportPropertyInput,
+} from './property.validator';
+import { AppError, createSafeSearchRegExp } from '../../utils';
+import { Types } from 'mongoose';
+
+export class PropertyService {
+  private static generateSlug(title: string): string {
+    const cleanTitle = title
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/(^-|-$)+/g, '');
+    const randomSuffix = Math.random().toString(36).substring(2, 7);
+    return `${cleanTitle}-${randomSuffix}`;
+  }
+
+  static async createProperty(ownerId: string, input: CreatePropertyInput) {
+    const slug = this.generateSlug(input.title);
+
+    const property = await Property.create({
+      ...input,
+      slug,
+      owner: new Types.ObjectId(ownerId),
+      builder: input.builder ? new Types.ObjectId(input.builder) : undefined,
+      project: input.project ? new Types.ObjectId(input.project) : undefined,
+    });
+
+    return property;
+  }
+
+  static async getProperties(query: PropertyQueryInput) {
+    const filter: Record<string, any> = { status: 'available' };
+
+    if (query.city) {
+      filter['address.city'] = createSafeSearchRegExp(query.city);
+    }
+
+    if (query.locality) {
+      filter['address.locality'] = createSafeSearchRegExp(query.locality);
+    }
+
+    if (query.listingType) {
+      filter.listingType = query.listingType;
+    }
+
+    if (query.propertyType) {
+      filter.propertyType = query.propertyType;
+    }
+
+    if (query.bedrooms !== undefined) {
+      filter['features.bedrooms'] = query.bedrooms;
+    }
+
+    if (query.minPrice !== undefined || query.maxPrice !== undefined) {
+      filter.price = {};
+      if (query.minPrice !== undefined) filter.price.$gte = query.minPrice;
+      if (query.maxPrice !== undefined) filter.price.$lte = query.maxPrice;
+    }
+
+    if (query.search) {
+      const safeRegex = createSafeSearchRegExp(query.search);
+      filter.$or = [
+        { title: safeRegex },
+        { description: safeRegex },
+        { 'address.city': safeRegex },
+        { 'address.locality': safeRegex },
+      ];
+    }
+
+    if (query.nearLat !== undefined && query.nearLng !== undefined) {
+      const radiusInMeters = (query.radiusKm || 10) * 1000;
+      filter.location = {
+        $near: {
+          $geometry: {
+            type: 'Point',
+            coordinates: [query.nearLng, query.nearLat],
+          },
+          $maxDistance: radiusInMeters,
+        },
+      };
+    }
+
+    let sortOption: Record<string, 1 | -1> = { createdAt: -1 };
+    if (query.sort === 'price_asc') sortOption = { price: 1 };
+    else if (query.sort === 'price_desc') sortOption = { price: -1 };
+    else if (query.sort === 'views') sortOption = { views: -1 };
+
+    const skip = (query.page - 1) * query.limit;
+
+    const [properties, total] = await Promise.all([
+      Property.find(filter)
+        .populate('owner', 'name email phone avatar')
+        .sort(sortOption)
+        .skip(skip)
+        .limit(query.limit),
+      Property.countDocuments(filter),
+    ]);
+
+    const totalPages = Math.ceil(total / query.limit);
+
+    return {
+      properties,
+      meta: {
+        page: query.page,
+        limit: query.limit,
+        total,
+        totalPages,
+      },
+    };
+  }
+
+  static async getFeaturedProperties(limit = 10) {
+    const properties = await Property.find({
+      $or: [{ listingTier: { $in: ['featured', 'premium'] } }, { isFeatured: true }],
+      status: 'available',
+    })
+      .sort({ createdAt: -1 })
+      .limit(limit)
+      .populate('owner', 'name email phone avatar');
+
+    return properties;
+  }
+
+  static async getNearbyProperties(input: NearbyQueryInput) {
+    const radiusInMeters = (input.maxDistanceKm || 10) * 1000;
+    const properties = await Property.find({
+      location: {
+        $near: {
+          $geometry: {
+            type: 'Point',
+            coordinates: [input.lng, input.lat],
+          },
+          $maxDistance: radiusInMeters,
+        },
+      },
+      status: 'available',
+    })
+      .limit(20)
+      .populate('owner', 'name email phone avatar');
+
+    return properties;
+  }
+
+  static async getMapProperties(input: MapQueryInput) {
+    const properties = await Property.find({
+      'location.coordinates': {
+        $geoWithin: {
+          $box: [
+            [input.swLng, input.swLat],
+            [input.neLng, input.neLat],
+          ],
+        },
+      },
+      status: 'available',
+    }).select('title price location address propertyType listingType listingTier');
+
+    return properties;
+  }
+
+  static async compareProperties(idsString: string) {
+    const ids = idsString.split(',').map((id) => id.trim()).filter(Boolean);
+    if (ids.length < 2) {
+      throw new AppError('At least 2 property IDs are required for comparison', 400);
+    }
+
+    const properties = await Property.find({ _id: { $in: ids } }).populate('owner', 'name email phone');
+    return properties;
+  }
+
+  static async getLocalityStats(city?: string, locality?: string) {
+    const match: Record<string, any> = { status: 'available' };
+    if (city) match['address.city'] = createSafeSearchRegExp(city);
+    if (locality) match['address.locality'] = createSafeSearchRegExp(locality);
+
+    const stats = await Property.aggregate([
+      { $match: match },
+      {
+        $group: {
+          _id: '$address.locality',
+          avgPrice: { $avg: '$price' },
+          minPrice: { $min: '$price' },
+          maxPrice: { $max: '$price' },
+          avgAreaSqFt: { $avg: '$features.areaSqFt' },
+          totalProperties: { $sum: 1 },
+        },
+      },
+      { $sort: { totalProperties: -1 } },
+      { $limit: 20 },
+    ]);
+
+    return stats;
+  }
+
+  static async getMyListings(ownerId: string) {
+    const properties = await Property.find({ owner: ownerId }).sort({ createdAt: -1 });
+    return properties;
+  }
+
+  static async getSavedProperties(userId: string) {
+    const user = await User.findById(userId).populate({
+      path: 'savedProperties',
+      populate: { path: 'owner', select: 'name email phone avatar' },
+    });
+    if (!user) throw new AppError('User not found', 404);
+    return user.savedProperties;
+  }
+
+  static async getListingAnalytics(propertyId: string, userId: string, userRole: string) {
+    const property = await Property.findById(propertyId);
+    if (!property) throw new AppError('Property not found', 404);
+
+    if (property.owner.toString() !== userId && userRole !== 'admin') {
+      throw new AppError('Unauthorized access to listing analytics', 403);
+    }
+
+    return {
+      propertyId: property._id,
+      title: property.title,
+      views: property.views,
+      reportsCount: property.reportsCount,
+      status: property.status,
+      createdAt: property.createdAt,
+    };
+  }
+
+  static async updateListingStatus(propertyId: string, userId: string, userRole: string, input: UpdateStatusInput) {
+    const property = await Property.findById(propertyId);
+    if (!property) throw new AppError('Property not found', 404);
+
+    if (property.owner.toString() !== userId && userRole !== 'admin') {
+      throw new AppError('Unauthorized: You can only update your own listing status', 403);
+    }
+
+    property.status = input.status as any;
+    await property.save();
+    return property;
+  }
+
+  static async upgradeListing(propertyId: string, userId: string, userRole: string, input: UpgradeTierInput) {
+    const property = await Property.findById(propertyId);
+    if (!property) throw new AppError('Property not found', 404);
+
+    if (property.owner.toString() !== userId && userRole !== 'admin') {
+      throw new AppError('Unauthorized: You can only upgrade your own property listing', 403);
+    }
+
+    property.listingTier = input.listingTier;
+    if (input.listingTier === 'featured' || input.listingTier === 'premium') {
+      property.isFeatured = true;
+    }
+    await property.save();
+    return property;
+  }
+
+  static async reportProperty(propertyId: string, _userId: string, _input: ReportPropertyInput) {
+    const property = await Property.findById(propertyId);
+    if (!property) throw new AppError('Property not found', 404);
+
+    property.reportsCount = (property.reportsCount || 0) + 1;
+    await property.save();
+
+    return { message: 'Property reported successfully for review' };
+  }
+
+  static async getPropertyById(id: string) {
+    const property = await Property.findById(id).populate('owner', 'name email phone avatar');
+    if (!property) {
+      throw new AppError('Property listing not found', 404);
+    }
+
+    // Atomic out-of-band view count increment
+    Property.updateOne({ _id: id }, { $inc: { views: 1 } }).exec();
+
+    return property;
+  }
+
+  static async updateProperty(id: string, userId: string, userRole: string, input: UpdatePropertyInput) {
+    const property = await Property.findById(id);
+    if (!property) {
+      throw new AppError('Property listing not found', 404);
+    }
+
+    if (property.owner.toString() !== userId && userRole !== 'admin') {
+      throw new AppError('Unauthorized: You can only edit your own property listings', 403);
+    }
+
+    Object.assign(property, input);
+    await property.save();
+
+    return property;
+  }
+
+  static async deleteProperty(id: string, userId: string, userRole: string) {
+    const property = await Property.findById(id);
+    if (!property) {
+      throw new AppError('Property listing not found', 404);
+    }
+
+    if (property.owner.toString() !== userId && userRole !== 'admin') {
+      throw new AppError('Unauthorized: You can only delete your own property listings', 403);
+    }
+
+    await Property.deleteOne({ _id: id });
+  }
+}

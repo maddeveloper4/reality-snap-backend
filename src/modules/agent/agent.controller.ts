@@ -1,0 +1,28 @@
+import { Request, Response } from 'express';
+import { AgentService } from './agent.service';
+import { sendSuccess, asyncHandler } from '../../utils';
+
+export const createAgentController = asyncHandler(async (req: Request, res: Response) => {
+  const agent = await AgentService.createAgent(req.user!.id, req.body);
+  return sendSuccess(res, 201, 'Agent profile created successfully', agent);
+});
+
+export const getAgentsController = asyncHandler(async (req: Request, res: Response) => {
+  const { agents, meta } = await AgentService.getAgents(req.query as any);
+  return sendSuccess(res, 200, 'Agent directory retrieved', agents, meta);
+});
+
+export const getAgentByIdController = asyncHandler(async (req: Request, res: Response) => {
+  const agent = await AgentService.getAgentById(req.params.id);
+  return sendSuccess(res, 200, 'Agent profile retrieved', agent);
+});
+
+export const updateAgentController = asyncHandler(async (req: Request, res: Response) => {
+  const agent = await AgentService.updateAgent(
+    req.params.id,
+    req.user!.id,
+    req.user!.role,
+    req.body
+  );
+  return sendSuccess(res, 200, 'Agent profile updated successfully', agent);
+});

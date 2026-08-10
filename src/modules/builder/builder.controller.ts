@@ -1,0 +1,28 @@
+import { Request, Response } from 'express';
+import { BuilderService } from './builder.service';
+import { sendSuccess, asyncHandler } from '../../utils';
+
+export const createBuilderController = asyncHandler(async (req: Request, res: Response) => {
+  const builder = await BuilderService.createBuilder(req.user!.id, req.body);
+  return sendSuccess(res, 201, 'Builder profile created successfully', builder);
+});
+
+export const getBuildersController = asyncHandler(async (req: Request, res: Response) => {
+  const { builders, meta } = await BuilderService.getBuilders(req.query as any);
+  return sendSuccess(res, 200, 'Builders directory retrieved', builders, meta);
+});
+
+export const getBuilderByIdController = asyncHandler(async (req: Request, res: Response) => {
+  const builder = await BuilderService.getBuilderById(req.params.id);
+  return sendSuccess(res, 200, 'Builder profile retrieved', builder);
+});
+
+export const updateBuilderController = asyncHandler(async (req: Request, res: Response) => {
+  const builder = await BuilderService.updateBuilder(
+    req.params.id,
+    req.user!.id,
+    req.user!.role,
+    req.body
+  );
+  return sendSuccess(res, 200, 'Builder profile updated successfully', builder);
+});

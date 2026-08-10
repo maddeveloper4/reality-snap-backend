@@ -1,0 +1,28 @@
+import { Request, Response } from 'express';
+import { VendorService } from './vendor.service';
+import { sendSuccess, asyncHandler } from '../../utils';
+
+export const createVendorController = asyncHandler(async (req: Request, res: Response) => {
+  const vendor = await VendorService.createVendor(req.user!.id, req.body);
+  return sendSuccess(res, 201, 'Vendor profile created successfully', vendor);
+});
+
+export const getVendorsController = asyncHandler(async (req: Request, res: Response) => {
+  const { vendors, meta } = await VendorService.getVendors(req.query as any);
+  return sendSuccess(res, 200, 'Vendor directory retrieved', vendors, meta);
+});
+
+export const getVendorByIdController = asyncHandler(async (req: Request, res: Response) => {
+  const vendor = await VendorService.getVendorById(req.params.id);
+  return sendSuccess(res, 200, 'Vendor details retrieved', vendor);
+});
+
+export const updateVendorController = asyncHandler(async (req: Request, res: Response) => {
+  const vendor = await VendorService.updateVendor(
+    req.params.id,
+    req.user!.id,
+    req.user!.role,
+    req.body
+  );
+  return sendSuccess(res, 200, 'Vendor profile updated successfully', vendor);
+});

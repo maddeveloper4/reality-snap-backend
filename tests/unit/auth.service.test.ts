@@ -1,0 +1,142 @@
+import { AuthService } from '../../src/modules/auth/auth.service';
+import { User } from '../../src/modules/user/user.model';
+import { Session } from '../../src/modules/auth/session.model';
+import { AppError } from '../../src/utils';
+
+jest.mock('../../src/modules/user/user.model');
+jest.mock('../../src/modules/auth/session.model');
+
+describe('Unit: AuthService', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+  });
+
+  describe('register', () => {
+    it('should throw AppError 409 if user email already exists', async () => {
+      (User.findOne as jest.Mock).mockResolvedValue({ id: '123', email: 'test@example.com' });
+
+      await expect(
+        AuthService.register({
+          name: 'Test User',
+          email: 'test@example.com',
+          password: 'Password123!',
+          role: 'buyer',
+        })
+      ).rejects.toThrow(AppError);
+
+      expect(User.findOne).toHaveBeenCalledWith({ email: 'test@example.com' });
+    });
+
+    it('should create user and session successfully if email is not taken', async () => {
+      const fakeUser = {
+        _id: '507f1f77bcf86cd799439011',
+        name: 'Test User',
+        email: 'new@example.com',
+        role: 'buyer',
+        toObject: jest.fn().mockReturnValue({
+          _id: '507f1f77bcf86cd799439011',
+          name: 'Test User',
+          email: 'new@example.com',
+          role: 'buyer',
+        }),
+      };
+
+      (User.findOne as jest.Mock).mockResolvedValue(null);
+      (User.create as jest.Mock).mockResolvedValue(fakeUser);
+      (Session.create as jest.Mock).mockResolvedValue({ _id: 'session123' });
+
+      const result = await AuthService.register({
+        name: 'Test User',
+        email: 'new@example.com',
+        password: 'Password123!',
+        role: 'buyer',
+      });
+
+      expect(User.findOne).toHaveBeenCalledWith({ email: 'new@example.com' });
+      expect(User.create).toHaveBeenCalled();
+      expect(Session.create).toHaveBeenCalled();
+      expect(result.tokens).toHaveProperty('accessToken');
+      expect(result.tokens).toHaveProperty('refreshToken');
+    });
+  });
+
+  describe('login', () => {
+    it('should throw AppError 401 if user is not found', async () => {
+      const selectMock = jest.fn().mockResolvedValue(null);
+      (User.findOne as jest.Mock).mockReturnValue({ select: selectMock });
+
+      await expect(
+        AuthService.login({ email: 'notfound@example.com', password: 'Password123!' })
+      ).rejects.toThrow(AppError);
+    });
+  });
+
+  describe('forgotPassword', () => {
+    it('should return ambiguous message if email does not exist', async () => {
+      (User.findOne as jest.Mock).mockResolvedValue(null);
+
+      const result = await AuthService.forgotPassword('nonexistent@example.com');
+      expect(result.message).toContain('If that email address exists');
+    });
+
+    it('should generate OTP and save on user if email exists', async () => {
+      const fakeUser = {
+        email: 'user@example.com',
+        save: jest.fn().mockResolvedValue(true),
+      };
+      (User.findOne as jest.Mock).mockResolvedValue(fakeUser);
+
+      const result = await AuthService.forgotPassword('user@example.com');
+      expect(fakeUser.save).toHaveBeenCalled();
+      expect(result.otp).toBeDefined();
+    });
+  });
+
+  describe('resetPassword', () => {
+    it('should throw error if OTP is invalid or expired', async () => {
+      const selectMock = jest.fn().mockResolvedValue(null);
+      (User.findOne as jest.Mock).mockReturnValue({ select: selectMock });
+
+      await expect(
+        AuthService.resetPassword({
+          email: 'user@example.com',
+          otp: '123456',
+          newPassword: 'NewPassword123!',
+        })
+      ).rejects.toThrow(AppError);
+    });
+  });
+
+  describe('changePassword', () => {
+    it('should throw error if current password does not match', async () => {
+      const fakeUser = {
+        comparePassword: jest.fn().mockResolvedValue(false),
+      };
+      const selectMock = jest.fn().mockResolvedValue(fakeUser);
+      (User.findById as jest.Mock).mockReturnValue({ select: selectMock });
+
+      await expect(
+        AuthService.changePassword('user123', {
+          currentPassword: 'WrongPassword',
+          newPassword: 'NewPassword123!',
+        })
+      ).rejects.toThrow(AppError);
+    });
+  });
+
+  describe('session management', () => {
+    it('should delete all sessions on logoutEverywhere', async () => {
+      (Session.deleteMany as jest.Mock).mockResolvedValue({ deletedCount: 3 });
+
+      const result = await AuthService.logoutEverywhere('user123');
+      expect(Session.deleteMany).toHaveBeenCalledWith({ userId: 'user123' });
+      expect(result.message).toContain('Logged out from all sessions');
+    });
+
+    it('should throw error if session to revoke is not found', async () => {
+      (Session.deleteOne as jest.Mock).mockResolvedValue({ deletedCount: 0 });
+
+      await expect(AuthService.revokeUserSession('user123', 'sess123')).rejects.toThrow(AppError);
+    });
+  });
+});

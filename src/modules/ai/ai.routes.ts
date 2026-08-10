@@ -1,0 +1,42 @@
+import { Router } from 'express';
+import {
+  getInvestmentScoreController,
+  getGrowthPredictionController,
+  getLegalAnalysisController,
+  generateStagingController,
+  getEMICalculatorController,
+  getAffordabilityController,
+} from './ai.controller';
+import { authenticate, validateRequest } from '../../middlewares';
+import {
+  generateStagingSchema,
+  emiCalculationSchema,
+  affordabilitySchema,
+} from './ai.validator';
+
+const router = Router();
+
+router.get('/investment-score/:propertyId', getInvestmentScoreController);
+router.get('/growth-prediction/:propertyId', getGrowthPredictionController);
+router.get('/legal-analysis/:propertyId', getLegalAnalysisController);
+
+router.post(
+  '/staging/:propertyId?',
+  authenticate,
+  validateRequest({ body: generateStagingSchema }),
+  generateStagingController
+);
+
+router.get(
+  '/emi-calculator',
+  validateRequest({ query: emiCalculationSchema }),
+  getEMICalculatorController
+);
+
+router.get(
+  '/affordability',
+  validateRequest({ query: affordabilitySchema }),
+  getAffordabilityController
+);
+
+export const aiRoutes = router;

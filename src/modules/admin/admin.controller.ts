@@ -1,0 +1,52 @@
+import { Request, Response } from 'express';
+import { AdminService } from './admin.service';
+import { sendSuccess, asyncHandler } from '../../utils';
+
+export const getDashboardStatsController = asyncHandler(async (_req: Request, res: Response) => {
+  const stats = await AdminService.getDashboardStats();
+  return sendSuccess(res, 200, 'Admin dashboard stats retrieved', stats);
+});
+
+export const getModerationQueueController = asyncHandler(async (req: Request, res: Response) => {
+  const page = Number(req.query.page) || 1;
+  const limit = Number(req.query.limit) || 20;
+  const { properties, meta } = await AdminService.getModerationQueue(page, limit);
+  return sendSuccess(res, 200, 'Moderation queue retrieved', properties, meta);
+});
+
+export const verifyPropertyController = asyncHandler(async (req: Request, res: Response) => {
+  const { propertyId } = req.params;
+  const { isVerified } = req.body;
+  const property = await AdminService.verifyProperty(propertyId, isVerified, req.user!.id);
+  return sendSuccess(res, 200, 'Property verification updated', property);
+});
+
+export const toggleVerifyBadgeController = asyncHandler(async (req: Request, res: Response) => {
+  const { userId } = req.params;
+  const user = await AdminService.toggleVerifyBadge(userId, req.user!.id);
+  return sendSuccess(res, 200, 'User verification badge toggled', user);
+});
+
+export const bulkApprovePropertiesController = asyncHandler(async (req: Request, res: Response) => {
+  const { propertyIds } = req.body;
+  const result = await AdminService.bulkApproveProperties(propertyIds, req.user!.id);
+  return sendSuccess(res, 200, result.message);
+});
+
+export const getRevenueReportController = asyncHandler(async (_req: Request, res: Response) => {
+  const report = await AdminService.getRevenueReport();
+  return sendSuccess(res, 200, 'Revenue report retrieved', report);
+});
+
+export const getExportDataController = asyncHandler(async (req: Request, res: Response) => {
+  const entityType = (req.query.type as string) || 'users';
+  const data = await AdminService.getExportData(entityType);
+  return sendSuccess(res, 200, 'Export data generated', data);
+});
+
+export const getAuditLogsController = asyncHandler(async (req: Request, res: Response) => {
+  const page = Number(req.query.page) || 1;
+  const limit = Number(req.query.limit) || 20;
+  const { logs, meta } = await AdminService.getAuditLogs(page, limit);
+  return sendSuccess(res, 200, 'Audit logs retrieved', logs, meta);
+});

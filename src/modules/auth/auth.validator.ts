@@ -1,0 +1,60 @@
+import { z } from 'zod';
+
+// Strict whitelist of public registration roles to prevent privilege escalation
+export const PUBLIC_REGISTER_ROLES = ['buyer', 'agent', 'owner', 'builder', 'vendor'] as const;
+
+export const registerSchema = z.object({
+  name: z.string().min(2, 'Name must be at least 2 characters').max(120),
+  email: z.string().email('Invalid email address'),
+  password: z.string().min(6, 'Password must be at least 6 characters'),
+  phone: z.string().optional(),
+  role: z.enum(PUBLIC_REGISTER_ROLES).default('buyer'),
+});
+
+export const loginSchema = z.object({
+  email: z.string().email('Invalid email address'),
+  password: z.string().min(1, 'Password is required'),
+});
+
+export const refreshTokenSchema = z.object({
+  refreshToken: z.string().optional(),
+});
+
+export const forgotPasswordSchema = z.object({
+  email: z.string().email('Invalid email address'),
+});
+
+export const resetPasswordSchema = z.object({
+  email: z.string().email('Invalid email address'),
+  otp: z.string().min(4, 'OTP must be at least 4 characters'),
+  newPassword: z.string().min(6, 'New password must be at least 6 characters'),
+});
+
+export const changePasswordSchema = z.object({
+  currentPassword: z.string().min(1, 'Current password is required'),
+  newPassword: z.string().min(6, 'New password must be at least 6 characters'),
+});
+
+export const requestOtpSchema = z.object({
+  identifier: z.string().min(1, 'Email or Phone is required'),
+  type: z.enum(['email', 'phone', 'password_reset']).default('email'),
+});
+
+export const verifyOtpSchema = z.object({
+  identifier: z.string().min(1, 'Email or Phone is required'),
+  otp: z.string().min(4, 'OTP code is required'),
+  type: z.enum(['email', 'phone', 'password_reset']).default('email'),
+});
+
+export const verifyEmailSchema = z.object({
+  otp: z.string().min(4, 'OTP code is required'),
+});
+
+export type RegisterInput = z.infer<typeof registerSchema>;
+export type LoginInput = z.infer<typeof loginSchema>;
+export type ForgotPasswordInput = z.infer<typeof forgotPasswordSchema>;
+export type ResetPasswordInput = z.infer<typeof resetPasswordSchema>;
+export type ChangePasswordInput = z.infer<typeof changePasswordSchema>;
+export type RequestOtpInput = z.infer<typeof requestOtpSchema>;
+export type VerifyOtpInput = z.infer<typeof verifyOtpSchema>;
+export type VerifyEmailInput = z.infer<typeof verifyEmailSchema>;

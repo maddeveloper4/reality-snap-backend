@@ -1,0 +1,36 @@
+import { Router } from 'express';
+import {
+  createVendorController,
+  getVendorsController,
+  getVendorByIdController,
+  updateVendorController,
+} from './vendor.controller';
+import { authenticate, authorizeRoles, validateRequest } from '../../middlewares';
+import {
+  createVendorSchema,
+  updateVendorSchema,
+  vendorQuerySchema,
+} from './vendor.validator';
+
+const router = Router();
+
+router.get('/', validateRequest({ query: vendorQuerySchema }), getVendorsController);
+router.get('/:id', getVendorByIdController);
+
+router.post(
+  '/',
+  authenticate,
+  authorizeRoles('vendor', 'admin'),
+  validateRequest({ body: createVendorSchema }),
+  createVendorController
+);
+
+router.patch(
+  '/:id',
+  authenticate,
+  authorizeRoles('vendor', 'admin'),
+  validateRequest({ body: updateVendorSchema }),
+  updateVendorController
+);
+
+export const vendorRoutes = router;

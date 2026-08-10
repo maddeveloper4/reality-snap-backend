@@ -1,0 +1,90 @@
+import { Router } from 'express';
+import {
+  createPropertyController,
+  getPropertiesController,
+  getFeaturedPropertiesController,
+  getNearbyPropertiesController,
+  getMapPropertiesController,
+  comparePropertiesController,
+  getLocalityStatsController,
+  getMyListingsController,
+  getSavedPropertiesController,
+  getListingAnalyticsController,
+  updateListingStatusController,
+  upgradeListingController,
+  reportPropertyController,
+  getPropertyByIdController,
+  updatePropertyController,
+  deletePropertyController,
+} from './property.controller';
+import { authenticate, authorizeRoles, validateRequest } from '../../middlewares';
+import {
+  createPropertySchema,
+  updatePropertySchema,
+  propertyQuerySchema,
+  nearbyQuerySchema,
+  mapQuerySchema,
+  compareQuerySchema,
+  updateStatusSchema,
+  upgradeTierSchema,
+  reportPropertySchema,
+} from './property.validator';
+
+const router = Router();
+
+// --- Public Catalogue Endpoints ---
+router.get('/', validateRequest({ query: propertyQuerySchema }), getPropertiesController);
+router.get('/featured', getFeaturedPropertiesController);
+router.get('/nearby', validateRequest({ query: nearbyQuerySchema }), getNearbyPropertiesController);
+router.get('/map', validateRequest({ query: mapQuerySchema }), getMapPropertiesController);
+router.get('/compare', validateRequest({ query: compareQuerySchema }), comparePropertiesController);
+router.get('/locality-stats', getLocalityStatsController);
+
+// --- Authenticated User Listings & Saved Properties ---
+router.get('/my-listings', authenticate, getMyListingsController);
+router.get('/saved', authenticate, getSavedPropertiesController);
+
+// Literal routes must be declared before `/:id`
+router.get('/:id', getPropertyByIdController);
+
+router.post(
+  '/',
+  authenticate,
+  authorizeRoles('agent', 'owner', 'builder', 'vendor', 'admin'),
+  validateRequest({ body: createPropertySchema }),
+  createPropertyController
+);
+
+router.patch(
+  '/:id',
+  authenticate,
+  validateRequest({ body: updatePropertySchema }),
+  updatePropertyController
+);
+
+router.delete('/:id', authenticate, deletePropertyController);
+
+router.get('/:id/analytics', authenticate, getListingAnalyticsController);
+
+router.put(
+  '/:id/status',
+  authenticate,
+  validateRequest({ body: updateStatusSchema }),
+  updateListingStatusController
+);
+
+router.put(
+  '/:id/upgrade',
+  authenticate,
+  validateRequest({ body: upgradeTierSchema }),
+  upgradeListingController
+);
+
+router.post(
+  '/:id/report',
+  authenticate,
+  validateRequest({ body: reportPropertySchema }),
+  reportPropertyController
+);
+
+export const propertyRoutes = router;

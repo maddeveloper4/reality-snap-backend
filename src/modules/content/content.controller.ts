@@ -1,0 +1,43 @@
+import { Request, Response } from 'express';
+import { ContentService } from './content.service';
+import { sendSuccess, asyncHandler } from '../../utils';
+
+export const createArticleController = asyncHandler(async (req: Request, res: Response) => {
+  const article = await ContentService.createArticle(req.user!.id, req.body);
+  return sendSuccess(res, 201, 'Article published successfully', article);
+});
+
+export const getArticlesController = asyncHandler(async (req: Request, res: Response) => {
+  const { articles, meta } = await ContentService.getArticles(req.query as any);
+  return sendSuccess(res, 200, 'Articles list retrieved', articles, meta);
+});
+
+export const getArticleBySlugController = asyncHandler(async (req: Request, res: Response) => {
+  const article = await ContentService.getArticleBySlug(req.params.slug);
+  return sendSuccess(res, 200, 'Article details retrieved', article);
+});
+
+export const publishArticleController = asyncHandler(async (req: Request, res: Response) => {
+  const article = await ContentService.publishArticle(req.params.id, req.user!.id, req.user!.role);
+  return sendSuccess(res, 200, 'Article published successfully', article);
+});
+
+export const suggestLocationsController = asyncHandler(async (req: Request, res: Response) => {
+  const suggestions = await ContentService.suggestLocations(req.query.q as string);
+  return sendSuccess(res, 200, 'Location suggestions retrieved', suggestions);
+});
+
+export const getPopularLocalitiesController = asyncHandler(async (req: Request, res: Response) => {
+  const localities = await ContentService.getPopularLocalities(req.query.city as string);
+  return sendSuccess(res, 200, 'Popular localities retrieved', localities);
+});
+
+export const updateArticleController = asyncHandler(async (req: Request, res: Response) => {
+  const article = await ContentService.updateArticle(
+    req.params.id,
+    req.user!.id,
+    req.user!.role,
+    req.body
+  );
+  return sendSuccess(res, 200, 'Article updated successfully', article);
+});
