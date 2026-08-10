@@ -6,12 +6,18 @@ import {
   generateStagingController,
   getEMICalculatorController,
   getAffordabilityController,
+  getValuationController,
+  getMarketTrendsController,
+  generateDescriptionController,
 } from './ai.controller';
 import { authenticate, validateRequest } from '../../middlewares';
 import {
   generateStagingSchema,
   emiCalculationSchema,
   affordabilitySchema,
+  valuationSchema,
+  marketTrendsSchema,
+  generateDescriptionSchema,
 } from './ai.validator';
 
 const router = Router();
@@ -19,6 +25,24 @@ const router = Router();
 router.get('/investment-score/:propertyId', getInvestmentScoreController);
 router.get('/growth-prediction/:propertyId', getGrowthPredictionController);
 router.get('/legal-analysis/:propertyId', getLegalAnalysisController);
+
+router.post(
+  '/valuation',
+  validateRequest({ body: valuationSchema }),
+  getValuationController
+);
+
+router.get(
+  '/market-trends',
+  validateRequest({ query: marketTrendsSchema }),
+  getMarketTrendsController
+);
+
+router.post(
+  '/generate-description',
+  validateRequest({ body: generateDescriptionSchema }),
+  generateDescriptionController
+);
 
 router.post(
   '/staging/:propertyId?',

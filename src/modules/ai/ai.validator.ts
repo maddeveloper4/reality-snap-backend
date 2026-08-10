@@ -18,3 +18,25 @@ export const affordabilitySchema = z.object({
   rateOfInterest: z.coerce.number().positive().default(8.5),
   tenureYears: z.coerce.number().int().positive().default(20),
 });
+
+export const valuationSchema = z.object({
+  locality: z.string().min(1, 'Locality is required'),
+  city: z.string().default('Hyderabad'),
+  areaSqFt: z.coerce.number().positive('Area in sqft must be positive'),
+  bedrooms: z.coerce.number().optional(),
+  propertyType: z.string().optional(),
+});
+
+export const marketTrendsSchema = z.object({
+  locality: z.string().min(1, 'Locality is required'),
+  city: z.string().default('Hyderabad'),
+});
+
+export const generateDescriptionSchema = z.object({
+  title: z.string().min(3, 'Title is required'),
+  propertyType: z.string().min(1, 'Property type is required'),
+  locality: z.string().min(1, 'Locality is required'),
+  city: z.string().default('Hyderabad'),
+  bedrooms: z.number().optional(),
+  amenities: z.array(z.string()).optional(),
+});

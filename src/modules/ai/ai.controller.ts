@@ -71,3 +71,20 @@ export const getAffordabilityController = asyncHandler(async (req: Request, res:
   const result = AIService.calculateAffordability(monthlyIncome, existingEmi, downPayment, rate, tenure);
   return sendSuccess(res, 200, 'Affordability calculation completed', result);
 });
+
+export const getValuationController = asyncHandler(async (req: Request, res: Response) => {
+  const valuation = await AIService.calculateValuation(req.body);
+  return sendSuccess(res, 200, 'Property valuation calculated successfully', valuation);
+});
+
+export const getMarketTrendsController = asyncHandler(async (req: Request, res: Response) => {
+  const locality = String(req.query.locality || 'Gachibowli');
+  const city = String(req.query.city || 'Hyderabad');
+  const trends = await AIService.getMarketTrends(locality, city);
+  return sendSuccess(res, 200, 'Market trends retrieved successfully', trends);
+});
+
+export const generateDescriptionController = asyncHandler(async (req: Request, res: Response) => {
+  const result = await AIService.generateDescription(req.body);
+  return sendSuccess(res, 200, 'Property description generated successfully', result);
+});
