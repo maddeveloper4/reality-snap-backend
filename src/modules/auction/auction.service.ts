@@ -4,6 +4,7 @@ import { Property } from '../property/property.model';
 import { CreateAuctionInput, PlaceBidInput, AuctionQueryInput } from './auction.validator';
 import { AppError } from '../../utils';
 import { Types } from 'mongoose';
+import { emitAuctionBid } from '../../socket';
 
 export class AuctionService {
   static async createAuction(userId: string, userRole: string, input: CreateAuctionInput) {
@@ -84,6 +85,14 @@ export class AuctionService {
     auction.currentHighestBid = input.bidAmount;
     auction.highestBidder = new Types.ObjectId(userId);
     await auction.save();
+
+    // Broadcast new bid via Socket.IO
+    emitAuctionBid(auctionId, {
+      auctionId: auction._id.toString(),
+      currentHighestBid: auction.currentHighestBid,
+      highestBidder: userId,
+      updatedAt: auction.updatedAt,
+    });
 
     return auction;
   }

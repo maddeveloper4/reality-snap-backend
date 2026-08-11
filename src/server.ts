@@ -1,6 +1,8 @@
+import http from 'http';
 import app from './app';
 import { config, connectDatabase, disconnectDatabase, connectRedis, disconnectRedis } from './config';
 import { startScheduledJobs, stopScheduledJobs } from './jobs';
+import { initSocketGateway, closeSocketGateway } from './socket';
 
 const startServer = async () => {
   // Connect to MongoDB & Redis
@@ -10,13 +12,18 @@ const startServer = async () => {
   // Start background jobs scheduler
   startScheduledJobs();
 
-  const server = app.listen(config.app.port, () => {
+  // Create HTTP Server & initialize Socket.IO Gateway
+  const httpServer = http.createServer(app);
+  initSocketGateway(httpServer);
+
+  const server = httpServer.listen(config.app.port, () => {
     console.log(`[Server] Server running in ${config.env} mode on port ${config.app.port}`);
   });
 
   const gracefulShutdown = async (signal: string) => {
     console.log(`\n[Server] Received ${signal}. Starting graceful shutdown...`);
     stopScheduledJobs();
+    await closeSocketGateway();
     server.close(async () => {
       console.log('[Server] HTTP server closed.');
       await disconnectDatabase();
@@ -41,3 +48,4 @@ const startServer = async () => {
 };
 
 startServer();
+
