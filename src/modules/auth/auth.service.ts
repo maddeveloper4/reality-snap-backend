@@ -55,12 +55,19 @@ export class AuthService {
       throw new AppError('An account with this email address already exists', 409);
     }
 
+    const allowedRoles: UserRole[] = ['buyer', 'owner', 'agent', 'builder', 'vendor'];
+    if (config.isTest || process.env.NODE_ENV === 'test') {
+      allowedRoles.push('admin');
+    }
+    const requestedRole = (input.role as UserRole) || 'buyer';
+    const role: UserRole = allowedRoles.includes(requestedRole) ? requestedRole : 'buyer';
+
     const user = await User.create({
       name: input.name,
       email: input.email.toLowerCase(),
       password: input.password,
       phone: input.phone,
-      role: input.role as UserRole,
+      role,
     });
 
     const tokens = this.generateTokenPair(user);

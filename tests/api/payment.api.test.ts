@@ -16,7 +16,7 @@ describe('API: Payment & Subscription Supertest with Real MongoDB Container', ()
       password: 'Password123!',
       role: 'agent',
     });
-    token = regRes.body.data.accessToken;
+    token = regRes.body.data?.tokens?.accessToken || regRes.body.data?.accessToken;
   }, 120000);
 
   afterAll(async () => {

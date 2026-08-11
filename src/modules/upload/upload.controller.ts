@@ -19,23 +19,25 @@ export const handleFileUploadController = asyncHandler(async (req: Request, res:
 
   const uploadDir = path.join(process.cwd(), config.storage.uploadDir);
   if (!fs.existsSync(uploadDir)) {
-    fs.mkdirSync(uploadDir, { recursive: true });
+    await fs.promises.mkdir(uploadDir, { recursive: true });
   }
 
-  const result = files.map((file) => {
-    const filename = `${Date.now()}-${Math.round(Math.random() * 1e9)}${path.extname(file.originalname)}`;
-    const filePath = path.join(uploadDir, filename);
+  const result = await Promise.all(
+    files.map(async (file) => {
+      const filename = `${Date.now()}-${Math.round(Math.random() * 1e9)}${path.extname(file.originalname)}`;
+      const filePath = path.join(uploadDir, filename);
 
-    fs.writeFileSync(filePath, file.buffer);
+      await fs.promises.writeFile(filePath, file.buffer);
 
-    return {
-      url: `/${config.storage.uploadDir}/${filename}`,
-      key: filename,
-      originalname: file.originalname,
-      size: file.size,
-      mimetype: file.mimetype,
-    };
-  });
+      return {
+        url: `/${config.storage.uploadDir}/${filename}`,
+        key: filename,
+        originalname: file.originalname,
+        size: file.size,
+        mimetype: file.mimetype,
+      };
+    })
+  );
 
   return sendSuccess(res, 200, 'Files uploaded successfully', result);
 });

@@ -21,13 +21,33 @@ export const JOBS: readonly ScheduledJob[] = [
 const timers: NodeJS.Timeout[] = [];
 const runningJobs = new Set<string>();
 
+import { getRedis } from '../config/redis.config';
+
 /**
- * Executes a job safely, preventing overlapping execution ticks.
+ * Executes a job safely, preventing overlapping execution ticks across cluster instances.
  */
 export const runSafely = async (job: ScheduledJob): Promise<void> => {
   if (runningJobs.has(job.name)) {
     logger.warn({ job: job.name }, '[Jobs] Previous run still active — skipping tick');
     return;
+  }
+
+  const redis = getRedis();
+  const lockKey = `job:lock:${job.name}`;
+  const lockTTLSeconds = Math.max(Math.floor(job.intervalMs / 1000) - 5, 10);
+  let lockAcquired = false;
+
+  if (redis) {
+    try {
+      const result = await redis.set(lockKey, 'LOCKED', 'EX', lockTTLSeconds, 'NX');
+      if (!result) {
+        logger.debug({ job: job.name }, '[Jobs] Job lock active on another node — skipping tick');
+        return;
+      }
+      lockAcquired = true;
+    } catch {
+      // Fallback to local process set if Redis call fails
+    }
   }
 
   runningJobs.add(job.name);
@@ -40,6 +60,9 @@ export const runSafely = async (job: ScheduledJob): Promise<void> => {
     logger.error({ err: error.message, job: job.name }, '[Jobs] Job execution failed');
   } finally {
     runningJobs.delete(job.name);
+    if (lockAcquired && redis) {
+      await redis.del(lockKey).catch(() => {});
+    }
   }
 };
 

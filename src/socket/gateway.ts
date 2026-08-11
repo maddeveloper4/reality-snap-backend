@@ -67,8 +67,8 @@ export const initSocketGateway = (httpServer: HttpServer): Server => {
       socket.join(`user:${userId}`);
     }
 
-    // Handle joining live auction rooms
-    socket.on('auction:join', (data: { auctionId: string }) => {
+    // Handle joining live auction rooms safely
+    socket.on('auction:join', async (data: { auctionId: string }) => {
       if (data?.auctionId) {
         socket.join(`auction:${data.auctionId}`);
       }

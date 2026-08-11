@@ -82,19 +82,34 @@ export class AuctionService {
       );
     }
 
-    auction.currentHighestBid = input.bidAmount;
-    auction.highestBidder = new Types.ObjectId(userId);
-    await auction.save();
+    const updatedAuction = await Auction.findOneAndUpdate(
+      {
+        _id: auctionId,
+        status: 'active',
+        currentHighestBid: { $lte: input.bidAmount - auction.minBidIncrement },
+      },
+      {
+        $set: {
+          currentHighestBid: input.bidAmount,
+          highestBidder: new Types.ObjectId(userId),
+        },
+      },
+      { new: true }
+    );
+
+    if (!updatedAuction) {
+      throw new AppError('Bid submission failed: A higher or concurrent bid was placed. Please refresh and try again.', 409);
+    }
 
     // Broadcast new bid via Socket.IO
     emitAuctionBid(auctionId, {
-      auctionId: auction._id.toString(),
-      currentHighestBid: auction.currentHighestBid,
+      auctionId: updatedAuction._id.toString(),
+      currentHighestBid: updatedAuction.currentHighestBid,
       highestBidder: userId,
-      updatedAt: auction.updatedAt,
+      updatedAt: updatedAuction.updatedAt,
     });
 
-    return auction;
+    return updatedAuction;
   }
 
   static async getAuctions(query: AuctionQueryInput) {

@@ -3,19 +3,19 @@ import { Project } from '../project/project.model';
 import { Builder } from '../builder/builder.model';
 import { Vendor } from '../vendor/vendor.model';
 import { SavedSearch } from './saved-search.model';
-import { AppError } from '../../utils';
+import { AppError, createSafeSearchRegExp } from '../../utils';
 
 export class SearchService {
   static async globalSearch(q: string, type?: string) {
-    const regex = new RegExp(q, 'i');
+    const regex = createSafeSearchRegExp(q);
     const results: Record<string, any> = {};
 
     if (!type || type === 'properties') {
       results.properties = await Property.find({
-        status: 'active',
+        status: 'available',
         $or: [{ title: regex }, { description: regex }, { 'address.locality': regex }, { 'address.city': regex }],
       })
-        .select('title price size address images propertyType listingType')
+        .select('title price size address media propertyType listingType')
         .limit(10);
     }
 
@@ -24,25 +24,23 @@ export class SearchService {
         approvalStatus: 'approved',
         $or: [{ name: regex }, { description: regex }, { 'address.city': regex }],
       })
-        .select('name priceRange address images status')
+        .select('name priceRange address media status')
         .limit(10);
     }
 
     if (!type || type === 'builders') {
       results.builders = await Builder.find({
-        status: 'active',
-        $or: [{ companyName: regex }, { description: regex }],
+        $or: [{ name: regex }, { description: regex }, { city: regex }],
       })
-        .select('companyName logo operationalCities rating')
+        .select('name slug logo city rating totalProjects')
         .limit(10);
     }
 
     if (!type || type === 'vendors') {
       results.vendors = await Vendor.find({
-        status: 'active',
-        $or: [{ companyName: regex }, { description: regex }],
+        $or: [{ name: regex }, { description: regex }, { city: regex }],
       })
-        .select('companyName logo category rating address')
+        .select('name slug category rating city phone email')
         .limit(10);
     }
 
@@ -52,11 +50,11 @@ export class SearchService {
   static async autocomplete(q: string) {
     if (!q || q.length < 2) return [];
 
-    const regex = new RegExp(q, 'i');
+    const regex = createSafeSearchRegExp(q);
 
     const [cities, localities, projects] = await Promise.all([
-      Property.distinct('address.city', { 'address.city': regex, status: 'active' }),
-      Property.distinct('address.locality', { 'address.locality': regex, status: 'active' }),
+      Property.distinct('address.city', { 'address.city': regex, status: 'available' }),
+      Property.distinct('address.locality', { 'address.locality': regex, status: 'available' }),
       Project.find({ name: regex, approvalStatus: 'approved' }).select('name address.city').limit(5),
     ]);
 

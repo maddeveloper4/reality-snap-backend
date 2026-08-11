@@ -9,20 +9,26 @@ export const getDashboardAnalyticsController = asyncHandler(async (req: Request,
   const userObjectId = new mongoose.Types.ObjectId(userId);
   const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
 
+  const userRole = req.user!.role;
+  const isOwnerFilter = userRole === 'admin' ? {} : { owner: userId };
+  const isOwnerObjFilter = userRole === 'admin' ? {} : { owner: userObjectId };
+  const isLeadFilter = userRole === 'admin' ? {} : { assignedTo: userId };
+  const isLeadObjFilter = userRole === 'admin' ? {} : { assignedTo: userObjectId };
+
   const [totalListings, activeListings, totalViews, totalLeads, leadsByStatus, viewsTrend] = await Promise.all([
-    Property.countDocuments({ owner: userId }),
-    Property.countDocuments({ owner: userId, status: 'active' }),
+    Property.countDocuments(isOwnerFilter),
+    Property.countDocuments({ ...isOwnerFilter, status: 'available' }),
     Property.aggregate([
-      { $match: { owner: userObjectId } },
+      { $match: isOwnerObjFilter },
       { $group: { _id: null, total: { $sum: '$views' } } },
     ]),
-    Lead.countDocuments({ seller: userId }),
+    Lead.countDocuments(isLeadFilter),
     Lead.aggregate([
-      { $match: { seller: userObjectId } },
+      { $match: isLeadObjFilter },
       { $group: { _id: '$status', count: { $sum: 1 } } },
     ]),
     Property.aggregate([
-      { $match: { owner: userObjectId, createdAt: { $gte: thirtyDaysAgo } } },
+      { $match: { ...isOwnerObjFilter, createdAt: { $gte: thirtyDaysAgo } } },
       {
         $group: {
           _id: { $dateToString: { format: '%Y-%m-%d', date: '$createdAt' } },

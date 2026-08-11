@@ -32,6 +32,10 @@ describe('API: Lead Inquiries Supertest with Real MongoDB Container', () => {
           city: 'Hyderabad',
           state: 'Telangana',
         },
+        location: {
+          type: 'Point',
+          coordinates: [78.38, 17.44],
+        },
         features: {
           areaSqFt: 2500,
         },
