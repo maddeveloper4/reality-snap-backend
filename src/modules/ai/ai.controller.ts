@@ -1,10 +1,14 @@
 import { Request, Response } from 'express';
+import { Types } from 'mongoose';
 import { AIService } from './ai.service';
 import { Property } from '../property/property.model';
 import { Project } from '../project/project.model';
 import { sendSuccess, asyncHandler, AppError } from '../../utils';
 
 export const getInvestmentScoreController = asyncHandler(async (req: Request, res: Response) => {
+  if (!Types.ObjectId.isValid(req.params.propertyId)) {
+    throw new AppError('Invalid property ID format', 400);
+  }
   const property = await Property.findById(req.params.propertyId);
   if (!property) {
     throw new AppError('Property not found', 404);
@@ -15,6 +19,9 @@ export const getInvestmentScoreController = asyncHandler(async (req: Request, re
 });
 
 export const getGrowthPredictionController = asyncHandler(async (req: Request, res: Response) => {
+  if (!Types.ObjectId.isValid(req.params.propertyId)) {
+    throw new AppError('Invalid property ID format', 400);
+  }
   const property = await Property.findById(req.params.propertyId);
   if (!property) {
     throw new AppError('Property not found', 404);
@@ -25,6 +32,9 @@ export const getGrowthPredictionController = asyncHandler(async (req: Request, r
 });
 
 export const getLegalAnalysisController = asyncHandler(async (req: Request, res: Response) => {
+  if (!Types.ObjectId.isValid(req.params.propertyId)) {
+    throw new AppError('Invalid property ID format', 400);
+  }
   const property = await Property.findById(req.params.propertyId);
   if (!property) {
     throw new AppError('Property not found', 404);
@@ -35,6 +45,10 @@ export const getLegalAnalysisController = asyncHandler(async (req: Request, res:
 });
 
 export const generateStagingController = asyncHandler(async (req: Request, res: Response) => {
+  if (req.params.propertyId && !Types.ObjectId.isValid(req.params.propertyId)) {
+    throw new AppError('Invalid property ID format', 400);
+  }
+
   const { roomDescription, style } = req.body;
   const imageUrl = await AIService.generateStagingImage(roomDescription, style);
 
@@ -88,3 +102,18 @@ export const generateDescriptionController = asyncHandler(async (req: Request, r
   const result = await AIService.generateDescription(req.body);
   return sendSuccess(res, 200, 'Property description generated successfully', result);
 });
+
+export const chatAssistantController = asyncHandler(async (req: Request, res: Response) => {
+  const { message, history, propertyId } = req.body;
+  if (propertyId && !Types.ObjectId.isValid(propertyId)) {
+    throw new AppError('Invalid property ID format', 400);
+  }
+  const result = await AIService.chatWithAssistant(message, history, propertyId);
+  return sendSuccess(res, 200, 'AI Assistant response generated', result);
+});
+
+export const getRecommendationsController = asyncHandler(async (req: Request, res: Response) => {
+  const result = await AIService.getRecommendations(req.body);
+  return sendSuccess(res, 200, 'AI property recommendations generated', result);
+});
+

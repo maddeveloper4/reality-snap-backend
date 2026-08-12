@@ -9,6 +9,8 @@ import {
   getValuationController,
   getMarketTrendsController,
   generateDescriptionController,
+  chatAssistantController,
+  getRecommendationsController,
 } from './ai.controller';
 import { authenticate, validateRequest } from '../../middlewares';
 import {
@@ -18,6 +20,8 @@ import {
   valuationSchema,
   marketTrendsSchema,
   generateDescriptionSchema,
+  chatAssistantSchema,
+  recommendationsSchema,
 } from './ai.validator';
 
 const router = Router();
@@ -45,6 +49,18 @@ router.post(
 );
 
 router.post(
+  '/chat',
+  validateRequest({ body: chatAssistantSchema }),
+  chatAssistantController
+);
+
+router.post(
+  '/recommendations',
+  validateRequest({ body: recommendationsSchema }),
+  getRecommendationsController
+);
+
+router.post(
   '/staging/:propertyId?',
   authenticate,
   validateRequest({ body: generateStagingSchema }),
@@ -64,3 +80,4 @@ router.get(
 );
 
 export const aiRoutes = router;
+

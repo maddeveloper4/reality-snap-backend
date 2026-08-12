@@ -40,3 +40,26 @@ export const generateDescriptionSchema = z.object({
   bedrooms: z.number().optional(),
   amenities: z.array(z.string()).optional(),
 });
+
+export const chatAssistantSchema = z.object({
+  message: z.string().min(1, 'Message text is required'),
+  history: z
+    .array(
+      z.object({
+        role: z.enum(['user', 'assistant', 'system']),
+        content: z.string(),
+      })
+    )
+    .optional(),
+  propertyId: z.string().optional(),
+});
+
+export const recommendationsSchema = z.object({
+  budget: z.coerce.number().positive().optional(),
+  locality: z.string().optional(),
+  city: z.string().optional(),
+  propertyType: z.string().optional(),
+  bedrooms: z.coerce.number().int().positive().optional(),
+  limit: z.coerce.number().int().positive().default(5),
+});
+
