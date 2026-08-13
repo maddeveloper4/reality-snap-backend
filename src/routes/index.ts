@@ -23,6 +23,7 @@ import { uploadRoutes } from '../modules/upload/upload.routes';
 import { newsletterRoutes } from '../modules/newsletter';
 import { supportRoutes } from '../modules/support';
 import { chatRoutes } from '../modules/chat';
+import { adRoutes } from '../modules/ad/ad.routes';
 
 const apiRouter = Router();
 
@@ -52,5 +53,6 @@ apiRouter.use('/uploads', uploadRoutes);
 apiRouter.use('/newsletter', newsletterRoutes);
 apiRouter.use('/support', supportRoutes);
 apiRouter.use('/chat', chatRoutes);
+apiRouter.use('/ads', adRoutes);
 
 export const router = apiRouter;

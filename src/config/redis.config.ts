@@ -21,7 +21,7 @@ const options: RedisOptions = {
  * Callers treat `null` as "cache unavailable" and degrade gracefully.
  */
 export const getRedis = (): Redis | null => {
-  if (!config.redis.enabled || connectionFailed) return null;
+  if (!config?.redis?.enabled || connectionFailed) return null;
   if (client) return client;
 
   client = new Redis(config.redis.url, options);

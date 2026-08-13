@@ -13,6 +13,12 @@ export interface ILeadDocument extends Document<Types.ObjectId> {
   status: LeadStatus;
   assignedTo?: Types.ObjectId;
   notes?: string;
+  isMarketplaceEligible?: boolean;
+  price?: number;
+  isPurchased?: boolean;
+  purchasedBy?: Types.ObjectId;
+  city?: string;
+  locality?: string;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -34,6 +40,12 @@ const leadSchema = new Schema<ILeadDocument>(
     },
     assignedTo: { type: Schema.Types.ObjectId, ref: 'User', sparse: true, index: true },
     notes: { type: String, trim: true, maxlength: 3000 },
+    isMarketplaceEligible: { type: Boolean, default: false, index: true },
+    price: { type: Number, default: 0 },
+    isPurchased: { type: Boolean, default: false, index: true },
+    purchasedBy: { type: Schema.Types.ObjectId, ref: 'User', sparse: true, index: true },
+    city: { type: String, trim: true, index: true },
+    locality: { type: String, trim: true },
   },
   { timestamps: true }
 );

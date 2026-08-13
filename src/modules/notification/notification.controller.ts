@@ -11,3 +11,21 @@ export const markReadController = asyncHandler(async (req: Request, res: Respons
   await NotificationService.markAsRead(req.user!.id, req.params.id);
   return sendSuccess(res, 200, 'Notifications marked as read');
 });
+
+export const registerPushTokenController = asyncHandler(async (req: Request, res: Response) => {
+  const { token, platform } = req.body;
+  if (!token) {
+    return sendSuccess(res, 400, 'Push token is required');
+  }
+  await NotificationService.registerPushToken(req.user!.id, token, platform);
+  return sendSuccess(res, 200, 'Push token registered successfully');
+});
+
+export const removePushTokenController = asyncHandler(async (req: Request, res: Response) => {
+  const { token } = req.body;
+  if (!token) {
+    return sendSuccess(res, 400, 'Push token is required');
+  }
+  await NotificationService.removePushToken(req.user!.id, token);
+  return sendSuccess(res, 200, 'Push token removed successfully');
+});

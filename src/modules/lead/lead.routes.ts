@@ -3,6 +3,8 @@ import {
   createLeadController,
   getLeadsController,
   updateLeadStatusController,
+  getMarketplaceLeadsController,
+  purchaseLeadController,
 } from './lead.controller';
 import { authenticate, validateRequest, leadRateLimiter } from '../../middlewares';
 import { createLeadSchema, updateLeadStatusSchema, leadQuerySchema } from './lead.validator';
@@ -24,6 +26,9 @@ router.get(
   validateRequest({ query: leadQuerySchema }),
   getLeadsController
 );
+
+router.get('/marketplace', authenticate, getMarketplaceLeadsController);
+router.post('/marketplace/:id/purchase', authenticate, purchaseLeadController);
 
 router.patch(
   '/:id/status',

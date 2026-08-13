@@ -1,6 +1,8 @@
 import { Request, Response } from 'express';
 import { AdminService } from './admin.service';
-import { sendSuccess, asyncHandler } from '../../utils';
+import { sendSuccess, asyncHandler, AppError } from '../../utils';
+import { KYCSubmission } from '../user/kyc.model';
+import { User } from '../user/user.model';
 
 export const getDashboardStatsController = asyncHandler(async (_req: Request, res: Response) => {
   const stats = await AdminService.getDashboardStats();
@@ -49,4 +51,40 @@ export const getAuditLogsController = asyncHandler(async (req: Request, res: Res
   const limit = Number(req.query.limit) || 20;
   const { logs, meta } = await AdminService.getAuditLogs(page, limit);
   return sendSuccess(res, 200, 'Audit logs retrieved', logs, meta);
+});
+
+export const listPendingKYCController = asyncHandler(async (req: Request, res: Response) => {
+  const pendingKYCs = await KYCSubmission.find({ status: 'pending' })
+    .populate('user', 'name email role phone')
+    .sort({ createdAt: -1 });
+  return sendSuccess(res, 200, 'Pending KYC submissions retrieved', pendingKYCs);
+});
+
+export const approveKYCController = asyncHandler(async (req: Request, res: Response) => {
+  const { id } = req.params;
+  const kyc = await KYCSubmission.findById(id);
+  if (!kyc) throw new AppError('KYC submission not found', 404);
+
+  kyc.status = 'approved';
+  kyc.verifiedBy = req.user!.id as any;
+  kyc.verifiedAt = new Date();
+  await kyc.save();
+
+  await User.findByIdAndUpdate(kyc.user, { isEmailVerified: true, isPhoneVerified: true });
+  return sendSuccess(res, 200, 'KYC submission approved successfully', kyc);
+});
+
+export const rejectKYCController = asyncHandler(async (req: Request, res: Response) => {
+  const { id } = req.params;
+  const { reason } = req.body;
+  const kyc = await KYCSubmission.findById(id);
+  if (!kyc) throw new AppError('KYC submission not found', 404);
+
+  kyc.status = 'rejected';
+  kyc.rejectionReason = reason || 'Documents invalid or unclear';
+  kyc.verifiedBy = req.user!.id as any;
+  kyc.verifiedAt = new Date();
+  await kyc.save();
+
+  return sendSuccess(res, 200, 'KYC submission rejected', kyc);
 });

@@ -31,6 +31,12 @@ export interface ISearchHistoryItem {
   searchedAt: Date;
 }
 
+export interface IDeviceToken {
+  token: string;
+  platform: 'ios' | 'android' | 'web';
+  createdAt?: Date;
+}
+
 export interface IUserDocument extends Document<Types.ObjectId> {
   name: string;
   email: string;
@@ -58,6 +64,7 @@ export interface IUserDocument extends Document<Types.ObjectId> {
     createdAt: Date;
   }>;
   searchHistory: ISearchHistoryItem[];
+  deviceTokens?: IDeviceToken[];
   createdAt: Date;
   updatedAt: Date;
   comparePassword(candidatePassword: string): Promise<boolean>;
@@ -130,6 +137,13 @@ const userSchema = new Schema<IUserDocument>(
         query: { type: String, required: true },
         filter: { type: Object },
         searchedAt: { type: Date, default: Date.now },
+      },
+    ],
+    deviceTokens: [
+      {
+        token: { type: String, required: true },
+        platform: { type: String, enum: ['ios', 'android', 'web'], default: 'android' },
+        createdAt: { type: Date, default: Date.now },
       },
     ],
   },

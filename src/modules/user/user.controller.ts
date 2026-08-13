@@ -1,6 +1,7 @@
 import { Request, Response } from 'express';
 import { UserService } from './user.service';
 import { sendSuccess, asyncHandler } from '../../utils';
+import { KYCSubmission } from './kyc.model';
 
 export const getProfileController = asyncHandler(async (req: Request, res: Response) => {
   const user = await UserService.getUserById(req.user!.id);
@@ -108,4 +109,27 @@ export const deleteUserAdminController = asyncHandler(async (req: Request, res: 
   const { id } = req.params;
   const result = await UserService.deleteUserAdmin(id);
   return sendSuccess(res, 200, result.message);
+});
+
+export const submitKYCController = asyncHandler(async (req: Request, res: Response) => {
+  const userId = req.user!.id;
+  const { docType, docNumberMasked, frontImageUrl, backImageUrl } = req.body;
+  if (!docType || !docNumberMasked || !frontImageUrl) {
+    return sendSuccess(res, 400, 'docType, docNumberMasked, and frontImageUrl are required');
+  }
+  const kyc = await KYCSubmission.create({
+    user: userId,
+    docType,
+    docNumberMasked,
+    frontImageUrl,
+    backImageUrl,
+    status: 'pending',
+  });
+  return sendSuccess(res, 201, 'KYC document submitted for verification', kyc);
+});
+
+export const getKYCStatusController = asyncHandler(async (req: Request, res: Response) => {
+  const userId = req.user!.id;
+  const kyc = await KYCSubmission.findOne({ user: userId }).sort({ createdAt: -1 });
+  return sendSuccess(res, 200, 'KYC status retrieved', kyc || { status: 'unsubmitted' });
 });

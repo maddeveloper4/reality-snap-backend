@@ -94,4 +94,35 @@ export class LeadService {
     await lead.save();
     return lead;
   }
+
+  static async getMarketplaceLeads(city?: string, limit: number = 20) {
+    const filter: any = { isMarketplaceEligible: true, isPurchased: false };
+    if (city) filter.city = city;
+
+    const leads = await Lead.find(filter)
+      .populate('property', 'title price address')
+      .sort({ createdAt: -1 })
+      .limit(limit)
+      .lean();
+
+    // Mask phone and email for unpurchased marketplace leads
+    return leads.map((lead) => ({
+      ...lead,
+      phone: lead.phone ? lead.phone.replace(/(\d{2})\d{6}(\d{2})/, '$1******$2') : '**********',
+      email: lead.email ? lead.email.replace(/(^.{2})(.*)(?=@)/, '$1***') : '***@***.com',
+    }));
+  }
+
+  static async purchaseLead(leadId: string, userId: string) {
+    const lead = await Lead.findById(leadId);
+    if (!lead) throw new AppError('Lead not found', 404);
+    if (lead.isPurchased) throw new AppError('Lead has already been purchased', 400);
+
+    lead.isPurchased = true;
+    lead.purchasedBy = new Types.ObjectId(userId);
+    lead.assignedTo = new Types.ObjectId(userId);
+    await lead.save();
+
+    return lead;
+  }
 }

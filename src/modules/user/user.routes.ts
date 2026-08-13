@@ -18,6 +18,8 @@ import {
   banUserController,
   unbanUserController,
   deleteUserAdminController,
+  submitKYCController,
+  getKYCStatusController,
 } from './user.controller';
 import { authenticate, authorize, validateRequest } from '../../middlewares';
 import {
@@ -77,6 +79,10 @@ router.put(
 
 router.get('/search-history', getSearchHistoryController);
 router.delete('/search-history', clearSearchHistoryController);
+
+// KYC Endpoints
+router.post('/kyc', submitKYCController);
+router.get('/kyc/status', getKYCStatusController);
 
 // --- Staff / Admin User Administration ---
 router.get(

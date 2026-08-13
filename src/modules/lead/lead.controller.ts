@@ -22,3 +22,16 @@ export const updateLeadStatusController = asyncHandler(async (req: Request, res:
   );
   return sendSuccess(res, 200, 'Lead status updated successfully', lead);
 });
+
+export const getMarketplaceLeadsController = asyncHandler(async (req: Request, res: Response) => {
+  const city = req.query.city as string;
+  const limit = Number(req.query.limit) || 20;
+  const leads = await LeadService.getMarketplaceLeads(city, limit);
+  return sendSuccess(res, 200, 'Marketplace leads retrieved successfully', leads);
+});
+
+export const purchaseLeadController = asyncHandler(async (req: Request, res: Response) => {
+  const { id } = req.params;
+  const lead = await LeadService.purchaseLead(id, req.user!.id);
+  return sendSuccess(res, 200, 'Lead purchased successfully', lead);
+});
