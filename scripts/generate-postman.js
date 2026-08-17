@@ -26,7 +26,10 @@ const collection = {
     { key: "savedSearchId", value: "650000000000000000000012", type: "string" },
     { key: "subscriptionId", value: "650000000000000000000013", type: "string" },
     { key: "sessionId", value: "sess_123456789", type: "string" },
-    { key: "addressId", value: "addr_123456789", type: "string" }
+    { key: "addressId", value: "addr_123456789", type: "string" },
+    { key: "entityType", value: "properties", type: "string" },
+    { key: "entityId", value: "650000000000000000000002", type: "string" },
+    { key: "kycId", value: "650000000000000000000099", type: "string" }
   ],
   auth: {
     type: "bearer",
@@ -583,6 +586,7 @@ const propertyModule = {
         price: 12500000,
         listingType: "sale",
         propertyType: "apartment",
+        propertySubType: "penthouse",
         address: {
           line1: "Flat 501, Oak Tower",
           locality: "Gachibowli",
@@ -602,8 +606,12 @@ const propertyModule = {
           areaSqFt: 1850,
           furnishing: "semi-furnished",
           parking: 2,
+          floor: 5,
           floorNumber: 5,
-          totalFloors: 15
+          totalFloors: 15,
+          facing: "north_east",
+          age: "1_to_3",
+          possessionStatus: "ready_to_move"
         },
         amenities: ["Swimming Pool", "Gym", "Clubhouse", "24x7 Power Backup", "Security"],
         media: [
@@ -629,7 +637,27 @@ const propertyModule = {
       ]
     }),
     createRequestItem({
-      name: "Update Property Listing",
+      name: "Update Property Listing (Full - PUT)",
+      method: "PUT",
+      urlPath: "properties/:id",
+      pathVars: [{ key: "id", value: "{{propertyId}}", description: "Property ID" }],
+      body: {
+        title: "Updated Luxury 3BHK Apartment in Gachibowli",
+        price: 13000000,
+        features: {
+          bedrooms: 3,
+          bathrooms: 3,
+          areaSqFt: 1850,
+          furnishing: "fully-furnished",
+          floorNumber: 5,
+          facing: "north_east",
+          age: "1_to_3",
+          possessionStatus: "ready_to_move"
+        }
+      }
+    }),
+    createRequestItem({
+      name: "Update Property Listing (Partial - PATCH)",
       method: "PATCH",
       urlPath: "properties/:id",
       pathVars: [{ key: "id", value: "{{propertyId}}", description: "Property ID" }],
@@ -1320,8 +1348,49 @@ const notificationModule = {
 // -------------------------------------------------------------
 const adminModule = {
   name: "15. Admin Management",
-  description: "Admin Operations, Dashboard Stats, Listing Verification & Revenue Reports",
+  description: "Admin Operations, Generic Entity CRUD, Dashboard Stats, Listing Verification & Revenue Reports",
   item: [
+    createRequestItem({
+      name: "List Generic Entities (properties, projects, builders, vendors, users, leads)",
+      method: "GET",
+      urlPath: "admin/entities/:type",
+      pathVars: [{ key: "type", value: "{{entityType}}", description: "properties | projects | builders | vendors | users | leads" }],
+      query: [
+        { key: "page", value: "1", description: "Page number" },
+        { key: "limit", value: "25", description: "Limit per page" },
+        { key: "q", value: "", description: "Search query keyword" }
+      ]
+    }),
+    createRequestItem({
+      name: "Get Generic Entity By ID",
+      method: "GET",
+      urlPath: "admin/entities/:type/:id",
+      pathVars: [
+        { key: "type", value: "{{entityType}}", description: "Entity Type" },
+        { key: "id", value: "{{entityId}}", description: "Entity ID" }
+      ]
+    }),
+    createRequestItem({
+      name: "Update Generic Entity By ID",
+      method: "PUT",
+      urlPath: "admin/entities/:type/:id",
+      pathVars: [
+        { key: "type", value: "{{entityType}}", description: "Entity Type" },
+        { key: "id", value: "{{entityId}}", description: "Entity ID" }
+      ],
+      body: {
+        isVerified: true
+      }
+    }),
+    createRequestItem({
+      name: "Delete Generic Entity By ID",
+      method: "DELETE",
+      urlPath: "admin/entities/:type/:id",
+      pathVars: [
+        { key: "type", value: "{{entityType}}", description: "Entity Type" },
+        { key: "id", value: "{{entityId}}", description: "Entity ID" }
+      ]
+    }),
     createRequestItem({
       name: "Get Admin Dashboard Statistics",
       method: "GET",
@@ -1354,6 +1423,29 @@ const adminModule = {
       urlPath: "admin/bulk-approve",
       body: {
         propertyIds: ["{{propertyId}}"]
+      }
+    }),
+    createRequestItem({
+      name: "Get Pending KYC Submissions",
+      method: "GET",
+      urlPath: "admin/kyc/pending"
+    }),
+    createRequestItem({
+      name: "Approve KYC Submission",
+      method: "PATCH",
+      urlPath: "admin/kyc/:id/approve",
+      pathVars: [{ key: "id", value: "{{kycId}}", description: "KYC ID" }],
+      body: {
+        remarks: "Documents verified against national registry"
+      }
+    }),
+    createRequestItem({
+      name: "Reject KYC Submission",
+      method: "PATCH",
+      urlPath: "admin/kyc/:id/reject",
+      pathVars: [{ key: "id", value: "{{kycId}}", description: "KYC ID" }],
+      body: {
+        reason: "Document image is unclear or expired"
       }
     }),
     createRequestItem({
@@ -1880,10 +1972,12 @@ collection.item.push(
   chatModule
 );
 
-const outputPath = path.resolve(__dirname, '..', '..', 'Reality_Snap_Postman_Collection.json');
-fs.writeFileSync(outputPath, JSON.stringify(collection, null, 2), 'utf-8');
+const rootOutputPath = path.resolve(__dirname, '..', '..', 'Reality_Snap_Postman_Collection.json');
+const serverOutputPath = path.resolve(__dirname, '..', 'Reality_Snap_Postman_Collection.json');
+fs.writeFileSync(rootOutputPath, JSON.stringify(collection, null, 2), 'utf-8');
+fs.writeFileSync(serverOutputPath, JSON.stringify(collection, null, 2), 'utf-8');
 
-console.log(`Successfully generated Postman Collection at: ${outputPath}`);
+console.log(`Successfully generated Postman Collection at:\n- ${rootOutputPath}\n- ${serverOutputPath}`);
 console.log(`Total Modules: ${collection.item.length}`);
 const totalRequests = collection.item.reduce((sum, mod) => sum + mod.item.length, 0);
 console.log(`Total Endpoints extracted & included: ${totalRequests}`);

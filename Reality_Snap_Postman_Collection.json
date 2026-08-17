@@ -101,8 +101,13 @@
       "type": "string"
     },
     {
-      "key": "adId",
-      "value": "650000000000000000000090",
+      "key": "entityType",
+      "value": "properties",
+      "type": "string"
+    },
+    {
+      "key": "entityId",
+      "value": "650000000000000000000002",
       "type": "string"
     },
     {
@@ -1223,51 +1228,6 @@
               ]
             }
           }
-        },
-        {
-          "name": "Submit KYC Verification Document",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json",
-                "type": "text"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"documentType\": \"aadhaar\",\n  \"documentNumber\": \"1234-5678-9012\",\n  \"documentUrls\": [\n    \"https://cdn.realitysnap.com/documents/kyc_front.pdf\",\n    \"https://cdn.realitysnap.com/documents/kyc_back.pdf\"\n  ]\n}"
-            },
-            "url": {
-              "raw": "{{baseUrl}}/users/kyc",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "users",
-                "kyc"
-              ]
-            }
-          }
-        },
-        {
-          "name": "Get KYC Verification Status",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/users/kyc/status",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "users",
-                "kyc",
-                "status"
-              ]
-            }
-          }
         }
       ]
     },
@@ -1632,7 +1592,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"title\": \"Luxurious 3BHK Apartment in Gachibowli\",\n  \"description\": \"Spacious 3 BHK apartment with high-end amenities, club house, and 24/7 security.\",\n  \"price\": 12500000,\n  \"listingType\": \"sale\",\n  \"propertyType\": \"apartment\",\n  \"address\": {\n    \"line1\": \"Flat 501, Oak Tower\",\n    \"locality\": \"Gachibowli\",\n    \"city\": \"Hyderabad\",\n    \"state\": \"Telangana\",\n    \"pincode\": \"500032\",\n    \"country\": \"India\"\n  },\n  \"location\": {\n    \"type\": \"Point\",\n    \"coordinates\": [\n      78.3489,\n      17.4401\n    ]\n  },\n  \"features\": {\n    \"bedrooms\": 3,\n    \"bathrooms\": 3,\n    \"balconies\": 2,\n    \"areaSqFt\": 1850,\n    \"furnishing\": \"semi-furnished\",\n    \"parking\": 2,\n    \"floorNumber\": 5,\n    \"totalFloors\": 15\n  },\n  \"amenities\": [\n    \"Swimming Pool\",\n    \"Gym\",\n    \"Clubhouse\",\n    \"24x7 Power Backup\",\n    \"Security\"\n  ],\n  \"media\": [\n    {\n      \"url\": \"https://images.unsplash.com/photo-1545324418-cc1a3fa10c00\",\n      \"thumbnailUrl\": \"https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?w=200\",\n      \"caption\": \"Living Room View\",\n      \"order\": 1\n    }\n  ],\n  \"videoUrl\": \"https://www.youtube.com/watch?v=sample\",\n  \"builder\": \"{{builderId}}\",\n  \"project\": \"{{projectId}}\"\n}",
+              "raw": "{\n  \"title\": \"Luxurious 3BHK Apartment in Gachibowli\",\n  \"description\": \"Spacious 3 BHK apartment with high-end amenities, club house, and 24/7 security.\",\n  \"price\": 12500000,\n  \"listingType\": \"sale\",\n  \"propertyType\": \"apartment\",\n  \"propertySubType\": \"penthouse\",\n  \"address\": {\n    \"line1\": \"Flat 501, Oak Tower\",\n    \"locality\": \"Gachibowli\",\n    \"city\": \"Hyderabad\",\n    \"state\": \"Telangana\",\n    \"pincode\": \"500032\",\n    \"country\": \"India\"\n  },\n  \"location\": {\n    \"type\": \"Point\",\n    \"coordinates\": [\n      78.3489,\n      17.4401\n    ]\n  },\n  \"features\": {\n    \"bedrooms\": 3,\n    \"bathrooms\": 3,\n    \"balconies\": 2,\n    \"areaSqFt\": 1850,\n    \"furnishing\": \"semi-furnished\",\n    \"parking\": 2,\n    \"floor\": 5,\n    \"floorNumber\": 5,\n    \"totalFloors\": 15,\n    \"facing\": \"north_east\",\n    \"age\": \"1_to_3\",\n    \"possessionStatus\": \"ready_to_move\"\n  },\n  \"amenities\": [\n    \"Swimming Pool\",\n    \"Gym\",\n    \"Clubhouse\",\n    \"24x7 Power Backup\",\n    \"Security\"\n  ],\n  \"media\": [\n    {\n      \"url\": \"https://images.unsplash.com/photo-1545324418-cc1a3fa10c00\",\n      \"thumbnailUrl\": \"https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?w=200\",\n      \"caption\": \"Living Room View\",\n      \"order\": 1\n    }\n  ],\n  \"videoUrl\": \"https://www.youtube.com/watch?v=sample\",\n  \"builder\": \"{{builderId}}\",\n  \"project\": \"{{projectId}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1659,7 +1619,47 @@
           ]
         },
         {
-          "name": "Update Property Listing",
+          "name": "Update Property Listing (Full - PUT)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/properties/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "properties",
+                ":id"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{propertyId}}",
+                  "description": "Property ID"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Updated Luxury 3BHK Apartment in Gachibowli\",\n  \"price\": 13000000,\n  \"features\": {\n    \"bedrooms\": 3,\n    \"bathrooms\": 3,\n    \"areaSqFt\": 1850,\n    \"furnishing\": \"fully-furnished\",\n    \"floorNumber\": 5,\n    \"facing\": \"north_east\",\n    \"age\": \"1_to_3\",\n    \"possessionStatus\": \"ready_to_move\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update Property Listing (Partial - PATCH)",
           "request": {
             "method": "PATCH",
             "header": [
@@ -2762,49 +2762,6 @@
               }
             }
           }
-        },
-        {
-          "name": "Get Unassigned Marketplace Leads",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/leads/marketplace",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "leads",
-                "marketplace"
-              ]
-            }
-          }
-        },
-        {
-          "name": "Purchase Lead from Marketplace",
-          "request": {
-            "method": "POST",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/leads/marketplace/:id/purchase",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "leads",
-                "marketplace",
-                ":id",
-                "purchase"
-              ],
-              "variable": [
-                {
-                  "key": "id",
-                  "value": "{{leadId}}",
-                  "description": "Lead ID"
-                }
-              ]
-            }
-          }
         }
       ]
     },
@@ -3604,8 +3561,164 @@
     },
     {
       "name": "15. Admin Management",
-      "description": "Admin Operations, Dashboard Stats, Listing Verification & Revenue Reports",
+      "description": "Admin Operations, Generic Entity CRUD, Dashboard Stats, Listing Verification & Revenue Reports",
       "item": [
+        {
+          "name": "List Generic Entities (properties, projects, builders, vendors, users, leads)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/entities/:type?page=1&limit=25&q=",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "entities",
+                ":type"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "Page number",
+                  "disabled": false
+                },
+                {
+                  "key": "limit",
+                  "value": "25",
+                  "description": "Limit per page",
+                  "disabled": false
+                },
+                {
+                  "key": "q",
+                  "value": "",
+                  "description": "Search query keyword",
+                  "disabled": false
+                }
+              ],
+              "variable": [
+                {
+                  "key": "type",
+                  "value": "{{entityType}}",
+                  "description": "properties | projects | builders | vendors | users | leads"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Generic Entity By ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/entities/:type/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "entities",
+                ":type",
+                ":id"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "type",
+                  "value": "{{entityType}}",
+                  "description": "Entity Type"
+                },
+                {
+                  "key": "id",
+                  "value": "{{entityId}}",
+                  "description": "Entity ID"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Update Generic Entity By ID",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/entities/:type/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "entities",
+                ":type",
+                ":id"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "type",
+                  "value": "{{entityType}}",
+                  "description": "Entity Type"
+                },
+                {
+                  "key": "id",
+                  "value": "{{entityId}}",
+                  "description": "Entity ID"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"isVerified\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Delete Generic Entity By ID",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/entities/:type/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "entities",
+                ":type",
+                ":id"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "type",
+                  "value": "{{entityType}}",
+                  "description": "Entity Type"
+                },
+                {
+                  "key": "id",
+                  "value": "{{entityId}}",
+                  "description": "Entity ID"
+                }
+              ]
+            }
+          }
+        },
         {
           "name": "Get Admin Dashboard Statistics",
           "request": {
@@ -3748,6 +3861,110 @@
           }
         },
         {
+          "name": "Get Pending KYC Submissions",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/kyc/pending",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "kyc",
+                "pending"
+              ],
+              "query": [],
+              "variable": []
+            }
+          }
+        },
+        {
+          "name": "Approve KYC Submission",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/kyc/:id/approve",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "kyc",
+                ":id",
+                "approve"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{kycId}}",
+                  "description": "KYC ID"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"remarks\": \"Documents verified against national registry\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Reject KYC Submission",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/kyc/:id/reject",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "kyc",
+                ":id",
+                "reject"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{kycId}}",
+                  "description": "KYC ID"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Document image is unclear or expired\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
           "name": "Get Revenue Report Analytics",
           "request": {
             "method": "GET",
@@ -3803,96 +4020,6 @@
               "variable": []
             }
           }
-        },
-        {
-          "name": "List Pending KYC Submissions",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/admin/kyc/pending",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "admin",
-                "kyc",
-                "pending"
-              ]
-            }
-          }
-        },
-        {
-          "name": "Approve KYC Submission",
-          "request": {
-            "method": "PATCH",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json",
-                "type": "text"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"remarks\": \"Verified identity document\"\n}"
-            },
-            "url": {
-              "raw": "{{baseUrl}}/admin/kyc/:id/approve",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "admin",
-                "kyc",
-                ":id",
-                "approve"
-              ],
-              "variable": [
-                {
-                  "key": "id",
-                  "value": "650000000000000000000099",
-                  "description": "KYC ID"
-                }
-              ]
-            }
-          }
-        },
-        {
-          "name": "Reject KYC Submission",
-          "request": {
-            "method": "PATCH",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json",
-                "type": "text"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"reason\": \"Document is unreadable\"\n}"
-            },
-            "url": {
-              "raw": "{{baseUrl}}/admin/kyc/:id/reject",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "admin",
-                "kyc",
-                ":id",
-                "reject"
-              ],
-              "variable": [
-                {
-                  "key": "id",
-                  "value": "650000000000000000000099",
-                  "description": "KYC ID"
-                }
-              ]
-            }
-          }
         }
       ]
     },
@@ -3901,7 +4028,7 @@
       "description": "AI Investment Score, Growth Prediction, Valuation, EMI & Virtual Staging",
       "item": [
         {
-          "name": "Get AI Investment Score",
+          "name": "Get Property Investment Score",
           "request": {
             "method": "GET",
             "header": [],
@@ -3927,23 +4054,7 @@
             "auth": {
               "type": "noauth"
             }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Investment score returned successfully', function () {",
-                  "    pm.response.to.have.status(200);",
-                  "    var res = pm.response.json();",
-                  "    pm.expect(res.success).to.be.true;",
-                  "    pm.expect(res.data.overall).to.be.a('number');",
-                  "});"
-                ]
-              }
-            }
-          ]
+          }
         },
         {
           "name": "Get Price Growth Prediction",
@@ -3972,23 +4083,7 @@
             "auth": {
               "type": "noauth"
             }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Growth prediction generated', function () {",
-                  "    pm.response.to.have.status(200);",
-                  "    var res = pm.response.json();",
-                  "    pm.expect(res.success).to.be.true;",
-                  "    pm.expect(res.data.oneYear).to.be.an('object');",
-                  "});"
-                ]
-              }
-            }
-          ]
+          }
         },
         {
           "name": "Get AI Legal Analysis Report",
@@ -4017,23 +4112,7 @@
             "auth": {
               "type": "noauth"
             }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Legal analysis report returned', function () {",
-                  "    pm.response.to.have.status(200);",
-                  "    var res = pm.response.json();",
-                  "    pm.expect(res.success).to.be.true;",
-                  "    pm.expect(res.data.titleRisk).to.be.a('string');",
-                  "});"
-                ]
-              }
-            }
-          ]
+          }
         },
         {
           "name": "Predict Property Valuation",
@@ -4070,23 +4149,7 @@
                 }
               }
             }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Property valuation successful', function () {",
-                  "    pm.response.to.have.status(200);",
-                  "    var res = pm.response.json();",
-                  "    pm.expect(res.success).to.be.true;",
-                  "    pm.expect(res.data.estimatedPrice).to.be.a('number');",
-                  "});"
-                ]
-              }
-            }
-          ]
+          }
         },
         {
           "name": "Get Locality Market Trends",
@@ -4121,23 +4184,7 @@
             "auth": {
               "type": "noauth"
             }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Locality market trends retrieved', function () {",
-                  "    pm.response.to.have.status(200);",
-                  "    var res = pm.response.json();",
-                  "    pm.expect(res.success).to.be.true;",
-                  "    pm.expect(res.data.averagePricePerSqFt).to.be.a('number');",
-                  "});"
-                ]
-              }
-            }
-          ]
+          }
         },
         {
           "name": "Generate AI Property Description",
@@ -4174,130 +4221,7 @@
                 }
               }
             }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Description generated successfully', function () {",
-                  "    pm.response.to.have.status(200);",
-                  "    var res = pm.response.json();",
-                  "    pm.expect(res.success).to.be.true;",
-                  "    pm.expect(res.data.description).to.be.a('string');",
-                  "});"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "Real Estate AI Assistant Chat",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json",
-                "type": "text"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/ai/chat",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "ai",
-                "chat"
-              ],
-              "query": [],
-              "variable": []
-            },
-            "auth": {
-              "type": "noauth"
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"message\": \"What are the legal compliance steps for buying an apartment in Hyderabad?\",\n  \"propertyId\": \"{{propertyId}}\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('AI Chat assistant reply received', function () {",
-                  "    pm.response.to.have.status(200);",
-                  "    var res = pm.response.json();",
-                  "    pm.expect(res.success).to.be.true;",
-                  "    pm.expect(res.data.reply).to.be.a('string');",
-                  "    pm.expect(res.data.suggestions).to.be.an('array');",
-                  "});"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "Get Smart AI Property Recommendations",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json",
-                "type": "text"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/ai/recommendations",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "ai",
-                "recommendations"
-              ],
-              "query": [],
-              "variable": []
-            },
-            "auth": {
-              "type": "noauth"
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"city\": \"Hyderabad\",\n  \"locality\": \"Gachibowli\",\n  \"budget\": 15000000,\n  \"propertyType\": \"apartment\",\n  \"bedrooms\": 3,\n  \"limit\": 5\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('AI recommendations returned successfully', function () {",
-                  "    pm.response.to.have.status(200);",
-                  "    var res = pm.response.json();",
-                  "    pm.expect(res.success).to.be.true;",
-                  "    pm.expect(res.data.recommendations).to.be.an('array');",
-                  "});"
-                ]
-              }
-            }
-          ]
+          }
         },
         {
           "name": "Generate AI Virtual Staging",
@@ -4338,23 +4262,7 @@
                 }
               }
             }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Staging image generated', function () {",
-                  "    pm.response.to.have.status(200);",
-                  "    var res = pm.response.json();",
-                  "    pm.expect(res.success).to.be.true;",
-                  "    pm.expect(res.data.url).to.be.a('string');",
-                  "});"
-                ]
-              }
-            }
-          ]
+          }
         },
         {
           "name": "Calculate Home Loan EMI",
@@ -4395,23 +4303,7 @@
             "auth": {
               "type": "noauth"
             }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('EMI calculation successful', function () {",
-                  "    pm.response.to.have.status(200);",
-                  "    var res = pm.response.json();",
-                  "    pm.expect(res.success).to.be.true;",
-                  "    pm.expect(res.data.monthlyEmi).to.be.a('number');",
-                  "});"
-                ]
-              }
-            }
-          ]
+          }
         },
         {
           "name": "Calculate Home Affordability",
@@ -4464,28 +4356,12 @@
             "auth": {
               "type": "noauth"
             }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Affordability calculation successful', function () {",
-                  "    pm.response.to.have.status(200);",
-                  "    var res = pm.response.json();",
-                  "    pm.expect(res.success).to.be.true;",
-                  "    pm.expect(res.data.maxPropertyPrice).to.be.a('number');",
-                  "});"
-                ]
-              }
-            }
-          ]
+          }
         }
       ]
     },
     {
-      "name": "17. Search & Saved Searches",
+      "name": "17. Global Search",
       "description": "Unified Multi-Entity Global Search and Autocomplete Engine",
       "item": [
         {
@@ -4550,7 +4426,13 @@
               "type": "noauth"
             }
           }
-        },
+        }
+      ]
+    },
+    {
+      "name": "18. Saved Searches",
+      "description": "User Saved Search Filters & Email Alerts",
+      "item": [
         {
           "name": "Get User Saved Searches",
           "request": {
@@ -4683,7 +4565,13 @@
               ]
             }
           }
-        },
+        }
+      ]
+    },
+    {
+      "name": "19. Property Comparisons",
+      "description": "Side-by-side Multi-Property Specification Comparison",
+      "item": [
         {
           "name": "Compare Multiple Properties",
           "request": {
@@ -4723,7 +4611,7 @@
       ]
     },
     {
-      "name": "18. Analytics",
+      "name": "20. Analytics",
       "description": "User Dashboard Analytics & Listing Performance Summary",
       "item": [
         {
@@ -4748,7 +4636,7 @@
       ]
     },
     {
-      "name": "19. File Uploads",
+      "name": "21. File Uploads",
       "description": "Media Uploads (Images, Videos, Documents, Brochures & Profile Avatars)",
       "item": [
         {
@@ -4909,7 +4797,7 @@
       ]
     },
     {
-      "name": "20. Newsletter",
+      "name": "22. Newsletter",
       "description": "Email Newsletter Subscription Management",
       "item": [
         {
@@ -5027,7 +4915,7 @@
       ]
     },
     {
-      "name": "21. Support & Ticketing",
+      "name": "23. Support & Ticketing",
       "description": "Customer Support Desk, Ticket Submissions & Admin Moderation",
       "item": [
         {
@@ -5293,7 +5181,7 @@
       ]
     },
     {
-      "name": "22. Real-time Chat",
+      "name": "24. Real-time Chat",
       "description": "User-to-User & Buyer-to-Agent Messaging System",
       "item": [
         {
@@ -5509,181 +5397,6 @@
                   "key": "id",
                   "value": "{{conversationId}}",
                   "description": "Conversation ID"
-                }
-              ]
-            }
-          }
-        }
-      ]
-    },
-    {
-      "name": "23. WebSocket Gateway",
-      "description": "Socket.IO Gateway Events, Chat Rooms & Auction Live Bidding Events",
-      "item": [
-        {
-          "name": "Connect Socket.IO Client",
-          "request": {
-            "method": "GET",
-            "header": [
-              {
-                "key": "Authorization",
-                "value": "Bearer {{authToken}}",
-                "type": "text"
-              }
-            ],
-            "url": {
-              "raw": "ws://localhost:5001/socket.io/?EIO=4&transport=websocket",
-              "protocol": "ws",
-              "host": [
-                "localhost"
-              ],
-              "port": "5001",
-              "path": [
-                "socket.io",
-                ""
-              ],
-              "query": [
-                {
-                  "key": "EIO",
-                  "value": "4"
-                },
-                {
-                  "key": "transport",
-                  "value": "websocket"
-                }
-              ]
-            },
-            "description": "Connect to Socket.io gateway with Bearer JWT token header."
-          }
-        }
-      ]
-    },
-    {
-      "name": "24. Advertisements & Monetization",
-      "description": "Banner Ad Campaign Creation, Slot Target Serving & Click Analytics",
-      "item": [
-        {
-          "name": "Get Active Advertisements",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/ads/active?placement=hero_banner",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "ads",
-                "active"
-              ],
-              "query": [
-                {
-                  "key": "placement",
-                  "value": "hero_banner",
-                  "description": "hero_banner | search_sidebar | mobile_interstitial | locality_top"
-                }
-              ]
-            }
-          }
-        },
-        {
-          "name": "Record Advertisement Click",
-          "request": {
-            "method": "POST",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/ads/:id/click",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "ads",
-                ":id",
-                "click"
-              ],
-              "variable": [
-                {
-                  "key": "id",
-                  "value": "650000000000000000000090",
-                  "description": "Ad ID"
-                }
-              ]
-            }
-          }
-        },
-        {
-          "name": "Get Advertiser Campaigns",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/ads/my-ads",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "ads",
-                "my-ads"
-              ]
-            }
-          }
-        },
-        {
-          "name": "Create Advertisement Campaign",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json",
-                "type": "text"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"title\": \"Luxury Penthouse Pre-Launch\",\n  \"placement\": \"hero_banner\",\n  \"imageUrl\": \"https://cdn.realitysnap.com/ads/hero_penthouse.jpg\",\n  \"targetUrl\": \"https://realitysnap.com/projects/650000000000000000000004\",\n  \"startDate\": \"2026-08-15T00:00:00.000Z\",\n  \"endDate\": \"2026-09-15T23:59:59.000Z\",\n  \"tier\": \"featured\"\n}"
-            },
-            "url": {
-              "raw": "{{baseUrl}}/ads",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "ads"
-              ]
-            }
-          }
-        },
-        {
-          "name": "Update Advertisement Status",
-          "request": {
-            "method": "PATCH",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json",
-                "type": "text"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"status\": \"paused\"\n}"
-            },
-            "url": {
-              "raw": "{{baseUrl}}/ads/:id/status",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "ads",
-                ":id",
-                "status"
-              ],
-              "variable": [
-                {
-                  "key": "id",
-                  "value": "650000000000000000000090",
-                  "description": "Ad ID"
                 }
               ]
             }
