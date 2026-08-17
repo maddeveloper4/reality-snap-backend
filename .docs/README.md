@@ -14,9 +14,9 @@ server/.docs/
 ├── api/                                <- Complete REST & WebSocket API Documentation
 │   ├── README.md                       <- API Overview, Headers & Error Handling Standard
 │   ├── 01_health_api.md                <- Health Check & System Status
-│   ├── 02_auth_api.md                  <- Authentication, Tokens & Sessions
+│   ├── 02_auth_api.md                  <- Authentication, Tokens, Sessions & Privilege Guard
 │   ├── 03_user_api.md                  <- User Profiles, Saved Items & KYC Verification
-│   ├── 04_property_api.md              <- Property Listings, Filtering & GIS Maps
+│   ├── 04_property_api.md              <- Full CRUD Property Listings, Sub-types, Features & Maps
 │   ├── 05_builder_api.md               <- Builder Profiles & Directory
 │   ├── 06_project_api.md               <- Construction Projects & Units
 │   ├── 07_vendor_api.md                <- Vendor Directory & Verification
@@ -27,7 +27,7 @@ server/.docs/
 │   ├── 12_review_api.md                <- Ratings & Reviews System
 │   ├── 13_content_api.md               <- CMS Articles & Location Autocomplete
 │   ├── 14_notification_api.md          <- User Notifications & FCM Push Alerts
-│   ├── 15_admin_api.md                 <- Admin Moderation Queue, KYC Review & Audits
+│   ├── 15_admin_api.md                 <- Generic Entity CRUD (/entities/:type), Moderation, KYC & Audits
 │   ├── 16_ai_api.md                    <- AI Property Valuation, Staging & Recommendations
 │   ├── 17_search_api.md                <- Saved Searches & Comparisons
 │   ├── 18_analytics_api.md             <- Dashboard Analytics & View Metrics

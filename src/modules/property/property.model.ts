@@ -1,7 +1,23 @@
 import { Schema, model, Document, Types } from 'mongoose';
 
 export type ListingType = 'sale' | 'rent' | 'lease';
-export type PropertyType = 'apartment' | 'villa' | 'plot' | 'commercial' | 'office' | 'land' | 'house';
+export type PropertyType =
+  | 'apartment'
+  | 'villa'
+  | 'plot'
+  | 'commercial'
+  | 'office'
+  | 'land'
+  | 'house'
+  | 'independent_house'
+  | 'penthouse'
+  | 'studio'
+  | 'shop'
+  | 'warehouse'
+  | 'residential_plot'
+  | 'commercial_plot'
+  | 'agricultural_land'
+  | 'residential';
 export type PropertyStatus = 'available' | 'sold' | 'rented' | 'pending';
 export type ListingTier = 'basic' | 'featured' | 'premium';
 
@@ -12,6 +28,7 @@ export interface IPropertyDocument extends Document<Types.ObjectId> {
   price: number;
   listingType: ListingType;
   propertyType: PropertyType;
+  propertySubType?: string;
   status: PropertyStatus;
   listingTier: ListingTier;
   address: {
@@ -31,10 +48,14 @@ export interface IPropertyDocument extends Document<Types.ObjectId> {
     bathrooms?: number;
     balconies?: number;
     areaSqFt: number;
-    furnishing?: 'unfurnished' | 'semi-furnished' | 'fully-furnished';
+    furnishing?: 'unfurnished' | 'semi-furnished' | 'fully-furnished' | 'furnished';
     parking?: number;
     floorNumber?: number;
+    floor?: number;
     totalFloors?: number;
+    facing?: string;
+    age?: string;
+    possessionStatus?: string;
   };
   amenities: string[];
   media: Array<{
@@ -71,10 +92,28 @@ const propertySchema = new Schema<IPropertyDocument>(
     },
     propertyType: {
       type: String,
-      enum: ['apartment', 'villa', 'plot', 'commercial', 'office', 'land', 'house'],
+      enum: [
+        'apartment',
+        'villa',
+        'plot',
+        'commercial',
+        'office',
+        'land',
+        'house',
+        'independent_house',
+        'penthouse',
+        'studio',
+        'shop',
+        'warehouse',
+        'residential_plot',
+        'commercial_plot',
+        'agricultural_land',
+        'residential',
+      ],
       required: true,
       index: true,
     },
+    propertySubType: { type: String, trim: true },
     status: {
       type: String,
       enum: ['available', 'sold', 'rented', 'pending'],
@@ -104,10 +143,14 @@ const propertySchema = new Schema<IPropertyDocument>(
       bathrooms: { type: Number, min: 0 },
       balconies: { type: Number, min: 0 },
       areaSqFt: { type: Number, required: true, min: 0 },
-      furnishing: { type: String, enum: ['unfurnished', 'semi-furnished', 'fully-furnished'] },
+      furnishing: { type: String, enum: ['unfurnished', 'semi-furnished', 'fully-furnished', 'furnished'] },
       parking: { type: Number, min: 0 },
       floorNumber: { type: Number },
+      floor: { type: Number },
       totalFloors: { type: Number },
+      facing: { type: String, trim: true },
+      age: { type: String, trim: true },
+      possessionStatus: { type: String, trim: true },
     },
     amenities: [{ type: String }],
     media: [

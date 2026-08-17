@@ -1,58 +1,85 @@
 import { z } from 'zod';
 
+const OBJECT_ID_REGEX = /^[0-9a-fA-F]{24}$/;
+
 export const createProjectSchema = z.object({
-  name: z.string().min(2).max(150),
-  builder: z.string().min(1, 'Builder ID is required'),
-  description: z.string().min(10).max(5000),
+  name: z.string().min(2, 'Name must be at least 2 characters').max(150),
+  builder: z
+    .string()
+    .min(1, 'Builder ID is required')
+    .regex(OBJECT_ID_REGEX, 'Invalid builder ObjectId format'),
+  description: z.string().min(10, 'Description must be at least 10 characters').max(5000),
   projectType: z.enum(['residential', 'commercial', 'mixed']),
   status: z.enum(['upcoming', 'under_construction', 'ready_to_move']),
   possessionDate: z.coerce.date().optional(),
-  reraNumber: z.string().optional(),
+  reraNumber: z.string().trim().optional(),
   location: z
     .object({
       type: z.literal('Point').default('Point'),
-      coordinates: z.tuple([z.number(), z.number()]),
+      coordinates: z.tuple([
+        z.number().min(-180).max(180), // longitude
+        z.number().min(-90).max(90),   // latitude
+      ]),
     })
     .optional(),
   address: z.object({
-    locality: z.string().min(1),
-    city: z.string().min(1),
-    state: z.string().min(1),
-    pincode: z.string().optional(),
+    locality: z.string().min(1, 'Locality is required'),
+    city: z.string().min(1, 'City is required'),
+    state: z.string().min(1, 'State is required'),
+    pincode: z.string().trim().optional(),
   }),
   amenities: z.array(z.string()).default([]),
-  unitConfigurations: z.array(
-    z.object({
-      name: z.string().min(1),
-      minAreaSqFt: z.number().positive(),
-      maxAreaSqFt: z.number().positive(),
-      minPrice: z.number().positive(),
-      maxPrice: z.number().positive(),
-    })
-  ).default([]),
+  unitConfigurations: z
+    .array(
+      z.object({
+        name: z.string().min(1, 'Configuration name is required'),
+        minAreaSqFt: z.number().positive('Min area in sqft must be positive'),
+        maxAreaSqFt: z.number().positive('Max area in sqft must be positive'),
+        minPrice: z.number().positive('Min price must be positive'),
+        maxPrice: z.number().positive('Max price must be positive'),
+      })
+    )
+    .default([]),
   media: z
     .array(
       z.object({
-        url: z.string().url(),
+        url: z.string().url('Invalid media URL'),
         caption: z.string().optional(),
         order: z.number().default(0),
       })
     )
     .default([]),
+  isFeatured: z.boolean().default(false),
 });
 
 export const updateProjectSchema = createProjectSchema.partial();
 
 export const projectQuerySchema = z.object({
-  builder: z.string().optional(),
+  builder: z.string().regex(OBJECT_ID_REGEX, 'Invalid builder ObjectId format').optional(),
   city: z.string().optional(),
+  locality: z.string().optional(),
   projectType: z.enum(['residential', 'commercial', 'mixed']).optional(),
   status: z.enum(['upcoming', 'under_construction', 'ready_to_move']).optional(),
+  minPrice: z.coerce.number().positive().optional(),
+  maxPrice: z.coerce.number().positive().optional(),
+  isFeatured: z
+    .preprocess((val) => {
+      if (typeof val === 'string') {
+        if (val.toLowerCase() === 'true') return true;
+        if (val.toLowerCase() === 'false') return false;
+      }
+      return val;
+    }, z.boolean())
+    .optional(),
   search: z.string().optional(),
   page: z.coerce.number().min(1).default(1),
   limit: z.coerce.number().min(1).max(100).default(10),
+  sort: z
+    .enum(['newest', 'oldest', 'price_asc', 'price_desc', 'name_asc', 'name_desc', 'featured'])
+    .default('newest'),
 });
 
 export type CreateProjectInput = z.infer<typeof createProjectSchema>;
 export type UpdateProjectInput = z.infer<typeof updateProjectSchema>;
 export type ProjectQueryInput = z.infer<typeof projectQuerySchema>;
+
