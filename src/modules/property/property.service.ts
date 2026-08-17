@@ -26,6 +26,12 @@ export class PropertyService {
   static async createProperty(ownerId: string, input: CreatePropertyInput) {
     const slug = this.generateSlug(input.title);
 
+    if (input.features) {
+      if (input.features.floorNumber === undefined && input.features.floor !== undefined) {
+        input.features.floorNumber = input.features.floor;
+      }
+    }
+
     const property = await Property.create({
       ...input,
       slug,
@@ -54,6 +60,10 @@ export class PropertyService {
 
     if (query.propertyType) {
       filter.propertyType = query.propertyType;
+    }
+
+    if (query.propertySubType) {
+      filter.propertySubType = query.propertySubType;
     }
 
     if (query.bedrooms !== undefined) {
@@ -291,6 +301,12 @@ export class PropertyService {
 
     if (property.owner.toString() !== userId && userRole !== 'admin') {
       throw new AppError('Unauthorized: You can only edit your own property listings', 403);
+    }
+
+    if (input.features) {
+      if (input.features.floorNumber === undefined && input.features.floor !== undefined) {
+        input.features.floorNumber = input.features.floor;
+      }
     }
 
     Object.assign(property, input);
