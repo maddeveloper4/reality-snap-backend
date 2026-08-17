@@ -272,13 +272,16 @@ export class PropertyService {
   }
 
   static async getPropertyById(id: string) {
-    const property = await Property.findById(id).populate('owner', 'name email phone avatar');
+    const isObjectId = Types.ObjectId.isValid(id);
+    const query = isObjectId ? { _id: id } : { slug: id };
+    
+    const property = await Property.findOne(query).populate('owner', 'name email phone avatar');
     if (!property) {
       throw new AppError('Property listing not found', 404);
     }
 
     // Atomic out-of-band view count increment
-    Property.updateOne({ _id: id }, { $inc: { views: 1 } }).exec();
+    Property.updateOne({ _id: property._id }, { $inc: { views: 1 } }).exec();
 
     return property;
   }
