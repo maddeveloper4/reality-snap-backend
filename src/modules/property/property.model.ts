@@ -1,0 +1,144 @@
+import { Schema, model, Document, Types } from 'mongoose';
+
+export type ListingType = 'sale' | 'rent' | 'lease';
+export type PropertyType = 'apartment' | 'villa' | 'plot' | 'commercial' | 'office' | 'land' | 'house';
+export type PropertyStatus = 'available' | 'sold' | 'rented' | 'pending';
+export type ListingTier = 'basic' | 'featured' | 'premium';
+
+export interface IPropertyDocument extends Document<Types.ObjectId> {
+  title: string;
+  slug: string;
+  description: string;
+  price: number;
+  listingType: ListingType;
+  propertyType: PropertyType;
+  status: PropertyStatus;
+  listingTier: ListingTier;
+  address: {
+    line1?: string;
+    locality: string;
+    city: string;
+    state: string;
+    pincode?: string;
+    country: string;
+  };
+  location?: {
+    type: 'Point';
+    coordinates: [number, number]; // [longitude, latitude]
+  };
+  features: {
+    bedrooms?: number;
+    bathrooms?: number;
+    balconies?: number;
+    areaSqFt: number;
+    furnishing?: 'unfurnished' | 'semi-furnished' | 'fully-furnished';
+    parking?: number;
+    floorNumber?: number;
+    totalFloors?: number;
+  };
+  amenities: string[];
+  media: Array<{
+    url: string;
+    thumbnailUrl?: string;
+    caption?: string;
+    order: number;
+  }>;
+  videoUrl?: string;
+  videoUrls?: string[];
+  owner: Types.ObjectId;
+  builder?: Types.ObjectId;
+  project?: Types.ObjectId;
+  views: number;
+  reportsCount?: number;
+  isVerified: boolean;
+  isFeatured?: boolean;
+  expiresAt?: Date;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+const propertySchema = new Schema<IPropertyDocument>(
+  {
+    title: { type: String, required: true, trim: true, minlength: 5, maxlength: 160 },
+    slug: { type: String, required: true, unique: true, lowercase: true, index: true },
+    description: { type: String, required: true, trim: true, maxlength: 6000 },
+    price: { type: Number, required: true, min: 0, index: true },
+    listingType: {
+      type: String,
+      enum: ['sale', 'rent', 'lease'],
+      required: true,
+      index: true,
+    },
+    propertyType: {
+      type: String,
+      enum: ['apartment', 'villa', 'plot', 'commercial', 'office', 'land', 'house'],
+      required: true,
+      index: true,
+    },
+    status: {
+      type: String,
+      enum: ['available', 'sold', 'rented', 'pending'],
+      default: 'available',
+      index: true,
+    },
+    listingTier: {
+      type: String,
+      enum: ['basic', 'featured', 'premium'],
+      default: 'basic',
+      index: true,
+    },
+    address: {
+      line1: { type: String, trim: true },
+      locality: { type: String, required: true, trim: true, index: true },
+      city: { type: String, required: true, trim: true, index: true },
+      state: { type: String, required: true, trim: true },
+      pincode: { type: String, trim: true },
+      country: { type: String, default: 'India', trim: true },
+    },
+    location: {
+      type: { type: String, enum: ['Point'], default: 'Point' },
+      coordinates: { type: [Number] }, // [lng, lat]
+    },
+    features: {
+      bedrooms: { type: Number, min: 0 },
+      bathrooms: { type: Number, min: 0 },
+      balconies: { type: Number, min: 0 },
+      areaSqFt: { type: Number, required: true, min: 0 },
+      furnishing: { type: String, enum: ['unfurnished', 'semi-furnished', 'fully-furnished'] },
+      parking: { type: Number, min: 0 },
+      floorNumber: { type: Number },
+      totalFloors: { type: Number },
+    },
+    amenities: [{ type: String }],
+    media: [
+      {
+        url: { type: String, required: true },
+        thumbnailUrl: { type: String },
+        caption: { type: String },
+        order: { type: Number, default: 0 },
+      },
+    ],
+    videoUrl: { type: String, trim: true },
+    videoUrls: [{ type: String, trim: true }],
+    owner: { type: Schema.Types.ObjectId, ref: 'User', required: true, index: true },
+    builder: { type: Schema.Types.ObjectId, ref: 'Builder', sparse: true },
+    project: { type: Schema.Types.ObjectId, ref: 'Project', sparse: true },
+    views: { type: Number, default: 0, min: 0 },
+    reportsCount: { type: Number, default: 0, min: 0 },
+    isVerified: { type: Boolean, default: false, index: true },
+    isFeatured: { type: Boolean, default: false, index: true },
+    expiresAt: { type: Date, index: true },
+  },
+  { timestamps: true }
+);
+
+propertySchema.index({ location: '2dsphere' });
+propertySchema.index({
+  title: 'text',
+  description: 'text',
+  'address.city': 'text',
+  'address.locality': 'text',
+});
+propertySchema.index({ status: 1, 'address.city': 1, listingType: 1, propertyType: 1, price: 1 });
+
+export const Property = model<IPropertyDocument>('Property', propertySchema);

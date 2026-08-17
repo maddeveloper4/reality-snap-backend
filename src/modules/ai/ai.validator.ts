@@ -1,0 +1,65 @@
+import { z } from 'zod';
+
+export const generateStagingSchema = z.object({
+  roomDescription: z.string().min(3, 'Room description is required'),
+  style: z.string().default('modern'),
+});
+
+export const emiCalculationSchema = z.object({
+  principal: z.coerce.number().positive('Principal amount must be greater than 0'),
+  rateOfInterest: z.coerce.number().positive('Interest rate must be greater than 0'),
+  tenureYears: z.coerce.number().int().positive('Tenure must be at least 1 year'),
+});
+
+export const affordabilitySchema = z.object({
+  monthlyIncome: z.coerce.number().positive('Monthly income must be greater than 0'),
+  existingEmi: z.coerce.number().min(0).default(0),
+  downPayment: z.coerce.number().min(0).default(0),
+  rateOfInterest: z.coerce.number().positive().default(8.5),
+  tenureYears: z.coerce.number().int().positive().default(20),
+});
+
+export const valuationSchema = z.object({
+  locality: z.string().min(1, 'Locality is required'),
+  city: z.string().default('Hyderabad'),
+  areaSqFt: z.coerce.number().positive('Area in sqft must be positive'),
+  bedrooms: z.coerce.number().optional(),
+  propertyType: z.string().optional(),
+});
+
+export const marketTrendsSchema = z.object({
+  locality: z.string().min(1, 'Locality is required'),
+  city: z.string().default('Hyderabad'),
+});
+
+export const generateDescriptionSchema = z.object({
+  title: z.string().min(3, 'Title is required'),
+  propertyType: z.string().min(1, 'Property type is required'),
+  locality: z.string().min(1, 'Locality is required'),
+  city: z.string().default('Hyderabad'),
+  bedrooms: z.number().optional(),
+  amenities: z.array(z.string()).optional(),
+});
+
+export const chatAssistantSchema = z.object({
+  message: z.string().min(1, 'Message text is required'),
+  history: z
+    .array(
+      z.object({
+        role: z.enum(['user', 'assistant', 'system']),
+        content: z.string(),
+      })
+    )
+    .optional(),
+  propertyId: z.string().optional(),
+});
+
+export const recommendationsSchema = z.object({
+  budget: z.coerce.number().positive().optional(),
+  locality: z.string().optional(),
+  city: z.string().optional(),
+  propertyType: z.string().optional(),
+  bedrooms: z.coerce.number().int().positive().optional(),
+  limit: z.coerce.number().int().positive().default(5),
+});
+

@@ -1,0 +1,51 @@
+import { Router } from 'express';
+import {
+  createArticleController,
+  getArticlesController,
+  getArticleBySlugController,
+  publishArticleController,
+  suggestLocationsController,
+  getPopularLocalitiesController,
+  updateArticleController,
+} from './content.controller';
+import { authenticate, authorizeRoles, validateRequest, cacheResponse } from '../../middlewares';
+import {
+  createArticleSchema,
+  updateArticleSchema,
+  articleQuerySchema,
+} from './content.validator';
+
+const router = Router();
+
+// Location routes
+router.get('/locations/suggest', cacheResponse('content:location', 600), suggestLocationsController);
+router.get('/locations/popular', cacheResponse('content:location', 600), getPopularLocalitiesController);
+
+// Magazine routes
+router.get('/', cacheResponse('content:article', 300), validateRequest({ query: articleQuerySchema }), getArticlesController);
+router.get('/:slug', cacheResponse('content:article', 300), getArticleBySlugController);
+
+router.post(
+  '/',
+  authenticate,
+  authorizeRoles('admin'),
+  validateRequest({ body: createArticleSchema }),
+  createArticleController
+);
+
+router.post(
+  '/:id/publish',
+  authenticate,
+  authorizeRoles('admin'),
+  publishArticleController
+);
+
+router.patch(
+  '/:id',
+  authenticate,
+  authorizeRoles('admin'),
+  validateRequest({ body: updateArticleSchema }),
+  updateArticleController
+);
+
+export const contentRoutes = router;

@@ -1,0 +1,109 @@
+import { z } from 'zod';
+
+export const createPropertySchema = z.object({
+  title: z.string().min(5, 'Title must be at least 5 characters').max(160),
+  description: z.string().min(10, 'Description must be at least 10 characters').max(6000),
+  price: z.number().positive('Price must be greater than 0'),
+  listingType: z.enum(['sale', 'rent', 'lease']),
+  propertyType: z.enum(['apartment', 'villa', 'plot', 'commercial', 'office', 'land', 'house']),
+  address: z.object({
+    line1: z.string().optional(),
+    locality: z.string().min(1, 'Locality is required'),
+    city: z.string().min(1, 'City is required'),
+    state: z.string().min(1, 'State is required'),
+    pincode: z.string().optional(),
+    country: z.string().default('India'),
+  }),
+  location: z
+    .object({
+      type: z.literal('Point').default('Point'),
+      coordinates: z.tuple([z.number(), z.number()]), // [lng, lat]
+    })
+    .optional(),
+  features: z.object({
+    bedrooms: z.number().min(0).optional(),
+    bathrooms: z.number().min(0).optional(),
+    balconies: z.number().min(0).optional(),
+    areaSqFt: z.number().positive('Area in sqft is required'),
+    furnishing: z.enum(['unfurnished', 'semi-furnished', 'fully-furnished']).optional(),
+    parking: z.number().min(0).optional(),
+    floorNumber: z.number().optional(),
+    totalFloors: z.number().optional(),
+  }),
+  amenities: z.array(z.string()).default([]),
+  media: z
+    .array(
+      z.object({
+        url: z.string().url('Invalid media URL'),
+        thumbnailUrl: z.string().url().optional(),
+        caption: z.string().optional(),
+        order: z.number().default(0),
+      })
+    )
+    .default([]),
+  videoUrl: z.string().url('Invalid video URL').optional(),
+  videoUrls: z.array(z.string().url()).optional(),
+  builder: z.string().optional(),
+  project: z.string().optional(),
+});
+
+export const updatePropertySchema = createPropertySchema.partial();
+
+export const propertyQuerySchema = z.object({
+  city: z.string().optional(),
+  locality: z.string().optional(),
+  listingType: z.enum(['sale', 'rent', 'lease']).optional(),
+  propertyType: z
+    .enum(['apartment', 'villa', 'plot', 'commercial', 'office', 'land', 'house'])
+    .optional(),
+  minPrice: z.coerce.number().optional(),
+  maxPrice: z.coerce.number().optional(),
+  bedrooms: z.coerce.number().optional(),
+  search: z.string().optional(),
+  nearLat: z.coerce.number().optional(),
+  nearLng: z.coerce.number().optional(),
+  radiusKm: z.coerce.number().default(10),
+  page: z.coerce.number().min(1).default(1),
+  limit: z.coerce.number().min(1).max(100).default(10),
+  sort: z.enum(['price_asc', 'price_desc', 'newest', 'views']).default('newest'),
+});
+
+export const nearbyQuerySchema = z.object({
+  lat: z.coerce.number(),
+  lng: z.coerce.number(),
+  maxDistanceKm: z.coerce.number().default(10),
+});
+
+export const mapQuerySchema = z.object({
+  swLat: z.coerce.number(),
+  swLng: z.coerce.number(),
+  neLat: z.coerce.number(),
+  neLng: z.coerce.number(),
+});
+
+export const compareQuerySchema = z.object({
+  ids: z.string().min(1, 'Property IDs comma-separated string required'),
+});
+
+export const updateStatusSchema = z.object({
+  status: z.enum(['available', 'sold', 'rented', 'pending']),
+});
+
+export const upgradeTierSchema = z.object({
+  listingTier: z.enum(['basic', 'featured', 'premium']),
+});
+
+export const reportPropertySchema = z.object({
+  reason: z.string().min(3, 'Reason must be at least 3 characters'),
+  description: z.string().optional(),
+});
+
+export type CreatePropertyInput = z.infer<typeof createPropertySchema>;
+export type UpdatePropertyInput = z.infer<typeof updatePropertySchema>;
+export type PropertyQueryInput = z.infer<typeof propertyQuerySchema>;
+export type NearbyQueryInput = z.infer<typeof nearbyQuerySchema>;
+export type MapQueryInput = z.infer<typeof mapQuerySchema>;
+export type CompareQueryInput = z.infer<typeof compareQuerySchema>;
+export type UpdateStatusInput = z.infer<typeof updateStatusSchema>;
+export type UpgradeTierInput = z.infer<typeof upgradeTierSchema>;
+export type ReportPropertyInput = z.infer<typeof reportPropertySchema>;

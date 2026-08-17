@@ -1,0 +1,258 @@
+import { User, IUserDocument } from './user.model';
+import {
+  UpdateProfileInput,
+  ChangePasswordInput,
+  SaveAddressInput,
+  UpdatePreferencesInput,
+  AdminUserQueryInput,
+  AdminUpdateUserInput,
+} from './user.validator';
+import { AppError } from '../../utils';
+import { Types } from 'mongoose';
+
+export class UserService {
+  static async getUserById(userId: string) {
+    const user = await User.findById(userId).populate('savedProperties');
+    if (!user) {
+      throw new AppError('User not found', 404);
+    }
+    return user;
+  }
+
+  static async updateProfile(userId: string, input: UpdateProfileInput) {
+    const user = await User.findById(userId);
+    if (!user) {
+      throw new AppError('User not found', 404);
+    }
+
+    if (input.name) user.name = input.name;
+    if (input.phone) user.phone = input.phone;
+    if (input.avatar !== undefined) user.avatar = input.avatar as string | undefined;
+
+    await user.save();
+    return user;
+  }
+
+  static async deleteMyAccount(userId: string) {
+    const user = await User.findByIdAndDelete(userId);
+    if (!user) {
+      throw new AppError('User not found', 404);
+    }
+    return { message: 'Account deleted successfully' };
+  }
+
+  static async changePassword(userId: string, input: ChangePasswordInput) {
+    const user = await User.findById(userId).select('+password');
+    if (!user) {
+      throw new AppError('User not found', 404);
+    }
+
+    const isMatch = await user.comparePassword(input.currentPassword);
+    if (!isMatch) {
+      throw new AppError('Current password is incorrect', 400);
+    }
+
+    user.password = input.newPassword;
+    await user.save();
+  }
+
+  /**
+   * Toggles property saved state.
+   */
+  static async toggleSaveProperty(userId: string, propertyId: string) {
+    const user = await User.findById(userId);
+    if (!user) {
+      throw new AppError('User not found', 404);
+    }
+
+    const existsIndex = user.savedProperties.findIndex(
+      (id) => id.toString() === propertyId.toString()
+    );
+
+    let isSaved = false;
+    if (existsIndex >= 0) {
+      user.savedProperties.splice(existsIndex, 1);
+    } else {
+      user.savedProperties.push(new Types.ObjectId(propertyId));
+      isSaved = true;
+    }
+
+    await user.save();
+    return { isSaved, savedProperties: user.savedProperties };
+  }
+
+  static async saveSearch(userId: string, title: string, query: Record<string, any>) {
+    const user = await User.findById(userId);
+    if (!user) {
+      throw new AppError('User not found', 404);
+    }
+
+    user.savedSearches.push({
+      title,
+      query,
+      createdAt: new Date(),
+    });
+
+    await user.save();
+    return user.savedSearches;
+  }
+
+  // --- Saved Addresses Management ---
+
+  static async getSavedAddresses(userId: string) {
+    const user = await User.findById(userId).select('savedAddresses');
+    if (!user) throw new AppError('User not found', 404);
+    return user.savedAddresses || [];
+  }
+
+  static async addSavedAddress(userId: string, input: SaveAddressInput) {
+    const user = await User.findById(userId);
+    if (!user) throw new AppError('User not found', 404);
+
+    const isDefault = !!input.isDefault || user.savedAddresses.length === 0;
+
+    if (isDefault) {
+      user.savedAddresses.forEach((addr) => {
+        addr.isDefault = false;
+      });
+    }
+
+    const newAddress: any = {
+      label: input.label || 'home',
+      line1: input.line1,
+      landmark: input.landmark,
+      locality: input.locality,
+      city: input.city || 'Hyderabad',
+      state: input.state || 'Telangana',
+      pincode: input.pincode,
+      isDefault,
+    };
+
+    if (Number.isFinite(input.lat) && Number.isFinite(input.lng)) {
+      newAddress.location = {
+        type: 'Point',
+        coordinates: [input.lng!, input.lat!],
+      };
+    }
+
+    user.savedAddresses.push(newAddress);
+    await user.save();
+
+    return user.savedAddresses[user.savedAddresses.length - 1];
+  }
+
+  static async deleteSavedAddress(userId: string, addressId: string) {
+    const user = await User.findById(userId);
+    if (!user) throw new AppError('User not found', 404);
+
+    const address = user.savedAddresses.id(addressId);
+    if (!address) throw new AppError('Address not found', 404);
+
+    address.deleteOne();
+    await user.save();
+
+    return { message: 'Address removed successfully' };
+  }
+
+  // --- Preferences ---
+
+  static async updatePreferences(userId: string, input: UpdatePreferencesInput) {
+    const user = await User.findById(userId);
+    if (!user) throw new AppError('User not found', 404);
+
+    if (input.notifications !== undefined) user.preferences.notifications = input.notifications;
+    if (input.currency) user.preferences.currency = input.currency;
+    if (input.language) user.preferences.language = input.language;
+
+    await user.save();
+    return user.preferences;
+  }
+
+  // --- Search History ---
+
+  static async getSearchHistory(userId: string) {
+    const user = await User.findById(userId).select('searchHistory');
+    if (!user) throw new AppError('User not found', 404);
+    return user.searchHistory.slice(-20);
+  }
+
+  static async clearSearchHistory(userId: string) {
+    const user = await User.findById(userId);
+    if (!user) throw new AppError('User not found', 404);
+
+    user.searchHistory = [];
+    await user.save();
+    return { message: 'Search history cleared successfully' };
+  }
+
+  // --- Staff / Admin User Administration ---
+
+  static async listUsersAdmin(input: AdminUserQueryInput) {
+    const { page, limit, search, role, isBanned } = input;
+    const filter: Record<string, any> = {};
+
+    if (role) filter.role = role;
+    if (isBanned !== undefined) filter.isBanned = isBanned;
+    if (search) {
+      filter.$or = [
+        { name: { $regex: search, $options: 'i' } },
+        { email: { $regex: search, $options: 'i' } },
+        { phone: { $regex: search, $options: 'i' } },
+      ];
+    }
+
+    const skip = (page - 1) * limit;
+    const [users, total] = await Promise.all([
+      User.find(filter).sort({ createdAt: -1 }).skip(skip).limit(limit),
+      User.countDocuments(filter),
+    ]);
+
+    return {
+      users,
+      pagination: {
+        total,
+        page,
+        limit,
+        pages: Math.ceil(total / limit),
+      },
+    };
+  }
+
+  static async getUserByIdAdmin(id: string) {
+    const user = await User.findById(id).populate('savedProperties');
+    if (!user) throw new AppError('User not found', 404);
+    return user;
+  }
+
+  static async updateUserAdmin(id: string, input: AdminUpdateUserInput) {
+    const user = await User.findByIdAndUpdate(id, input, { new: true, runValidators: true });
+    if (!user) throw new AppError('User not found', 404);
+    return user;
+  }
+
+  static async banUser(id: string, reason: string) {
+    const user = await User.findById(id);
+    if (!user) throw new AppError('User not found', 404);
+
+    user.isBanned = true;
+    user.banReason = reason;
+    await user.save();
+    return user;
+  }
+
+  static async unbanUser(id: string) {
+    const user = await User.findById(id);
+    if (!user) throw new AppError('User not found', 404);
+
+    user.isBanned = false;
+    user.banReason = undefined;
+    await user.save();
+    return user;
+  }
+
+  static async deleteUserAdmin(id: string) {
+    const user = await User.findByIdAndDelete(id);
+    if (!user) throw new AppError('User not found', 404);
+    return { message: 'User deleted successfully by admin' };
+  }
+}

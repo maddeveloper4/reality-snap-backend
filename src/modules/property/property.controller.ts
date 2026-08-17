@@ -1,0 +1,106 @@
+import { Request, Response } from 'express';
+import { PropertyService } from './property.service';
+import { sendSuccess, asyncHandler, cacheInvalidateNamespace, CACHE_KEYS } from '../../utils';
+
+export const createPropertyController = asyncHandler(async (req: Request, res: Response) => {
+  const property = await PropertyService.createProperty(req.user!.id, req.body);
+  await cacheInvalidateNamespace(CACHE_KEYS.propertyList);
+  return sendSuccess(res, 201, 'Property listing created successfully', property);
+});
+
+export const getPropertiesController = asyncHandler(async (req: Request, res: Response) => {
+  const { properties, meta } = await PropertyService.getProperties(req.query as any);
+  return sendSuccess(res, 200, 'Property listings retrieved', properties, meta);
+});
+
+export const getFeaturedPropertiesController = asyncHandler(async (req: Request, res: Response) => {
+  const limit = req.query.limit ? Number(req.query.limit) : 10;
+  const properties = await PropertyService.getFeaturedProperties(limit);
+  return sendSuccess(res, 200, 'Featured properties retrieved', properties);
+});
+
+export const getNearbyPropertiesController = asyncHandler(async (req: Request, res: Response) => {
+  const properties = await PropertyService.getNearbyProperties(req.query as any);
+  return sendSuccess(res, 200, 'Nearby properties retrieved', properties);
+});
+
+export const getMapPropertiesController = asyncHandler(async (req: Request, res: Response) => {
+  const properties = await PropertyService.getMapProperties(req.query as any);
+  return sendSuccess(res, 200, 'Map boundary properties retrieved', properties);
+});
+
+export const comparePropertiesController = asyncHandler(async (req: Request, res: Response) => {
+  const ids = req.query.ids as string;
+  const properties = await PropertyService.compareProperties(ids);
+  return sendSuccess(res, 200, 'Comparison properties retrieved', properties);
+});
+
+export const getLocalityStatsController = asyncHandler(async (req: Request, res: Response) => {
+  const { city, locality } = req.query as any;
+  const stats = await PropertyService.getLocalityStats(city, locality);
+  return sendSuccess(res, 200, 'Locality analytics stats retrieved', stats);
+});
+
+export const getMyListingsController = asyncHandler(async (req: Request, res: Response) => {
+  const properties = await PropertyService.getMyListings(req.user!.id);
+  return sendSuccess(res, 200, 'My listings retrieved', properties);
+});
+
+export const getSavedPropertiesController = asyncHandler(async (req: Request, res: Response) => {
+  const savedProperties = await PropertyService.getSavedProperties(req.user!.id);
+  return sendSuccess(res, 200, 'Saved properties retrieved', savedProperties);
+});
+
+export const getListingAnalyticsController = asyncHandler(async (req: Request, res: Response) => {
+  const analytics = await PropertyService.getListingAnalytics(req.params.id, req.user!.id, req.user!.role);
+  return sendSuccess(res, 200, 'Listing analytics retrieved', analytics);
+});
+
+export const updateListingStatusController = asyncHandler(async (req: Request, res: Response) => {
+  const property = await PropertyService.updateListingStatus(
+    req.params.id,
+    req.user!.id,
+    req.user!.role,
+    req.body
+  );
+  await cacheInvalidateNamespace(CACHE_KEYS.propertyList);
+  return sendSuccess(res, 200, 'Listing status updated successfully', property);
+});
+
+export const upgradeListingController = asyncHandler(async (req: Request, res: Response) => {
+  const property = await PropertyService.upgradeListing(
+    req.params.id,
+    req.user!.id,
+    req.user!.role,
+    req.body
+  );
+  await cacheInvalidateNamespace(CACHE_KEYS.propertyList);
+  return sendSuccess(res, 200, 'Listing tier upgraded successfully', property);
+});
+
+export const reportPropertyController = asyncHandler(async (req: Request, res: Response) => {
+  const result = await PropertyService.reportProperty(req.params.id, req.user!.id, req.body);
+  return sendSuccess(res, 200, result.message);
+});
+
+export const getPropertyByIdController = asyncHandler(async (req: Request, res: Response) => {
+  const property = await PropertyService.getPropertyById(req.params.id);
+  return sendSuccess(res, 200, 'Property listing retrieved', property);
+});
+
+export const updatePropertyController = asyncHandler(async (req: Request, res: Response) => {
+  const property = await PropertyService.updateProperty(
+    req.params.id,
+    req.user!.id,
+    req.user!.role,
+    req.body
+  );
+  await cacheInvalidateNamespace(CACHE_KEYS.propertyList);
+  return sendSuccess(res, 200, 'Property listing updated successfully', property);
+});
+
+export const deletePropertyController = asyncHandler(async (req: Request, res: Response) => {
+  await PropertyService.deleteProperty(req.params.id, req.user!.id, req.user!.role);
+  await cacheInvalidateNamespace(CACHE_KEYS.propertyList);
+  return sendSuccess(res, 200, 'Property listing deleted successfully');
+});

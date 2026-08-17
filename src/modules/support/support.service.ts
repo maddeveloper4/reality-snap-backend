@@ -1,0 +1,152 @@
+import { SupportTicket, TicketStatus } from './support.model';
+import { CreateTicketInput, AddReplyInput, UpdateTicketStatusInput, TicketQueryInput } from './support.validator';
+import { AppError } from '../../utils';
+import { Types } from 'mongoose';
+
+export class SupportService {
+  private static generateTicketId(): string {
+    const randomNum = Math.floor(10000 + Math.random() * 90000);
+    return `TCK-${randomNum}`;
+  }
+
+  static async createTicket(userId: string | undefined, data: CreateTicketInput) {
+    const ticketId = this.generateTicketId();
+
+    const ticket = await SupportTicket.create({
+      ticketId,
+      user: userId ? new Types.ObjectId(userId) : undefined,
+      name: data.name,
+      email: data.email,
+      phone: data.phone,
+      subject: data.subject,
+      category: data.category,
+      priority: data.priority,
+      message: data.message,
+      attachments: data.attachments || [],
+      responses: [],
+      status: 'open',
+    });
+
+    return ticket;
+  }
+
+  static async getUserTickets(userId: string, query: TicketQueryInput) {
+    const page = query.page || 1;
+    const limit = query.limit || 10;
+    const skip = (page - 1) * limit;
+
+    const filter: Record<string, any> = { user: new Types.ObjectId(userId) };
+    if (query.status) filter.status = query.status;
+    if (query.category) filter.category = query.category;
+
+    const [tickets, total] = await Promise.all([
+      SupportTicket.find(filter).sort({ updatedAt: -1 }).skip(skip).limit(limit).lean(),
+      SupportTicket.countDocuments(filter),
+    ]);
+
+    return {
+      tickets,
+      meta: {
+        total,
+        page,
+        limit,
+        totalPages: Math.ceil(total / limit),
+      },
+    };
+  }
+
+  static async getTicketById(ticketIdOrMongoId: string, userId?: string, role?: string) {
+    const isObjectId = Types.ObjectId.isValid(ticketIdOrMongoId);
+    const filter = isObjectId
+      ? { _id: ticketIdOrMongoId }
+      : { ticketId: ticketIdOrMongoId };
+
+    const ticket = await SupportTicket.findOne(filter);
+
+    if (!ticket) {
+      throw new AppError('Support ticket not found', 404);
+    }
+
+    // Authorization check if user is not admin and ticket belongs to someone else
+    if (role !== 'admin' && userId && ticket.user && ticket.user.toString() !== userId) {
+      throw new AppError('You do not have access to view this ticket', 403);
+    }
+
+    return ticket;
+  }
+
+  static async addReply(
+    ticketIdOrMongoId: string,
+    userId: string | undefined,
+    userName: string,
+    role: string | undefined,
+    data: AddReplyInput
+  ) {
+    const ticket = await this.getTicketById(ticketIdOrMongoId, userId, role);
+
+    const isAdmin = role === 'admin';
+    ticket.responses.push({
+      sender: userId ? new Types.ObjectId(userId) : undefined,
+      senderType: isAdmin ? 'admin' : 'user',
+      senderName: userName || (isAdmin ? 'Support Staff' : 'Customer'),
+      message: data.message,
+      attachments: data.attachments || [],
+      createdAt: new Date(),
+    });
+
+    if (isAdmin && ticket.status === 'open') {
+      ticket.status = 'in_progress';
+    } else if (!isAdmin && (ticket.status === 'resolved' || ticket.status === 'closed')) {
+      ticket.status = 'open';
+    }
+
+    await ticket.save();
+    return ticket;
+  }
+
+  static async updateTicketStatus(
+    ticketIdOrMongoId: string,
+    userId: string | undefined,
+    role: string | undefined,
+    data: UpdateTicketStatusInput
+  ) {
+    const ticket = await this.getTicketById(ticketIdOrMongoId, userId, role);
+    ticket.status = data.status;
+    await ticket.save();
+    return ticket;
+  }
+
+  static async getAllTickets(query: TicketQueryInput) {
+    const page = query.page || 1;
+    const limit = query.limit || 10;
+    const skip = (page - 1) * limit;
+
+    const filter: Record<string, any> = {};
+    if (query.status) filter.status = query.status;
+    if (query.category) filter.category = query.category;
+    if (query.priority) filter.priority = query.priority;
+    if (query.search) {
+      filter.$or = [
+        { ticketId: { $regex: query.search, $options: 'i' } },
+        { subject: { $regex: query.search, $options: 'i' } },
+        { email: { $regex: query.search, $options: 'i' } },
+        { name: { $regex: query.search, $options: 'i' } },
+      ];
+    }
+
+    const [tickets, total] = await Promise.all([
+      SupportTicket.find(filter).sort({ updatedAt: -1 }).skip(skip).limit(limit).lean(),
+      SupportTicket.countDocuments(filter),
+    ]);
+
+    return {
+      tickets,
+      meta: {
+        total,
+        page,
+        limit,
+        totalPages: Math.ceil(total / limit),
+      },
+    };
+  }
+}

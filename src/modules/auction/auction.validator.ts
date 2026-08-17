@@ -1,0 +1,37 @@
+import { z } from 'zod';
+
+export const createAuctionSchema = z.object({
+  property: z.string().min(1, 'Property ID is required'),
+  title: z.string().min(5).max(150),
+  startingBid: z.number().positive(),
+  reservePrice: z.number().positive().optional(),
+  minBidIncrement: z.number().min(100),
+  startTime: z.coerce.date(),
+  endTime: z.coerce.date(),
+  terms: z.string().max(3000).optional(),
+  brochureUrl: z.string().url('Invalid brochure URL').optional(),
+  images: z.array(z.string().url('Invalid image URL')).optional(),
+  documents: z
+    .array(
+      z.object({
+        name: z.string().min(1),
+        url: z.string().url('Invalid document URL'),
+      })
+    )
+    .optional(),
+});
+
+export const placeBidSchema = z.object({
+  bidAmount: z.number().positive('Bid amount must be positive'),
+});
+
+export const auctionQuerySchema = z.object({
+  status: z.enum(['upcoming', 'active', 'completed', 'cancelled']).optional(),
+  property: z.string().optional(),
+  page: z.coerce.number().min(1).default(1),
+  limit: z.coerce.number().min(1).max(100).default(10),
+});
+
+export type CreateAuctionInput = z.infer<typeof createAuctionSchema>;
+export type PlaceBidInput = z.infer<typeof placeBidSchema>;
+export type AuctionQueryInput = z.infer<typeof auctionQuerySchema>;

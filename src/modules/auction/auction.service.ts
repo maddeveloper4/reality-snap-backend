@@ -1,0 +1,160 @@
+import { Auction } from './auction.model';
+import { AuctionRegistration } from './auction-registration.model';
+import { Property } from '../property/property.model';
+import { CreateAuctionInput, PlaceBidInput, AuctionQueryInput } from './auction.validator';
+import { AppError } from '../../utils';
+import { Types } from 'mongoose';
+import { emitAuctionBid } from '../../socket';
+
+export class AuctionService {
+  static async createAuction(userId: string, userRole: string, input: CreateAuctionInput) {
+    const property = await Property.findById(input.property);
+    if (!property) {
+      throw new AppError('Property listing not found', 404);
+    }
+
+    if (property.owner.toString() !== userId && userRole !== 'admin') {
+      throw new AppError('Unauthorized: You can only create auctions for your own properties', 403);
+    }
+
+    if (input.endTime <= input.startTime) {
+      throw new AppError('Auction end time must be after start time', 400);
+    }
+
+    const auction = await Auction.create({
+      ...input,
+      property: new Types.ObjectId(input.property),
+      currentHighestBid: input.startingBid,
+    });
+
+    return auction;
+  }
+
+  static async registerForAuction(auctionId: string, userId: string, depositTransactionId?: string) {
+    const auction = await Auction.findById(auctionId);
+    if (!auction) {
+      throw new AppError('Auction listing not found', 404);
+    }
+
+    const existing = await AuctionRegistration.findOne({ auction: auctionId, user: userId });
+    if (existing) {
+      throw new AppError('You are already registered for this auction', 409);
+    }
+
+    const registration = await AuctionRegistration.create({
+      auction: new Types.ObjectId(auctionId),
+      user: new Types.ObjectId(userId),
+      depositPaid: !!depositTransactionId,
+      depositTransactionId,
+      status: depositTransactionId ? 'approved' : 'pending',
+    });
+
+    return registration;
+  }
+
+  static async placeBid(auctionId: string, userId: string, input: PlaceBidInput) {
+    const auction = await Auction.findById(auctionId);
+    if (!auction) {
+      throw new AppError('Auction listing not found', 404);
+    }
+
+    const now = new Date();
+    if (now < auction.startTime || now > auction.endTime || auction.status !== 'active') {
+      throw new AppError('Bidding is only allowed while the auction is active', 400);
+    }
+
+    // Check registration approval
+    const reg = await AuctionRegistration.findOne({
+      auction: auctionId,
+      user: userId,
+      status: 'approved',
+    });
+
+    if (!reg) {
+      throw new AppError('You must have an approved registration to place bids on this auction', 403);
+    }
+
+    const minRequiredBid = auction.currentHighestBid + auction.minBidIncrement;
+    if (input.bidAmount < minRequiredBid) {
+      throw new AppError(
+        `Bid amount must be at least ₹${minRequiredBid} (current highest ₹${auction.currentHighestBid} + min increment ₹${auction.minBidIncrement})`,
+        400
+      );
+    }
+
+    const updatedAuction = await Auction.findOneAndUpdate(
+      {
+        _id: auctionId,
+        status: 'active',
+        currentHighestBid: { $lte: input.bidAmount - auction.minBidIncrement },
+      },
+      {
+        $set: {
+          currentHighestBid: input.bidAmount,
+          highestBidder: new Types.ObjectId(userId),
+        },
+      },
+      { new: true }
+    );
+
+    if (!updatedAuction) {
+      throw new AppError('Bid submission failed: A higher or concurrent bid was placed. Please refresh and try again.', 409);
+    }
+
+    // Broadcast new bid via Socket.IO
+    emitAuctionBid(auctionId, {
+      auctionId: updatedAuction._id.toString(),
+      currentHighestBid: updatedAuction.currentHighestBid,
+      highestBidder: userId,
+      updatedAt: updatedAuction.updatedAt,
+    });
+
+    return updatedAuction;
+  }
+
+  static async getAuctions(query: AuctionQueryInput) {
+    const filter: Record<string, any> = {};
+
+    if (query.status) {
+      filter.status = query.status;
+    }
+
+    if (query.property) {
+      filter.property = new Types.ObjectId(query.property);
+    }
+
+    const skip = (query.page - 1) * query.limit;
+
+    const [auctions, total] = await Promise.all([
+      Auction.find(filter)
+        .populate('property', 'title price address media')
+        .populate('highestBidder', 'name avatar')
+        .sort({ startTime: 1 })
+        .skip(skip)
+        .limit(query.limit),
+      Auction.countDocuments(filter),
+    ]);
+
+    const totalPages = Math.ceil(total / query.limit);
+
+    return {
+      auctions,
+      meta: {
+        page: query.page,
+        limit: query.limit,
+        total,
+        totalPages,
+      },
+    };
+  }
+
+  static async getAuctionById(id: string) {
+    const auction = await Auction.findById(id)
+      .populate('property')
+      .populate('highestBidder', 'name avatar');
+    if (!auction) {
+      throw new AppError('Auction not found', 404);
+    }
+    return auction;
+  }
+}

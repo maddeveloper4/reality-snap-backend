@@ -1,0 +1,87 @@
+import { Builder } from './builder.model';
+import { CreateBuilderInput, UpdateBuilderInput, BuilderQueryInput } from './builder.validator';
+import { AppError, createSafeSearchRegExp } from '../../utils';
+import { Types } from 'mongoose';
+
+export class BuilderService {
+  private static generateSlug(name: string): string {
+    const cleanName = name
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/(^-|-$)+/g, '');
+    const randomSuffix = Math.random().toString(36).substring(2, 6);
+    return `${cleanName}-${randomSuffix}`;
+  }
+
+  static async createBuilder(userId: string, input: CreateBuilderInput) {
+    const slug = this.generateSlug(input.name);
+
+    const builder = await Builder.create({
+      ...input,
+      slug,
+      owner: new Types.ObjectId(userId),
+    });
+
+    return builder;
+  }
+
+  static async getBuilders(query: BuilderQueryInput) {
+    const filter: Record<string, any> = {};
+
+    if (query.city) {
+      filter.city = createSafeSearchRegExp(query.city);
+    }
+
+    if (query.isVerified !== undefined) {
+      filter.isVerified = query.isVerified;
+    }
+
+    if (query.search) {
+      const safeRegex = createSafeSearchRegExp(query.search);
+      filter.$or = [{ name: safeRegex }, { city: safeRegex }, { description: safeRegex }];
+    }
+
+    const skip = (query.page - 1) * query.limit;
+
+    const [builders, total] = await Promise.all([
+      Builder.find(filter).sort({ createdAt: -1 }).skip(skip).limit(query.limit),
+      Builder.countDocuments(filter),
+    ]);
+
+    const totalPages = Math.ceil(total / query.limit);
+
+    return {
+      builders,
+      meta: {
+        page: query.page,
+        limit: query.limit,
+        total,
+        totalPages,
+      },
+    };
+  }
+
+  static async getBuilderById(id: string) {
+    const builder = await Builder.findById(id);
+    if (!builder) {
+      throw new AppError('Builder profile not found', 404);
+    }
+    return builder;
+  }
+
+  static async updateBuilder(id: string, userId: string, userRole: string, input: UpdateBuilderInput) {
+    const builder = await Builder.findById(id);
+    if (!builder) {
+      throw new AppError('Builder profile not found', 404);
+    }
+
+    if (builder.owner?.toString() !== userId && userRole !== 'admin') {
+      throw new AppError('Unauthorized to update this builder profile', 403);
+    }
+
+    Object.assign(builder, input);
+    await builder.save();
+
+    return builder;
+  }
+}

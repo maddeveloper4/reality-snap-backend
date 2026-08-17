@@ -1,0 +1,47 @@
+import { Schema, model, Document, Types } from 'mongoose';
+
+export type ArticleCategory = 'news' | 'buying_guide' | 'market_trends' | 'magazine_edition';
+export type ArticleStatus = 'draft' | 'published';
+
+export interface IArticleDocument extends Document<Types.ObjectId> {
+  title: string;
+  slug: string;
+  content: string;
+  summary?: string;
+  coverImage?: string;
+  category: ArticleCategory;
+  author: Types.ObjectId;
+  status: ArticleStatus;
+  publishedAt?: Date;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+const articleSchema = new Schema<IArticleDocument>(
+  {
+    title: { type: String, required: true, trim: true, minlength: 5, maxlength: 200 },
+    slug: { type: String, required: true, unique: true, lowercase: true, index: true },
+    content: { type: String, required: true, trim: true },
+    summary: { type: String, trim: true, maxlength: 1000 },
+    coverImage: { type: String, trim: true },
+    category: {
+      type: String,
+      enum: ['news', 'buying_guide', 'market_trends', 'magazine_edition'],
+      default: 'news',
+      index: true,
+    },
+    author: { type: Schema.Types.ObjectId, ref: 'User', required: true, index: true },
+    status: {
+      type: String,
+      enum: ['draft', 'published'],
+      default: 'draft',
+      index: true,
+    },
+    publishedAt: { type: Date },
+  },
+  { timestamps: true }
+);
+
+articleSchema.index({ title: 'text', summary: 'text', content: 'text' });
+
+export const Article = model<IArticleDocument>('Article', articleSchema);

@@ -1,0 +1,127 @@
+import request from 'supertest';
+import app from '../../src/app';
+import { TestMongoContainer } from '../helpers/mongoContainer';
+
+describe('API: Property Endpoints Supertest with Real MongoDB Container', () => {
+  let token: string;
+  let propertyId1: string;
+  let propertyId2: string;
+
+  beforeAll(async () => {
+    await TestMongoContainer.connect();
+
+    const regRes = await request(app).post('/api/v1/auth/register').send({
+      name: 'Property Owner',
+      email: 'propowner@example.com',
+      password: 'Password123!',
+      role: 'owner',
+    });
+    token = regRes.body.data.accessToken;
+  }, 120000);
+
+  afterAll(async () => {
+    await TestMongoContainer.disconnect();
+  });
+
+  it('POST /api/v1/properties - create property listings', async () => {
+    const payload1 = {
+      title: 'Modern 3BHK Apartment Gachibowli',
+      description: 'Spacious apartment with luxury amenities and balcony view.',
+      price: 12500000,
+      listingType: 'sale',
+      propertyType: 'apartment',
+      address: {
+        locality: 'Gachibowli',
+        city: 'Hyderabad',
+        state: 'Telangana',
+        pincode: '500032',
+      },
+      location: {
+        type: 'Point',
+        coordinates: [78.3489, 17.4401],
+      },
+      features: {
+        bedrooms: 3,
+        bathrooms: 3,
+        areaSqFt: 1850,
+      },
+      amenities: ['Gym', 'Swimming Pool', 'Security'],
+    };
+
+    const res1 = await request(app)
+      .post('/api/v1/properties')
+      .set('Authorization', `Bearer ${token}`)
+      .send(payload1);
+
+    expect(res1.status).toBe(201);
+    propertyId1 = res1.body.data._id;
+
+    const payload2 = {
+      title: 'Luxury Villa Jubilee Hills',
+      description: 'Independent 4BHK villa with private pool and garden.',
+      price: 45000000,
+      listingType: 'sale',
+      propertyType: 'villa',
+      address: {
+        locality: 'Jubilee Hills',
+        city: 'Hyderabad',
+        state: 'Telangana',
+      },
+      location: {
+        type: 'Point',
+        coordinates: [78.4071, 17.4319],
+      },
+      features: {
+        bedrooms: 4,
+        bathrooms: 4,
+        areaSqFt: 4200,
+      },
+    };
+
+    const res2 = await request(app)
+      .post('/api/v1/properties')
+      .set('Authorization', `Bearer ${token}`)
+      .send(payload2);
+
+    expect(res2.status).toBe(201);
+    propertyId2 = res2.body.data._id;
+  });
+
+  it('GET /api/v1/properties - list properties', async () => {
+    const response = await request(app).get('/api/v1/properties');
+    expect(response.status).toBe(200);
+    expect(response.body.data.length).toBeGreaterThanOrEqual(2);
+  });
+
+  it('GET /api/v1/properties/compare - compare properties side-by-side', async () => {
+    const response = await request(app).get(`/api/v1/properties/compare?ids=${propertyId1},${propertyId2}`);
+    expect(response.status).toBe(200);
+    expect(response.body.data.length).toBe(2);
+  });
+
+  it('GET /api/v1/properties/locality-stats - locality analytics', async () => {
+    const response = await request(app).get('/api/v1/properties/locality-stats?city=Hyderabad');
+    expect(response.status).toBe(200);
+    expect(Array.isArray(response.body.data)).toBe(true);
+  });
+
+  it('PUT /api/v1/properties/:id/status - update listing status', async () => {
+    const response = await request(app)
+      .put(`/api/v1/properties/${propertyId1}/status`)
+      .set('Authorization', `Bearer ${token}`)
+      .send({ status: 'sold' });
+
+    expect(response.status).toBe(200);
+    expect(response.body.data.status).toBe('sold');
+  });
+
+  it('POST /api/v1/properties/:id/report - report property', async () => {
+    const response = await request(app)
+      .post(`/api/v1/properties/${propertyId1}/report`)
+      .set('Authorization', `Bearer ${token}`)
+      .send({ reason: 'Incorrect price listed' });
+
+    expect(response.status).toBe(200);
+    expect(response.body.message).toContain('reported successfully');
+  });
+});

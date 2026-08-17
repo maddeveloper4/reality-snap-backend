@@ -1,0 +1,51 @@
+import http from 'http';
+import app from './app';
+import { config, connectDatabase, disconnectDatabase, connectRedis, disconnectRedis } from './config';
+import { startScheduledJobs, stopScheduledJobs } from './jobs';
+import { initSocketGateway, closeSocketGateway } from './socket';
+
+const startServer = async () => {
+  // Connect to MongoDB & Redis
+  await connectDatabase();
+  await connectRedis();
+
+  // Start background jobs scheduler
+  startScheduledJobs();
+
+  // Create HTTP Server & initialize Socket.IO Gateway
+  const httpServer = http.createServer(app);
+  initSocketGateway(httpServer);
+
+  const server = httpServer.listen(config.app.port, () => {
+    console.log(`[Server] Server running in ${config.env} mode on port ${config.app.port}`);
+  });
+
+  const gracefulShutdown = async (signal: string) => {
+    console.log(`\n[Server] Received ${signal}. Starting graceful shutdown...`);
+    stopScheduledJobs();
+    await closeSocketGateway();
+    server.close(async () => {
+      console.log('[Server] HTTP server closed.');
+      await disconnectDatabase();
+      await disconnectRedis();
+      process.exit(0);
+    });
+
+    // Force shutdown after 10s if connections linger
+    setTimeout(() => {
+      console.error('[Server] Could not close connections in time, forcefully shutting down');
+      process.exit(1);
+    }, 10000);
+  };
+
+  process.on('SIGTERM', () => gracefulShutdown('SIGTERM'));
+  process.on('SIGINT', () => gracefulShutdown('SIGINT'));
+
+  process.on('unhandledRejection', (err: Error) => {
+    console.error('[Server] Unhandled Promise Rejection:', err);
+    server.close(() => process.exit(1));
+  });
+};
+
+startServer();
+
