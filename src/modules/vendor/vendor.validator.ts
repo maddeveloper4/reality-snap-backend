@@ -39,6 +39,7 @@ export const createVendorSchema = z.object({
         title: z.string().min(1),
         description: z.string().optional(),
         images: z.array(z.string()).optional(),
+        videoUrls: z.array(z.string()).optional(),
       })
     )
     .default([]),

@@ -38,6 +38,7 @@ export interface IVendorDocument extends Document<Types.ObjectId> {
     title: string;
     description?: string;
     images?: string[];
+    videoUrls?: string[];
   }>;
   owner?: Types.ObjectId;
   createdAt: Date;
@@ -88,6 +89,7 @@ const vendorSchema = new Schema<IVendorDocument>(
         title: { type: String, required: true },
         description: { type: String },
         images: [{ type: String }],
+        videoUrls: [{ type: String }],
       },
     ],
     owner: { type: Schema.Types.ObjectId, ref: 'User', sparse: true },
