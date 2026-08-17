@@ -1,5 +1,6 @@
 import { Lead } from './lead.model';
 import { Property } from '../property/property.model';
+import { Project } from '../project/project.model';
 import { CreateLeadInput, UpdateLeadStatusInput, LeadQueryInput } from './lead.validator';
 import { AppError } from '../../utils';
 import { Types } from 'mongoose';
@@ -18,6 +19,14 @@ export class LeadService {
         throw new AppError('Associated property listing not found', 404);
       }
       assignedOwnerId = property.owner;
+    } else if (input.project) {
+      const project = await Project.findById(input.project).populate('builder');
+      if (!project) {
+        throw new AppError('Associated project not found', 404);
+      }
+      if ((project.builder as any)?.owner) {
+        assignedOwnerId = (project.builder as any).owner;
+      }
     }
 
     const lead = await Lead.create({

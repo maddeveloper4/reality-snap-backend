@@ -778,7 +778,7 @@ const builderModule = {
 // -------------------------------------------------------------
 const projectModule = {
   name: "06. Projects",
-  description: "Gated Communities & Mega Project Developments",
+  description: "Gated Communities, Townships & Mega Project Developments",
   item: [
     createRequestItem({
       name: "Get Projects List",
@@ -788,12 +788,24 @@ const projectModule = {
       query: [
         { key: "builder", value: "{{builderId}}", description: "Builder ID filter" },
         { key: "city", value: "Hyderabad", description: "City filter" },
+        { key: "locality", value: "Nallagandla", description: "Locality filter" },
         { key: "projectType", value: "residential", description: "residential | commercial | mixed" },
         { key: "status", value: "under_construction", description: "upcoming | under_construction | ready_to_move" },
+        { key: "minPrice", value: "5000000", description: "Min unit price in INR" },
+        { key: "maxPrice", value: "20000000", description: "Max unit price in INR" },
+        { key: "isFeatured", value: "true", description: "Filter featured projects" },
         { key: "search", value: "Zenith", description: "Search keyword" },
+        { key: "sort", value: "newest", description: "newest | oldest | price_asc | price_desc | name_asc | name_desc | featured" },
         { key: "page", value: "1", description: "Page" },
         { key: "limit", value: "10", description: "Limit" }
       ]
+    }),
+    createRequestItem({
+      name: "Get Project Details by Slug",
+      method: "GET",
+      urlPath: "projects/slug/:slug",
+      auth: { type: "noauth" },
+      pathVars: [{ key: "slug", value: "aparna-zenith-4a9f", description: "Project SEO Slug" }]
     }),
     createRequestItem({
       name: "Get Project Details by ID",
@@ -803,13 +815,24 @@ const projectModule = {
       pathVars: [{ key: "id", value: "{{projectId}}", description: "Project ID" }]
     }),
     createRequestItem({
+      name: "Get Project Properties / Units",
+      method: "GET",
+      urlPath: "projects/:id/properties",
+      auth: { type: "noauth" },
+      pathVars: [{ key: "id", value: "{{projectId}}", description: "Project ID or Slug" }],
+      query: [
+        { key: "page", value: "1", description: "Page" },
+        { key: "limit", value: "10", description: "Limit" }
+      ]
+    }),
+    createRequestItem({
       name: "Create Project Development",
       method: "POST",
       urlPath: "projects",
       body: {
         name: "Aparna Zenith",
         builder: "{{builderId}}",
-        description: "Ultra-luxury residential project located at Nallagandla.",
+        description: "Ultra-luxury residential project located at Nallagandla with world-class amenities.",
         projectType: "residential",
         status: "under_construction",
         possessionDate: "2027-12-31",
@@ -824,7 +847,7 @@ const projectModule = {
           state: "Telangana",
           pincode: "500019"
         },
-        amenities: ["Swimming Pool", "Tennis Court", "Supermarket", "Pharmacy"],
+        amenities: ["Swimming Pool", "Tennis Court", "Supermarket", "Pharmacy", "Clubhouse"],
         unitConfigurations: [
           {
             name: "2 BHK Deluxe",
@@ -847,7 +870,8 @@ const projectModule = {
             caption: "Project Elevation Render",
             order: 1
           }
-        ]
+        ],
+        isFeatured: true
       },
       testScripts: [
         "pm.test('Project created', function () {",
@@ -866,11 +890,18 @@ const projectModule = {
       pathVars: [{ key: "id", value: "{{projectId}}", description: "Project ID" }],
       body: {
         status: "ready_to_move",
-        description: "Project ready for possession ahead of schedule."
+        description: "Project ready for possession ahead of schedule with occupancy certificate."
       }
+    }),
+    createRequestItem({
+      name: "Delete Project Development",
+      method: "DELETE",
+      urlPath: "projects/:id",
+      pathVars: [{ key: "id", value: "{{projectId}}", description: "Project ID" }]
     })
   ]
 };
+
 
 // -------------------------------------------------------------
 // MODULE 07: VENDORS

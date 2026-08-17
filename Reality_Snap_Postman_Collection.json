@@ -2052,7 +2052,7 @@
     },
     {
       "name": "06. Projects",
-      "description": "Gated Communities & Mega Project Developments",
+      "description": "Gated Communities, Townships & Mega Project Developments",
       "item": [
         {
           "name": "Get Projects List",
@@ -2060,7 +2060,7 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/projects?builder={{builderId}}&city=Hyderabad&projectType=residential&status=under_construction&search=Zenith&page=1&limit=10",
+              "raw": "{{baseUrl}}/projects?builder={{builderId}}&city=Hyderabad&locality=Nallagandla&projectType=residential&status=under_construction&minPrice=5000000&maxPrice=20000000&isFeatured=true&search=Zenith&sort=newest&page=1&limit=10",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -2081,6 +2081,12 @@
                   "disabled": false
                 },
                 {
+                  "key": "locality",
+                  "value": "Nallagandla",
+                  "description": "Locality filter",
+                  "disabled": false
+                },
+                {
                   "key": "projectType",
                   "value": "residential",
                   "description": "residential | commercial | mixed",
@@ -2093,9 +2099,33 @@
                   "disabled": false
                 },
                 {
+                  "key": "minPrice",
+                  "value": "5000000",
+                  "description": "Min unit price in INR",
+                  "disabled": false
+                },
+                {
+                  "key": "maxPrice",
+                  "value": "20000000",
+                  "description": "Max unit price in INR",
+                  "disabled": false
+                },
+                {
+                  "key": "isFeatured",
+                  "value": "true",
+                  "description": "Filter featured projects",
+                  "disabled": false
+                },
+                {
                   "key": "search",
                   "value": "Zenith",
                   "description": "Search keyword",
+                  "disabled": false
+                },
+                {
+                  "key": "sort",
+                  "value": "newest",
+                  "description": "newest | oldest | price_asc | price_desc | name_asc | name_desc | featured",
                   "disabled": false
                 },
                 {
@@ -2112,6 +2142,35 @@
                 }
               ],
               "variable": []
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "Get Project Details by Slug",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/projects/slug/:slug",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "projects",
+                "slug",
+                ":slug"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "slug",
+                  "value": "aparna-zenith-4a9f",
+                  "description": "Project SEO Slug"
+                }
+              ]
             },
             "auth": {
               "type": "noauth"
@@ -2147,6 +2206,48 @@
           }
         },
         {
+          "name": "Get Project Properties / Units",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/projects/:id/properties?page=1&limit=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "projects",
+                ":id",
+                "properties"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "Page",
+                  "disabled": false
+                },
+                {
+                  "key": "limit",
+                  "value": "10",
+                  "description": "Limit",
+                  "disabled": false
+                }
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{projectId}}",
+                  "description": "Project ID or Slug"
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
           "name": "Create Project Development",
           "request": {
             "method": "POST",
@@ -2170,7 +2271,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Aparna Zenith\",\n  \"builder\": \"{{builderId}}\",\n  \"description\": \"Ultra-luxury residential project located at Nallagandla.\",\n  \"projectType\": \"residential\",\n  \"status\": \"under_construction\",\n  \"possessionDate\": \"2027-12-31\",\n  \"reraNumber\": \"P02400001234\",\n  \"location\": {\n    \"type\": \"Point\",\n    \"coordinates\": [\n      78.3123,\n      17.4721\n    ]\n  },\n  \"address\": {\n    \"locality\": \"Nallagandla\",\n    \"city\": \"Hyderabad\",\n    \"state\": \"Telangana\",\n    \"pincode\": \"500019\"\n  },\n  \"amenities\": [\n    \"Swimming Pool\",\n    \"Tennis Court\",\n    \"Supermarket\",\n    \"Pharmacy\"\n  ],\n  \"unitConfigurations\": [\n    {\n      \"name\": \"2 BHK Deluxe\",\n      \"minAreaSqFt\": 1250,\n      \"maxAreaSqFt\": 1350,\n      \"minPrice\": 8500000,\n      \"maxPrice\": 9500000\n    },\n    {\n      \"name\": \"3 BHK Premium\",\n      \"minAreaSqFt\": 1850,\n      \"maxAreaSqFt\": 2150,\n      \"minPrice\": 13500000,\n      \"maxPrice\": 16000000\n    }\n  ],\n  \"media\": [\n    {\n      \"url\": \"https://images.unsplash.com/photo-1545324418-cc1a3fa10c00\",\n      \"caption\": \"Project Elevation Render\",\n      \"order\": 1\n    }\n  ]\n}",
+              "raw": "{\n  \"name\": \"Aparna Zenith\",\n  \"builder\": \"{{builderId}}\",\n  \"description\": \"Ultra-luxury residential project located at Nallagandla with world-class amenities.\",\n  \"projectType\": \"residential\",\n  \"status\": \"under_construction\",\n  \"possessionDate\": \"2027-12-31\",\n  \"reraNumber\": \"P02400001234\",\n  \"location\": {\n    \"type\": \"Point\",\n    \"coordinates\": [\n      78.3123,\n      17.4721\n    ]\n  },\n  \"address\": {\n    \"locality\": \"Nallagandla\",\n    \"city\": \"Hyderabad\",\n    \"state\": \"Telangana\",\n    \"pincode\": \"500019\"\n  },\n  \"amenities\": [\n    \"Swimming Pool\",\n    \"Tennis Court\",\n    \"Supermarket\",\n    \"Pharmacy\",\n    \"Clubhouse\"\n  ],\n  \"unitConfigurations\": [\n    {\n      \"name\": \"2 BHK Deluxe\",\n      \"minAreaSqFt\": 1250,\n      \"maxAreaSqFt\": 1350,\n      \"minPrice\": 8500000,\n      \"maxPrice\": 9500000\n    },\n    {\n      \"name\": \"3 BHK Premium\",\n      \"minAreaSqFt\": 1850,\n      \"maxAreaSqFt\": 2150,\n      \"minPrice\": 13500000,\n      \"maxPrice\": 16000000\n    }\n  ],\n  \"media\": [\n    {\n      \"url\": \"https://images.unsplash.com/photo-1545324418-cc1a3fa10c00\",\n      \"caption\": \"Project Elevation Render\",\n      \"order\": 1\n    }\n  ],\n  \"isFeatured\": true\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -2227,12 +2328,37 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"status\": \"ready_to_move\",\n  \"description\": \"Project ready for possession ahead of schedule.\"\n}",
+              "raw": "{\n  \"status\": \"ready_to_move\",\n  \"description\": \"Project ready for possession ahead of schedule with occupancy certificate.\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
                 }
               }
+            }
+          }
+        },
+        {
+          "name": "Delete Project Development",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/projects/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "projects",
+                ":id"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{projectId}}",
+                  "description": "Project ID"
+                }
+              ]
             }
           }
         }

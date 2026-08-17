@@ -79,6 +79,8 @@ export const propertyQuerySchema = z.object({
   listingType: z.enum(['sale', 'rent', 'lease']).optional(),
   propertyType: z.enum(PROPERTY_TYPES).optional(),
   propertySubType: z.string().optional(),
+  project: z.string().optional(),
+  builder: z.string().optional(),
   minPrice: z.coerce.number().optional(),
   maxPrice: z.coerce.number().optional(),
   bedrooms: z.coerce.number().optional(),

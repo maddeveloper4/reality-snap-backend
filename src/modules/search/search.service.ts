@@ -21,10 +21,16 @@ export class SearchService {
 
     if (!type || type === 'projects') {
       results.projects = await Project.find({
-        approvalStatus: 'approved',
-        $or: [{ name: regex }, { description: regex }, { 'address.city': regex }],
+        status: { $in: ['upcoming', 'under_construction', 'ready_to_move'] },
+        $or: [
+          { name: regex },
+          { description: regex },
+          { 'address.city': regex },
+          { 'address.locality': regex },
+        ],
       })
-        .select('name priceRange address media status')
+        .select('name slug projectType unitConfigurations address media status isFeatured')
+        .populate('builder', 'name slug logo')
         .limit(10);
     }
 
@@ -55,13 +61,23 @@ export class SearchService {
     const [cities, localities, projects] = await Promise.all([
       Property.distinct('address.city', { 'address.city': regex, status: 'available' }),
       Property.distinct('address.locality', { 'address.locality': regex, status: 'available' }),
-      Project.find({ name: regex, approvalStatus: 'approved' }).select('name address.city').limit(5),
+      Project.find({
+        name: regex,
+        status: { $in: ['upcoming', 'under_construction', 'ready_to_move'] },
+      })
+        .select('name slug address.city')
+        .limit(5),
     ]);
 
     return [
       ...cities.slice(0, 5).map((c) => ({ type: 'city', value: c })),
       ...localities.slice(0, 5).map((l) => ({ type: 'locality', value: l })),
-      ...projects.map((p: any) => ({ type: 'project', value: p.name, city: p.address?.city })),
+      ...projects.map((p: any) => ({
+        type: 'project',
+        value: p.name,
+        slug: p.slug,
+        city: p.address?.city,
+      })),
     ];
   }
 

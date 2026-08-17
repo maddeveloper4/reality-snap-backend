@@ -66,6 +66,14 @@ export class PropertyService {
       filter.propertySubType = query.propertySubType;
     }
 
+    if (query.project) {
+      filter.project = new Types.ObjectId(query.project);
+    }
+
+    if (query.builder) {
+      filter.builder = new Types.ObjectId(query.builder);
+    }
+
     if (query.bedrooms !== undefined) {
       filter['features.bedrooms'] = query.bedrooms;
     }
