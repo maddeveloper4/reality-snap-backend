@@ -80,7 +80,7 @@ All API endpoints return JSON conforming to the `ApiResponse<T>` contract:
 | 01 | **Health** | `/health` | Health Check & System Diagnostics | [01_health_api.md](file:///e:/Workspace/MAD/Reality-Snap/server/.docs/api/01_health_api.md) |
 | 02 | **Auth** | `/auth` | Login, Register, Refresh, Sessions, OTP, Passwords | [02_auth_api.md](file:///e:/Workspace/MAD/Reality-Snap/server/.docs/api/02_auth_api.md) |
 | 03 | **User** | `/users` | Profile, Favorites, Addresses, Preferences, KYC | [03_user_api.md](file:///e:/Workspace/MAD/Reality-Snap/server/.docs/api/03_user_api.md) |
-| 04 | **Property** | `/properties` | Listings, Map Bounding, Compare, Locality Stats | [04_property_api.md](file:///e:/Workspace/MAD/Reality-Snap/server/.docs/api/04_property_api.md) |
+| 04 | **Property** | `/properties` | Full CRUD Listings, Map Bounding, Compare, Locality Stats | [04_property_api.md](file:///e:/Workspace/MAD/Reality-Snap/server/.docs/api/04_property_api.md) |
 | 05 | **Builder** | `/builders` | Builder Catalog, Verification Badges | [05_builder_api.md](file:///e:/Workspace/MAD/Reality-Snap/server/.docs/api/05_builder_api.md) |
 | 06 | **Project** | `/projects` | Real Estate Developments & Tower Floor Plans | [06_project_api.md](file:///e:/Workspace/MAD/Reality-Snap/server/.docs/api/06_project_api.md) |
 | 07 | **Vendor** | `/vendors` | Service Vendor Directory & Ratings | [07_vendor_api.md](file:///e:/Workspace/MAD/Reality-Snap/server/.docs/api/07_vendor_api.md) |
@@ -91,7 +91,7 @@ All API endpoints return JSON conforming to the `ApiResponse<T>` contract:
 | 12 | **Review** | `/reviews` | Property/Agent Reviews & Ratings | [12_review_api.md](file:///e:/Workspace/MAD/Reality-Snap/server/.docs/api/12_review_api.md) |
 | 13 | **Content** | `/content` | CMS Articles, Locality Suggestions | [13_content_api.md](file:///e:/Workspace/MAD/Reality-Snap/server/.docs/api/13_content_api.md) |
 | 14 | **Notification** | `/notifications` | User In-App & FCM Push Notifications | [14_notification_api.md](file:///e:/Workspace/MAD/Reality-Snap/server/.docs/api/14_notification_api.md) |
-| 15 | **Admin** | `/admin` | Admin Moderation Queue, KYC Verification, Audits | [15_admin_api.md](file:///e:/Workspace/MAD/Reality-Snap/server/.docs/api/15_admin_api.md) |
+| 15 | **Admin** | `/admin` | Entity CRUD (`/entities/:type`), Moderation Queue, KYC Verification, Audits | [15_admin_api.md](file:///e:/Workspace/MAD/Reality-Snap/server/.docs/api/15_admin_api.md) |
 | 16 | **AI** | `/ai` | AI Valuation, Predictions, Staging & Recommendations | [16_ai_api.md](file:///e:/Workspace/MAD/Reality-Snap/server/.docs/api/16_ai_api.md) |
 | 17 | **Search** | `/search` | Global Search, Autocomplete & Saved Searches | [17_search_api.md](file:///e:/Workspace/MAD/Reality-Snap/server/.docs/api/17_search_api.md) |
 | 18 | **Analytics** | `/analytics` | Dashboard Performance & Analytics | [18_analytics_api.md](file:///e:/Workspace/MAD/Reality-Snap/server/.docs/api/18_analytics_api.md) |

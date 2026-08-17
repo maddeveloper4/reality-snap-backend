@@ -1,6 +1,6 @@
 # 🔐 Authentication & Role-Based Authorization Flow
 
-This document details the dual-token JWT security model, session persistence, cookie storage policies, and Role-Based Access Control (RBAC) enforcement.
+This document details the dual-token JWT security model, session persistence, cookie storage policies, privilege escalation guards, and Role-Based Access Control (RBAC) enforcement.
 
 ---
 
@@ -35,16 +35,22 @@ sequenceDiagram
 
 ## 🛡️ Role-Based Access Control Matrix
 
+### Public Registration Whitelist vs Admin Provisioning
+- **Public Register Whitelist**: `['buyer', 'agent', 'owner', 'builder', 'vendor']`
+- **Security Rule**: The role `'admin'` is strictly rejected on the public registration endpoint (`/api/v1/auth/register`) to prevent privilege escalation. Administrator accounts can only be provisioned through secure internal seeder scripts or super-admin protected routes.
+
 ```mermaid
 graph TD
     UserReq[Incoming Request] --> AuthCheck{Is Authenticated?}
-    AuthCheck -- No --> Reject401[HTTP 401 Unauthorized]
-    AuthCheck -- Yes --> RoleCheck{User Role Allowed?}
+    AuthCheck -- No --> PublicCheck{Public Endpoint?}
+    PublicCheck -- Yes --> PublicRoutes[Public Catalog: /properties, /projects, /builders, /health]
+    PublicCheck -- No --> Reject401[HTTP 401 Unauthorized]
     
-    RoleCheck -- Guest/Public --> PublicRoutes[Public Endpoints: /properties, /health, /content]
-    RoleCheck -- Buyer --> BuyerRoutes[Buyer Actions: Save property, Submit Lead, Place Auction Bid]
-    RoleCheck -- Agent/Builder --> SellerRoutes[Seller Actions: Create/Update Listings, View Lead Pipeline]
-    RoleCheck -- Admin --> AdminRoutes[Admin Endpoints: /admin/*, Moderation, User Bans, Audits]
+    AuthCheck -- Yes --> RoleCheck{Role & Ownership Evaluation}
     
-    RoleCheck -- Insufficient Permission --> Reject403[HTTP 403 Forbidden]
+    RoleCheck -- Authenticated User (Buyer/Owner/Agent/Builder) --> UserActions[Post/Edit Property, Manage My Listings, Inquire Lead, Bid on Auction]
+    RoleCheck -- Vendor --> VendorActions[Manage Vendor Profile, Services & Quotes]
+    RoleCheck -- Admin --> AdminActions[Admin Control: /admin/*, Entity CRUD, Moderation, User Bans, Audits]
+    
+    RoleCheck -- Unauthorized Access / Not Owner --> Reject403[HTTP 403 Forbidden]
 ```
