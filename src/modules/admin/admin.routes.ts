@@ -11,6 +11,10 @@ import {
   listPendingKYCController,
   approveKYCController,
   rejectKYCController,
+  listEntitiesController,
+  getEntityController,
+  updateEntityController,
+  deleteEntityController,
 } from './admin.controller';
 import { authenticate, authorizeRoles } from '../../middlewares';
 
@@ -29,5 +33,11 @@ router.get('/audit-logs', getAuditLogsController);
 router.get('/kyc/pending', listPendingKYCController);
 router.patch('/kyc/:id/approve', approveKYCController);
 router.patch('/kyc/:id/reject', rejectKYCController);
+
+// Entity Management Routes
+router.get('/entities/:type', listEntitiesController);
+router.get('/entities/:type/:id', getEntityController);
+router.put('/entities/:type/:id', updateEntityController);
+router.delete('/entities/:type/:id', deleteEntityController);
 
 export const adminRoutes = router;
