@@ -29,7 +29,8 @@ const collection = {
     { key: "addressId", value: "addr_123456789", type: "string" },
     { key: "entityType", value: "properties", type: "string" },
     { key: "entityId", value: "650000000000000000000002", type: "string" },
-    { key: "kycId", value: "650000000000000000000099", type: "string" }
+    { key: "kycId", value: "650000000000000000000099", type: "string" },
+    { key: "adId", value: "650000000000000000000090", type: "string" }
   ],
   auth: {
     type: "bearer",
@@ -1975,7 +1976,119 @@ const chatModule = {
   ]
 };
 
-// Assemble all 24 modules into the collection
+// -------------------------------------------------------------
+// MODULE 25: ADVERTISEMENTS & MONETIZATION
+// -------------------------------------------------------------
+const adModule = {
+  name: "25. Advertisements & Monetization",
+  description: "Banner Ad Campaigns, Slot Targeting, Impression & Click Tracking, and Performance Analytics",
+  item: [
+    createRequestItem({
+      name: "Get Active Advertisements",
+      method: "GET",
+      urlPath: "ads/active",
+      auth: { type: "noauth" },
+      query: [
+        { key: "placement", value: "hero_banner", description: "hero_banner | search_sidebar | mobile_interstitial | locality_top" }
+      ]
+    }),
+    createRequestItem({
+      name: "Record Ad Impression",
+      method: "POST",
+      urlPath: "ads/:id/impression",
+      auth: { type: "noauth" },
+      pathVars: [{ key: "id", value: "{{adId}}", description: "Advertisement ID" }]
+    }),
+    createRequestItem({
+      name: "Record Batch Ad Impressions",
+      method: "POST",
+      urlPath: "ads/impressions/batch",
+      auth: { type: "noauth" },
+      body: {
+        adIds: ["{{adId}}"]
+      }
+    }),
+    createRequestItem({
+      name: "Record Ad Click (Redirect URL)",
+      method: "POST",
+      urlPath: "ads/:id/click",
+      auth: { type: "noauth" },
+      pathVars: [{ key: "id", value: "{{adId}}", description: "Advertisement ID" }]
+    }),
+    createRequestItem({
+      name: "Get My Advertisements",
+      method: "GET",
+      urlPath: "ads/my-ads",
+      query: [
+        { key: "status", value: "active", description: "active | paused | expired" },
+        { key: "placement", value: "hero_banner", description: "Filter by placement" },
+        { key: "page", value: "1", description: "Page" },
+        { key: "limit", value: "10", description: "Limit" }
+      ]
+    }),
+    createRequestItem({
+      name: "Get Advertisement Details by ID",
+      method: "GET",
+      urlPath: "ads/:id",
+      pathVars: [{ key: "id", value: "{{adId}}", description: "Advertisement ID" }]
+    }),
+    createRequestItem({
+      name: "Get Advertisement Analytics (CTR)",
+      method: "GET",
+      urlPath: "ads/:id/analytics",
+      pathVars: [{ key: "id", value: "{{adId}}", description: "Advertisement ID" }]
+    }),
+    createRequestItem({
+      name: "Create Advertisement Campaign",
+      method: "POST",
+      urlPath: "ads",
+      body: {
+        title: "Luxury Penthouse Pre-Launch Campaign",
+        placement: "hero_banner",
+        imageUrl: "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9",
+        targetUrl: "https://realitysnap.com/projects/{{projectId}}",
+        startDate: "2026-08-15T00:00:00.000Z",
+        endDate: "2026-09-15T23:59:59.000Z",
+        tier: "premium"
+      },
+      testScripts: [
+        "pm.test('Ad campaign created', function () {",
+        "    pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+        "    var jsonData = pm.response.json();",
+        "    if (jsonData.data && jsonData.data._id) {",
+        "        pm.collectionVariables.set('adId', jsonData.data._id);",
+        "    }",
+        "});"
+      ]
+    }),
+    createRequestItem({
+      name: "Update Advertisement Campaign",
+      method: "PATCH",
+      urlPath: "ads/:id",
+      pathVars: [{ key: "id", value: "{{adId}}", description: "Advertisement ID" }],
+      body: {
+        title: "Updated Luxury Penthouse Campaign"
+      }
+    }),
+    createRequestItem({
+      name: "Update Advertisement Status",
+      method: "PATCH",
+      urlPath: "ads/:id/status",
+      pathVars: [{ key: "id", value: "{{adId}}", description: "Advertisement ID" }],
+      body: {
+        status: "paused"
+      }
+    }),
+    createRequestItem({
+      name: "Delete Advertisement Campaign",
+      method: "DELETE",
+      urlPath: "ads/:id",
+      pathVars: [{ key: "id", value: "{{adId}}", description: "Advertisement ID" }]
+    })
+  ]
+};
+
+// Assemble all 25 modules into the collection
 collection.item.push(
   healthModule,
   authModule,
@@ -2000,7 +2113,8 @@ collection.item.push(
   uploadModule,
   newsletterModule,
   supportModule,
-  chatModule
+  chatModule,
+  adModule
 );
 
 const rootOutputPath = path.resolve(__dirname, '..', '..', 'Reality_Snap_Postman_Collection.json');
