@@ -1,13 +1,13 @@
 # 🏡 Property API Specification
 
-The Property API forms the core real estate marketplace engine, handling property listings, advanced query filtering, geospatial radius searches, GIS map listings, property comparisons, and listing analytics.
+The Property API forms the core real estate marketplace engine, handling property listings, advanced query filtering, geospatial radius searches, GIS map listings, property comparisons, and listing management for buyers, owners, agents, builders, and administrators.
 
 ---
 
 ## 📌 Base Endpoint: `/api/v1/properties`
 
 ### 1. Search & Filter Properties
-Retrieves listings based on location, price, property type, amenities, and pagination.
+Retrieves listings based on location, price, property type, sub-types, amenities, and pagination.
 
 - **Method**: `GET`
 - **Path**: `/api/v1/properties`
@@ -18,14 +18,20 @@ Retrieves listings based on location, price, property type, amenities, and pagin
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `page` | number | 1 | Page number |
-| `limit` | number | 10 | Items per page |
-| `search` | string | - | Text search on title/address |
-| `type` | string | - | `apartment`, `villa`, `commercial`, `plot` |
-| `listingType` | string | - | `sale`, `rent`, `auction` |
+| `limit` | number | 10 | Items per page (max 100) |
+| `search` | string | - | Text search matching title, description, city, locality |
+| `city` | string | - | City name (e.g. `Hyderabad`) |
+| `locality` | string | - | Locality / neighborhood name |
+| `listingType` | string | - | `sale`, `rent`, `lease` |
+| `propertyType` | string | - | `apartment`, `villa`, `plot`, `commercial`, `office`, `land`, `house`, `independent_house`, `penthouse`, `studio`, `shop`, `warehouse`, `residential_plot`, `commercial_plot`, `agricultural_land`, `residential` |
+| `propertySubType` | string | - | Granular sub-type filter (e.g. `penthouse`, `studio`) |
 | `minPrice` | number | - | Minimum price bound |
 | `maxPrice` | number | - | Maximum price bound |
-| `bedrooms` | number | - | Bedroom count |
-| `city` | string | - | Filter by city |
+| `bedrooms` | number | - | Number of bedrooms |
+| `nearLat` | number | - | Latitude for proximity search |
+| `nearLng` | number | - | Longitude for proximity search |
+| `radiusKm` | number | 10 | Radius distance in kilometers |
+| `sort` | string | `newest` | `newest`, `price_asc`, `price_desc`, `views` |
 
 #### Response `200 OK`
 ```json
@@ -34,20 +40,51 @@ Retrieves listings based on location, price, property type, amenities, and pagin
   "statusCode": 200,
   "data": [
     {
-      "id": "650000000000000000000002",
-      "title": "Luxury 3BHK Penthouse in Downtown",
-      "price": 1250000,
-      "type": "apartment",
+      "_id": "650000000000000000000002",
+      "title": "Luxury 3BHK Penthouse in Financial District",
+      "slug": "luxury-3bhk-penthouse-in-financial-district-abc12",
+      "price": 18500000,
+      "propertyType": "apartment",
+      "propertySubType": "penthouse",
       "listingType": "sale",
-      "bedrooms": 3,
-      "bathrooms": 3,
-      "areaSqFt": 2400,
-      "location": {
-        "address": "450 Skyline Blvd",
-        "city": "Metropolis",
-        "coordinates": [-73.935242, 40.73061]
+      "status": "available",
+      "listingTier": "premium",
+      "address": {
+        "line1": "Tower 4, 1502",
+        "locality": "Financial District",
+        "city": "Hyderabad",
+        "state": "Telangana",
+        "pincode": "500032",
+        "country": "India"
       },
-      "images": ["https://cdn.realitysnap.com/properties/p1.jpg"],
+      "features": {
+        "bedrooms": 3,
+        "bathrooms": 3,
+        "balconies": 2,
+        "areaSqFt": 2400,
+        "furnishing": "fully-furnished",
+        "parking": 2,
+        "floorNumber": 15,
+        "totalFloors": 25,
+        "facing": "east",
+        "age": "1_to_3",
+        "possessionStatus": "ready_to_move"
+      },
+      "amenities": ["Swimming Pool", "Gym", "Clubhouse", "24x7 Security"],
+      "media": [
+        {
+          "url": "https://cdn.realitysnap.com/properties/p1.jpg",
+          "thumbnailUrl": "https://cdn.realitysnap.com/properties/p1-thumb.jpg",
+          "order": 1
+        }
+      ],
+      "owner": {
+        "_id": "650000000000000000000001",
+        "name": "John Doe",
+        "email": "john@example.com",
+        "phone": "+919876543210"
+      },
+      "views": 142,
       "isVerified": true
     }
   ],
@@ -62,55 +99,147 @@ Retrieves listings based on location, price, property type, amenities, and pagin
 
 ---
 
-### 2. GIS Map Search (`/map`)
-Returns light-weight property coordinates for map viewport rendering.
+### 2. Create Property Listing
+Creates a new property listing. Open to any authenticated user (buyers, owners, agents, builders).
 
-- **Method**: `GET`
-- **Path**: `/api/v1/properties/map`
-- **Query Params**: `lat`, `lng`, `radius` (in km)
-
----
-
-### 3. Create Property Listing
 - **Method**: `POST`
 - **Path**: `/api/v1/properties`
-- **Authentication**: Bearer Token (Agent / Builder / Owner / Admin)
+- **Authentication**: Bearer Token (`authenticate`)
 - **Rate Limit**: Write Limiter (30 req/min)
 
 #### Request Body
 ```json
 {
-  "title": "Modern Suburban Villa",
-  "description": "Spacious 4 bedroom villa with private pool and garden.",
-  "type": "villa",
+  "title": "Spacious 3 BHK Apartment in Gachibowli",
+  "description": "Luxurious 3 BHK apartment with modern amenities, prime location, and club access.",
+  "price": 12500000,
   "listingType": "sale",
-  "price": 850000,
-  "bedrooms": 4,
-  "bathrooms": 4,
-  "areaSqFt": 3200,
-  "location": {
-    "address": "12 Ocean Drive",
-    "city": "Coastal City",
-    "coordinates": [-118.2437, 34.0522]
+  "propertyType": "apartment",
+  "propertySubType": "apartment",
+  "address": {
+    "line1": "Flat 501, Oak Tower",
+    "locality": "Gachibowli",
+    "city": "Hyderabad",
+    "state": "Telangana",
+    "pincode": "500032",
+    "country": "India"
   },
-  "amenities": ["Pool", "Garage", "Solar Panels"]
+  "location": {
+    "type": "Point",
+    "coordinates": [78.3489, 17.4401]
+  },
+  "features": {
+    "bedrooms": 3,
+    "bathrooms": 3,
+    "balconies": 2,
+    "areaSqFt": 1850,
+    "furnishing": "semi-furnished",
+    "parking": 2,
+    "floor": 5,
+    "floorNumber": 5,
+    "totalFloors": 15,
+    "facing": "north_east",
+    "age": "1_to_3",
+    "possessionStatus": "ready_to_move"
+  },
+  "amenities": ["Swimming Pool", "Gym", "Clubhouse", "Power Backup", "Security"],
+  "media": [
+    {
+      "url": "https://cdn.realitysnap.com/properties/sample.jpg",
+      "thumbnailUrl": "https://cdn.realitysnap.com/properties/sample-thumb.jpg",
+      "caption": "Living Room View",
+      "order": 1
+    }
+  ]
+}
+```
+
+#### Response `201 Created`
+```json
+{
+  "success": true,
+  "statusCode": 201,
+  "message": "Property listing created successfully",
+  "data": {
+    "_id": "650000000000000000000002",
+    "slug": "spacious-3-bhk-apartment-in-gachibowli-abc12",
+    "title": "Spacious 3 BHK Apartment in Gachibowli",
+    "status": "available",
+    "price": 12500000
+  }
 }
 ```
 
 ---
 
-### 4. Special Search Endpoints
-- `GET /api/v1/properties/featured`: Top promoted listings.
-- `GET /api/v1/properties/nearby`: Proximity-based search using lat/lng.
-- `GET /api/v1/properties/compare`: Multi-property attribute matrix (`?ids=id1,id2`).
-- `GET /api/v1/properties/locality-stats`: Aggregated price trends per locality.
-- `GET /api/v1/properties/my-listings`: User's created listings.
-- `GET /api/v1/properties/saved`: User's bookmarked listings.
+### 3. Update Property Listing
+Allows property owner (or admin) to perform full or partial updates to a property listing.
+
+- **Method**: `PUT` or `PATCH`
+- **Path**: `/api/v1/properties/:id`
+- **Authentication**: Bearer Token (Listing Owner or Admin)
+- **Rate Limit**: Write Limiter (30 req/min)
+
+#### Request Body (Partial or Full)
+```json
+{
+  "title": "Updated 3 BHK Apartment in Gachibowli",
+  "price": 13000000,
+  "features": {
+    "areaSqFt": 1850,
+    "furnishing": "fully-furnished",
+    "floorNumber": 5
+  }
+}
+```
+
+#### Response `200 OK`
+```json
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Property listing updated successfully",
+  "data": {
+    "_id": "650000000000000000000002",
+    "title": "Updated 3 BHK Apartment in Gachibowli",
+    "price": 13000000
+  }
+}
+```
 
 ---
 
-### 5. Listing Detail & Modifications
-- `GET /api/v1/properties/:id`: Single listing details.
-- `PATCH /api/v1/properties/:id`: Update property attributes.
-- `DELETE /api/v1/properties/:id`: Delete listing.
-- `GET /api/v1/properties/:id/analytics`: View counts, leads, and inquiry metrics.
+### 4. Delete Property Listing
+Deletes a property listing.
+
+- **Method**: `DELETE`
+- **Path**: `/api/v1/properties/:id`
+- **Authentication**: Bearer Token (Listing Owner or Admin)
+
+#### Response `200 OK`
+```json
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Property listing deleted successfully"
+}
+```
+
+---
+
+### 5. Listing Status & Upgrades
+- `PUT /api/v1/properties/:id/status`: Update status (`status: 'available' | 'sold' | 'rented' | 'pending'`).
+- `PUT /api/v1/properties/:id/upgrade`: Upgrade listing tier (`listingTier: 'basic' | 'featured' | 'premium'`).
+- `GET /api/v1/properties/:id/analytics`: View listing analytics (views, leads count).
+- `POST /api/v1/properties/:id/report`: Report a misleading or fraudulent listing.
+
+---
+
+### 6. Special Discovery & User Endpoints
+- `GET /api/v1/properties/my-listings`: Returns listings belonging to the authenticated user.
+- `GET /api/v1/properties/saved`: Returns saved/bookmarked listings for the authenticated user.
+- `GET /api/v1/properties/featured`: Promoted listings.
+- `GET /api/v1/properties/nearby`: Nearby radius search (`lat`, `lng`, `maxDistanceKm`).
+- `GET /api/v1/properties/map`: Geospatial boundary query (`swLat`, `swLng`, `neLat`, `neLng`).
+- `GET /api/v1/properties/compare`: Compare multiple properties by comma-separated IDs (`?ids=id1,id2,id3`).
+- `GET /api/v1/properties/locality-stats`: Aggregated price & volume metrics for locality.

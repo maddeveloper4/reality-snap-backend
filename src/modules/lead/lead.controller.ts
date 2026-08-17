@@ -13,9 +13,16 @@ export const getLeadsController = asyncHandler(async (req: Request, res: Respons
   return sendSuccess(res, 200, 'Leads list retrieved', leads, meta);
 });
 
+export const getLeadByIdController = asyncHandler(async (req: Request, res: Response) => {
+  const { id } = req.params;
+  const lead = await LeadService.getLeadById(id, req.user!.id, req.user!.role);
+  return sendSuccess(res, 200, 'Lead details retrieved successfully', lead);
+});
+
 export const updateLeadStatusController = asyncHandler(async (req: Request, res: Response) => {
+  const { id } = req.params;
   const lead = await LeadService.updateLeadStatus(
-    req.params.id,
+    id,
     req.user!.id,
     req.user!.role,
     req.body
@@ -24,14 +31,18 @@ export const updateLeadStatusController = asyncHandler(async (req: Request, res:
 });
 
 export const getMarketplaceLeadsController = asyncHandler(async (req: Request, res: Response) => {
-  const city = req.query.city as string;
-  const limit = Number(req.query.limit) || 20;
-  const leads = await LeadService.getMarketplaceLeads(city, limit);
-  return sendSuccess(res, 200, 'Marketplace leads retrieved successfully', leads);
+  const { leads, meta } = await LeadService.getMarketplaceLeads(req.query as any);
+  return sendSuccess(res, 200, 'Marketplace leads retrieved successfully', leads, meta);
 });
 
 export const purchaseLeadController = asyncHandler(async (req: Request, res: Response) => {
   const { id } = req.params;
-  const lead = await LeadService.purchaseLead(id, req.user!.id);
-  return sendSuccess(res, 200, 'Lead purchased successfully', lead);
+  const lead = await LeadService.purchaseLead(id, req.user!.id, req.user!.role);
+  return sendSuccess(res, 200, 'Lead unlocked and purchased successfully', lead);
+});
+
+export const deleteLeadController = asyncHandler(async (req: Request, res: Response) => {
+  const { id } = req.params;
+  const result = await LeadService.deleteLead(id, req.user!.id, req.user!.role);
+  return sendSuccess(res, 200, result.message);
 });

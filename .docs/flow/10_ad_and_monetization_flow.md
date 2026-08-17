@@ -1,12 +1,12 @@
 # 📊 Advertisement, Lead Marketplace & Monetization Flow Specification
 
-This document details the lifecycle, system interaction, and event flows for platform advertising, lead marketplace purchasing, and recurring subscription monetization.
+This document details the lifecycle, system interaction, and event flows for platform advertising, impression beaconing, lead marketplace purchasing, and recurring subscription monetization.
 
 ---
 
-## 🏛️ 1. Banner Advertisement Serving & Click Tracking Flow
+## 🏛️ 1. Banner Advertisement Serving, Impression Beaconing & Click Tracking Flow
 
-Advertisers (Agents, Builders, Vendors) create placement-targeted ad campaigns (`hero_banner`, `search_sidebar`, `mobile_interstitial`, `locality_top`). Active ads are cached in Redis to minimize database load.
+Advertisers (Agents, Builders, Vendors) create placement-targeted ad campaigns (`hero_banner`, `search_sidebar`, `mobile_interstitial`, `locality_top`). Active ads are cached in Redis to minimize database load, while impression beacons and clicks are recorded asynchronously.
 
 ```mermaid
 sequenceDiagram
@@ -28,7 +28,13 @@ sequenceDiagram
     end
     Server-->>Client: 200 OK (Active Ads List)
 
-    Note over Client, DB: Click Recording & Analytics
+    Note over Client, DB: Viewport Impression Tracking (Decoupled from Cache)
+    Client->>Server: POST /api/v1/ads/:id/impression (or /ads/impressions/batch)
+    Server->>DB: $inc impressions count by 1
+    DB-->>Server: Updated impression metric
+    Server-->>Client: 200 OK
+
+    Note over Client, DB: Click Recording & Redirection
     Client->>Server: POST /api/v1/ads/:id/click
     Server->>DB: $inc clicks count by 1
     DB-->>Server: Updated Ad document
@@ -37,7 +43,16 @@ sequenceDiagram
 
 ---
 
-## 🎯 2. Unassigned Lead Marketplace Unlock Flow
+## 📈 2. Campaign Analytics & CTR Formula
+
+- **Click-Through Rate (CTR)**:
+  $$\text{CTR (\%)} = \left( \frac{\text{Total Clicks}}{\text{Total Impressions}} \right) \times 100$$
+- **IDOR Protection**:
+  - `GET /api/v1/ads/:id/analytics`, `PATCH /api/v1/ads/:id/status`, and `DELETE /api/v1/ads/:id` verify `ad.advertiser == userId` or `userRole === 'admin'`. Non-owners receive `403 Forbidden`.
+
+---
+
+## 🎯 3. Unassigned Lead Marketplace Unlock Flow
 
 General property inquiries submitted without a specific agent are directed to the Lead Marketplace. Phone numbers and email addresses remain masked (`A*** J***`, `+91 9876XXXXXX`) until an agent purchases the lead.
 
@@ -67,7 +82,7 @@ sequenceDiagram
 
 ---
 
-## 💳 3. Agent & Builder Subscription Monetization Flow
+## 💳 4. Agent & Builder Subscription Monetization Flow
 
 Agents and Builders upgrade to recurring subscription plans (`agent_pro`, `builder_unlimited`) to unlock higher listing limits, verified badges, and priority search ranking.
 

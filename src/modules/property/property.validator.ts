@@ -1,11 +1,31 @@
 import { z } from 'zod';
 
+export const PROPERTY_TYPES = [
+  'apartment',
+  'villa',
+  'plot',
+  'commercial',
+  'office',
+  'land',
+  'house',
+  'independent_house',
+  'penthouse',
+  'studio',
+  'shop',
+  'warehouse',
+  'residential_plot',
+  'commercial_plot',
+  'agricultural_land',
+  'residential',
+] as const;
+
 export const createPropertySchema = z.object({
   title: z.string().min(5, 'Title must be at least 5 characters').max(160),
   description: z.string().min(10, 'Description must be at least 10 characters').max(6000),
   price: z.number().positive('Price must be greater than 0'),
   listingType: z.enum(['sale', 'rent', 'lease']),
-  propertyType: z.enum(['apartment', 'villa', 'plot', 'commercial', 'office', 'land', 'house']),
+  propertyType: z.enum(PROPERTY_TYPES),
+  propertySubType: z.string().optional(),
   address: z.object({
     line1: z.string().optional(),
     locality: z.string().min(1, 'Locality is required'),
@@ -25,10 +45,14 @@ export const createPropertySchema = z.object({
     bathrooms: z.number().min(0).optional(),
     balconies: z.number().min(0).optional(),
     areaSqFt: z.number().positive('Area in sqft is required'),
-    furnishing: z.enum(['unfurnished', 'semi-furnished', 'fully-furnished']).optional(),
+    furnishing: z.enum(['unfurnished', 'semi-furnished', 'fully-furnished', 'furnished']).optional(),
     parking: z.number().min(0).optional(),
     floorNumber: z.number().optional(),
+    floor: z.number().optional(),
     totalFloors: z.number().optional(),
+    facing: z.string().optional(),
+    age: z.string().optional(),
+    possessionStatus: z.string().optional(),
   }),
   amenities: z.array(z.string()).default([]),
   media: z
@@ -53,9 +77,10 @@ export const propertyQuerySchema = z.object({
   city: z.string().optional(),
   locality: z.string().optional(),
   listingType: z.enum(['sale', 'rent', 'lease']).optional(),
-  propertyType: z
-    .enum(['apartment', 'villa', 'plot', 'commercial', 'office', 'land', 'house'])
-    .optional(),
+  propertyType: z.enum(PROPERTY_TYPES).optional(),
+  propertySubType: z.string().optional(),
+  project: z.string().optional(),
+  builder: z.string().optional(),
   minPrice: z.coerce.number().optional(),
   maxPrice: z.coerce.number().optional(),
   bedrooms: z.coerce.number().optional(),

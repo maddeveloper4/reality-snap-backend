@@ -88,3 +88,34 @@ export const rejectKYCController = asyncHandler(async (req: Request, res: Respon
 
   return sendSuccess(res, 200, 'KYC submission rejected', kyc);
 });
+
+export const listEntitiesController = asyncHandler(async (req: Request, res: Response) => {
+  const { type } = req.params;
+  const result = await AdminService.listEntities(type, req.query as any);
+  return res.status(200).json({
+    success: true,
+    message: `${type} retrieved successfully`,
+    data: result.data,
+    meta: result.meta,
+    pagination: result.pagination,
+  });
+});
+
+export const getEntityController = asyncHandler(async (req: Request, res: Response) => {
+  const { type, id } = req.params;
+  const entity = await AdminService.getEntity(type, id);
+  return sendSuccess(res, 200, `${type} retrieved successfully`, entity);
+});
+
+export const updateEntityController = asyncHandler(async (req: Request, res: Response) => {
+  const { type, id } = req.params;
+  const entity = await AdminService.updateEntity(type, id, req.body, req.user!.id);
+  return sendSuccess(res, 200, `${type} updated successfully`, entity);
+});
+
+export const deleteEntityController = asyncHandler(async (req: Request, res: Response) => {
+  const { type, id } = req.params;
+  const result = await AdminService.deleteEntity(type, id, req.user!.id);
+  return sendSuccess(res, 200, result.message);
+});
+

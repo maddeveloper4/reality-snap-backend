@@ -11,8 +11,11 @@ Registers a new user account on the platform.
 
 - **Method**: `POST`
 - **Path**: `/api/v1/auth/register`
-- **Authentication**: None Required
+- **Authentication**: None Required (Public)
 - **Rate Limit**: Auth Rate Limiter (10 req/15min)
+
+> [!SECURITY]
+> **Privilege Escalation Guard**: The `role` field strictly accepts public roles: `'buyer' | 'agent' | 'owner' | 'builder' | 'vendor'`. Registration with `role: 'admin'` is strictly blocked. Administrator accounts are provisioned exclusively via internal secure database seeders or super-admin management.
 
 #### Request Body
 ```json
@@ -20,7 +23,7 @@ Registers a new user account on the platform.
   "name": "Jane Doe",
   "email": "jane.doe@example.com",
   "password": "SecurePassword123!",
-  "phone": "+1234567890",
+  "phone": "+919876543210",
   "role": "buyer"
 }
 ```
@@ -30,16 +33,21 @@ Registers a new user account on the platform.
 {
   "success": true,
   "statusCode": 201,
-  "message": "User registered successfully. Verification email sent.",
+  "message": "User registered successfully",
   "data": {
     "user": {
-      "id": "650000000000000000000001",
+      "_id": "650000000000000000000001",
       "name": "Jane Doe",
       "email": "jane.doe@example.com",
+      "phone": "+919876543210",
       "role": "buyer",
-      "isVerified": false
+      "isEmailVerified": false,
+      "isPhoneVerified": false
     },
-    "accessToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6..."
+    "tokens": {
+      "accessToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6...",
+      "refreshToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6..."
+    }
   }
 }
 ```
@@ -47,7 +55,7 @@ Registers a new user account on the platform.
 ---
 
 ### 2. Login
-Authenticates credentials, returns an Access Token in JSON, and sets Refresh Token in `HttpOnly` cookie.
+Authenticates credentials, returns JWT tokens in JSON and sets `refreshToken` in `HttpOnly` cookie.
 
 - **Method**: `POST`
 - **Path**: `/api/v1/auth/login`
@@ -72,12 +80,15 @@ Authenticates credentials, returns an Access Token in JSON, and sets Refresh Tok
   "message": "Login successful",
   "data": {
     "user": {
-      "id": "650000000000000000000001",
+      "_id": "650000000000000000000001",
       "name": "Jane Doe",
       "email": "jane.doe@example.com",
       "role": "buyer"
     },
-    "accessToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6..."
+    "tokens": {
+      "accessToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6...",
+      "refreshToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6..."
+    }
   }
 }
 ```
@@ -85,21 +96,21 @@ Authenticates credentials, returns an Access Token in JSON, and sets Refresh Tok
 ---
 
 ### 3. Refresh Token
-Exchanges a valid Refresh Cookie for a new JWT Access Token.
+Exchanges a valid Refresh Cookie or header for a new JWT Access & Refresh Token pair.
 
 - **Method**: `POST`
 - **Path**: `/api/v1/auth/refresh`
-- **Headers / Cookie**: `refreshToken` cookie required
-- **Authentication**: Cookie-based
+- **Authentication**: Cookie or Request Body (`refreshToken`)
 
 #### Response `200 OK`
 ```json
 {
   "success": true,
   "statusCode": 200,
-  "message": "Access token refreshed",
+  "message": "Tokens refreshed successfully",
   "data": {
-    "accessToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6..."
+    "accessToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6...",
+    "refreshToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6..."
   }
 }
 ```
@@ -107,7 +118,7 @@ Exchanges a valid Refresh Cookie for a new JWT Access Token.
 ---
 
 ### 4. Logout
-Revokes current session token and clears the `refreshToken` cookie.
+Revokes current session in database and clears the `refreshToken` cookie.
 
 - **Method**: `POST`
 - **Path**: `/api/v1/auth/logout`
@@ -124,8 +135,8 @@ Revokes current session token and clears the `refreshToken` cookie.
 
 ---
 
-### 5. Forgot Password
-Sends a password reset link to user's registered email address.
+### 5. Forgot Password & OTP
+Sends a 6-digit verification code / password reset OTP to email.
 
 - **Method**: `POST`
 - **Path**: `/api/v1/auth/forgot-password`
@@ -142,14 +153,14 @@ Sends a password reset link to user's registered email address.
 {
   "success": true,
   "statusCode": 200,
-  "message": "Password reset instructions sent to email."
+  "message": "If that email address exists in our database, we will send an OTP."
 }
 ```
 
 ---
 
 ### 6. Reset Password
-Resets account password using token delivered via email.
+Resets account password using verified OTP code.
 
 - **Method**: `POST`
 - **Path**: `/api/v1/auth/reset-password`
@@ -157,38 +168,22 @@ Resets account password using token delivered via email.
 #### Request Body
 ```json
 {
-  "token": "reset_token_abc123",
+  "email": "jane.doe@example.com",
+  "otp": "123456",
   "newPassword": "NewSecurePassword456!"
 }
 ```
 
 ---
 
-### 7. Get Current User (`/me`)
-Fetches profile information for the authenticated user.
-
-- **Method**: `GET`
-- **Path**: `/api/v1/auth/me`
-- **Authentication**: Bearer Token (`authenticate` middleware)
-
-#### Response `200 OK`
-```json
-{
-  "success": true,
-  "statusCode": 200,
-  "data": {
-    "id": "650000000000000000000001",
-    "name": "Jane Doe",
-    "email": "jane.doe@example.com",
-    "role": "buyer",
-    "avatar": "https://cdn.realitysnap.com/avatars/user1.jpg"
-  }
-}
-```
+### 7. OTP Request & Verification
+- `POST /api/v1/auth/otp/request`: Request OTP via Email or SMS (`identifier`, `type: 'email' | 'phone' | 'password_reset'`).
+- `POST /api/v1/auth/otp/verify`: Verify received OTP code.
+- `POST /api/v1/auth/verify-email`: Verify registration OTP for email address.
 
 ---
 
-### 8. Manage Sessions
-- `GET /api/v1/auth/sessions`: List active login sessions.
-- `DELETE /api/v1/auth/sessions/:sessionId`: Revoke specific session.
-- `POST /api/v1/auth/logout-all`: Invalidate all active sessions for current user.
+### 8. Session Management & Global Logout
+- `GET /api/v1/auth/sessions`: List active login sessions for authenticated user (`authenticate`).
+- `DELETE /api/v1/auth/sessions/:sessionId`: Revoke specific session ID (`authenticate`).
+- `POST /api/v1/auth/logout-everywhere`: Invalidate all active sessions for current user (`authenticate`).

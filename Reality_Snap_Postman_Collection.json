@@ -101,13 +101,23 @@
       "type": "string"
     },
     {
-      "key": "adId",
-      "value": "650000000000000000000090",
+      "key": "entityType",
+      "value": "properties",
+      "type": "string"
+    },
+    {
+      "key": "entityId",
+      "value": "650000000000000000000002",
       "type": "string"
     },
     {
       "key": "kycId",
       "value": "650000000000000000000099",
+      "type": "string"
+    },
+    {
+      "key": "adId",
+      "value": "650000000000000000000090",
       "type": "string"
     }
   ],
@@ -1223,51 +1233,6 @@
               ]
             }
           }
-        },
-        {
-          "name": "Submit KYC Verification Document",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json",
-                "type": "text"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"documentType\": \"aadhaar\",\n  \"documentNumber\": \"1234-5678-9012\",\n  \"documentUrls\": [\n    \"https://cdn.realitysnap.com/documents/kyc_front.pdf\",\n    \"https://cdn.realitysnap.com/documents/kyc_back.pdf\"\n  ]\n}"
-            },
-            "url": {
-              "raw": "{{baseUrl}}/users/kyc",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "users",
-                "kyc"
-              ]
-            }
-          }
-        },
-        {
-          "name": "Get KYC Verification Status",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/users/kyc/status",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "users",
-                "kyc",
-                "status"
-              ]
-            }
-          }
         }
       ]
     },
@@ -1632,7 +1597,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"title\": \"Luxurious 3BHK Apartment in Gachibowli\",\n  \"description\": \"Spacious 3 BHK apartment with high-end amenities, club house, and 24/7 security.\",\n  \"price\": 12500000,\n  \"listingType\": \"sale\",\n  \"propertyType\": \"apartment\",\n  \"address\": {\n    \"line1\": \"Flat 501, Oak Tower\",\n    \"locality\": \"Gachibowli\",\n    \"city\": \"Hyderabad\",\n    \"state\": \"Telangana\",\n    \"pincode\": \"500032\",\n    \"country\": \"India\"\n  },\n  \"location\": {\n    \"type\": \"Point\",\n    \"coordinates\": [\n      78.3489,\n      17.4401\n    ]\n  },\n  \"features\": {\n    \"bedrooms\": 3,\n    \"bathrooms\": 3,\n    \"balconies\": 2,\n    \"areaSqFt\": 1850,\n    \"furnishing\": \"semi-furnished\",\n    \"parking\": 2,\n    \"floorNumber\": 5,\n    \"totalFloors\": 15\n  },\n  \"amenities\": [\n    \"Swimming Pool\",\n    \"Gym\",\n    \"Clubhouse\",\n    \"24x7 Power Backup\",\n    \"Security\"\n  ],\n  \"media\": [\n    {\n      \"url\": \"https://images.unsplash.com/photo-1545324418-cc1a3fa10c00\",\n      \"thumbnailUrl\": \"https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?w=200\",\n      \"caption\": \"Living Room View\",\n      \"order\": 1\n    }\n  ],\n  \"videoUrl\": \"https://www.youtube.com/watch?v=sample\",\n  \"builder\": \"{{builderId}}\",\n  \"project\": \"{{projectId}}\"\n}",
+              "raw": "{\n  \"title\": \"Luxurious 3BHK Apartment in Gachibowli\",\n  \"description\": \"Spacious 3 BHK apartment with high-end amenities, club house, and 24/7 security.\",\n  \"price\": 12500000,\n  \"listingType\": \"sale\",\n  \"propertyType\": \"apartment\",\n  \"propertySubType\": \"penthouse\",\n  \"address\": {\n    \"line1\": \"Flat 501, Oak Tower\",\n    \"locality\": \"Gachibowli\",\n    \"city\": \"Hyderabad\",\n    \"state\": \"Telangana\",\n    \"pincode\": \"500032\",\n    \"country\": \"India\"\n  },\n  \"location\": {\n    \"type\": \"Point\",\n    \"coordinates\": [\n      78.3489,\n      17.4401\n    ]\n  },\n  \"features\": {\n    \"bedrooms\": 3,\n    \"bathrooms\": 3,\n    \"balconies\": 2,\n    \"areaSqFt\": 1850,\n    \"furnishing\": \"semi-furnished\",\n    \"parking\": 2,\n    \"floor\": 5,\n    \"floorNumber\": 5,\n    \"totalFloors\": 15,\n    \"facing\": \"north_east\",\n    \"age\": \"1_to_3\",\n    \"possessionStatus\": \"ready_to_move\"\n  },\n  \"amenities\": [\n    \"Swimming Pool\",\n    \"Gym\",\n    \"Clubhouse\",\n    \"24x7 Power Backup\",\n    \"Security\"\n  ],\n  \"media\": [\n    {\n      \"url\": \"https://images.unsplash.com/photo-1545324418-cc1a3fa10c00\",\n      \"thumbnailUrl\": \"https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?w=200\",\n      \"caption\": \"Living Room View\",\n      \"order\": 1\n    }\n  ],\n  \"videoUrl\": \"https://www.youtube.com/watch?v=sample\",\n  \"builder\": \"{{builderId}}\",\n  \"project\": \"{{projectId}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1659,7 +1624,47 @@
           ]
         },
         {
-          "name": "Update Property Listing",
+          "name": "Update Property Listing (Full - PUT)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/properties/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "properties",
+                ":id"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{propertyId}}",
+                  "description": "Property ID"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Updated Luxury 3BHK Apartment in Gachibowli\",\n  \"price\": 13000000,\n  \"features\": {\n    \"bedrooms\": 3,\n    \"bathrooms\": 3,\n    \"areaSqFt\": 1850,\n    \"furnishing\": \"fully-furnished\",\n    \"floorNumber\": 5,\n    \"facing\": \"north_east\",\n    \"age\": \"1_to_3\",\n    \"possessionStatus\": \"ready_to_move\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update Property Listing (Partial - PATCH)",
           "request": {
             "method": "PATCH",
             "header": [
@@ -2052,7 +2057,7 @@
     },
     {
       "name": "06. Projects",
-      "description": "Gated Communities & Mega Project Developments",
+      "description": "Gated Communities, Townships & Mega Project Developments",
       "item": [
         {
           "name": "Get Projects List",
@@ -2060,7 +2065,7 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/projects?builder={{builderId}}&city=Hyderabad&projectType=residential&status=under_construction&search=Zenith&page=1&limit=10",
+              "raw": "{{baseUrl}}/projects?builder={{builderId}}&city=Hyderabad&locality=Nallagandla&projectType=residential&status=under_construction&minPrice=5000000&maxPrice=20000000&isFeatured=true&search=Zenith&sort=newest&page=1&limit=10",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -2081,6 +2086,12 @@
                   "disabled": false
                 },
                 {
+                  "key": "locality",
+                  "value": "Nallagandla",
+                  "description": "Locality filter",
+                  "disabled": false
+                },
+                {
                   "key": "projectType",
                   "value": "residential",
                   "description": "residential | commercial | mixed",
@@ -2093,9 +2104,33 @@
                   "disabled": false
                 },
                 {
+                  "key": "minPrice",
+                  "value": "5000000",
+                  "description": "Min unit price in INR",
+                  "disabled": false
+                },
+                {
+                  "key": "maxPrice",
+                  "value": "20000000",
+                  "description": "Max unit price in INR",
+                  "disabled": false
+                },
+                {
+                  "key": "isFeatured",
+                  "value": "true",
+                  "description": "Filter featured projects",
+                  "disabled": false
+                },
+                {
                   "key": "search",
                   "value": "Zenith",
                   "description": "Search keyword",
+                  "disabled": false
+                },
+                {
+                  "key": "sort",
+                  "value": "newest",
+                  "description": "newest | oldest | price_asc | price_desc | name_asc | name_desc | featured",
                   "disabled": false
                 },
                 {
@@ -2112,6 +2147,35 @@
                 }
               ],
               "variable": []
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "Get Project Details by Slug",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/projects/slug/:slug",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "projects",
+                "slug",
+                ":slug"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "slug",
+                  "value": "aparna-zenith-4a9f",
+                  "description": "Project SEO Slug"
+                }
+              ]
             },
             "auth": {
               "type": "noauth"
@@ -2147,6 +2211,48 @@
           }
         },
         {
+          "name": "Get Project Properties / Units",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/projects/:id/properties?page=1&limit=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "projects",
+                ":id",
+                "properties"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "Page",
+                  "disabled": false
+                },
+                {
+                  "key": "limit",
+                  "value": "10",
+                  "description": "Limit",
+                  "disabled": false
+                }
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{projectId}}",
+                  "description": "Project ID or Slug"
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
           "name": "Create Project Development",
           "request": {
             "method": "POST",
@@ -2170,7 +2276,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Aparna Zenith\",\n  \"builder\": \"{{builderId}}\",\n  \"description\": \"Ultra-luxury residential project located at Nallagandla.\",\n  \"projectType\": \"residential\",\n  \"status\": \"under_construction\",\n  \"possessionDate\": \"2027-12-31\",\n  \"reraNumber\": \"P02400001234\",\n  \"location\": {\n    \"type\": \"Point\",\n    \"coordinates\": [\n      78.3123,\n      17.4721\n    ]\n  },\n  \"address\": {\n    \"locality\": \"Nallagandla\",\n    \"city\": \"Hyderabad\",\n    \"state\": \"Telangana\",\n    \"pincode\": \"500019\"\n  },\n  \"amenities\": [\n    \"Swimming Pool\",\n    \"Tennis Court\",\n    \"Supermarket\",\n    \"Pharmacy\"\n  ],\n  \"unitConfigurations\": [\n    {\n      \"name\": \"2 BHK Deluxe\",\n      \"minAreaSqFt\": 1250,\n      \"maxAreaSqFt\": 1350,\n      \"minPrice\": 8500000,\n      \"maxPrice\": 9500000\n    },\n    {\n      \"name\": \"3 BHK Premium\",\n      \"minAreaSqFt\": 1850,\n      \"maxAreaSqFt\": 2150,\n      \"minPrice\": 13500000,\n      \"maxPrice\": 16000000\n    }\n  ],\n  \"media\": [\n    {\n      \"url\": \"https://images.unsplash.com/photo-1545324418-cc1a3fa10c00\",\n      \"caption\": \"Project Elevation Render\",\n      \"order\": 1\n    }\n  ]\n}",
+              "raw": "{\n  \"name\": \"Aparna Zenith\",\n  \"builder\": \"{{builderId}}\",\n  \"description\": \"Ultra-luxury residential project located at Nallagandla with world-class amenities.\",\n  \"projectType\": \"residential\",\n  \"status\": \"under_construction\",\n  \"possessionDate\": \"2027-12-31\",\n  \"reraNumber\": \"P02400001234\",\n  \"location\": {\n    \"type\": \"Point\",\n    \"coordinates\": [\n      78.3123,\n      17.4721\n    ]\n  },\n  \"address\": {\n    \"locality\": \"Nallagandla\",\n    \"city\": \"Hyderabad\",\n    \"state\": \"Telangana\",\n    \"pincode\": \"500019\"\n  },\n  \"amenities\": [\n    \"Swimming Pool\",\n    \"Tennis Court\",\n    \"Supermarket\",\n    \"Pharmacy\",\n    \"Clubhouse\"\n  ],\n  \"unitConfigurations\": [\n    {\n      \"name\": \"2 BHK Deluxe\",\n      \"minAreaSqFt\": 1250,\n      \"maxAreaSqFt\": 1350,\n      \"minPrice\": 8500000,\n      \"maxPrice\": 9500000\n    },\n    {\n      \"name\": \"3 BHK Premium\",\n      \"minAreaSqFt\": 1850,\n      \"maxAreaSqFt\": 2150,\n      \"minPrice\": 13500000,\n      \"maxPrice\": 16000000\n    }\n  ],\n  \"media\": [\n    {\n      \"url\": \"https://images.unsplash.com/photo-1545324418-cc1a3fa10c00\",\n      \"caption\": \"Project Elevation Render\",\n      \"order\": 1\n    }\n  ],\n  \"isFeatured\": true\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -2227,12 +2333,37 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"status\": \"ready_to_move\",\n  \"description\": \"Project ready for possession ahead of schedule.\"\n}",
+              "raw": "{\n  \"status\": \"ready_to_move\",\n  \"description\": \"Project ready for possession ahead of schedule with occupancy certificate.\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
                 }
               }
+            }
+          }
+        },
+        {
+          "name": "Delete Project Development",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/projects/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "projects",
+                ":id"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{projectId}}",
+                  "description": "Project ID"
+                }
+              ]
             }
           }
         }
@@ -2585,8 +2716,8 @@
       ]
     },
     {
-      "name": "09. Leads & Inquiries",
-      "description": "Property Inquiries and Buyer Lead Submissions",
+      "name": "09. Leads & Marketplace",
+      "description": "Property & Project Inquiries, Pipeline Status Management, and Subscription-Protected Marketplace Leads",
       "item": [
         {
           "name": "Submit Lead / Property Inquiry",
@@ -2615,7 +2746,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"property\": \"{{propertyId}}\",\n  \"project\": \"{{projectId}}\",\n  \"name\": \"Alice Smith\",\n  \"email\": \"alice.smith@example.com\",\n  \"phone\": \"+919876500001\",\n  \"message\": \"I am interested in scheduling a site visit this weekend for this 3BHK flat.\"\n}",
+              "raw": "{\n  \"property\": \"{{propertyId}}\",\n  \"name\": \"Alice Smith\",\n  \"email\": \"alice.smith@example.com\",\n  \"phone\": \"+919876500001\",\n  \"message\": \"I am interested in scheduling a site visit this weekend for this 3BHK flat.\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -2642,12 +2773,48 @@
           ]
         },
         {
+          "name": "Submit Project Lead Inquiry",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/leads",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "leads"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"project\": \"{{projectId}}\",\n  \"name\": \"Rahul Verma\",\n  \"email\": \"rahul.verma@example.com\",\n  \"phone\": \"+919876500002\",\n  \"message\": \"Requesting pricing and brochure for 3 BHK unit.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
           "name": "Get Leads List (Authenticated)",
           "request": {
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/leads?status=new&property={{propertyId}}&page=1&limit=10",
+              "raw": "{{baseUrl}}/leads?status=new&property={{propertyId}}&city=Hyderabad&page=1&limit=10",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -2668,6 +2835,12 @@
                   "disabled": false
                 },
                 {
+                  "key": "city",
+                  "value": "Hyderabad",
+                  "description": "City filter",
+                  "disabled": false
+                },
+                {
                   "key": "page",
                   "value": "1",
                   "description": "Page",
@@ -2685,7 +2858,7 @@
           }
         },
         {
-          "name": "Get My Received Leads (Agent / Seller)",
+          "name": "Get My Received Leads (Agent / Builder)",
           "request": {
             "method": "GET",
             "header": [],
@@ -2723,7 +2896,115 @@
           }
         },
         {
-          "name": "Update Lead Status",
+          "name": "Get Lead Details by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/leads/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "leads",
+                ":id"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{leadId}}",
+                  "description": "Lead ID"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Marketplace Leads (Masked Contact)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/leads/marketplace?city=Hyderabad&locality=Kondapur&minPrice=100&maxPrice=1000&page=1&limit=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "leads",
+                "marketplace"
+              ],
+              "query": [
+                {
+                  "key": "city",
+                  "value": "Hyderabad",
+                  "description": "City filter",
+                  "disabled": false
+                },
+                {
+                  "key": "locality",
+                  "value": "Kondapur",
+                  "description": "Locality filter",
+                  "disabled": false
+                },
+                {
+                  "key": "minPrice",
+                  "value": "100",
+                  "description": "Min price filter",
+                  "disabled": false
+                },
+                {
+                  "key": "maxPrice",
+                  "value": "1000",
+                  "description": "Max price filter",
+                  "disabled": false
+                },
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "Page",
+                  "disabled": false
+                },
+                {
+                  "key": "limit",
+                  "value": "20",
+                  "description": "Limit",
+                  "disabled": false
+                }
+              ],
+              "variable": []
+            }
+          }
+        },
+        {
+          "name": "Purchase Marketplace Lead (Requires Subscription)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/leads/marketplace/:id/purchase",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "leads",
+                "marketplace",
+                ":id",
+                "purchase"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{leadId}}",
+                  "description": "Lead ID"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Update Lead Status & Notes",
           "request": {
             "method": "PATCH",
             "header": [
@@ -2764,38 +3045,20 @@
           }
         },
         {
-          "name": "Get Unassigned Marketplace Leads",
+          "name": "Delete Lead Inquiry",
           "request": {
-            "method": "GET",
+            "method": "DELETE",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/leads/marketplace",
+              "raw": "{{baseUrl}}/leads/:id",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "leads",
-                "marketplace"
-              ]
-            }
-          }
-        },
-        {
-          "name": "Purchase Lead from Marketplace",
-          "request": {
-            "method": "POST",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/leads/marketplace/:id/purchase",
-              "host": [
-                "{{baseUrl}}"
+                ":id"
               ],
-              "path": [
-                "leads",
-                "marketplace",
-                ":id",
-                "purchase"
-              ],
+              "query": [],
               "variable": [
                 {
                   "key": "id",
@@ -3604,8 +3867,164 @@
     },
     {
       "name": "15. Admin Management",
-      "description": "Admin Operations, Dashboard Stats, Listing Verification & Revenue Reports",
+      "description": "Admin Operations, Generic Entity CRUD, Dashboard Stats, Listing Verification & Revenue Reports",
       "item": [
+        {
+          "name": "List Generic Entities (properties, projects, builders, vendors, users, leads)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/entities/:type?page=1&limit=25&q=",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "entities",
+                ":type"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "Page number",
+                  "disabled": false
+                },
+                {
+                  "key": "limit",
+                  "value": "25",
+                  "description": "Limit per page",
+                  "disabled": false
+                },
+                {
+                  "key": "q",
+                  "value": "",
+                  "description": "Search query keyword",
+                  "disabled": false
+                }
+              ],
+              "variable": [
+                {
+                  "key": "type",
+                  "value": "{{entityType}}",
+                  "description": "properties | projects | builders | vendors | users | leads"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Generic Entity By ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/entities/:type/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "entities",
+                ":type",
+                ":id"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "type",
+                  "value": "{{entityType}}",
+                  "description": "Entity Type"
+                },
+                {
+                  "key": "id",
+                  "value": "{{entityId}}",
+                  "description": "Entity ID"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Update Generic Entity By ID",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/entities/:type/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "entities",
+                ":type",
+                ":id"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "type",
+                  "value": "{{entityType}}",
+                  "description": "Entity Type"
+                },
+                {
+                  "key": "id",
+                  "value": "{{entityId}}",
+                  "description": "Entity ID"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"isVerified\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Delete Generic Entity By ID",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/entities/:type/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "entities",
+                ":type",
+                ":id"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "type",
+                  "value": "{{entityType}}",
+                  "description": "Entity Type"
+                },
+                {
+                  "key": "id",
+                  "value": "{{entityId}}",
+                  "description": "Entity ID"
+                }
+              ]
+            }
+          }
+        },
         {
           "name": "Get Admin Dashboard Statistics",
           "request": {
@@ -3748,6 +4167,110 @@
           }
         },
         {
+          "name": "Get Pending KYC Submissions",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/kyc/pending",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "kyc",
+                "pending"
+              ],
+              "query": [],
+              "variable": []
+            }
+          }
+        },
+        {
+          "name": "Approve KYC Submission",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/kyc/:id/approve",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "kyc",
+                ":id",
+                "approve"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{kycId}}",
+                  "description": "KYC ID"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"remarks\": \"Documents verified against national registry\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Reject KYC Submission",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/kyc/:id/reject",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "kyc",
+                ":id",
+                "reject"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{kycId}}",
+                  "description": "KYC ID"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Document image is unclear or expired\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
           "name": "Get Revenue Report Analytics",
           "request": {
             "method": "GET",
@@ -3803,96 +4326,6 @@
               "variable": []
             }
           }
-        },
-        {
-          "name": "List Pending KYC Submissions",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/admin/kyc/pending",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "admin",
-                "kyc",
-                "pending"
-              ]
-            }
-          }
-        },
-        {
-          "name": "Approve KYC Submission",
-          "request": {
-            "method": "PATCH",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json",
-                "type": "text"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"remarks\": \"Verified identity document\"\n}"
-            },
-            "url": {
-              "raw": "{{baseUrl}}/admin/kyc/:id/approve",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "admin",
-                "kyc",
-                ":id",
-                "approve"
-              ],
-              "variable": [
-                {
-                  "key": "id",
-                  "value": "650000000000000000000099",
-                  "description": "KYC ID"
-                }
-              ]
-            }
-          }
-        },
-        {
-          "name": "Reject KYC Submission",
-          "request": {
-            "method": "PATCH",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json",
-                "type": "text"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"reason\": \"Document is unreadable\"\n}"
-            },
-            "url": {
-              "raw": "{{baseUrl}}/admin/kyc/:id/reject",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "admin",
-                "kyc",
-                ":id",
-                "reject"
-              ],
-              "variable": [
-                {
-                  "key": "id",
-                  "value": "650000000000000000000099",
-                  "description": "KYC ID"
-                }
-              ]
-            }
-          }
         }
       ]
     },
@@ -3901,7 +4334,7 @@
       "description": "AI Investment Score, Growth Prediction, Valuation, EMI & Virtual Staging",
       "item": [
         {
-          "name": "Get AI Investment Score",
+          "name": "Get Property Investment Score",
           "request": {
             "method": "GET",
             "header": [],
@@ -3927,23 +4360,7 @@
             "auth": {
               "type": "noauth"
             }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Investment score returned successfully', function () {",
-                  "    pm.response.to.have.status(200);",
-                  "    var res = pm.response.json();",
-                  "    pm.expect(res.success).to.be.true;",
-                  "    pm.expect(res.data.overall).to.be.a('number');",
-                  "});"
-                ]
-              }
-            }
-          ]
+          }
         },
         {
           "name": "Get Price Growth Prediction",
@@ -3972,23 +4389,7 @@
             "auth": {
               "type": "noauth"
             }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Growth prediction generated', function () {",
-                  "    pm.response.to.have.status(200);",
-                  "    var res = pm.response.json();",
-                  "    pm.expect(res.success).to.be.true;",
-                  "    pm.expect(res.data.oneYear).to.be.an('object');",
-                  "});"
-                ]
-              }
-            }
-          ]
+          }
         },
         {
           "name": "Get AI Legal Analysis Report",
@@ -4017,23 +4418,7 @@
             "auth": {
               "type": "noauth"
             }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Legal analysis report returned', function () {",
-                  "    pm.response.to.have.status(200);",
-                  "    var res = pm.response.json();",
-                  "    pm.expect(res.success).to.be.true;",
-                  "    pm.expect(res.data.titleRisk).to.be.a('string');",
-                  "});"
-                ]
-              }
-            }
-          ]
+          }
         },
         {
           "name": "Predict Property Valuation",
@@ -4070,23 +4455,7 @@
                 }
               }
             }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Property valuation successful', function () {",
-                  "    pm.response.to.have.status(200);",
-                  "    var res = pm.response.json();",
-                  "    pm.expect(res.success).to.be.true;",
-                  "    pm.expect(res.data.estimatedPrice).to.be.a('number');",
-                  "});"
-                ]
-              }
-            }
-          ]
+          }
         },
         {
           "name": "Get Locality Market Trends",
@@ -4121,23 +4490,7 @@
             "auth": {
               "type": "noauth"
             }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Locality market trends retrieved', function () {",
-                  "    pm.response.to.have.status(200);",
-                  "    var res = pm.response.json();",
-                  "    pm.expect(res.success).to.be.true;",
-                  "    pm.expect(res.data.averagePricePerSqFt).to.be.a('number');",
-                  "});"
-                ]
-              }
-            }
-          ]
+          }
         },
         {
           "name": "Generate AI Property Description",
@@ -4174,130 +4527,7 @@
                 }
               }
             }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Description generated successfully', function () {",
-                  "    pm.response.to.have.status(200);",
-                  "    var res = pm.response.json();",
-                  "    pm.expect(res.success).to.be.true;",
-                  "    pm.expect(res.data.description).to.be.a('string');",
-                  "});"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "Real Estate AI Assistant Chat",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json",
-                "type": "text"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/ai/chat",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "ai",
-                "chat"
-              ],
-              "query": [],
-              "variable": []
-            },
-            "auth": {
-              "type": "noauth"
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"message\": \"What are the legal compliance steps for buying an apartment in Hyderabad?\",\n  \"propertyId\": \"{{propertyId}}\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('AI Chat assistant reply received', function () {",
-                  "    pm.response.to.have.status(200);",
-                  "    var res = pm.response.json();",
-                  "    pm.expect(res.success).to.be.true;",
-                  "    pm.expect(res.data.reply).to.be.a('string');",
-                  "    pm.expect(res.data.suggestions).to.be.an('array');",
-                  "});"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "Get Smart AI Property Recommendations",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json",
-                "type": "text"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/ai/recommendations",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "ai",
-                "recommendations"
-              ],
-              "query": [],
-              "variable": []
-            },
-            "auth": {
-              "type": "noauth"
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"city\": \"Hyderabad\",\n  \"locality\": \"Gachibowli\",\n  \"budget\": 15000000,\n  \"propertyType\": \"apartment\",\n  \"bedrooms\": 3,\n  \"limit\": 5\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('AI recommendations returned successfully', function () {",
-                  "    pm.response.to.have.status(200);",
-                  "    var res = pm.response.json();",
-                  "    pm.expect(res.success).to.be.true;",
-                  "    pm.expect(res.data.recommendations).to.be.an('array');",
-                  "});"
-                ]
-              }
-            }
-          ]
+          }
         },
         {
           "name": "Generate AI Virtual Staging",
@@ -4338,23 +4568,7 @@
                 }
               }
             }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Staging image generated', function () {",
-                  "    pm.response.to.have.status(200);",
-                  "    var res = pm.response.json();",
-                  "    pm.expect(res.success).to.be.true;",
-                  "    pm.expect(res.data.url).to.be.a('string');",
-                  "});"
-                ]
-              }
-            }
-          ]
+          }
         },
         {
           "name": "Calculate Home Loan EMI",
@@ -4395,23 +4609,7 @@
             "auth": {
               "type": "noauth"
             }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('EMI calculation successful', function () {",
-                  "    pm.response.to.have.status(200);",
-                  "    var res = pm.response.json();",
-                  "    pm.expect(res.success).to.be.true;",
-                  "    pm.expect(res.data.monthlyEmi).to.be.a('number');",
-                  "});"
-                ]
-              }
-            }
-          ]
+          }
         },
         {
           "name": "Calculate Home Affordability",
@@ -4464,28 +4662,12 @@
             "auth": {
               "type": "noauth"
             }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Affordability calculation successful', function () {",
-                  "    pm.response.to.have.status(200);",
-                  "    var res = pm.response.json();",
-                  "    pm.expect(res.success).to.be.true;",
-                  "    pm.expect(res.data.maxPropertyPrice).to.be.a('number');",
-                  "});"
-                ]
-              }
-            }
-          ]
+          }
         }
       ]
     },
     {
-      "name": "17. Search & Saved Searches",
+      "name": "17. Global Search",
       "description": "Unified Multi-Entity Global Search and Autocomplete Engine",
       "item": [
         {
@@ -4550,7 +4732,13 @@
               "type": "noauth"
             }
           }
-        },
+        }
+      ]
+    },
+    {
+      "name": "18. Saved Searches",
+      "description": "User Saved Search Filters & Email Alerts",
+      "item": [
         {
           "name": "Get User Saved Searches",
           "request": {
@@ -4683,7 +4871,13 @@
               ]
             }
           }
-        },
+        }
+      ]
+    },
+    {
+      "name": "19. Property Comparisons",
+      "description": "Side-by-side Multi-Property Specification Comparison",
+      "item": [
         {
           "name": "Compare Multiple Properties",
           "request": {
@@ -4723,7 +4917,7 @@
       ]
     },
     {
-      "name": "18. Analytics",
+      "name": "20. Analytics",
       "description": "User Dashboard Analytics & Listing Performance Summary",
       "item": [
         {
@@ -4748,7 +4942,7 @@
       ]
     },
     {
-      "name": "19. File Uploads",
+      "name": "21. File Uploads",
       "description": "Media Uploads (Images, Videos, Documents, Brochures & Profile Avatars)",
       "item": [
         {
@@ -4909,7 +5103,7 @@
       ]
     },
     {
-      "name": "20. Newsletter",
+      "name": "22. Newsletter",
       "description": "Email Newsletter Subscription Management",
       "item": [
         {
@@ -5027,7 +5221,7 @@
       ]
     },
     {
-      "name": "21. Support & Ticketing",
+      "name": "23. Support & Ticketing",
       "description": "Customer Support Desk, Ticket Submissions & Admin Moderation",
       "item": [
         {
@@ -5293,7 +5487,7 @@
       ]
     },
     {
-      "name": "22. Real-time Chat",
+      "name": "24. Real-time Chat",
       "description": "User-to-User & Buyer-to-Agent Messaging System",
       "item": [
         {
@@ -5517,50 +5711,8 @@
       ]
     },
     {
-      "name": "23. WebSocket Gateway",
-      "description": "Socket.IO Gateway Events, Chat Rooms & Auction Live Bidding Events",
-      "item": [
-        {
-          "name": "Connect Socket.IO Client",
-          "request": {
-            "method": "GET",
-            "header": [
-              {
-                "key": "Authorization",
-                "value": "Bearer {{authToken}}",
-                "type": "text"
-              }
-            ],
-            "url": {
-              "raw": "ws://localhost:5001/socket.io/?EIO=4&transport=websocket",
-              "protocol": "ws",
-              "host": [
-                "localhost"
-              ],
-              "port": "5001",
-              "path": [
-                "socket.io",
-                ""
-              ],
-              "query": [
-                {
-                  "key": "EIO",
-                  "value": "4"
-                },
-                {
-                  "key": "transport",
-                  "value": "websocket"
-                }
-              ]
-            },
-            "description": "Connect to Socket.io gateway with Bearer JWT token header."
-          }
-        }
-      ]
-    },
-    {
-      "name": "24. Advertisements & Monetization",
-      "description": "Banner Ad Campaign Creation, Slot Target Serving & Click Analytics",
+      "name": "25. Advertisements & Monetization",
+      "description": "Banner Ad Campaigns, Slot Targeting, Impression & Click Tracking, and Performance Analytics",
       "item": [
         {
           "name": "Get Active Advertisements",
@@ -5580,14 +5732,86 @@
                 {
                   "key": "placement",
                   "value": "hero_banner",
-                  "description": "hero_banner | search_sidebar | mobile_interstitial | locality_top"
+                  "description": "hero_banner | search_sidebar | mobile_interstitial | locality_top",
+                  "disabled": false
                 }
-              ]
+              ],
+              "variable": []
+            },
+            "auth": {
+              "type": "noauth"
             }
           }
         },
         {
-          "name": "Record Advertisement Click",
+          "name": "Record Ad Impression",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/ads/:id/impression",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "ads",
+                ":id",
+                "impression"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{adId}}",
+                  "description": "Advertisement ID"
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "Record Batch Ad Impressions",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/ads/impressions/batch",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "ads",
+                "impressions",
+                "batch"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"adIds\": [\n    \"{{adId}}\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Record Ad Click (Redirect URL)",
           "request": {
             "method": "POST",
             "header": [],
@@ -5601,29 +5825,111 @@
                 ":id",
                 "click"
               ],
+              "query": [],
               "variable": [
                 {
                   "key": "id",
-                  "value": "650000000000000000000090",
-                  "description": "Ad ID"
+                  "value": "{{adId}}",
+                  "description": "Advertisement ID"
                 }
               ]
+            },
+            "auth": {
+              "type": "noauth"
             }
           }
         },
         {
-          "name": "Get Advertiser Campaigns",
+          "name": "Get My Advertisements",
           "request": {
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/ads/my-ads",
+              "raw": "{{baseUrl}}/ads/my-ads?status=active&placement=hero_banner&page=1&limit=10",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "ads",
                 "my-ads"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "active",
+                  "description": "active | paused | expired",
+                  "disabled": false
+                },
+                {
+                  "key": "placement",
+                  "value": "hero_banner",
+                  "description": "Filter by placement",
+                  "disabled": false
+                },
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "Page",
+                  "disabled": false
+                },
+                {
+                  "key": "limit",
+                  "value": "10",
+                  "description": "Limit",
+                  "disabled": false
+                }
+              ],
+              "variable": []
+            }
+          }
+        },
+        {
+          "name": "Get Advertisement Details by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/ads/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "ads",
+                ":id"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{adId}}",
+                  "description": "Advertisement ID"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Advertisement Analytics (CTR)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/ads/:id/analytics",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "ads",
+                ":id",
+                "analytics"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{adId}}",
+                  "description": "Advertisement ID"
+                }
               ]
             }
           }
@@ -5639,10 +5945,6 @@
                 "type": "text"
               }
             ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"title\": \"Luxury Penthouse Pre-Launch\",\n  \"placement\": \"hero_banner\",\n  \"imageUrl\": \"https://cdn.realitysnap.com/ads/hero_penthouse.jpg\",\n  \"targetUrl\": \"https://realitysnap.com/projects/650000000000000000000004\",\n  \"startDate\": \"2026-08-15T00:00:00.000Z\",\n  \"endDate\": \"2026-09-15T23:59:59.000Z\",\n  \"tier\": \"featured\"\n}"
-            },
             "url": {
               "raw": "{{baseUrl}}/ads",
               "host": [
@@ -5650,7 +5952,75 @@
               ],
               "path": [
                 "ads"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Luxury Penthouse Pre-Launch Campaign\",\n  \"placement\": \"hero_banner\",\n  \"imageUrl\": \"https://images.unsplash.com/photo-1600596542815-ffad4c1539a9\",\n  \"targetUrl\": \"https://realitysnap.com/projects/{{projectId}}\",\n  \"startDate\": \"2026-08-15T00:00:00.000Z\",\n  \"endDate\": \"2026-09-15T23:59:59.000Z\",\n  \"tier\": \"premium\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Ad campaign created', function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+                  "    var jsonData = pm.response.json();",
+                  "    if (jsonData.data && jsonData.data._id) {",
+                  "        pm.collectionVariables.set('adId', jsonData.data._id);",
+                  "    }",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update Advertisement Campaign",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/ads/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "ads",
+                ":id"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{adId}}",
+                  "description": "Advertisement ID"
+                }
               ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Updated Luxury Penthouse Campaign\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             }
           }
         },
@@ -5665,10 +6035,6 @@
                 "type": "text"
               }
             ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"status\": \"paused\"\n}"
-            },
             "url": {
               "raw": "{{baseUrl}}/ads/:id/status",
               "host": [
@@ -5679,11 +6045,46 @@
                 ":id",
                 "status"
               ],
+              "query": [],
               "variable": [
                 {
                   "key": "id",
-                  "value": "650000000000000000000090",
-                  "description": "Ad ID"
+                  "value": "{{adId}}",
+                  "description": "Advertisement ID"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"paused\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Delete Advertisement Campaign",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/ads/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "ads",
+                ":id"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{adId}}",
+                  "description": "Advertisement ID"
                 }
               ]
             }

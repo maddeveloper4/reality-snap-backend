@@ -1,28 +1,56 @@
 import { Lead } from './lead.model';
 import { Property } from '../property/property.model';
-import { CreateLeadInput, UpdateLeadStatusInput, LeadQueryInput } from './lead.validator';
+import { Project } from '../project/project.model';
+import { Subscription } from '../payment/subscription.model';
+import { Transaction } from '../payment/transaction.model';
+import { CreateLeadInput, UpdateLeadStatusInput, LeadQueryInput, MarketplaceQueryInput } from './lead.validator';
 import { AppError } from '../../utils';
 import { Types } from 'mongoose';
 
 export class LeadService {
+  /**
+   * Submits a new lead inquiry for a property, project, or marketplace general pool.
+   */
   static async createLead(buyerId: string | undefined, input: CreateLeadInput) {
-    if (!input.property && !input.project) {
-      throw new AppError('Lead must specify either a property or a project ID', 400);
+    if (!input.property && !input.project && !input.isMarketplaceEligible) {
+      throw new AppError('Lead must specify either a property, project, or marketplace eligibility', 400);
     }
 
     let assignedOwnerId: Types.ObjectId | undefined;
+    let city = input.city;
+    let locality = input.locality;
 
     if (input.property) {
+      if (!Types.ObjectId.isValid(input.property)) {
+        throw new AppError('Invalid property ID format', 400);
+      }
       const property = await Property.findById(input.property);
       if (!property) {
         throw new AppError('Associated property listing not found', 404);
       }
       assignedOwnerId = property.owner;
+      if (!city && property.address?.city) city = property.address.city;
+      if (!locality && property.address?.locality) locality = property.address.locality;
+    } else if (input.project) {
+      if (!Types.ObjectId.isValid(input.project)) {
+        throw new AppError('Invalid project ID format', 400);
+      }
+      const project = await Project.findById(input.project).populate('builder');
+      if (!project) {
+        throw new AppError('Associated project not found', 404);
+      }
+      if ((project.builder as any)?.owner) {
+        assignedOwnerId = (project.builder as any).owner;
+      }
+      if (!city && project.address?.city) city = project.address.city;
+      if (!locality && project.address?.locality) locality = project.address.locality;
     }
 
     const lead = await Lead.create({
       ...input,
-      buyer: buyerId ? new Types.ObjectId(buyerId) : undefined,
+      city,
+      locality,
+      buyer: buyerId && Types.ObjectId.isValid(buyerId) ? new Types.ObjectId(buyerId) : undefined,
       property: input.property ? new Types.ObjectId(input.property) : undefined,
       project: input.project ? new Types.ObjectId(input.project) : undefined,
       assignedTo: assignedOwnerId,
@@ -31,11 +59,17 @@ export class LeadService {
     return lead;
   }
 
+  /**
+   * Retrieves leads assigned to the user or all leads if admin.
+   */
   static async getLeads(userId: string, userRole: string, query: LeadQueryInput) {
     const filter: Record<string, any> = {};
 
     if (userRole !== 'admin') {
-      filter.assignedTo = new Types.ObjectId(userId);
+      filter.$or = [
+        { assignedTo: new Types.ObjectId(userId) },
+        { purchasedBy: new Types.ObjectId(userId) },
+      ];
     }
 
     if (query.status) {
@@ -50,7 +84,17 @@ export class LeadService {
       filter.project = new Types.ObjectId(query.project);
     }
 
-    const skip = (query.page - 1) * query.limit;
+    if (query.city) {
+      filter.city = { $regex: new RegExp(query.city, 'i') };
+    }
+
+    if (typeof query.isPurchased === 'boolean') {
+      filter.isPurchased = query.isPurchased;
+    }
+
+    const page = query.page || 1;
+    const limit = query.limit || 10;
+    const skip = (page - 1) * limit;
 
     const [leads, total] = await Promise.all([
       Lead.find(filter)
@@ -59,70 +103,213 @@ export class LeadService {
         .populate('buyer', 'name email phone')
         .sort({ createdAt: -1 })
         .skip(skip)
-        .limit(query.limit),
+        .limit(limit),
       Lead.countDocuments(filter),
     ]);
 
-    const totalPages = Math.ceil(total / query.limit);
+    const totalPages = Math.ceil(total / limit) || 1;
 
     return {
       leads,
       meta: {
-        page: query.page,
-        limit: query.limit,
+        page,
+        limit,
         total,
         totalPages,
       },
     };
   }
 
-  static async updateLeadStatus(id: string, userId: string, userRole: string, input: UpdateLeadStatusInput) {
-    const lead = await Lead.findById(id);
+  /**
+   * Retrieves a single lead by ID with IDOR protection.
+   */
+  static async getLeadById(leadId: string, userId: string, userRole: string) {
+    if (!Types.ObjectId.isValid(leadId)) {
+      throw new AppError('Invalid lead ID', 400);
+    }
+
+    const lead = await Lead.findById(leadId)
+      .populate('property', 'title price listingType address')
+      .populate('project', 'name projectType status address')
+      .populate('buyer', 'name email phone')
+      .populate('assignedTo', 'name email role')
+      .populate('purchasedBy', 'name email role');
+
     if (!lead) {
       throw new AppError('Lead inquiry not found', 404);
     }
 
-    if (lead.assignedTo?.toString() !== userId && userRole !== 'admin') {
-      throw new AppError('Unauthorized to update this lead inquiry', 403);
+    const isAssigned = lead.assignedTo && ((lead.assignedTo as any)._id?.toString() === userId || lead.assignedTo.toString() === userId);
+    const isPurchased = lead.purchasedBy && ((lead.purchasedBy as any)._id?.toString() === userId || lead.purchasedBy.toString() === userId);
+    const isBuyer = lead.buyer && ((lead.buyer as any)._id?.toString() === userId || lead.buyer.toString() === userId);
+
+    if (userRole !== 'admin' && !isAssigned && !isPurchased && !isBuyer) {
+      throw new AppError('Unauthorized: You do not have permission to view this lead inquiry', 403);
     }
 
-    lead.status = input.status;
-    if (input.notes) {
-      lead.notes = lead.notes ? `${lead.notes}\n${input.notes}` : input.notes;
-    }
-
-    await lead.save();
     return lead;
   }
 
-  static async getMarketplaceLeads(city?: string, limit: number = 20) {
+  /**
+   * Retrieves unassigned marketplace leads with PII masked (phone and email).
+   */
+  static async getMarketplaceLeads(query?: MarketplaceQueryInput) {
     const filter: any = { isMarketplaceEligible: true, isPurchased: false };
-    if (city) filter.city = city;
 
-    const leads = await Lead.find(filter)
-      .populate('property', 'title price address')
-      .sort({ createdAt: -1 })
-      .limit(limit)
-      .lean();
+    if (query?.city) {
+      filter.city = { $regex: new RegExp(query.city, 'i') };
+    }
+    if (query?.locality) {
+      filter.locality = { $regex: new RegExp(query.locality, 'i') };
+    }
+    if (query?.minPrice || query?.maxPrice) {
+      filter.price = {};
+      if (query.minPrice !== undefined) filter.price.$gte = query.minPrice;
+      if (query.maxPrice !== undefined) filter.price.$lte = query.maxPrice;
+    }
+
+    const page = query?.page || 1;
+    const limit = query?.limit || 20;
+    const skip = (page - 1) * limit;
+
+    const [leads, total] = await Promise.all([
+      Lead.find(filter)
+        .populate('property', 'title price address')
+        .populate('project', 'name status address')
+        .sort({ createdAt: -1 })
+        .skip(skip)
+        .limit(limit)
+        .lean(),
+      Lead.countDocuments(filter),
+    ]);
 
     // Mask phone and email for unpurchased marketplace leads
-    return leads.map((lead) => ({
+    const maskedLeads = leads.map((lead) => ({
       ...lead,
-      phone: lead.phone ? lead.phone.replace(/(\d{2})\d{6}(\d{2})/, '$1******$2') : '**********',
+      phone: lead.phone ? lead.phone.replace(/(\d{2})\d{4,6}(\d{2})/, '$1******$2') : '**********',
       email: lead.email ? lead.email.replace(/(^.{2})(.*)(?=@)/, '$1***') : '***@***.com',
     }));
+
+    return {
+      leads: maskedLeads,
+      meta: {
+        page,
+        limit,
+        total,
+        totalPages: Math.ceil(total / limit) || 1,
+      },
+    };
   }
 
-  static async purchaseLead(leadId: string, userId: string) {
+  /**
+   * Unlocks and purchases a marketplace lead. Requires an active paid subscription or admin role.
+   */
+  static async purchaseLead(leadId: string, userId: string, userRole: string) {
+    if (!Types.ObjectId.isValid(leadId)) {
+      throw new AppError('Invalid lead ID', 400);
+    }
+
+    if (!['agent', 'builder', 'admin'].includes(userRole)) {
+      throw new AppError('Only real estate agents, builders, or admins can unlock marketplace leads', 403);
+    }
+
     const lead = await Lead.findById(leadId);
     if (!lead) throw new AppError('Lead not found', 404);
     if (lead.isPurchased) throw new AppError('Lead has already been purchased', 400);
 
+    // Verify active subscription if not admin
+    if (userRole !== 'admin') {
+      const activeSubscription = await Subscription.findOne({
+        user: new Types.ObjectId(userId),
+        status: 'active',
+        endDate: { $gt: new Date() },
+      });
+
+      if (!activeSubscription) {
+        throw new AppError(
+          'An active paid subscription (Silver, Gold, or Platinum) is required to unlock marketplace leads',
+          403
+        );
+      }
+    }
+
+    // Mark lead as purchased and assign to purchaser
     lead.isPurchased = true;
     lead.purchasedBy = new Types.ObjectId(userId);
     lead.assignedTo = new Types.ObjectId(userId);
     await lead.save();
 
+    // Create an audit transaction record
+    const amount = lead.price || 499;
+    const mockOrderId = `lead_unlock_${lead._id}_${Date.now()}`;
+    await Transaction.create({
+      user: new Types.ObjectId(userId),
+      amount,
+      currency: 'INR',
+      razorpayOrderId: mockOrderId,
+      status: 'success',
+      purpose: 'lead_purchase',
+    });
+
     return lead;
+  }
+
+  /**
+   * Updates lead pipeline status and appends notes with IDOR protection.
+   */
+  static async updateLeadStatus(
+    id: string,
+    userId: string,
+    userRole: string,
+    input: UpdateLeadStatusInput
+  ) {
+    if (!Types.ObjectId.isValid(id)) {
+      throw new AppError('Invalid lead ID', 400);
+    }
+
+    const lead = await Lead.findById(id);
+    if (!lead) {
+      throw new AppError('Lead inquiry not found', 404);
+    }
+
+    const isAssigned = lead.assignedTo?.toString() === userId;
+    const isPurchased = lead.purchasedBy?.toString() === userId;
+
+    if (!isAssigned && !isPurchased && userRole !== 'admin') {
+      throw new AppError('Unauthorized: You do not have permission to update this lead inquiry', 403);
+    }
+
+    lead.status = input.status;
+    if (input.notes) {
+      const timestamp = new Date().toISOString().split('T')[0];
+      lead.notes = lead.notes ? `${lead.notes}\n[${timestamp}] ${input.notes}` : `[${timestamp}] ${input.notes}`;
+    }
+
+    await lead.save();
+    return lead;
+  }
+
+  /**
+   * Deletes a lead inquiry with IDOR ownership check.
+   */
+  static async deleteLead(id: string, userId: string, userRole: string) {
+    if (!Types.ObjectId.isValid(id)) {
+      throw new AppError('Invalid lead ID', 400);
+    }
+
+    const lead = await Lead.findById(id);
+    if (!lead) {
+      throw new AppError('Lead inquiry not found', 404);
+    }
+
+    const isAssigned = lead.assignedTo?.toString() === userId;
+    const isPurchased = lead.purchasedBy?.toString() === userId;
+
+    if (!isAssigned && !isPurchased && userRole !== 'admin') {
+      throw new AppError('Unauthorized: You do not have permission to delete this lead inquiry', 403);
+    }
+
+    await Lead.deleteOne({ _id: id });
+    return { message: 'Lead inquiry deleted successfully' };
   }
 }

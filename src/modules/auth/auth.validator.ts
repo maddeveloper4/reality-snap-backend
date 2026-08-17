@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 // Strict whitelist of public registration roles to prevent privilege escalation
-export const PUBLIC_REGISTER_ROLES = ['buyer', 'agent', 'owner', 'builder', 'vendor', 'admin'] as const;
+export const PUBLIC_REGISTER_ROLES = ['buyer', 'agent', 'owner', 'builder', 'vendor'] as const;
 
 export const registerSchema = z.object({
   name: z.string().min(2, 'Name must be at least 2 characters').max(120),

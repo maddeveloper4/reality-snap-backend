@@ -1,6 +1,6 @@
 # ⚙️ Admin API Specification
 
-The Admin API exposes control endpoints for system administrators, moderation queues, property verification badges, KYC verification approvals, revenue reports, bulk approvals, data exports, and audit logs.
+The Admin API exposes control endpoints for system administrators, moderation queues, property verification badges, KYC verification approvals, entity management (`properties`, `projects`, `builders`, `vendors`, `users`, `leads`), revenue reports, bulk approvals, data exports, and audit logs.
 
 ---
 
@@ -11,68 +11,206 @@ The Admin API exposes control endpoints for system administrators, moderation qu
 
 ---
 
-### 1. Get Administrative Dashboard Statistics
-Returns platform stats including total users, active listings, lead counts, and GMV revenue breakdown.
+## 1. Generic Entity Management Endpoints
+
+The generic entity management API powers the unified administrative entity management screens in the admin dashboard (`/admin/properties`, `/admin/projects`, `/admin/builders`, `/admin/vendors`, `/admin/users`, `/admin/leads`).
+
+### Supported Entity Types (`:type`)
+- `properties` -> Real estate property listings
+- `projects` -> Builder development projects
+- `builders` -> Developer company profiles
+- `vendors` -> Home service vendor profiles
+- `users` -> System user accounts
+- `leads` -> Marketplace inquiries and leads
+
+---
+
+### A. List Entities (`GET /api/v1/admin/entities/:type`)
+Fetches paginated records of any entity type with search support and populated relations.
 
 - **Method**: `GET`
-- **Path**: `/api/v1/admin/dashboard-stats`
+- **Path**: `/api/v1/admin/entities/:type`
+- **Query Parameters**:
+  - `page`: Page number (default: `1`)
+  - `limit`: Records per page (default: `25`, max `100`)
+  - `q`: Optional search keyword (matches text fields per entity configuration)
+
+#### Example Request
+`GET /api/v1/admin/entities/properties?page=1&limit=25&q=Gachibowli`
 
 #### Response `200 OK`
 ```json
 {
   "success": true,
-  "statusCode": 200,
-  "message": "Dashboard statistics retrieved",
-  "data": {
-    "totalUsers": 1250,
-    "totalProperties": 450,
-    "pendingModeration": 12,
-    "totalLeads": 3890,
-    "totalRevenue": 450000,
-    "activeSubscriptions": 85
+  "message": "properties retrieved successfully",
+  "data": [
+    {
+      "_id": "650000000000000000000002",
+      "title": "3BHK Premium Suite in Financial District",
+      "price": 18500000,
+      "propertyType": "apartment",
+      "status": "available",
+      "address": {
+        "locality": "Financial District",
+        "city": "Hyderabad",
+        "state": "Telangana"
+      },
+      "owner": {
+        "_id": "650000000000000000000001",
+        "name": "John Doe",
+        "email": "john@example.com",
+        "role": "owner"
+      },
+      "builder": {
+        "_id": "650000000000000000000005",
+        "name": "Prestige Group",
+        "slug": "prestige-group"
+      },
+      "createdAt": "2026-08-17T10:28:58.371Z"
+    }
+  ],
+  "meta": {
+    "page": 1,
+    "limit": 25,
+    "total": 1,
+    "totalPages": 1,
+    "pages": 1
+  },
+  "pagination": {
+    "page": 1,
+    "limit": 25,
+    "total": 1,
+    "pages": 1
   }
 }
 ```
 
 ---
 
-### 2. Moderation Queue & Listing Approvals
-- `GET /api/v1/admin/moderation-queue`: Retrieve property listings waiting for admin verification (`isVerified: false`).
-- `PATCH /api/v1/admin/properties/:propertyId/verify`: Verify (`status: verified`) or reject listing with comments.
-- `POST /api/v1/admin/bulk-approve`: Bulk approve an array of property IDs:
-  ```json
-  {
-    "propertyIds": ["650000000000000000000002", "650000000000000000000003"]
+### B. Get Entity By ID (`GET /api/v1/admin/entities/:type/:id`)
+Fetches single entity details with populated relations.
+
+- **Method**: `GET`
+- **Path**: `/api/v1/admin/entities/:type/:id`
+
+#### Response `200 OK`
+```json
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "builders retrieved successfully",
+  "data": {
+    "_id": "650000000000000000000005",
+    "name": "Prestige Group",
+    "slug": "prestige-group",
+    "city": "Hyderabad",
+    "reraNumber": "P02400001234",
+    "totalProjects": 12,
+    "completedProjects": 8,
+    "ongoingProjects": 4,
+    "rating": 4.8
   }
-  ```
+}
+```
 
 ---
 
-### 3. KYC Document Verification Queue
-Manages identity verification documents submitted by agents, sellers, and builders.
+### C. Update Entity (`PUT /api/v1/admin/entities/:type/:id`)
+Updates an entity document by ID and automatically creates an administrative audit log.
 
-- `GET /api/v1/admin/kyc/pending`: List pending KYC submissions requiring verification.
-- `PATCH /api/v1/admin/kyc/:id/approve`: Approve user KYC submission and automatically issue `isVerified: true` badge on profile:
-  ```json
-  {
-    "remarks": "Documents verified against national registry"
+- **Method**: `PUT`
+- **Path**: `/api/v1/admin/entities/:type/:id`
+
+#### Request Body
+```json
+{
+  "status": "approved",
+  "isVerified": true
+}
+```
+
+#### Response `200 OK`
+```json
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "properties updated successfully",
+  "data": {
+    "_id": "650000000000000000000002",
+    "isVerified": true
   }
-  ```
-- `PATCH /api/v1/admin/kyc/:id/reject`: Reject KYC submission with reasoning:
-  ```json
-  {
-    "reason": "ID document image is blurry and unreadable"
-  }
-  ```
+}
+```
 
 ---
 
-### 4. User Verification Checks
-- `PUT /api/v1/admin/users/:userId/verify-badge`: Toggle blue verified checkmark badge on agent/builder public profile.
+### D. Delete Entity (`DELETE /api/v1/admin/entities/:type/:id`)
+Deletes an entity record by ID and records an administrative audit trail.
+
+- **Method**: `DELETE`
+- **Path**: `/api/v1/admin/entities/:type/:id`
+
+#### Response `200 OK`
+```json
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "property deleted successfully"
+}
+```
 
 ---
 
-### 5. Financial & Platform Audit Logging
-- `GET /api/v1/admin/revenue`: Platform financial report breakdown (subscription plans vs ad campaigns vs lead marketplace).
-- `GET /api/v1/admin/export`: Export platform datasets in JSON format.
-- `GET /api/v1/admin/audit-logs`: System audit trail logging administrative actions, IP addresses, and user management events.
+## 2. Dashboard Stats & Moderation Queue
+
+### Get Dashboard Statistics (`GET /api/v1/admin/dashboard-stats`)
+Returns aggregated platform statistics:
+```json
+{
+  "success": true,
+  "statusCode": 200,
+  "data": {
+    "totalUsers": 1250,
+    "totalProperties": 450,
+    "totalProjects": 85,
+    "totalLeads": 3890,
+    "activeSubscriptions": 85,
+    "totalRevenue": 450000
+  }
+}
+```
+
+### Moderation Queue (`GET /api/v1/admin/moderation-queue`)
+Lists unverified property listings requiring administrative review.
+
+### Verify Listing (`PATCH /api/v1/admin/properties/:propertyId/verify`)
+Verifies (`isVerified: true`) or un-verifies a property listing.
+
+### Bulk Approve Properties (`POST /api/v1/admin/bulk-approve`)
+Approves an array of property IDs in a single batch:
+```json
+{
+  "propertyIds": ["650000000000000000000002", "650000000000000000000003"]
+}
+```
+
+---
+
+## 3. KYC Document Verification Queue
+
+- `GET /api/v1/admin/kyc/pending`: List pending KYC submissions requiring review.
+- `PATCH /api/v1/admin/kyc/:id/approve`: Approve KYC submission and set `isEmailVerified: true` / `isPhoneVerified: true`.
+- `PATCH /api/v1/admin/kyc/:id/reject`: Reject KYC submission with `reason`.
+
+---
+
+## 4. User Verification Badge
+- `PUT /api/v1/admin/users/:userId/verify-badge`: Toggle verification badge on user profile.
+
+---
+
+## 5. Financial Reports & Audit Trails
+
+- `GET /api/v1/admin/revenue`: Monthly aggregated revenue metrics.
+- `GET /api/v1/admin/export?type=users|properties|leads`: Export dataset objects.
+- `GET /api/v1/admin/audit-logs`: Paginated audit records of administrative actions.

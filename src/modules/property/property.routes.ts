@@ -51,9 +51,16 @@ router.post(
   '/',
   authenticate,
   writeRateLimiter,
-  authorizeRoles('agent', 'owner', 'builder', 'vendor', 'admin'),
   validateRequest({ body: createPropertySchema }),
   createPropertyController
+);
+
+router.put(
+  '/:id',
+  authenticate,
+  writeRateLimiter,
+  validateRequest({ body: updatePropertySchema }),
+  updatePropertyController
 );
 
 router.patch(
