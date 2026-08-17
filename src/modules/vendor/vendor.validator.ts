@@ -19,11 +19,27 @@ export const createVendorSchema = z.object({
   website: z.string().url().optional(),
   city: z.string().min(1),
   address: z.string().optional(),
+  yearsInOperation: z.coerce.number().optional(),
+  teamSize: z.coerce.number().optional(),
+  cities: z.array(z.string()).optional(),
+  availability: z.boolean().optional(),
+  whatsappNumber: z.string().optional(),
+  pricing: z
+    .object({
+      type: z.string().optional(),
+      startingPrice: z.coerce.number().optional(),
+      currency: z.string().optional(),
+    })
+    .optional(),
+  logo: z.string().optional().or(z.literal('')),
+  coverImage: z.string().optional().or(z.literal('')),
   portfolio: z
     .array(
       z.object({
         title: z.string().min(1),
-        url: z.string().url(),
+        description: z.string().optional(),
+        images: z.array(z.string()).optional(),
+        videoUrls: z.array(z.string()).optional(),
       })
     )
     .default([]),

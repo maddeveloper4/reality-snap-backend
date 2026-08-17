@@ -13,6 +13,11 @@ export const getVendorsController = asyncHandler(async (req: Request, res: Respo
   return sendSuccess(res, 200, 'Vendor directory retrieved', vendors, meta);
 });
 
+export const getMyListingsController = asyncHandler(async (req: Request, res: Response) => {
+  const { vendors, meta } = await VendorService.getMyListings(req.user!.id);
+  return sendSuccess(res, 200, 'My vendor listings retrieved', vendors, meta);
+});
+
 export const getVendorByIdController = asyncHandler(async (req: Request, res: Response) => {
   const vendor = await VendorService.getVendorById(req.params.id);
   return sendSuccess(res, 200, 'Vendor details retrieved', vendor);

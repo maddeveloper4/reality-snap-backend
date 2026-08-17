@@ -2,6 +2,7 @@ import { Vendor } from './vendor.model';
 import { CreateVendorInput, UpdateVendorInput, VendorQueryInput } from './vendor.validator';
 import { AppError, createSafeSearchRegExp } from '../../utils';
 import { Types } from 'mongoose';
+import { KYCSubmission } from '../user/kyc.model';
 
 export class VendorService {
   private static generateSlug(name: string): string {
@@ -14,6 +15,14 @@ export class VendorService {
   }
 
   static async createVendor(userId: string, input: CreateVendorInput) {
+    const latestKYC = await KYCSubmission.findOne({ user: new Types.ObjectId(userId) })
+      .sort({ createdAt: -1 })
+      .select('status');
+
+    if (!latestKYC || latestKYC.status !== 'approved') {
+      throw new AppError('Vendor KYC approval is required before creating a listing', 403);
+    }
+
     const slug = this.generateSlug(input.name);
 
     const vendor = await Vendor.create({
@@ -57,6 +66,23 @@ export class VendorService {
         limit: query.limit,
         total,
         totalPages,
+      },
+    };
+  }
+
+  static async getMyListings(userId: string) {
+    const [vendors, total] = await Promise.all([
+      Vendor.find({ owner: new Types.ObjectId(userId) }).sort({ createdAt: -1 }),
+      Vendor.countDocuments({ owner: new Types.ObjectId(userId) }),
+    ]);
+
+    return {
+      vendors,
+      meta: {
+        page: 1,
+        limit: vendors.length,
+        total,
+        totalPages: 1,
       },
     };
   }
