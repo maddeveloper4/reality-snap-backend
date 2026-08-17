@@ -22,9 +22,22 @@ export interface IVendorDocument extends Document<Types.ObjectId> {
   rating: number;
   reviewCount: number;
   isVerified: boolean;
+  yearsInOperation?: number;
+  teamSize?: number;
+  cities?: string[];
+  availability?: boolean;
+  whatsappNumber?: string;
+  pricing?: {
+    type?: string;
+    startingPrice?: number;
+    currency?: string;
+  };
+  logo?: string;
+  coverImage?: string;
   portfolio: Array<{
     title: string;
-    url: string;
+    description?: string;
+    images?: string[];
   }>;
   owner?: Types.ObjectId;
   createdAt: Date;
@@ -55,13 +68,26 @@ const vendorSchema = new Schema<IVendorDocument>(
     website: { type: String, trim: true },
     city: { type: String, required: true, trim: true, index: true },
     address: { type: String, trim: true },
+    yearsInOperation: { type: Number },
+    teamSize: { type: Number },
+    cities: [{ type: String }],
+    availability: { type: Boolean, default: true },
+    whatsappNumber: { type: String, trim: true },
+    pricing: {
+      type: { type: String },
+      startingPrice: { type: Number },
+      currency: { type: String, default: 'INR' },
+    },
+    logo: { type: String, trim: true },
+    coverImage: { type: String, trim: true },
     rating: { type: Number, default: 0, min: 0, max: 5 },
     reviewCount: { type: Number, default: 0, min: 0 },
     isVerified: { type: Boolean, default: false, index: true },
     portfolio: [
       {
         title: { type: String, required: true },
-        url: { type: String, required: true },
+        description: { type: String },
+        images: [{ type: String }],
       },
     ],
     owner: { type: Schema.Types.ObjectId, ref: 'User', sparse: true },
