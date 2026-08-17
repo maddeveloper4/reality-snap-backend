@@ -2716,8 +2716,8 @@
       ]
     },
     {
-      "name": "09. Leads & Inquiries",
-      "description": "Property Inquiries and Buyer Lead Submissions",
+      "name": "09. Leads & Marketplace",
+      "description": "Property & Project Inquiries, Pipeline Status Management, and Subscription-Protected Marketplace Leads",
       "item": [
         {
           "name": "Submit Lead / Property Inquiry",
@@ -2746,7 +2746,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"property\": \"{{propertyId}}\",\n  \"project\": \"{{projectId}}\",\n  \"name\": \"Alice Smith\",\n  \"email\": \"alice.smith@example.com\",\n  \"phone\": \"+919876500001\",\n  \"message\": \"I am interested in scheduling a site visit this weekend for this 3BHK flat.\"\n}",
+              "raw": "{\n  \"property\": \"{{propertyId}}\",\n  \"name\": \"Alice Smith\",\n  \"email\": \"alice.smith@example.com\",\n  \"phone\": \"+919876500001\",\n  \"message\": \"I am interested in scheduling a site visit this weekend for this 3BHK flat.\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -2773,12 +2773,48 @@
           ]
         },
         {
+          "name": "Submit Project Lead Inquiry",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/leads",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "leads"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"project\": \"{{projectId}}\",\n  \"name\": \"Rahul Verma\",\n  \"email\": \"rahul.verma@example.com\",\n  \"phone\": \"+919876500002\",\n  \"message\": \"Requesting pricing and brochure for 3 BHK unit.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
           "name": "Get Leads List (Authenticated)",
           "request": {
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/leads?status=new&property={{propertyId}}&page=1&limit=10",
+              "raw": "{{baseUrl}}/leads?status=new&property={{propertyId}}&city=Hyderabad&page=1&limit=10",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -2799,6 +2835,12 @@
                   "disabled": false
                 },
                 {
+                  "key": "city",
+                  "value": "Hyderabad",
+                  "description": "City filter",
+                  "disabled": false
+                },
+                {
                   "key": "page",
                   "value": "1",
                   "description": "Page",
@@ -2816,7 +2858,7 @@
           }
         },
         {
-          "name": "Get My Received Leads (Agent / Seller)",
+          "name": "Get My Received Leads (Agent / Builder)",
           "request": {
             "method": "GET",
             "header": [],
@@ -2854,7 +2896,115 @@
           }
         },
         {
-          "name": "Update Lead Status",
+          "name": "Get Lead Details by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/leads/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "leads",
+                ":id"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{leadId}}",
+                  "description": "Lead ID"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Marketplace Leads (Masked Contact)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/leads/marketplace?city=Hyderabad&locality=Kondapur&minPrice=100&maxPrice=1000&page=1&limit=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "leads",
+                "marketplace"
+              ],
+              "query": [
+                {
+                  "key": "city",
+                  "value": "Hyderabad",
+                  "description": "City filter",
+                  "disabled": false
+                },
+                {
+                  "key": "locality",
+                  "value": "Kondapur",
+                  "description": "Locality filter",
+                  "disabled": false
+                },
+                {
+                  "key": "minPrice",
+                  "value": "100",
+                  "description": "Min price filter",
+                  "disabled": false
+                },
+                {
+                  "key": "maxPrice",
+                  "value": "1000",
+                  "description": "Max price filter",
+                  "disabled": false
+                },
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "Page",
+                  "disabled": false
+                },
+                {
+                  "key": "limit",
+                  "value": "20",
+                  "description": "Limit",
+                  "disabled": false
+                }
+              ],
+              "variable": []
+            }
+          }
+        },
+        {
+          "name": "Purchase Marketplace Lead (Requires Subscription)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/leads/marketplace/:id/purchase",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "leads",
+                "marketplace",
+                ":id",
+                "purchase"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{leadId}}",
+                  "description": "Lead ID"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Update Lead Status & Notes",
           "request": {
             "method": "PATCH",
             "header": [
@@ -2891,6 +3041,31 @@
                   "language": "json"
                 }
               }
+            }
+          }
+        },
+        {
+          "name": "Delete Lead Inquiry",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/leads/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "leads",
+                ":id"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{leadId}}",
+                  "description": "Lead ID"
+                }
+              ]
             }
           }
         }

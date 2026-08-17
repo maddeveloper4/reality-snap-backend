@@ -8,7 +8,7 @@ export interface ITransactionDocument extends Document<Types.ObjectId> {
   razorpayPaymentId?: string;
   razorpaySignature?: string;
   status: 'pending' | 'success' | 'failed';
-  purpose: 'subscription' | 'listing_upgrade';
+  purpose: 'subscription' | 'listing_upgrade' | 'lead_purchase';
   createdAt: Date;
   updatedAt: Date;
 }
@@ -22,7 +22,7 @@ const transactionSchema = new Schema<ITransactionDocument>(
     razorpayPaymentId: { type: String },
     razorpaySignature: { type: String },
     status: { type: String, enum: ['pending', 'success', 'failed'], default: 'pending' },
-    purpose: { type: String, enum: ['subscription', 'listing_upgrade'], required: true },
+    purpose: { type: String, enum: ['subscription', 'listing_upgrade', 'lead_purchase'], required: true },
   },
   { timestamps: true }
 );

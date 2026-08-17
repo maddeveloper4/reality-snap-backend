@@ -1035,11 +1035,11 @@ const agentModule = {
 };
 
 // -------------------------------------------------------------
-// MODULE 09: LEADS & INQUIRIES
+// MODULE 09: LEADS & MARKETPLACE
 // -------------------------------------------------------------
 const leadModule = {
-  name: "09. Leads & Inquiries",
-  description: "Property Inquiries and Buyer Lead Submissions",
+  name: "09. Leads & Marketplace",
+  description: "Property & Project Inquiries, Pipeline Status Management, and Subscription-Protected Marketplace Leads",
   item: [
     createRequestItem({
       name: "Submit Lead / Property Inquiry",
@@ -1048,7 +1048,6 @@ const leadModule = {
       auth: { type: "noauth" },
       body: {
         property: "{{propertyId}}",
-        project: "{{projectId}}",
         name: "Alice Smith",
         email: "alice.smith@example.com",
         phone: "+919876500001",
@@ -1065,18 +1064,32 @@ const leadModule = {
       ]
     }),
     createRequestItem({
+      name: "Submit Project Lead Inquiry",
+      method: "POST",
+      urlPath: "leads",
+      auth: { type: "noauth" },
+      body: {
+        project: "{{projectId}}",
+        name: "Rahul Verma",
+        email: "rahul.verma@example.com",
+        phone: "+919876500002",
+        message: "Requesting pricing and brochure for 3 BHK unit."
+      }
+    }),
+    createRequestItem({
       name: "Get Leads List (Authenticated)",
       method: "GET",
       urlPath: "leads",
       query: [
         { key: "status", value: "new", description: "new | contacted | qualified | closed | rejected" },
         { key: "property", value: "{{propertyId}}", description: "Property filter" },
+        { key: "city", value: "Hyderabad", description: "City filter" },
         { key: "page", value: "1", description: "Page" },
         { key: "limit", value: "10", description: "Limit" }
       ]
     }),
     createRequestItem({
-      name: "Get My Received Leads (Agent / Seller)",
+      name: "Get My Received Leads (Agent / Builder)",
       method: "GET",
       urlPath: "leads/my-leads",
       query: [
@@ -1086,7 +1099,32 @@ const leadModule = {
       ]
     }),
     createRequestItem({
-      name: "Update Lead Status",
+      name: "Get Lead Details by ID",
+      method: "GET",
+      urlPath: "leads/:id",
+      pathVars: [{ key: "id", value: "{{leadId}}", description: "Lead ID" }]
+    }),
+    createRequestItem({
+      name: "Get Marketplace Leads (Masked Contact)",
+      method: "GET",
+      urlPath: "leads/marketplace",
+      query: [
+        { key: "city", value: "Hyderabad", description: "City filter" },
+        { key: "locality", value: "Kondapur", description: "Locality filter" },
+        { key: "minPrice", value: "100", description: "Min price filter" },
+        { key: "maxPrice", value: "1000", description: "Max price filter" },
+        { key: "page", value: "1", description: "Page" },
+        { key: "limit", value: "20", description: "Limit" }
+      ]
+    }),
+    createRequestItem({
+      name: "Purchase Marketplace Lead (Requires Subscription)",
+      method: "POST",
+      urlPath: "leads/marketplace/:id/purchase",
+      pathVars: [{ key: "id", value: "{{leadId}}", description: "Lead ID" }]
+    }),
+    createRequestItem({
+      name: "Update Lead Status & Notes",
       method: "PATCH",
       urlPath: "leads/:id/status",
       pathVars: [{ key: "id", value: "{{leadId}}", description: "Lead ID" }],
@@ -1094,6 +1132,12 @@ const leadModule = {
         status: "contacted",
         notes: "Called buyer and scheduled site visit for Saturday 11 AM."
       }
+    }),
+    createRequestItem({
+      name: "Delete Lead Inquiry",
+      method: "DELETE",
+      urlPath: "leads/:id",
+      pathVars: [{ key: "id", value: "{{leadId}}", description: "Lead ID" }]
     })
   ]
 };
