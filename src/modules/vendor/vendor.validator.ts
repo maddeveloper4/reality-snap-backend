@@ -31,8 +31,8 @@ export const createVendorSchema = z.object({
       currency: z.string().optional(),
     })
     .optional(),
-  logo: z.string().url().optional().or(z.literal('')),
-  coverImage: z.string().url().optional().or(z.literal('')),
+  logo: z.string().optional().or(z.literal('')),
+  coverImage: z.string().optional().or(z.literal('')),
   portfolio: z
     .array(
       z.object({
