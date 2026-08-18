@@ -1,4 +1,5 @@
 import { Request, Response, NextFunction } from 'express';
+import { config } from '../config';
 import { buildCacheKey, cacheGet, cacheSet, CacheNamespace } from '../utils/cache.service';
 
 /**
@@ -9,8 +10,8 @@ import { buildCacheKey, cacheGet, cacheSet, CacheNamespace } from '../utils/cach
  */
 export const cacheResponse = (namespace: CacheNamespace, ttlSeconds = 120) => {
   return async (req: Request, res: Response, next: NextFunction): Promise<void> => {
-    // Only cache safe GET requests
-    if (req.method !== 'GET') {
+    // If Redis is disabled or request is not GET, pass through immediately
+    if (!config?.redis?.enabled || req.method !== 'GET') {
       return next();
     }
 
