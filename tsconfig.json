@@ -5,13 +5,13 @@
     "moduleResolution": "node",
     "lib": ["ES2022"],
     "outDir": "./dist",
-    "rootDir": "./src",
     "strict": true,
     "esModuleInterop": true,
     "skipLibCheck": true,
     "forceConsistentCasingInFileNames": true,
     "resolveJsonModule": true,
     "baseUrl": ".",
+    "types": ["node", "jest"],
     "paths": {
       "@config": ["src/config"],
       "@config/*": ["src/config/*"],
@@ -24,6 +24,6 @@
       "@routes/*": ["src/routes/*"]
     }
   },
-  "include": ["src/**/*"],
+  "include": ["src/**/*", "tests/**/*", "jest.config.ts"],
   "exclude": ["node_modules", "dist"]
 }
