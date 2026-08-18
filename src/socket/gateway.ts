@@ -1,7 +1,11 @@
 import { Server as HttpServer } from 'http';
 import { Server, Socket } from 'socket.io';
 import jwt from 'jsonwebtoken';
+import { Types } from 'mongoose';
 import { config } from '../config';
+import { Auction } from '../modules/auction/auction.model';
+import { AuctionRegistration } from '../modules/auction/auction-registration.model';
+import { Conversation } from '../modules/chat/chat.model';
 
 export interface AuthenticatedSocket extends Socket {
   data: {
@@ -67,17 +71,155 @@ export const initSocketGateway = (httpServer: HttpServer): Server => {
       socket.join(`user:${userId}`);
     }
 
-    // Handle joining live auction rooms safely
-    socket.on('auction:join', async (data: { auctionId: string }) => {
-      if (data?.auctionId) {
-        socket.join(`auction:${data.auctionId}`);
+    // Handle joining live auction rooms safely with strict authorization
+    socket.on(
+      'auction:join',
+      async (data: { auctionId: string }, callback?: (response: any) => void) => {
+        try {
+          if (!data?.auctionId || !Types.ObjectId.isValid(data.auctionId)) {
+            socket.emit('auction:error', { message: 'Invalid auction ID format', code: 400 });
+            if (typeof callback === 'function') {
+              callback({ success: false, message: 'Invalid auction ID format' });
+            }
+            return;
+          }
+
+          const userRole = socket.data.user?.role;
+          const currentUserId = socket.data.user?.id;
+
+          // Admin override: admins can monitor any auction
+          if (userRole === 'admin') {
+            socket.join(`auction:${data.auctionId}`);
+            socket.emit('auction:joined', { auctionId: data.auctionId, success: true });
+            if (typeof callback === 'function') {
+              callback({ success: true, auctionId: data.auctionId });
+            }
+            return;
+          }
+
+          const auction = await Auction.findById(data.auctionId).populate({
+            path: 'property',
+            select: 'owner',
+          });
+
+          if (!auction) {
+            socket.emit('auction:error', { message: 'Auction not found', code: 404 });
+            if (typeof callback === 'function') {
+              callback({ success: false, message: 'Auction not found' });
+            }
+            return;
+          }
+
+          // Property owners can monitor their own property auctions
+          const isOwner = (auction.property as any)?.owner?.toString() === currentUserId;
+          if (isOwner) {
+            socket.join(`auction:${data.auctionId}`);
+            socket.emit('auction:joined', { auctionId: data.auctionId, success: true });
+            if (typeof callback === 'function') {
+              callback({ success: true, auctionId: data.auctionId });
+            }
+            return;
+          }
+
+          // Bidders require approved registration
+          const registration = await AuctionRegistration.findOne({
+            auction: new Types.ObjectId(data.auctionId),
+            user: new Types.ObjectId(currentUserId),
+            status: 'approved',
+          });
+
+          if (!registration) {
+            socket.emit('auction:error', {
+              message: 'Approved auction registration is required to join live bidding room',
+              code: 403,
+            });
+            if (typeof callback === 'function') {
+              callback({
+                success: false,
+                message: 'Approved auction registration is required to join live bidding room',
+              });
+            }
+            return;
+          }
+
+          socket.join(`auction:${data.auctionId}`);
+          socket.emit('auction:joined', { auctionId: data.auctionId, success: true });
+          if (typeof callback === 'function') {
+            callback({ success: true, auctionId: data.auctionId });
+          }
+        } catch (err: any) {
+          socket.emit('auction:error', {
+            message: err?.message || 'Failed to join auction room',
+            code: 500,
+          });
+          if (typeof callback === 'function') {
+            callback({ success: false, message: err?.message || 'Failed to join auction room' });
+          }
+        }
       }
-    });
+    );
 
     // Handle leaving live auction rooms
     socket.on('auction:leave', (data: { auctionId: string }) => {
       if (data?.auctionId) {
         socket.leave(`auction:${data.auctionId}`);
+      }
+    });
+
+    // Handle joining chat conversation rooms
+    socket.on(
+      'chat:join',
+      async (data: { conversationId: string }, callback?: (response: any) => void) => {
+        try {
+          if (!data?.conversationId || !Types.ObjectId.isValid(data.conversationId)) {
+            socket.emit('chat:error', { message: 'Invalid conversation ID', code: 400 });
+            if (typeof callback === 'function') {
+              callback({ success: false, message: 'Invalid conversation ID' });
+            }
+            return;
+          }
+
+          const currentUserId = socket.data.user?.id;
+          const isParticipant = await Conversation.exists({
+            _id: new Types.ObjectId(data.conversationId),
+            participants: new Types.ObjectId(currentUserId),
+          });
+
+          if (!isParticipant && socket.data.user?.role !== 'admin') {
+            socket.emit('chat:error', {
+              message: 'You are not a participant in this conversation',
+              code: 403,
+            });
+            if (typeof callback === 'function') {
+              callback({
+                success: false,
+                message: 'You are not a participant in this conversation',
+              });
+            }
+            return;
+          }
+
+          socket.join(`chat:${data.conversationId}`);
+          socket.emit('chat:joined', { conversationId: data.conversationId, success: true });
+          if (typeof callback === 'function') {
+            callback({ success: true, conversationId: data.conversationId });
+          }
+        } catch (err: any) {
+          socket.emit('chat:error', {
+            message: err?.message || 'Failed to join chat room',
+            code: 500,
+          });
+          if (typeof callback === 'function') {
+            callback({ success: false, message: err?.message || 'Failed to join chat room' });
+          }
+        }
+      }
+    );
+
+    // Handle leaving chat conversation rooms
+    socket.on('chat:leave', (data: { conversationId: string }) => {
+      if (data?.conversationId) {
+        socket.leave(`chat:${data.conversationId}`);
       }
     });
 
@@ -107,6 +249,18 @@ export const closeSocketGateway = async (): Promise<void> => {
 export const emitAuctionBid = (auctionId: string, payload: any): void => {
   if (io) {
     io.to(`auction:${auctionId}`).emit('auction:new_bid', payload);
+  }
+};
+
+export const emitAuctionStatusUpdate = (auctionId: string, payload: any): void => {
+  if (io) {
+    io.to(`auction:${auctionId}`).emit('auction:status_change', payload);
+  }
+};
+
+export const emitChatMessage = (conversationId: string, payload: any): void => {
+  if (io) {
+    io.to(`chat:${conversationId}`).emit('chat:new_message', payload);
   }
 };
 

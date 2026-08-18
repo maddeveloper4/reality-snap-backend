@@ -2,21 +2,44 @@ import http from 'http';
 import { AddressInfo } from 'net';
 import ioClient, { Socket as ClientSocket } from 'socket.io-client';
 import jwt from 'jsonwebtoken';
-import { initSocketGateway, closeSocketGateway, emitAuctionBid, emitUserNotification } from '../../src/socket';
+import { Types } from 'mongoose';
+import {
+  initSocketGateway,
+  closeSocketGateway,
+  emitAuctionBid,
+  emitUserNotification,
+  emitChatMessage,
+} from '../../src/socket';
 import { config } from '../../src/config';
+import { Auction } from '../../src/modules/auction/auction.model';
+import { AuctionRegistration } from '../../src/modules/auction/auction-registration.model';
+import { Conversation } from '../../src/modules/chat/chat.model';
+
+jest.mock('../../src/modules/auction/auction.model');
+jest.mock('../../src/modules/auction/auction-registration.model');
+jest.mock('../../src/modules/chat/chat.model');
 
 describe('Socket.IO Gateway Unit Tests', () => {
   let server: http.Server;
   let port: number;
   let validToken: string;
-  let userId: string;
+  let adminToken: string;
+  const userId = new Types.ObjectId().toString();
+  const adminId = new Types.ObjectId().toString();
   let clientSocket: ClientSocket;
 
   beforeAll((done) => {
-    userId = '507f1f77bcf86cd799439011';
-    validToken = jwt.sign({ id: userId, email: 'socketuser@example.com', role: 'buyer' }, config.jwt.secret, {
-      expiresIn: '1h',
-    });
+    validToken = jwt.sign(
+      { id: userId, email: 'socketuser@example.com', role: 'buyer' },
+      config.jwt.secret,
+      { expiresIn: '1h' }
+    );
+
+    adminToken = jwt.sign(
+      { id: adminId, email: 'admin@example.com', role: 'admin' },
+      config.jwt.secret,
+      { expiresIn: '1h' }
+    );
 
     server = http.createServer();
     initSocketGateway(server);
@@ -39,6 +62,7 @@ describe('Socket.IO Gateway Unit Tests', () => {
     if (clientSocket && clientSocket.connected) {
       clientSocket.disconnect();
     }
+    jest.clearAllMocks();
   });
 
   it('should successfully connect with a valid JWT auth token', (done) => {
@@ -76,16 +100,68 @@ describe('Socket.IO Gateway Unit Tests', () => {
     });
   });
 
-  it('should allow joining an auction room and receive broadcast bids', (done) => {
-    const auctionId = '607f1f77bcf86cd799439022';
+  it('should reject auction:join if user does not have approved registration (403)', (done) => {
+    const auctionId = new Types.ObjectId().toString();
+
+    (Auction.findById as jest.Mock).mockReturnValue({
+      populate: jest.fn().mockResolvedValue({
+        _id: auctionId,
+        property: { owner: new Types.ObjectId().toString() },
+      }),
+    });
+    (AuctionRegistration.findOne as jest.Mock).mockResolvedValue(null);
+
     clientSocket = ioClient(`http://localhost:${port}`, {
       auth: { token: validToken },
       transports: ['websocket'],
     });
 
     clientSocket.on('connect', () => {
-      // Join auction room
       clientSocket.emit('auction:join', { auctionId });
+
+      clientSocket.on('auction:error', (error) => {
+        expect(error.code).toBe(403);
+        expect(error.message).toContain('Approved auction registration is required');
+        done();
+      });
+    });
+  });
+
+  it('should allow joining an auction room when bidder has approved registration', (done) => {
+    const auctionId = new Types.ObjectId().toString();
+
+    (Auction.findById as jest.Mock).mockReturnValue({
+      populate: jest.fn().mockResolvedValue({
+        _id: auctionId,
+        property: { owner: new Types.ObjectId().toString() },
+      }),
+    });
+    (AuctionRegistration.findOne as jest.Mock).mockResolvedValue({
+      status: 'approved',
+    });
+
+    clientSocket = ioClient(`http://localhost:${port}`, {
+      auth: { token: validToken },
+      transports: ['websocket'],
+    });
+
+    clientSocket.on('connect', () => {
+      clientSocket.emit('auction:join', { auctionId });
+
+      clientSocket.on('auction:joined', (data) => {
+        expect(data.success).toBe(true);
+        expect(data.auctionId).toBe(auctionId);
+
+        // Small delay to ensure room registration before broadcast
+        setTimeout(() => {
+          emitAuctionBid(auctionId, {
+            auctionId,
+            currentHighestBid: 150000,
+            highestBidder: userId,
+            updatedAt: new Date().toISOString(),
+          });
+        }, 50);
+      });
 
       clientSocket.on('auction:new_bid', (payload) => {
         expect(payload.auctionId).toBe(auctionId);
@@ -93,16 +169,56 @@ describe('Socket.IO Gateway Unit Tests', () => {
         expect(payload.highestBidder).toBe(userId);
         done();
       });
+    });
+  });
 
-      // Small delay to ensure socket room join is registered before emit
-      setTimeout(() => {
-        emitAuctionBid(auctionId, {
-          auctionId,
-          currentHighestBid: 150000,
-          highestBidder: userId,
-          updatedAt: new Date().toISOString(),
-        });
-      }, 50);
+  it('should allow admin to join auction room directly without registration check', (done) => {
+    const auctionId = new Types.ObjectId().toString();
+
+    clientSocket = ioClient(`http://localhost:${port}`, {
+      auth: { token: adminToken },
+      transports: ['websocket'],
+    });
+
+    clientSocket.on('connect', () => {
+      clientSocket.emit('auction:join', { auctionId });
+
+      clientSocket.on('auction:joined', (data) => {
+        expect(data.success).toBe(true);
+        expect(data.auctionId).toBe(auctionId);
+        done();
+      });
+    });
+  });
+
+  it('should allow chat:join for conversation participants and deliver messages', (done) => {
+    const convId = new Types.ObjectId().toString();
+
+    (Conversation.exists as jest.Mock).mockResolvedValue(true);
+
+    clientSocket = ioClient(`http://localhost:${port}`, {
+      auth: { token: validToken },
+      transports: ['websocket'],
+    });
+
+    clientSocket.on('connect', () => {
+      clientSocket.emit('chat:join', { conversationId: convId });
+
+      clientSocket.on('chat:joined', (data) => {
+        expect(data.success).toBe(true);
+
+        setTimeout(() => {
+          emitChatMessage(convId, {
+            content: 'Hello via socket!',
+            sender: userId,
+          });
+        }, 50);
+      });
+
+      clientSocket.on('chat:new_message', (payload) => {
+        expect(payload.content).toBe('Hello via socket!');
+        done();
+      });
     });
   });
 
