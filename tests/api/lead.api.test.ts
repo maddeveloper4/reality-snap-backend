@@ -255,6 +255,17 @@ describe('API: Lead Inquiries Supertest with Real MongoDB Container', () => {
   });
 
   it('POST /api/v1/leads/marketplace/:id/purchase - should reject purchasing already purchased lead', async () => {
+    // Grant Agent 1 an active subscription as well
+    await Subscription.create({
+      user: agent1Id,
+      plan: 'platinum',
+      billingCycle: 'monthly',
+      status: 'active',
+      razorpayOrderId: 'order_test_456',
+      startDate: new Date(),
+      endDate: new Date(Date.now() + 86400000 * 30),
+    });
+
     const res = await request(app)
       .post(`/api/v1/leads/marketplace/${marketplaceLeadId}/purchase`)
       .set('Authorization', `Bearer ${agent1Token}`);
@@ -262,6 +273,7 @@ describe('API: Lead Inquiries Supertest with Real MongoDB Container', () => {
     expect(res.status).toBe(400);
     expect(res.body.message).toContain('already been purchased');
   });
+
 
   it('GET /api/v1/leads/:id - should reject competitor from viewing lead details (IDOR)', async () => {
     const res = await request(app)

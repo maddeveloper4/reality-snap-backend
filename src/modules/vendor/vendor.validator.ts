@@ -47,6 +47,10 @@ export const createVendorSchema = z.object({
 
 export const updateVendorSchema = createVendorSchema.partial();
 
+export const verifyVendorSchema = z.object({
+  isVerified: z.boolean().default(true),
+});
+
 export const vendorQuerySchema = z.object({
   category: z.enum(VENDOR_CATEGORIES).optional(),
   city: z.string().optional(),
@@ -57,4 +61,5 @@ export const vendorQuerySchema = z.object({
 
 export type CreateVendorInput = z.infer<typeof createVendorSchema>;
 export type UpdateVendorInput = z.infer<typeof updateVendorSchema>;
+export type VerifyVendorInput = z.infer<typeof verifyVendorSchema>;
 export type VendorQueryInput = z.infer<typeof vendorQuerySchema>;

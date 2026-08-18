@@ -76,4 +76,31 @@ export class AgentService {
 
     return agent;
   }
+
+  static async deleteAgent(id: string, userId: string, userRole: string) {
+    const agent = await Agent.findById(id);
+    if (!agent) {
+      throw new AppError('Agent profile not found', 404);
+    }
+
+    if (agent.user.toString() !== userId && userRole !== 'admin') {
+      throw new AppError('Unauthorized to delete this agent profile', 403);
+    }
+
+    await Agent.deleteOne({ _id: id });
+    return { message: 'Agent profile deleted successfully' };
+  }
+
+  static async verifyAgent(id: string, isVerified: boolean, _adminUserId: string) {
+    const agent = await Agent.findById(id);
+    if (!agent) {
+      throw new AppError('Agent profile not found', 404);
+    }
+
+    agent.isVerified = isVerified;
+    await agent.save();
+
+    return agent;
+  }
 }
+

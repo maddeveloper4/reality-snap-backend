@@ -96,4 +96,55 @@ export class ReviewService {
       },
     };
   }
+
+  static async replyToReview(
+    reviewId: string,
+    userId: string,
+    userRole: string,
+    message: string
+  ) {
+    if (!Types.ObjectId.isValid(reviewId)) {
+      throw new AppError('Invalid review ID format', 400);
+    }
+
+    const review = await Review.findById(reviewId);
+    if (!review) {
+      throw new AppError('Review not found', 404);
+    }
+
+    // Verify entity ownership or admin role
+    if (userRole !== 'admin') {
+      if (review.targetType === 'property') {
+        const property = await Property.findById(review.targetId);
+        if (!property || property.owner.toString() !== userId) {
+          throw new AppError('Unauthorized: You can only reply to reviews on your own property listings', 403);
+        }
+      } else if (review.targetType === 'builder') {
+        const builder = await Builder.findById(review.targetId);
+        if (!builder || builder.owner?.toString() !== userId) {
+          throw new AppError('Unauthorized: You can only reply to reviews on your own builder profile', 403);
+        }
+      } else if (review.targetType === 'vendor') {
+        const vendor = await Vendor.findById(review.targetId);
+        if (!vendor || vendor.owner?.toString() !== userId) {
+          throw new AppError('Unauthorized: You can only reply to reviews on your own vendor profile', 403);
+        }
+      } else if (review.targetType === 'agent') {
+        const agent = await Agent.findById(review.targetId);
+        if (!agent || agent.user.toString() !== userId) {
+          throw new AppError('Unauthorized: You can only reply to reviews on your own agent profile', 403);
+        }
+      }
+    }
+
+    review.reply = {
+      message,
+      repliedAt: new Date(),
+      repliedBy: new Types.ObjectId(userId),
+    };
+
+    await review.save();
+    return review;
+  }
 }
+

@@ -7,6 +7,10 @@ export const createReviewSchema = z.object({
   comment: z.string().max(2000).optional(),
 });
 
+export const replyReviewSchema = z.object({
+  message: z.string().min(2, 'Reply message must be at least 2 characters').max(2000),
+});
+
 export const reviewQuerySchema = z.object({
   targetType: z.enum(['property', 'builder', 'vendor', 'agent']),
   targetId: z.string().min(1, 'Target ID is required'),
@@ -14,6 +18,6 @@ export const reviewQuerySchema = z.object({
   limit: z.coerce.number().min(1).max(100).default(10),
 });
 
-
 export type CreateReviewInput = z.infer<typeof createReviewSchema>;
+export type ReplyReviewInput = z.infer<typeof replyReviewSchema>;
 export type ReviewQueryInput = z.infer<typeof reviewQuerySchema>;

@@ -74,7 +74,7 @@ export class SearchService {
 
     const regex = createSafeSearchRegExp(q.trim());
 
-    const [cities, localities, projects, builders, vendors] = await Promise.all([
+    const [cities, localities, projects, builders, vendors, agents] = await Promise.all([
       Property.distinct('address.city', { 'address.city': regex, status: 'available' }),
       Property.distinct('address.locality', { 'address.locality': regex, status: 'available' }),
       Project.find({
@@ -92,6 +92,12 @@ export class SearchService {
         $or: [{ name: regex }, { city: regex }],
       })
         .select('name slug category city')
+        .limit(5),
+      Agent.find({
+        $or: [{ agencyName: regex }, { city: regex }, { operatingLocalities: regex }],
+      })
+        .populate('user', 'name avatar')
+        .select('agencyName city rating')
         .limit(5),
     ]);
 
@@ -117,8 +123,15 @@ export class SearchService {
         category: v.category,
         city: v.city,
       })),
+      ...agents.map((a: any) => ({
+        type: 'agent',
+        value: a.agencyName || a.user?.name || 'Real Estate Agent',
+        id: a._id.toString(),
+        city: a.city,
+      })),
     ];
   }
+
 
   static async compareProperties(propertyIds: string[]) {
     if (!Array.isArray(propertyIds) || propertyIds.length < 2 || propertyIds.length > 4) {

@@ -1,6 +1,6 @@
 # ⭐ Review & Rating API Specification
 
-The Review API manages ratings, comments, and reviews for properties, builders, vendors, and verified real estate agents, with automatic background rating and review count recalculation.
+The Review API manages ratings, comments, and reviews for properties, builders, vendors, and verified real estate agents, with automatic background rating and review count recalculation, as well as verified entity owner response handling.
 
 ---
 
@@ -34,8 +34,13 @@ The Review API manages ratings, comments, and reviews for properties, builders, 
         "name": "Alice Buyer",
         "avatar": "https://example.com/avatars/alice.jpg"
       },
+      "reply": {
+        "message": "Thank you for your valuable review!",
+        "repliedAt": "2026-08-18T10:30:00.000Z",
+        "repliedBy": "650000000000000000000006"
+      },
       "createdAt": "2026-08-18T10:00:00.000Z",
-      "updatedAt": "2026-08-18T10:00:00.000Z"
+      "updatedAt": "2026-08-18T10:30:00.000Z"
     }
   ],
   "meta": {
@@ -76,7 +81,7 @@ The Review API manages ratings, comments, and reviews for properties, builders, 
 {
   "success": true,
   "statusCode": 201,
-  "message": "Review created successfully",
+  "message": "Review submitted successfully",
   "data": {
     "_id": "650000000000000000000099",
     "user": "650000000000000000000001",
@@ -86,6 +91,38 @@ The Review API manages ratings, comments, and reviews for properties, builders, 
     "comment": "Outstanding support throughout the home purchasing process!",
     "createdAt": "2026-08-18T10:00:00.000Z",
     "updatedAt": "2026-08-18T10:00:00.000Z"
+  }
+}
+```
+
+---
+
+### 3. Reply to Review (`POST /api/v1/reviews/:id/reply`)
+- **Authentication**: `Bearer <token>` (Required - Target Entity Owner or Admin)
+- **Validation**:
+  - `message` *(string, required, min 2, max 2000 chars)*: Official owner reply response.
+- **Authorization**: Ensures only the verified owner of the reviewed property, builder, vendor, or agent profile (or admin) can reply.
+
+#### Request Body
+```json
+{
+  "message": "Thank you for your valuable feedback and recommendation!"
+}
+```
+
+#### Response `200 OK`
+```json
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Reply posted successfully",
+  "data": {
+    "_id": "650000000000000000000099",
+    "reply": {
+      "message": "Thank you for your valuable feedback and recommendation!",
+      "repliedAt": "2026-08-18T10:30:00.000Z",
+      "repliedBy": "650000000000000000000006"
+    }
   }
 }
 ```

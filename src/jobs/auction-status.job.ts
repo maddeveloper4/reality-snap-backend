@@ -1,4 +1,7 @@
 import { Auction } from '../modules/auction/auction.model';
+import { AuctionRegistration } from '../modules/auction/auction-registration.model';
+import { Property } from '../modules/property/property.model';
+import { NotificationService } from '../modules/notification/notification.service';
 import { cacheInvalidateNamespace, CACHE_KEYS } from '../utils/cache.service';
 import { logger } from '../config/logger.config';
 
@@ -31,10 +34,46 @@ export const syncAuctionStatuses = async (): Promise<void> => {
   const endingAuctions = await Auction.find({
     status: 'active',
     endTime: { $lte: now },
-  }).select('_id');
+  });
 
   if (endingAuctions.length > 0) {
     const ids = endingAuctions.map((a) => a._id);
+
+    // Process auction settlement and notifications
+    for (const auction of endingAuctions) {
+      try {
+        if (auction.highestBidder) {
+          const winnerId = auction.highestBidder.toString();
+          
+          // Notify Winning Bidder
+          NotificationService.createNotification(winnerId, {
+            title: 'Auction Won!',
+            message: `Congratulations! You won the auction for "${auction.title}" with a bid of ₹${auction.currentHighestBid.toLocaleString('en-IN')}.`,
+            type: 'system',
+          }).catch(() => {});
+
+          // Notify Property Owner
+          const property = await Property.findById(auction.property).select('owner');
+          if (property?.owner) {
+            NotificationService.createNotification(property.owner.toString(), {
+              title: 'Auction Concluded',
+              message: `Your live auction for "${auction.title}" has concluded with a winning bid of ₹${auction.currentHighestBid.toLocaleString('en-IN')}.`,
+              type: 'system',
+            }).catch(() => {});
+          }
+
+          // Mark winner's registration record
+          await AuctionRegistration.updateOne(
+            { auction: auction._id, user: auction.highestBidder },
+            { $set: { status: 'approved' } }
+          );
+        }
+      } catch (err: any) {
+        logger.error({ err: err.message, auctionId: auction._id }, '[Jobs] Failed to process auction completion settlement');
+      }
+    }
+
+
     await Auction.updateMany(
       { _id: { $in: ids } },
       { $set: { status: 'completed' } }
@@ -46,3 +85,4 @@ export const syncAuctionStatuses = async (): Promise<void> => {
     logger.info({ count: ids.length }, '[Jobs] Auctions moved from active to completed');
   }
 };
+

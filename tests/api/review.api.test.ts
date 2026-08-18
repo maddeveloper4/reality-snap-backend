@@ -236,4 +236,46 @@ describe('API: Review Endpoints Supertest with Real MongoDB Container', () => {
       expect(res.status).toBe(400);
     });
   });
+
+  describe('POST /api/v1/reviews/:id/reply', () => {
+    it('should reject non-owner from replying to a review with 403', async () => {
+      const getRes = await request(app)
+        .get('/api/v1/reviews')
+        .query({ targetType: 'agent', targetId: agentId });
+
+      const reviewItem = getRes.body.data[0];
+
+      const replyRes = await request(app)
+        .post(`/api/v1/reviews/${reviewItem._id}/reply`)
+        .set('Authorization', `Bearer ${buyerToken}`)
+        .send({ message: 'Fake reply attempt' });
+
+      expect(replyRes.status).toBe(403);
+    });
+
+    it('should allow agent entity owner to reply to a review', async () => {
+      const loginRes = await request(app).post('/api/v1/auth/login').send({
+        email: 'vikram.agent@example.com',
+        password: 'Password123!',
+      });
+      const agentToken = loginRes.body.data.accessToken || loginRes.body.data.tokens?.accessToken;
+
+      const getRes = await request(app)
+        .get('/api/v1/reviews')
+        .query({ targetType: 'agent', targetId: agentId });
+
+      const reviewItem = getRes.body.data[0];
+
+      const replyRes = await request(app)
+        .post(`/api/v1/reviews/${reviewItem._id}/reply`)
+        .set('Authorization', `Bearer ${agentToken}`)
+        .send({ message: 'Thank you for your valuable review!' });
+
+      expect(replyRes.status).toBe(200);
+      expect(replyRes.body.data.reply).toBeDefined();
+      expect(replyRes.body.data.reply.message).toBe('Thank you for your valuable review!');
+    });
+  });
+
 });
+

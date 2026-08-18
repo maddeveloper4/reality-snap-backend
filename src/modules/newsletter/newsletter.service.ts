@@ -28,11 +28,15 @@ export class NewsletterService {
   }
 
   static async unsubscribe(data: UnsubscribeNewsletterInput) {
-    const email = data.email.toLowerCase();
+    const email = data.email.toLowerCase().trim();
     const subscription = await NewsletterSubscription.findOne({ email });
 
     if (!subscription) {
       throw new AppError('Subscription not found for this email address', 404);
+    }
+
+    if (subscription.status === 'unsubscribed') {
+      return subscription;
     }
 
     subscription.status = 'unsubscribed';
@@ -41,6 +45,7 @@ export class NewsletterService {
 
     return subscription;
   }
+
 
   static async getSubscribers(query: NewsletterQueryInput) {
     const page = query.page || 1;

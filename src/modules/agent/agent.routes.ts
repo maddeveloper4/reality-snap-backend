@@ -4,11 +4,14 @@ import {
   getAgentsController,
   getAgentByIdController,
   updateAgentController,
+  deleteAgentController,
+  verifyAgentController,
 } from './agent.controller';
 import { authenticate, authorizeRoles, validateRequest, cacheResponse } from '../../middlewares';
 import {
   createAgentSchema,
   updateAgentSchema,
+  verifyAgentSchema,
   agentQuerySchema,
 } from './agent.validator';
 
@@ -31,6 +34,21 @@ router.patch(
   authorizeRoles('agent', 'admin'),
   validateRequest({ body: updateAgentSchema }),
   updateAgentController
+);
+
+router.delete(
+  '/:id',
+  authenticate,
+  authorizeRoles('agent', 'admin'),
+  deleteAgentController
+);
+
+router.patch(
+  '/:id/verify',
+  authenticate,
+  authorizeRoles('admin'),
+  validateRequest({ body: verifyAgentSchema }),
+  verifyAgentController
 );
 
 export const agentRoutes = router;

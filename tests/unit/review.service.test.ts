@@ -205,4 +205,32 @@ describe('Unit: ReviewService', () => {
       expect(result.meta.totalPages).toBe(1);
     });
   });
+
+  describe('replyToReview', () => {
+    it('should throw 404 if review not found', async () => {
+      (Review.findById as jest.Mock).mockResolvedValue(null);
+
+      await expect(
+        ReviewService.replyToReview(reviewId, userId, 'admin', 'Thank you!')
+      ).rejects.toThrow(AppError);
+    });
+
+    it('should attach official reply to review', async () => {
+      const mockReview: any = {
+        _id: reviewId,
+        targetType: 'agent',
+        targetId: agentId,
+        save: jest.fn().mockResolvedValue(true),
+      };
+      (Review.findById as jest.Mock).mockResolvedValue(mockReview);
+      (Agent.findById as jest.Mock).mockResolvedValue({ _id: agentId, user: userId });
+
+      const result = await ReviewService.replyToReview(reviewId, userId, 'agent', 'Thank you for your feedback!');
+      expect(mockReview.reply).toBeDefined();
+      expect(mockReview.reply.message).toBe('Thank you for your feedback!');
+      expect(mockReview.save).toHaveBeenCalled();
+      expect(result).toBe(mockReview);
+    });
+  });
 });
+

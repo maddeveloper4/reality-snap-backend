@@ -11,3 +11,13 @@ export const getReviewsController = asyncHandler(async (req: Request, res: Respo
   const { reviews, meta } = await ReviewService.getReviews(req.query as any);
   return sendSuccess(res, 200, 'Reviews retrieved', reviews, meta);
 });
+
+export const replyReviewController = asyncHandler(async (req: Request, res: Response) => {
+  const review = await ReviewService.replyToReview(
+    req.params.id,
+    req.user!.id,
+    req.user!.role,
+    req.body.message
+  );
+  return sendSuccess(res, 200, 'Reply posted successfully', review);
+});

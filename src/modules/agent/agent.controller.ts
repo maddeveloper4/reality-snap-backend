@@ -29,3 +29,26 @@ export const updateAgentController = asyncHandler(async (req: Request, res: Resp
   await cacheInvalidateNamespace(CACHE_KEYS.agentDetail);
   return sendSuccess(res, 200, 'Agent profile updated successfully', agent);
 });
+
+export const deleteAgentController = asyncHandler(async (req: Request, res: Response) => {
+  const result = await AgentService.deleteAgent(
+    req.params.id,
+    req.user!.id,
+    req.user!.role
+  );
+  await cacheInvalidateNamespace(CACHE_KEYS.agentList);
+  await cacheInvalidateNamespace(CACHE_KEYS.agentDetail);
+  return sendSuccess(res, 200, result.message);
+});
+
+export const verifyAgentController = asyncHandler(async (req: Request, res: Response) => {
+  const { isVerified = true } = req.body;
+  const agent = await AgentService.verifyAgent(
+    req.params.id,
+    isVerified,
+    req.user!.id
+  );
+  await cacheInvalidateNamespace(CACHE_KEYS.agentList);
+  await cacheInvalidateNamespace(CACHE_KEYS.agentDetail);
+  return sendSuccess(res, 200, `Agent verification status set to ${isVerified}`, agent);
+});
