@@ -50,13 +50,15 @@ router.post(
   addReplyController
 );
 
-// Update ticket status
+// Update ticket status (Support Staff & Admin only)
 router.patch(
   '/tickets/:id/status',
   authenticate,
+  authorize('admin', 'agent'),
   validateRequest({ body: updateTicketStatusSchema }),
   updateTicketStatusController
 );
+
 
 // Admin get all tickets
 router.get(

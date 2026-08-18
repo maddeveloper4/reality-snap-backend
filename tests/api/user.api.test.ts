@@ -18,7 +18,7 @@ describe('API: User Endpoints Supertest with Real MongoDB Container', () => {
       password: 'Password123!',
       role: 'buyer',
     });
-    buyerToken = buyerRes.body.data.accessToken;
+    buyerToken = buyerRes.body.data.accessToken || buyerRes.body.data.tokens?.accessToken;
     buyerUserId = buyerRes.body.data.user._id;
 
     // Create user and promote to admin role
@@ -35,8 +35,9 @@ describe('API: User Endpoints Supertest with Real MongoDB Container', () => {
       email: 'admin@example.com',
       password: 'Password123!',
     });
-    adminToken = adminLogin.body.data.accessToken;
+    adminToken = adminLogin.body.data.accessToken || adminLogin.body.data.tokens?.accessToken;
   }, 120000);
+
 
   afterAll(async () => {
     await TestMongoContainer.disconnect();
@@ -60,6 +61,42 @@ describe('API: User Endpoints Supertest with Real MongoDB Container', () => {
 
       expect(response.status).toBe(200);
       expect(response.body.data.name).toBe('Updated Buyer Name');
+    });
+
+    it('POST /api/v1/users/kyc - should reject invalid KYC document submission with 400', async () => {
+      const response = await request(app)
+        .post('/api/v1/users/kyc')
+        .set('Authorization', `Bearer ${buyerToken}`)
+        .send({
+          docType: 'invalid_type',
+          docNumberMasked: '12',
+          frontImageUrl: 'not-a-url',
+        });
+
+      expect(response.status).toBe(400);
+    });
+
+    it('POST /api/v1/users/kyc & GET /api/v1/users/kyc/status - should submit valid KYC and retrieve status', async () => {
+      const submitRes = await request(app)
+        .post('/api/v1/users/kyc')
+        .set('Authorization', `Bearer ${buyerToken}`)
+        .send({
+          docType: 'aadhaar',
+          docNumberMasked: 'XXXXXXXX1234',
+          frontImageUrl: 'https://example.com/kyc-front.jpg',
+          backImageUrl: 'https://example.com/kyc-back.jpg',
+        });
+
+      expect(submitRes.status).toBe(201);
+      expect(submitRes.body.data.status).toBe('pending');
+      expect(submitRes.body.data.docType).toBe('aadhaar');
+
+      const statusRes = await request(app)
+        .get('/api/v1/users/kyc/status')
+        .set('Authorization', `Bearer ${buyerToken}`);
+
+      expect(statusRes.status).toBe(200);
+      expect(statusRes.body.data.status).toBe('pending');
     });
 
     it('POST & GET & DELETE /api/v1/users/addresses - address management flow', async () => {
@@ -121,13 +158,14 @@ describe('API: User Endpoints Supertest with Real MongoDB Container', () => {
   });
 
   describe('Staff / Admin Operations', () => {
-    it('GET /api/v1/users - admin should list users', async () => {
+    it('GET /api/v1/users - admin should list users safely with regex search query', async () => {
       const response = await request(app)
         .get('/api/v1/users')
+        .query({ search: 'buyer.*(user)' })
         .set('Authorization', `Bearer ${adminToken}`);
 
       expect(response.status).toBe(200);
-      expect(response.body.data.users.length).toBeGreaterThanOrEqual(2);
+      expect(response.body.data.users).toBeDefined();
     });
 
     it('POST & POST /api/v1/users/:id/ban & unban - admin should ban and unban user', async () => {

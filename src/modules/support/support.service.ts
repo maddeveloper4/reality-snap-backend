@@ -1,6 +1,6 @@
 import { SupportTicket, TicketStatus } from './support.model';
 import { CreateTicketInput, AddReplyInput, UpdateTicketStatusInput, TicketQueryInput } from './support.validator';
-import { AppError } from '../../utils';
+import { AppError, createSafeSearchRegExp } from '../../utils';
 import { Types } from 'mongoose';
 
 export class SupportService {
@@ -110,6 +110,10 @@ export class SupportService {
     role: string | undefined,
     data: UpdateTicketStatusInput
   ) {
+    if (role !== 'admin' && role !== 'agent') {
+      throw new AppError('Only support staff and administrators can update ticket status', 403);
+    }
+
     const ticket = await this.getTicketById(ticketIdOrMongoId, userId, role);
     ticket.status = data.status;
     await ticket.save();
@@ -126,13 +130,15 @@ export class SupportService {
     if (query.category) filter.category = query.category;
     if (query.priority) filter.priority = query.priority;
     if (query.search) {
+      const regex = createSafeSearchRegExp(query.search.trim());
       filter.$or = [
-        { ticketId: { $regex: query.search, $options: 'i' } },
-        { subject: { $regex: query.search, $options: 'i' } },
-        { email: { $regex: query.search, $options: 'i' } },
-        { name: { $regex: query.search, $options: 'i' } },
+        { ticketId: regex },
+        { subject: regex },
+        { email: regex },
+        { name: regex },
       ];
     }
+
 
     const [tickets, total] = await Promise.all([
       SupportTicket.find(filter).sort({ updatedAt: -1 }).skip(skip).limit(limit).lean(),

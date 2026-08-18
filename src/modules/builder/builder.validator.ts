@@ -13,6 +13,10 @@ export const createBuilderSchema = z.object({
 
 export const updateBuilderSchema = createBuilderSchema.partial();
 
+export const verifyBuilderSchema = z.object({
+  isVerified: z.boolean().default(true),
+});
+
 export const builderQuerySchema = z.object({
   city: z.string().optional(),
   search: z.string().optional(),
@@ -23,4 +27,5 @@ export const builderQuerySchema = z.object({
 
 export type CreateBuilderInput = z.infer<typeof createBuilderSchema>;
 export type UpdateBuilderInput = z.infer<typeof updateBuilderSchema>;
+export type VerifyBuilderInput = z.infer<typeof verifyBuilderSchema>;
 export type BuilderQueryInput = z.infer<typeof builderQuerySchema>;

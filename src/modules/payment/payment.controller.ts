@@ -35,3 +35,11 @@ export const cancelSubscriptionController = asyncHandler(async (req: Request, re
   const result = await PaymentService.cancelSubscription(req.user!.id, req.params.id);
   return sendSuccess(res, 200, result.message);
 });
+
+export const handleWebhookController = asyncHandler(async (req: Request, res: Response) => {
+  const signature = req.headers['x-razorpay-signature'] as string | undefined;
+  const rawBody = (req as any).rawBody;
+  const result = await PaymentService.handleWebhook(signature, req.body, rawBody);
+  return sendSuccess(res, 200, 'Webhook processed successfully', result);
+});
+

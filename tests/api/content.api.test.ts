@@ -5,6 +5,7 @@ import { TestMongoContainer } from '../helpers/mongoContainer';
 
 describe('API: Content & Location Supertest with Real MongoDB Container', () => {
   let adminToken: string;
+  let buyerToken: string;
   let articleId: string;
   let articleSlug: string;
 
@@ -26,8 +27,17 @@ describe('API: Content & Location Supertest with Real MongoDB Container', () => 
       email: 'editor@example.com',
       password: 'Password123!',
     });
-    adminToken = loginRes.body.data.accessToken;
+    adminToken = loginRes.body.data.accessToken || loginRes.body.data.tokens?.accessToken;
+
+    const buyerReg = await request(app).post('/api/v1/auth/register').send({
+      name: 'Regular Buyer',
+      email: 'buyer.content@example.com',
+      password: 'Password123!',
+      role: 'buyer',
+    });
+    buyerToken = buyerReg.body.data.accessToken || buyerReg.body.data.tokens?.accessToken;
   }, 120000);
+
 
   afterAll(async () => {
     await TestMongoContainer.disconnect();
@@ -59,6 +69,18 @@ describe('API: Content & Location Supertest with Real MongoDB Container', () => 
     expect(response.body.data.status).toBe('published');
   });
 
+  it('PATCH /api/v1/content/:id - update article content', async () => {
+    const response = await request(app)
+      .patch(`/api/v1/content/${articleId}`)
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({
+        summary: 'Updated essential factors to consider when investing in premium real estate.',
+      });
+
+    expect(response.status).toBe(200);
+    expect(response.body.data.summary).toContain('Updated');
+  });
+
   it('GET /api/v1/content - list published magazine articles', async () => {
     const response = await request(app).get('/api/v1/content');
     expect(response.status).toBe(200);
@@ -81,5 +103,21 @@ describe('API: Content & Location Supertest with Real MongoDB Container', () => 
     const response = await request(app).get('/api/v1/content/locations/popular?city=Hyderabad');
     expect(response.status).toBe(200);
     expect(Array.isArray(response.body.data)).toBe(true);
+  });
+
+  it('DELETE /api/v1/content/:id - should reject non-admin deletion with 403', async () => {
+    const response = await request(app)
+      .delete(`/api/v1/content/${articleId}`)
+      .set('Authorization', `Bearer ${buyerToken}`);
+
+    expect(response.status).toBe(403);
+  });
+
+  it('DELETE /api/v1/content/:id - admin can delete article', async () => {
+    const response = await request(app)
+      .delete(`/api/v1/content/${articleId}`)
+      .set('Authorization', `Bearer ${adminToken}`);
+
+    expect(response.status).toBe(200);
   });
 });

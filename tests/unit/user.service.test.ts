@@ -56,6 +56,36 @@ describe('Unit: UserService', () => {
     });
   });
 
+  describe('listUsersAdmin', () => {
+    it('should safely escape search regex metacharacters', async () => {
+      const sortMock = jest.fn().mockReturnThis();
+      const skipMock = jest.fn().mockReturnThis();
+      const limitMock = jest.fn().mockResolvedValue([{ _id: '123', name: 'Test (User)' }]);
+
+      (User.find as jest.Mock).mockReturnValue({
+        sort: sortMock,
+        skip: skipMock,
+        limit: limitMock,
+      });
+      (User.countDocuments as jest.Mock).mockResolvedValue(1);
+
+      const result = await UserService.listUsersAdmin({
+        page: 1,
+        limit: 20,
+        search: 'test.*+?(user)',
+      });
+
+      expect(result.users).toHaveLength(1);
+      expect(User.find).toHaveBeenCalledWith(
+        expect.objectContaining({
+          $or: expect.arrayContaining([
+            expect.objectContaining({ name: expect.any(RegExp) }),
+          ]),
+        })
+      );
+    });
+  });
+
   describe('savedAddresses', () => {
     it('should throw 404 if user not found on getSavedAddresses', async () => {
       const selectMock = jest.fn().mockResolvedValue(null);

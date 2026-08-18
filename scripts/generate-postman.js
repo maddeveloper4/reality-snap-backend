@@ -428,14 +428,26 @@ const userModule = {
       urlPath: "users/search-history"
     }),
     createRequestItem({
-      name: "Clear Search History",
-      method: "DELETE",
-      urlPath: "users/search-history"
+      name: "Submit KYC Document",
+      method: "POST",
+      urlPath: "users/kyc",
+      body: {
+        docType: "aadhaar",
+        docNumberMasked: "XXXXXXXX1234",
+        frontImageUrl: "https://cdn.realitysnap.com/documents/kyc-front.jpg",
+        backImageUrl: "https://cdn.realitysnap.com/documents/kyc-back.jpg"
+      }
+    }),
+    createRequestItem({
+      name: "Get KYC Verification Status",
+      method: "GET",
+      urlPath: "users/kyc/status"
     }),
     createRequestItem({
       name: "List Users (Admin Only)",
       method: "GET",
       urlPath: "users",
+
       query: [
         { key: "page", value: "1", description: "Page number" },
         { key: "limit", value: "20", description: "Results per page" },
@@ -770,9 +782,25 @@ const builderModule = {
         description: "Updated description for Aparna Constructions with new portfolio details.",
         contactPhone: "+914023351485"
       }
+    }),
+    createRequestItem({
+      name: "Verify Builder Badge (Admin Only)",
+      method: "PATCH",
+      urlPath: "builders/:id/verify",
+      pathVars: [{ key: "id", value: "{{builderId}}", description: "Builder ID" }],
+      body: {
+        isVerified: true
+      }
+    }),
+    createRequestItem({
+      name: "Delete Builder Profile",
+      method: "DELETE",
+      urlPath: "builders/:id",
+      pathVars: [{ key: "id", value: "{{builderId}}", description: "Builder ID" }]
     })
   ]
 };
+
 
 // -------------------------------------------------------------
 // MODULE 06: PROJECTS
@@ -1204,8 +1232,12 @@ const auctionModule = {
       name: "Register for Auction",
       method: "POST",
       urlPath: "auctions/:id/register",
-      pathVars: [{ key: "id", value: "{{auctionId}}", description: "Auction ID" }]
+      pathVars: [{ key: "id", value: "{{auctionId}}", description: "Auction ID" }],
+      body: {
+        depositTransactionId: "{{transactionId}}"
+      }
     }),
+
     createRequestItem({
       name: "Place Bid in Auction",
       method: "POST",
@@ -1275,16 +1307,37 @@ const paymentModule = {
       method: "PUT",
       urlPath: "payments/subscription/:id/cancel",
       pathVars: [{ key: "id", value: "{{subscriptionId}}", description: "Subscription ID" }]
+    }),
+    createRequestItem({
+      name: "Razorpay Webhook Handler",
+      method: "POST",
+      urlPath: "payments/webhook",
+      auth: { type: "noauth" },
+      headers: [
+        { key: "x-razorpay-signature", value: "mock_webhook_signature", description: "HMAC-SHA256 Signature" }
+      ],
+      body: {
+        event: "payment.captured",
+        payload: {
+          payment: {
+            entity: {
+              id: "pay_sample123",
+              order_id: "order_sample456"
+            }
+          }
+        }
+      }
     })
   ]
 };
+
 
 // -------------------------------------------------------------
 // MODULE 12: REVIEWS & RATINGS
 // -------------------------------------------------------------
 const reviewModule = {
   name: "12. Reviews & Ratings",
-  description: "User Reviews and Star Ratings for Properties, Builders & Vendors",
+  description: "User Reviews and Star Ratings for Properties, Builders, Vendors & Agents",
   item: [
     createRequestItem({
       name: "Get Reviews List",
@@ -1292,8 +1345,8 @@ const reviewModule = {
       urlPath: "reviews",
       auth: { type: "noauth" },
       query: [
-        { key: "targetType", value: "property", description: "property | builder | vendor" },
-        { key: "targetId", value: "{{propertyId}}", description: "ID of property/builder/vendor" },
+        { key: "targetType", value: "agent", description: "property | builder | vendor | agent" },
+        { key: "targetId", value: "{{agentId}}", description: "ID of property/builder/vendor/agent" },
         { key: "page", value: "1", description: "Page" },
         { key: "limit", value: "10", description: "Limit" }
       ]
@@ -1303,14 +1356,15 @@ const reviewModule = {
       method: "POST",
       urlPath: "reviews",
       body: {
-        targetType: "property",
-        targetId: "{{propertyId}}",
+        targetType: "agent",
+        targetId: "{{agentId}}",
         rating: 5,
-        comment: "Excellent property layout, clean maintenance, and super responsive builder!"
+        comment: "Excellent support, highly professional guidance throughout the process!"
       }
     })
   ]
 };
+
 
 // -------------------------------------------------------------
 // MODULE 13: CONTENT & ARTICLES
@@ -1389,9 +1443,16 @@ const contentModule = {
       body: {
         summary: "Updated market report summary for 2026."
       }
+    }),
+    createRequestItem({
+      name: "Delete Article (Admin Only)",
+      method: "DELETE",
+      urlPath: "content/:id",
+      pathVars: [{ key: "id", value: "{{articleId}}", description: "Article ID" }]
     })
   ]
 };
+
 
 // -------------------------------------------------------------
 // MODULE 14: NOTIFICATIONS
@@ -1658,8 +1719,9 @@ const searchModule = {
       auth: { type: "noauth" },
       query: [
         { key: "q", value: "Gachibowli", description: "Search query keyword" },
-        { key: "type", value: "properties", description: "properties | projects | builders | vendors" }
+        { key: "type", value: "properties", description: "properties | projects | builders | vendors | agents" }
       ]
+
     }),
     createRequestItem({
       name: "Autocomplete Search Suggestions",

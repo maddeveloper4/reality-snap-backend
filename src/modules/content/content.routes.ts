@@ -7,6 +7,7 @@ import {
   suggestLocationsController,
   getPopularLocalitiesController,
   updateArticleController,
+  deleteArticleController,
 } from './content.controller';
 import { authenticate, authorizeRoles, validateRequest, cacheResponse } from '../../middlewares';
 import {
@@ -46,6 +47,13 @@ router.patch(
   authorizeRoles('admin'),
   validateRequest({ body: updateArticleSchema }),
   updateArticleController
+);
+
+router.delete(
+  '/:id',
+  authenticate,
+  authorizeRoles('admin'),
+  deleteArticleController
 );
 
 export const contentRoutes = router;

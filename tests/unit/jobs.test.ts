@@ -12,6 +12,7 @@ import {
 // --- Mock all Mongoose models ---
 jest.mock('../../src/modules/auction/auction.model');
 jest.mock('../../src/modules/property/property.model');
+jest.mock('../../src/modules/payment/subscription.model');
 
 // --- Mock cache utilities ---
 jest.mock('../../src/utils/cache.service', () => ({
@@ -41,7 +42,9 @@ jest.mock('../../src/config/env.config', () => ({
 
 import { Auction } from '../../src/modules/auction/auction.model';
 import { Property } from '../../src/modules/property/property.model';
+import { Subscription } from '../../src/modules/payment/subscription.model';
 import { cacheInvalidateNamespace } from '../../src/utils/cache.service';
+
 
 // ─────────────────────────────────────────────────────────────
 describe('Unit: Jobs – syncAuctionStatuses', () => {
@@ -93,7 +96,10 @@ describe('Unit: Jobs – syncAuctionStatuses', () => {
 
 // ─────────────────────────────────────────────────────────────
 describe('Unit: Jobs – expireStaleListings', () => {
-  beforeEach(() => jest.clearAllMocks());
+  beforeEach(() => {
+    jest.clearAllMocks();
+    (Subscription.find as jest.Mock).mockResolvedValue([]);
+  });
 
   it('should expire stale listings and invalidate cache', async () => {
     (Property.updateMany as jest.Mock).mockResolvedValue({ modifiedCount: 5 });
@@ -115,6 +121,7 @@ describe('Unit: Jobs – expireStaleListings', () => {
     expect(cacheInvalidateNamespace).not.toHaveBeenCalled();
   });
 });
+
 
 // ─────────────────────────────────────────────────────────────
 describe('Unit: Jobs – refreshLocationStatistics', () => {

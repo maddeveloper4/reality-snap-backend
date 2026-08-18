@@ -29,3 +29,26 @@ export const updateBuilderController = asyncHandler(async (req: Request, res: Re
   await cacheInvalidateNamespace(CACHE_KEYS.builderDetail);
   return sendSuccess(res, 200, 'Builder profile updated successfully', builder);
 });
+
+export const deleteBuilderController = asyncHandler(async (req: Request, res: Response) => {
+  const result = await BuilderService.deleteBuilder(
+    req.params.id,
+    req.user!.id,
+    req.user!.role
+  );
+  await cacheInvalidateNamespace(CACHE_KEYS.builderList);
+  await cacheInvalidateNamespace(CACHE_KEYS.builderDetail);
+  return sendSuccess(res, 200, result.message);
+});
+
+export const verifyBuilderController = asyncHandler(async (req: Request, res: Response) => {
+  const { isVerified = true } = req.body;
+  const builder = await BuilderService.verifyBuilder(
+    req.params.id,
+    isVerified,
+    req.user!.id
+  );
+  await cacheInvalidateNamespace(CACHE_KEYS.builderList);
+  await cacheInvalidateNamespace(CACHE_KEYS.builderDetail);
+  return sendSuccess(res, 200, `Builder verification status set to ${isVerified}`, builder);
+});

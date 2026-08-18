@@ -1,6 +1,7 @@
 import { ContentService } from '../../src/modules/content/content.service';
 import { Article } from '../../src/modules/content/article.model';
 import { Property } from '../../src/modules/property/property.model';
+import { AppError } from '../../src/utils';
 
 jest.mock('../../src/modules/content/article.model');
 jest.mock('../../src/modules/property/property.model');
@@ -27,6 +28,39 @@ describe('Unit: ContentService', () => {
 
       expect(Article.create).toHaveBeenCalled();
       expect(result).toEqual(fakeArticle);
+    });
+  });
+
+  describe('deleteArticle', () => {
+    it('should throw 404 if article not found', async () => {
+      (Article.findById as jest.Mock).mockResolvedValue(null);
+
+      await expect(
+        ContentService.deleteArticle('art123', validAuthorId, 'admin')
+      ).rejects.toThrow(AppError);
+    });
+
+    it('should throw 403 if user is not author or admin', async () => {
+      (Article.findById as jest.Mock).mockResolvedValue({
+        _id: 'art123',
+        author: 'otherAuthor',
+      });
+
+      await expect(
+        ContentService.deleteArticle('art123', validAuthorId, 'buyer')
+      ).rejects.toThrow(AppError);
+    });
+
+    it('should delete article when author or admin', async () => {
+      (Article.findById as jest.Mock).mockResolvedValue({
+        _id: 'art123',
+        author: validAuthorId,
+      });
+      (Article.deleteOne as jest.Mock).mockResolvedValue({ deletedCount: 1 });
+
+      const result = await ContentService.deleteArticle('art123', validAuthorId, 'admin');
+      expect(result.message).toContain('deleted successfully');
+      expect(Article.deleteOne).toHaveBeenCalledWith({ _id: 'art123' });
     });
   });
 

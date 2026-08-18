@@ -4,11 +4,14 @@ import {
   getBuildersController,
   getBuilderByIdController,
   updateBuilderController,
+  deleteBuilderController,
+  verifyBuilderController,
 } from './builder.controller';
 import { authenticate, authorizeRoles, validateRequest, cacheResponse } from '../../middlewares';
 import {
   createBuilderSchema,
   updateBuilderSchema,
+  verifyBuilderSchema,
   builderQuerySchema,
 } from './builder.validator';
 
@@ -31,6 +34,21 @@ router.patch(
   authorizeRoles('builder', 'admin'),
   validateRequest({ body: updateBuilderSchema }),
   updateBuilderController
+);
+
+router.delete(
+  '/:id',
+  authenticate,
+  authorizeRoles('builder', 'admin'),
+  deleteBuilderController
+);
+
+router.patch(
+  '/:id/verify',
+  authenticate,
+  authorizeRoles('admin'),
+  validateRequest({ body: verifyBuilderSchema }),
+  verifyBuilderController
 );
 
 export const builderRoutes = router;

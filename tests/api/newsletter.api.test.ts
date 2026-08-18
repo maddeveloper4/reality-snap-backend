@@ -1,5 +1,6 @@
 import request from 'supertest';
 import app from '../../src/app';
+import { User } from '../../src/modules/user/user.model';
 import { TestMongoContainer } from '../helpers/mongoContainer';
 
 describe('API: Newsletter Subscriptions Supertest with Real MongoDB Container', () => {
@@ -12,10 +13,19 @@ describe('API: Newsletter Subscriptions Supertest with Real MongoDB Container', 
       name: 'Admin User',
       email: 'newsletteradmin@example.com',
       password: 'Password123!',
-      role: 'admin',
+      role: 'agent',
     });
-    adminToken = regRes.body.data.accessToken;
+    const adminUserId = regRes.body.data.user._id || regRes.body.data.user.id;
+    await User.findByIdAndUpdate(adminUserId, { role: 'admin' });
+
+    const loginRes = await request(app).post('/api/v1/auth/login').send({
+      email: 'newsletteradmin@example.com',
+      password: 'Password123!',
+    });
+    adminToken = loginRes.body.data.accessToken || loginRes.body.data.tokens?.accessToken;
   }, 120000);
+
+
 
   afterAll(async () => {
     await TestMongoContainer.disconnect();

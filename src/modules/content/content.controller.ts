@@ -5,7 +5,7 @@ import { sendSuccess, asyncHandler, cacheInvalidateNamespace, CACHE_KEYS } from 
 export const createArticleController = asyncHandler(async (req: Request, res: Response) => {
   const article = await ContentService.createArticle(req.user!.id, req.body);
   await cacheInvalidateNamespace(CACHE_KEYS.content);
-  return sendSuccess(res, 201, 'Article published successfully', article);
+  return sendSuccess(res, 201, 'Article created successfully', article);
 });
 
 export const getArticlesController = asyncHandler(async (req: Request, res: Response) => {
@@ -43,4 +43,14 @@ export const updateArticleController = asyncHandler(async (req: Request, res: Re
   );
   await cacheInvalidateNamespace(CACHE_KEYS.content);
   return sendSuccess(res, 200, 'Article updated successfully', article);
+});
+
+export const deleteArticleController = asyncHandler(async (req: Request, res: Response) => {
+  const result = await ContentService.deleteArticle(
+    req.params.id,
+    req.user!.id,
+    req.user!.role
+  );
+  await cacheInvalidateNamespace(CACHE_KEYS.content);
+  return sendSuccess(res, 200, result.message);
 });

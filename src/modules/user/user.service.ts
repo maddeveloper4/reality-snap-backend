@@ -7,8 +7,9 @@ import {
   AdminUserQueryInput,
   AdminUpdateUserInput,
 } from './user.validator';
-import { AppError } from '../../utils';
+import { AppError, createSafeSearchRegExp } from '../../utils';
 import { Types } from 'mongoose';
+
 
 export class UserService {
   static async getUserById(userId: string) {
@@ -193,13 +194,15 @@ export class UserService {
 
     if (role) filter.role = role;
     if (isBanned !== undefined) filter.isBanned = isBanned;
-    if (search) {
+    if (search && search.trim()) {
+      const safeRegex = createSafeSearchRegExp(search.trim());
       filter.$or = [
-        { name: { $regex: search, $options: 'i' } },
-        { email: { $regex: search, $options: 'i' } },
-        { phone: { $regex: search, $options: 'i' } },
+        { name: safeRegex },
+        { email: safeRegex },
+        { phone: safeRegex },
       ];
     }
+
 
     const skip = (page - 1) * limit;
     const [users, total] = await Promise.all([
