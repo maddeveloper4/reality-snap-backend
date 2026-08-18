@@ -84,4 +84,31 @@ export class BuilderService {
 
     return builder;
   }
+
+  static async deleteBuilder(id: string, userId: string, userRole: string) {
+    const builder = await Builder.findById(id);
+    if (!builder) {
+      throw new AppError('Builder profile not found', 404);
+    }
+
+    if (builder.owner?.toString() !== userId && userRole !== 'admin') {
+      throw new AppError('Unauthorized to delete this builder profile', 403);
+    }
+
+    await Builder.deleteOne({ _id: id });
+    return { message: 'Builder profile deleted successfully' };
+  }
+
+  static async verifyBuilder(id: string, isVerified: boolean, _adminUserId: string) {
+    const builder = await Builder.findById(id);
+    if (!builder) {
+      throw new AppError('Builder profile not found', 404);
+    }
+
+    builder.isVerified = isVerified;
+    await builder.save();
+
+    return builder;
+  }
 }
+

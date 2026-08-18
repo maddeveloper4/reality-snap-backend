@@ -31,6 +31,7 @@ import {
   banUserSchema,
   adminUserQuerySchema,
   adminUpdateUserSchema,
+  submitKYCSchema,
 } from './user.validator';
 
 const router = Router();
@@ -81,8 +82,13 @@ router.get('/search-history', getSearchHistoryController);
 router.delete('/search-history', clearSearchHistoryController);
 
 // KYC Endpoints
-router.post('/kyc', submitKYCController);
+router.post(
+  '/kyc',
+  validateRequest({ body: submitKYCSchema }),
+  submitKYCController
+);
 router.get('/kyc/status', getKYCStatusController);
+
 
 // --- Staff / Admin User Administration ---
 router.get(

@@ -1,6 +1,7 @@
 import { Auction } from './auction.model';
 import { AuctionRegistration } from './auction-registration.model';
 import { Property } from '../property/property.model';
+import { Transaction } from '../payment/transaction.model';
 import { CreateAuctionInput, PlaceBidInput, AuctionQueryInput } from './auction.validator';
 import { AppError } from '../../utils';
 import { Types } from 'mongoose';
@@ -41,16 +42,39 @@ export class AuctionService {
       throw new AppError('You are already registered for this auction', 409);
     }
 
+    let depositPaid = false;
+    let status: 'pending' | 'approved' = 'pending';
+
+    if (depositTransactionId) {
+      if (!Types.ObjectId.isValid(depositTransactionId)) {
+        throw new AppError('Invalid deposit transaction ID format', 400);
+      }
+
+      const transaction = await Transaction.findOne({
+        _id: new Types.ObjectId(depositTransactionId),
+        user: new Types.ObjectId(userId),
+        status: 'success',
+      });
+
+      if (!transaction) {
+        throw new AppError('Valid and successful deposit transaction record is required for auto-approval', 400);
+      }
+
+      depositPaid = true;
+      status = 'approved';
+    }
+
     const registration = await AuctionRegistration.create({
       auction: new Types.ObjectId(auctionId),
       user: new Types.ObjectId(userId),
-      depositPaid: !!depositTransactionId,
+      depositPaid,
       depositTransactionId,
-      status: depositTransactionId ? 'approved' : 'pending',
+      status,
     });
 
     return registration;
   }
+
 
   static async placeBid(auctionId: string, userId: string, input: PlaceBidInput) {
     const auction = await Auction.findById(auctionId);

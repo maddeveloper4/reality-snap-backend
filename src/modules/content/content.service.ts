@@ -150,4 +150,19 @@ export class ContentService {
 
     return article;
   }
+
+  static async deleteArticle(id: string, authorId: string, userRole: string) {
+    const article = await Article.findById(id);
+    if (!article) {
+      throw new AppError('Article not found', 404);
+    }
+
+    if (article.author.toString() !== authorId && userRole !== 'admin') {
+      throw new AppError('Unauthorized to delete this article', 403);
+    }
+
+    await Article.deleteOne({ _id: id });
+    return { message: 'Article deleted successfully' };
+  }
 }
+

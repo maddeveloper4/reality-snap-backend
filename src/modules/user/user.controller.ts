@@ -114,9 +114,6 @@ export const deleteUserAdminController = asyncHandler(async (req: Request, res: 
 export const submitKYCController = asyncHandler(async (req: Request, res: Response) => {
   const userId = req.user!.id;
   const { docType, docNumberMasked, frontImageUrl, backImageUrl } = req.body;
-  if (!docType || !docNumberMasked || !frontImageUrl) {
-    return sendSuccess(res, 400, 'docType, docNumberMasked, and frontImageUrl are required');
-  }
   const kyc = await KYCSubmission.create({
     user: userId,
     docType,
@@ -127,6 +124,7 @@ export const submitKYCController = asyncHandler(async (req: Request, res: Respon
   });
   return sendSuccess(res, 201, 'KYC document submitted for verification', kyc);
 });
+
 
 export const getKYCStatusController = asyncHandler(async (req: Request, res: Response) => {
   const userId = req.user!.id;

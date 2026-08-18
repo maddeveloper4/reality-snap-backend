@@ -84,6 +84,18 @@ export class NotificationService {
       }
     );
   }
+
+  static async cleanInvalidTokens(userId: string, invalidTokens: string[]) {
+    if (invalidTokens?.length) {
+      await User.updateOne(
+        { _id: userId },
+        {
+          $pull: { deviceTokens: { token: { $in: invalidTokens } } },
+        }
+      );
+    }
+  }
 }
+
 
 
