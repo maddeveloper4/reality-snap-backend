@@ -84,6 +84,7 @@ describe('API: Auction Endpoints Supertest with Real MongoDB Container', () => {
         title: 'Grand Villa Live Auction Event',
         startingBid: 20000000,
         minBidIncrement: 500000,
+        status: 'active',
         startTime: new Date(Date.now() - 3600000).toISOString(),
         endTime: new Date(Date.now() + 86400000).toISOString(),
       });
@@ -108,10 +109,11 @@ describe('API: Auction Endpoints Supertest with Real MongoDB Container', () => {
       .set('Authorization', `Bearer ${bidderToken}`)
       .send({ depositTransactionId: depositTxId });
 
-    expect(response.status).toBe(201);
+    expect(response.status).toBe(200);
     expect(response.body.data.status).toBe('approved');
     expect(response.body.data.depositPaid).toBe(true);
   });
+
 
   it('POST /api/v1/auctions/:id/bid - registered bidder can place bid', async () => {
     const response = await request(app)

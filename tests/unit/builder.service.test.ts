@@ -11,6 +11,7 @@ describe('Unit: BuilderService', () => {
 
   describe('createBuilder', () => {
     it('should create builder with generated slug', async () => {
+      const validUserId = '507f1f77bcf86cd799439011';
       const mockCreated = {
         _id: 'builder123',
         name: 'Prestige Group',
@@ -18,10 +19,11 @@ describe('Unit: BuilderService', () => {
       };
       (Builder.create as jest.Mock).mockResolvedValue(mockCreated);
 
-      const result = await BuilderService.createBuilder('user123', {
+      const result = await BuilderService.createBuilder(validUserId, {
         name: 'Prestige Group',
         city: 'Bangalore',
       });
+
 
       expect(Builder.create).toHaveBeenCalledWith(
         expect.objectContaining({
