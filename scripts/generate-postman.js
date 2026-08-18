@@ -1275,9 +1275,30 @@ const paymentModule = {
       method: "PUT",
       urlPath: "payments/subscription/:id/cancel",
       pathVars: [{ key: "id", value: "{{subscriptionId}}", description: "Subscription ID" }]
+    }),
+    createRequestItem({
+      name: "Razorpay Webhook Handler",
+      method: "POST",
+      urlPath: "payments/webhook",
+      auth: { type: "noauth" },
+      headers: [
+        { key: "x-razorpay-signature", value: "mock_webhook_signature", description: "HMAC-SHA256 Signature" }
+      ],
+      body: {
+        event: "payment.captured",
+        payload: {
+          payment: {
+            entity: {
+              id: "pay_sample123",
+              order_id: "order_sample456"
+            }
+          }
+        }
+      }
     })
   ]
 };
+
 
 // -------------------------------------------------------------
 // MODULE 12: REVIEWS & RATINGS

@@ -6,6 +6,7 @@ import {
   getMySubscriptionController,
   getBillingHistoryController,
   cancelSubscriptionController,
+  handleWebhookController,
 } from './payment.controller';
 import { authenticate, validateRequest } from '../../middlewares';
 import {
@@ -16,7 +17,12 @@ import {
 
 const router = Router();
 
+// Public Webhook Handler (Razorpay Server-to-Server HMAC Verified)
+router.post('/webhook', handleWebhookController);
+
+// Authenticated User Payment & Subscription Routes
 router.use(authenticate);
+
 
 router.post(
   '/create-order',

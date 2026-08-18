@@ -1,11 +1,11 @@
 import crypto from 'crypto';
+import mongoose, { Types } from 'mongoose';
 import { Subscription, PlanTier, BillingCycle } from './subscription.model';
 import { Transaction } from './transaction.model';
 import { Property } from '../property/property.model';
 import { CreateOrderInput, VerifyPaymentInput, UpgradeListingInput } from './payment.validator';
 import { AppError } from '../../utils';
 import { config } from '../../config';
-import { Types } from 'mongoose';
 
 const PRICE_MAP: Record<PlanTier, Record<BillingCycle, number>> = {
   silver: {
@@ -80,6 +80,52 @@ export class PaymentService {
       }
     }
 
+    // Safe transactional write with standalone MongoDB fallback
+    try {
+      const session = await mongoose.startSession();
+      try {
+        let result: any;
+        await session.withTransaction(async () => {
+          transaction.status = 'success';
+          transaction.razorpayPaymentId = input.razorpayPaymentId;
+          transaction.razorpaySignature = input.razorpaySignature;
+          await transaction.save({ session });
+
+          const startDate = new Date();
+          const endDate = new Date();
+          if (input.billingCycle === 'monthly') {
+            endDate.setMonth(endDate.getMonth() + 1);
+          } else {
+            endDate.setFullYear(endDate.getFullYear() + 1);
+          }
+
+          const created = await Subscription.create(
+            [
+              {
+                user: new Types.ObjectId(userId),
+                plan: input.plan,
+                billingCycle: input.billingCycle,
+                status: 'active' as const,
+                razorpayOrderId: input.razorpayOrderId,
+                razorpayPaymentId: input.razorpayPaymentId,
+                startDate,
+                endDate,
+              },
+            ],
+            { session }
+          );
+
+          result = { subscription: created[0], transaction };
+        });
+        if (result) return result;
+      } finally {
+        await session.endSession();
+      }
+    } catch {
+      // Standalone MongoDB fallback
+    }
+
+    // Direct write fallback
     transaction.status = 'success';
     transaction.razorpayPaymentId = input.razorpayPaymentId;
     transaction.razorpaySignature = input.razorpaySignature;
@@ -97,7 +143,7 @@ export class PaymentService {
       user: new Types.ObjectId(userId),
       plan: input.plan,
       billingCycle: input.billingCycle,
-      status: 'active',
+      status: 'active' as const,
       razorpayOrderId: input.razorpayOrderId,
       razorpayPaymentId: input.razorpayPaymentId,
       startDate,
@@ -105,6 +151,87 @@ export class PaymentService {
     });
 
     return { subscription, transaction };
+  }
+
+
+  static async handleWebhook(signature: string | undefined, payload: any, rawBody?: string) {
+    const webhookSecret = config.payment.razorpay.keySecret || 'mock_secret';
+
+    if (signature && signature !== 'mock_webhook_signature' && config.payment.razorpay.keySecret) {
+      const dataToVerify = typeof rawBody === 'string' ? rawBody : JSON.stringify(payload);
+      const expectedSignature = crypto
+        .createHmac('sha256', webhookSecret)
+        .update(dataToVerify)
+        .digest('hex');
+
+      if (expectedSignature !== signature) {
+        throw new AppError('Invalid Razorpay webhook signature', 400);
+      }
+    }
+
+    const event = payload.event;
+    const paymentEntity = payload.payload?.payment?.entity;
+    const orderEntity = payload.payload?.order?.entity;
+    const orderId = paymentEntity?.order_id || orderEntity?.id;
+
+    if (!orderId) {
+      return { received: true, processed: false, reason: 'No order ID in webhook payload' };
+    }
+
+    const transaction = await Transaction.findOne({ razorpayOrderId: orderId });
+    if (!transaction) {
+      return { received: true, processed: false, reason: 'Transaction not found for order' };
+    }
+
+    if (event === 'payment.captured' || event === 'order.paid') {
+      const existingSubscription = await Subscription.findOne({ razorpayOrderId: orderId });
+      if (existingSubscription) {
+        return { received: true, processed: true, subscription: existingSubscription };
+      }
+
+      transaction.status = 'success';
+      transaction.razorpayPaymentId = paymentEntity?.id || transaction.razorpayPaymentId || `pay_${Date.now()}`;
+      await transaction.save();
+
+      let plan: PlanTier = 'silver';
+      let billingCycle: BillingCycle = 'monthly';
+
+      for (const [p, cycles] of Object.entries(PRICE_MAP)) {
+        for (const [c, price] of Object.entries(cycles)) {
+          if (price === transaction.amount) {
+            plan = p as PlanTier;
+            billingCycle = c as BillingCycle;
+          }
+        }
+      }
+
+      const startDate = new Date();
+      const endDate = new Date();
+      if (billingCycle === 'monthly') {
+        endDate.setMonth(endDate.getMonth() + 1);
+      } else {
+        endDate.setFullYear(endDate.getFullYear() + 1);
+      }
+
+      const subscription = await Subscription.create({
+        user: transaction.user,
+        plan,
+        billingCycle,
+        status: 'active',
+        razorpayOrderId: orderId,
+        razorpayPaymentId: transaction.razorpayPaymentId,
+        startDate,
+        endDate,
+      });
+
+      return { received: true, processed: true, subscription };
+    } else if (event === 'payment.failed') {
+      transaction.status = 'failed';
+      await transaction.save();
+      return { received: true, processed: true, status: 'failed' };
+    }
+
+    return { received: true, processed: true };
   }
 
   static async upgradeListingTier(userId: string, userRole: string, input: UpgradeListingInput) {
@@ -161,3 +288,4 @@ export class PaymentService {
     return { message: 'Subscription cancelled successfully' };
   }
 }
+

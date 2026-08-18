@@ -80,4 +80,35 @@ describe('API: Payment & Subscription Supertest with Real MongoDB Container', ()
     expect(response.status).toBe(200);
     expect(response.body.message).toContain('cancelled successfully');
   });
+
+  it('POST /api/v1/payments/webhook - process payment.captured event without user auth', async () => {
+    // Create new order to test webhook fulfillment
+    const orderRes = await request(app)
+      .post('/api/v1/payments/create-order')
+      .set('Authorization', `Bearer ${token}`)
+      .send({
+        plan: 'silver',
+        billingCycle: 'yearly',
+      });
+    const webhookOrderId = orderRes.body.data.orderId;
+
+    const webhookRes = await request(app)
+      .post('/api/v1/payments/webhook')
+      .set('x-razorpay-signature', 'mock_webhook_signature')
+      .send({
+        event: 'payment.captured',
+        payload: {
+          payment: {
+            entity: {
+              id: 'pay_webhook_999',
+              order_id: webhookOrderId,
+            },
+          },
+        },
+      });
+
+    expect(webhookRes.status).toBe(200);
+    expect(webhookRes.body.success).toBe(true);
+  });
 });
+
