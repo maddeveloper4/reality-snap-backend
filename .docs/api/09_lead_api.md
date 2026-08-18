@@ -8,9 +8,12 @@ The Lead API manages buyer inquiries, lead submission rate-limiting, pipeline st
 
 ### 🔐 Authorization & Access Control
 - **Public / Buyer**: `POST /api/v1/leads` (Subject to Lead Rate Limiter: 20 req/hour per IP).
-- **Authenticated (`agent` | `builder` | `admin`)**: `GET /`, `GET /my-leads`, `GET /marketplace`, `POST /marketplace/:id/purchase`.
+- **Authenticated (`agent` | `builder` | `admin`)**: `GET /`, `GET /my-leads`, `GET /export`, `GET /marketplace`, `POST /marketplace/:id/purchase`.
 - **Ownership Verification (IDOR)**:
   - `GET /:id`, `PATCH /:id/status`, and `DELETE /:id` verify that the caller is the assigned agent/builder (`lead.assignedTo == userId`), the purchaser (`lead.purchasedBy == userId`), the inquirer (`lead.buyer == userId`), or an `admin`.
+- **Status Normalization**:
+  - Valid statuses: `'new' | 'contacted' | 'qualified' | 'closed' | 'rejected'`.
+  - Aliases `'interested'` (maps to `qualified`) and `'not_interested'` (maps to `rejected`) are supported automatically.
 - **Marketplace Purchase Guard**:
   - `POST /marketplace/:id/purchase` requires an **active paid subscription** (`silver` | `gold` | `platinum`). Unsubscribed agents and buyers are rejected with `403 Forbidden`.
 

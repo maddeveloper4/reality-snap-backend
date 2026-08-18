@@ -14,6 +14,7 @@ export const updateArticleSchema = createArticleSchema.partial();
 export const articleQuerySchema = z.object({
   category: z.enum(['news', 'buying_guide', 'market_trends', 'magazine_edition']).optional(),
   search: z.string().optional(),
+  sort: z.string().optional(),
   page: z.coerce.number().min(1).default(1),
   limit: z.coerce.number().min(1).max(100).default(10),
 });

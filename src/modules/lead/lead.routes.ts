@@ -7,6 +7,7 @@ import {
   getMarketplaceLeadsController,
   purchaseLeadController,
   deleteLeadController,
+  exportLeadsController,
 } from './lead.controller';
 import { authenticate, authorizeRoles, validateRequest, leadRateLimiter } from '../../middlewares';
 import {
@@ -40,6 +41,8 @@ router.get(
   validateRequest({ query: leadQuerySchema }),
   getLeadsController
 );
+
+router.get('/export', authenticate, exportLeadsController);
 
 // Lead Marketplace Endpoints
 router.get(

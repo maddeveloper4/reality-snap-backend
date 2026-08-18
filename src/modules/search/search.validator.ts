@@ -13,17 +13,48 @@ export const propertyCompareSchema = z.object({
   propertyIds: z.array(z.string()).min(2, 'At least 2 property IDs are required to compare').max(4, 'Maximum 4 properties can be compared'),
 });
 
-export const createSavedSearchSchema = z.object({
-  title: z.string().min(2, 'Title is required'),
+export const createSavedSearchSchema = z.preprocess((val: any) => {
+  if (val && typeof val === 'object') {
+    const copy = { ...val };
+    if (copy.alertEnabled !== undefined && copy.notifyEmail === undefined) {
+      copy.notifyEmail = Boolean(copy.alertEnabled);
+    }
+    if (copy.alertFrequency && !copy.frequency) {
+      copy.frequency = copy.alertFrequency;
+    }
+    if (!copy.filters && copy.query) {
+      copy.filters = copy.query;
+    }
+    return copy;
+  }
+  return val;
+}, z.object({
+  title: z.string().min(1, 'Title is required'),
   filters: z.record(z.any()).default({}),
   notifyEmail: z.boolean().default(true),
   frequency: z.enum(['daily', 'weekly', 'instant']).default('daily'),
-});
+}));
 
-export const updateSavedSearchSchema = z.object({
-  title: z.string().min(2, 'Title must be at least 2 characters').optional(),
+export const updateSavedSearchSchema = z.preprocess((val: any) => {
+  if (val && typeof val === 'object') {
+    const copy = { ...val };
+    if (copy.alertEnabled !== undefined && copy.notifyEmail === undefined) {
+      copy.notifyEmail = Boolean(copy.alertEnabled);
+    }
+    if (copy.alertFrequency && !copy.frequency) {
+      copy.frequency = copy.alertFrequency;
+    }
+    if (!copy.filters && copy.query) {
+      copy.filters = copy.query;
+    }
+    return copy;
+  }
+  return val;
+}, z.object({
+  title: z.string().min(1, 'Title must be at least 1 character').optional(),
   filters: z.record(z.any()).optional(),
   notifyEmail: z.boolean().optional(),
   frequency: z.enum(['daily', 'weekly', 'instant']).optional(),
-});
+}));
+
 

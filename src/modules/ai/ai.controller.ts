@@ -113,7 +113,21 @@ export const chatAssistantController = asyncHandler(async (req: Request, res: Re
 });
 
 export const getRecommendationsController = asyncHandler(async (req: Request, res: Response) => {
-  const result = await AIService.getRecommendations(req.body);
+  const input = req.method === 'GET' ? {
+    budget: req.query.budget ? Number(req.query.budget) : undefined,
+    locality: req.query.locality ? String(req.query.locality) : undefined,
+    city: req.query.city ? String(req.query.city) : undefined,
+    propertyType: req.query.propertyType ? String(req.query.propertyType) : undefined,
+    bedrooms: req.query.bedrooms ? Number(req.query.bedrooms) : undefined,
+    limit: req.query.limit ? Number(req.query.limit) : undefined,
+  } : req.body;
+  const result = await AIService.getRecommendations(input);
   return sendSuccess(res, 200, 'AI property recommendations generated', result);
 });
+
+export const getProjectReportController = asyncHandler(async (req: Request, res: Response) => {
+  const result = await AIService.getProjectReport(req.params.id);
+  return sendSuccess(res, 200, 'AI project investment report generated', result);
+});
+
 

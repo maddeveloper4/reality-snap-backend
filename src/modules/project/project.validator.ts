@@ -2,17 +2,23 @@ import { z } from 'zod';
 
 const OBJECT_ID_REGEX = /^[0-9a-fA-F]{24}$/;
 
-export const createProjectSchema = z.object({
+export const rawProjectSchema = z.object({
   name: z.string().min(2, 'Name must be at least 2 characters').max(150),
   builder: z
     .string()
-    .min(1, 'Builder ID is required')
-    .regex(OBJECT_ID_REGEX, 'Invalid builder ObjectId format'),
+    .regex(OBJECT_ID_REGEX, 'Invalid builder ObjectId format')
+    .optional(),
   description: z.string().min(10, 'Description must be at least 10 characters').max(5000),
   projectType: z.enum(['residential', 'commercial', 'mixed']),
+  propertyType: z.enum(['residential', 'commercial', 'mixed']).optional(),
   status: z.enum(['upcoming', 'under_construction', 'ready_to_move']),
   possessionDate: z.coerce.date().optional(),
   reraNumber: z.string().trim().optional(),
+  totalUnits: z.coerce.number().optional(),
+  priceRange: z.object({
+    min: z.coerce.number().optional(),
+    max: z.coerce.number().optional(),
+  }).optional(),
   location: z
     .object({
       type: z.literal('Point').default('Point'),
@@ -52,7 +58,31 @@ export const createProjectSchema = z.object({
   isFeatured: z.boolean().default(false),
 });
 
-export const updateProjectSchema = createProjectSchema.partial();
+const normalizeProjectPayload = (val: any) => {
+  if (val && typeof val === 'object') {
+    const copy = { ...val };
+    if (!copy.projectType && copy.propertyType) {
+      copy.projectType = copy.propertyType;
+    }
+    if (copy.priceRange && (!copy.unitConfigurations || copy.unitConfigurations.length === 0)) {
+      copy.unitConfigurations = [
+        {
+          name: 'Standard Unit',
+          minAreaSqFt: 1000,
+          maxAreaSqFt: 2500,
+          minPrice: Number(copy.priceRange.min) || 100000,
+          maxPrice: Number(copy.priceRange.max) || 500000,
+        },
+      ];
+    }
+    return copy;
+  }
+  return val;
+};
+
+export const createProjectSchema = z.preprocess(normalizeProjectPayload, rawProjectSchema);
+
+export const updateProjectSchema = z.preprocess(normalizeProjectPayload, rawProjectSchema.partial());
 
 export const projectQuerySchema = z.object({
   builder: z.string().regex(OBJECT_ID_REGEX, 'Invalid builder ObjectId format').optional(),

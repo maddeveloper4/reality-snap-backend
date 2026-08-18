@@ -16,7 +16,24 @@ export class ProjectService {
   }
 
   static async createProject(userId: string, userRole: string, input: CreateProjectInput) {
-    const builder = await Builder.findById(input.builder);
+    let builderId = input.builder;
+    let builder = null;
+
+    if (builderId) {
+      builder = await Builder.findById(builderId);
+    } else {
+      builder = await Builder.findOne({ owner: new Types.ObjectId(userId) });
+      if (!builder) {
+        // Auto-create builder profile if none exists for this builder user
+        builder = await Builder.create({
+          name: input.name + ' Developer',
+          city: input.address?.city || 'Hyderabad',
+          owner: new Types.ObjectId(userId),
+        });
+      }
+      builderId = builder._id.toString();
+    }
+
     if (!builder) {
       throw new AppError('Associated builder profile not found', 404);
     }
@@ -30,13 +47,13 @@ export class ProjectService {
     const project = await Project.create({
       ...input,
       slug,
-      builder: new Types.ObjectId(input.builder),
+      builder: new Types.ObjectId(builderId),
     });
 
     // Synchronize builder statistics based on project status
     const isCompleted = input.status === 'ready_to_move';
     await Builder.updateOne(
-      { _id: input.builder },
+      { _id: builderId },
       {
         $inc: {
           totalProjects: 1,
@@ -296,6 +313,56 @@ export class ProjectService {
         totalPages: Math.ceil(total / limit) || 1,
       },
     };
+  }
+
+  static async getMyProjects(userId: string) {
+    const builder = await Builder.findOne({ owner: new Types.ObjectId(userId) });
+    if (!builder) {
+      return { projects: [], meta: { page: 1, limit: 50, total: 0, totalPages: 0 } };
+    }
+    const projects = await Project.find({ builder: builder._id })
+      .populate('builder', 'name slug logo')
+      .sort({ createdAt: -1 });
+    return {
+      projects,
+      meta: {
+        page: 1,
+        limit: projects.length,
+        total: projects.length,
+        totalPages: 1,
+      },
+    };
+  }
+
+  static async getComparableProjects(projectIdOrSlug: string) {
+    let project = null;
+    if (Types.ObjectId.isValid(projectIdOrSlug)) {
+      project = await Project.findById(projectIdOrSlug);
+    } else {
+      project = await Project.findOne({ slug: projectIdOrSlug.toLowerCase() });
+    }
+    if (!project) throw new AppError('Project not found', 404);
+
+    const comparables = await Project.find({
+      _id: { $ne: project._id },
+      $or: [
+        { 'address.locality': project.address.locality },
+        { 'address.city': project.address.city, projectType: project.projectType },
+      ],
+    })
+      .populate('builder', 'name slug logo')
+      .limit(6);
+    return comparables;
+  }
+
+  static async getProjectStats() {
+    const [total, upcoming, underConstruction, completed] = await Promise.all([
+      Project.countDocuments(),
+      Project.countDocuments({ status: 'upcoming' }),
+      Project.countDocuments({ status: 'under_construction' }),
+      Project.countDocuments({ status: 'ready_to_move' }),
+    ]);
+    return { total, upcoming, underConstruction, completed };
   }
 }
 

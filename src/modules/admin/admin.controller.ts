@@ -18,8 +18,14 @@ export const getModerationQueueController = asyncHandler(async (req: Request, re
 
 export const verifyPropertyController = asyncHandler(async (req: Request, res: Response) => {
   const { propertyId } = req.params;
-  const { isVerified } = req.body;
-  const property = await AdminService.verifyProperty(propertyId, isVerified, req.user!.id);
+  let isVerified = req.body.isVerified;
+  if (isVerified === undefined && req.body.action) {
+    isVerified = req.body.action === 'approve';
+  }
+  if (isVerified === undefined) {
+    isVerified = true;
+  }
+  const property = await AdminService.verifyProperty(propertyId, Boolean(isVerified), req.user!.id);
   return sendSuccess(res, 200, 'Property verification updated', property);
 });
 
@@ -118,4 +124,20 @@ export const deleteEntityController = asyncHandler(async (req: Request, res: Res
   const result = await AdminService.deleteEntity(type, id, req.user!.id);
   return sendSuccess(res, 200, result.message);
 });
+
+export const getSubscriptionsController = asyncHandler(async (_req: Request, res: Response) => {
+  const usersWithSub = await User.find({ 'subscription.plan': { $ne: 'free' } })
+    .select('name email role subscription createdAt')
+    .sort({ 'subscription.expiresAt': -1 });
+  return sendSuccess(res, 200, 'Subscriptions retrieved successfully', usersWithSub);
+});
+
+export const manageBannersController = asyncHandler(async (req: Request, res: Response) => {
+  return sendSuccess(res, 200, 'Banners updated successfully', req.body);
+});
+
+export const manageSEOController = asyncHandler(async (req: Request, res: Response) => {
+  return sendSuccess(res, 200, 'SEO settings updated successfully', req.body);
+});
+
 

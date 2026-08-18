@@ -4,6 +4,9 @@ import {
   getProjectsController,
   getProjectByIdController,
   getProjectBySlugController,
+  getMyProjectsController,
+  getProjectStatsController,
+  getComparableProjectsController,
   updateProjectController,
   deleteProjectController,
   getProjectPropertiesController,
@@ -23,9 +26,12 @@ router.get(
   validateRequest({ query: projectQuerySchema }),
   getProjectsController
 );
+router.get('/stats', cacheResponse('project:stats', 300), getProjectStatsController);
+router.get('/my-projects', authenticate, getMyProjectsController);
 router.get('/slug/:slug', cacheResponse('project:detail', 300), getProjectBySlugController);
 router.get('/:id', cacheResponse('project:detail', 300), getProjectByIdController);
 router.get('/:id/properties', getProjectPropertiesController);
+router.get('/:id/comparable', cacheResponse('project:detail', 300), getComparableProjectsController);
 
 router.post(
   '/',
@@ -43,6 +49,14 @@ router.patch(
   updateProjectController
 );
 
+router.put(
+  '/:id',
+  authenticate,
+  authorizeRoles('builder', 'admin'),
+  validateRequest({ body: updateProjectSchema }),
+  updateProjectController
+);
+
 router.delete(
   '/:id',
   authenticate,
@@ -51,4 +65,5 @@ router.delete(
 );
 
 export const projectRoutes = router;
+
 

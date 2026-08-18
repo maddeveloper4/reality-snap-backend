@@ -82,7 +82,7 @@ Content-Type: application/json
   - Enforces price matching against server pricing table.
   - Executes multi-document ACID transaction (`Transaction` status + `Subscription` document).
 
-#### Request Body
+#### Request Body (Accepts both camelCase and snake_case directly from Razorpay SDK)
 ```json
 {
   "razorpayOrderId": "order_1723980000000_abc12",
@@ -90,6 +90,15 @@ Content-Type: application/json
   "razorpaySignature": "d5b128...",
   "plan": "gold",
   "billingCycle": "monthly"
+}
+```
+*Or directly passing Razorpay SDK callback:*
+```json
+{
+  "razorpay_order_id": "order_1723980000000_abc12",
+  "razorpay_payment_id": "pay_1723980000000_xyz89",
+  "razorpay_signature": "d5b128...",
+  "plan": "gold"
 }
 ```
 

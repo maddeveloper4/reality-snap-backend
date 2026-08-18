@@ -66,18 +66,31 @@ The Builder API provides developer directory listings, builder verification cred
 
 ---
 
-### 3. Get Builder by ID (`GET /api/v1/builders/:id`)
+### 3. Get My Builder Profile (`GET /api/v1/builders/my-profile`)
+- **Authentication**: `Bearer <token>` (`authenticate`)
+- **Description**: Retrieves the authenticated user's associated builder developer profile.
+
+---
+
+### 4. Get Builder by ID (`GET /api/v1/builders/:id`)
 - **Authentication**: None (Public)
 - **Caching**: 300s TTL (`builder:detail`)
 
 ---
 
-### 4. Update Builder Profile (`PATCH /api/v1/builders/:id`)
+### 5. Get Builder Projects (`GET /api/v1/builders/:id/projects`)
+- **Authentication**: None (Public)
+- **Caching**: 300s TTL (`builder:projects`)
+- **Description**: Returns all residential, commercial, or mixed projects associated with this builder.
+
+---
+
+### 6. Update Builder Profile (`PATCH` / `PUT /api/v1/builders/:id`)
 - **Authentication**: `Bearer <token>` (Builder Owner or Admin only)
 
 ---
 
-### 5. Verify Builder Status (`PATCH /api/v1/builders/:id/verify`)
+### 7. Verify Builder Status (`PATCH /api/v1/builders/:id/verify`)
 - **Authentication**: `Bearer <token>` (`admin` only)
 - **Validation**:
   - `isVerified` *(boolean, default: true)*
@@ -91,6 +104,7 @@ The Builder API provides developer directory listings, builder verification cred
 
 ---
 
-### 6. Delete Builder Profile (`DELETE /api/v1/builders/:id`)
+### 8. Delete Builder Profile (`DELETE /api/v1/builders/:id`)
 - **Authentication**: `Bearer <token>` (Builder Owner or Admin only)
 - **Behavior**: Permanently deletes builder entity and automatically invalidates list/detail caches.
+

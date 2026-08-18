@@ -3,6 +3,8 @@ import {
   createBuilderController,
   getBuildersController,
   getBuilderByIdController,
+  getProjectsByBuilderController,
+  getMyBuilderProfileController,
   updateBuilderController,
   deleteBuilderController,
   verifyBuilderController,
@@ -17,8 +19,10 @@ import {
 
 const router = Router();
 
+router.get('/my-profile', authenticate, getMyBuilderProfileController);
 router.get('/', cacheResponse('builder:list', 300), validateRequest({ query: builderQuerySchema }), getBuildersController);
 router.get('/:id', cacheResponse('builder:detail', 300), getBuilderByIdController);
+router.get('/:id/projects', cacheResponse('builder:projects', 300), getProjectsByBuilderController);
 
 router.post(
   '/',
@@ -29,6 +33,14 @@ router.post(
 );
 
 router.patch(
+  '/:id',
+  authenticate,
+  authorizeRoles('builder', 'admin'),
+  validateRequest({ body: updateBuilderSchema }),
+  updateBuilderController
+);
+
+router.put(
   '/:id',
   authenticate,
   authorizeRoles('builder', 'admin'),
@@ -52,3 +64,4 @@ router.patch(
 );
 
 export const builderRoutes = router;
+

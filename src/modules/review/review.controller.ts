@@ -21,3 +21,28 @@ export const replyReviewController = asyncHandler(async (req: Request, res: Resp
   );
   return sendSuccess(res, 200, 'Reply posted successfully', review);
 });
+
+export const updateReviewController = asyncHandler(async (req: Request, res: Response) => {
+  const review = await ReviewService.updateReview(
+    req.params.id,
+    req.user!.id,
+    req.user!.role,
+    req.body
+  );
+  return sendSuccess(res, 200, 'Review updated successfully', review);
+});
+
+export const deleteReviewController = asyncHandler(async (req: Request, res: Response) => {
+  const result = await ReviewService.deleteReview(
+    req.params.id,
+    req.user!.id,
+    req.user!.role
+  );
+  return sendSuccess(res, 200, result.message);
+});
+
+export const markHelpfulController = asyncHandler(async (req: Request, res: Response) => {
+  const result = await ReviewService.markHelpful(req.params.id, req.user!.id);
+  return sendSuccess(res, 200, result.message);
+});
+

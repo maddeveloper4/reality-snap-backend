@@ -29,3 +29,9 @@ export const removePushTokenController = asyncHandler(async (req: Request, res: 
   await NotificationService.removePushToken(req.user!.id, token);
   return sendSuccess(res, 200, 'Push token removed successfully');
 });
+
+export const deleteNotificationController = asyncHandler(async (req: Request, res: Response) => {
+  await NotificationService.deleteNotification(req.user!.id, req.params.id);
+  return sendSuccess(res, 200, 'Notification deleted successfully');
+});
+

@@ -46,3 +46,26 @@ export const deleteLeadController = asyncHandler(async (req: Request, res: Respo
   const result = await LeadService.deleteLead(id, req.user!.id, req.user!.role);
   return sendSuccess(res, 200, result.message);
 });
+
+export const exportLeadsController = asyncHandler(async (req: Request, res: Response) => {
+  const { leads } = await LeadService.getLeads(req.user!.id, req.user!.role, { limit: 1000 } as any);
+  const format = req.query.format || 'json';
+  if (format === 'csv') {
+    const headers = ['ID', 'Name', 'Email', 'Phone', 'Status', 'Message', 'CreatedAt'];
+    const rows = leads.map((l: any) => [
+      l._id,
+      `"${l.name || ''}"`,
+      `"${l.email || ''}"`,
+      `"${l.phone || ''}"`,
+      `"${l.status || ''}"`,
+      `"${(l.message || '').replace(/"/g, '""')}"`,
+      `"${l.createdAt ? new Date(l.createdAt).toISOString() : ''}"`,
+    ]);
+    const csvContent = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+    res.setHeader('Content-Type', 'text/csv');
+    res.setHeader('Content-Disposition', 'attachment; filename="leads.csv"');
+    return res.status(200).send(csvContent);
+  }
+  return sendSuccess(res, 200, 'Leads export generated', leads);
+});
+
