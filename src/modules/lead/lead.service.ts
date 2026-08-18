@@ -4,7 +4,7 @@ import { Project } from '../project/project.model';
 import { Subscription } from '../payment/subscription.model';
 import { Transaction } from '../payment/transaction.model';
 import { CreateLeadInput, UpdateLeadStatusInput, LeadQueryInput, MarketplaceQueryInput } from './lead.validator';
-import { AppError } from '../../utils';
+import { AppError, createSafeSearchRegExp } from '../../utils';
 import { Types } from 'mongoose';
 
 export class LeadService {
@@ -85,7 +85,7 @@ export class LeadService {
     }
 
     if (query.city) {
-      filter.city = { $regex: new RegExp(query.city, 'i') };
+      filter.city = createSafeSearchRegExp(query.city.trim());
     }
 
     if (typeof query.isPurchased === 'boolean') {
@@ -157,10 +157,10 @@ export class LeadService {
     const filter: any = { isMarketplaceEligible: true, isPurchased: false };
 
     if (query?.city) {
-      filter.city = { $regex: new RegExp(query.city, 'i') };
+      filter.city = createSafeSearchRegExp(query.city.trim());
     }
     if (query?.locality) {
-      filter.locality = { $regex: new RegExp(query.locality, 'i') };
+      filter.locality = createSafeSearchRegExp(query.locality.trim());
     }
     if (query?.minPrice || query?.maxPrice) {
       filter.price = {};
@@ -202,7 +202,7 @@ export class LeadService {
   }
 
   /**
-   * Unlocks and purchases a marketplace lead. Requires an active paid subscription or admin role.
+   * Unlocks and purchases a marketplace lead atomically. Requires an active paid subscription or admin role.
    */
   static async purchaseLead(leadId: string, userId: string, userRole: string) {
     if (!Types.ObjectId.isValid(leadId)) {
@@ -212,10 +212,6 @@ export class LeadService {
     if (!['agent', 'builder', 'admin'].includes(userRole)) {
       throw new AppError('Only real estate agents, builders, or admins can unlock marketplace leads', 403);
     }
-
-    const lead = await Lead.findById(leadId);
-    if (!lead) throw new AppError('Lead not found', 404);
-    if (lead.isPurchased) throw new AppError('Lead has already been purchased', 400);
 
     // Verify active subscription if not admin
     if (userRole !== 'admin') {
@@ -233,15 +229,29 @@ export class LeadService {
       }
     }
 
-    // Mark lead as purchased and assign to purchaser
-    lead.isPurchased = true;
-    lead.purchasedBy = new Types.ObjectId(userId);
-    lead.assignedTo = new Types.ObjectId(userId);
-    await lead.save();
+    // Atomic update to avoid double-purchase race conditions
+    const updatedLead = await Lead.findOneAndUpdate(
+      { _id: new Types.ObjectId(leadId), isPurchased: { $ne: true } },
+      {
+        $set: {
+          isPurchased: true,
+          purchasedBy: new Types.ObjectId(userId),
+          assignedTo: new Types.ObjectId(userId),
+        },
+      },
+      { new: true }
+    );
+
+
+    if (!updatedLead) {
+      const exists = await Lead.findById(leadId);
+      if (!exists) throw new AppError('Lead not found', 404);
+      throw new AppError('Lead has already been purchased', 400);
+    }
 
     // Create an audit transaction record
-    const amount = lead.price || 499;
-    const mockOrderId = `lead_unlock_${lead._id}_${Date.now()}`;
+    const amount = updatedLead.price || 499;
+    const mockOrderId = `lead_unlock_${updatedLead._id}_${Date.now()}`;
     await Transaction.create({
       user: new Types.ObjectId(userId),
       amount,
@@ -251,8 +261,10 @@ export class LeadService {
       purpose: 'lead_purchase',
     });
 
-    return lead;
+    return updatedLead;
   }
+
+
 
   /**
    * Updates lead pipeline status and appends notes with IDOR protection.

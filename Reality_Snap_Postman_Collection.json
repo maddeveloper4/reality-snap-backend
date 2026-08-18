@@ -2643,6 +2643,82 @@
               }
             }
           }
+        },
+        {
+          "name": "Delete Vendor Profile",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/vendors/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "vendors",
+                ":id"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{vendorId}}",
+                  "description": "Vendor ID"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Verify Vendor Profile (Admin Badge)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/vendors/:id/verify",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "vendors",
+                ":id",
+                "verify"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{vendorId}}",
+                  "description": "Vendor ID"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"isVerified\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
         }
       ]
     },
@@ -2813,6 +2889,82 @@
               }
             }
           }
+        },
+        {
+          "name": "Delete Agent Profile",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/agents/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "agents",
+                ":id"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{agentId}}",
+                  "description": "Agent ID"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Verify Agent Profile (Admin Badge)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/agents/:id/verify",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "agents",
+                ":id",
+                "verify"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{agentId}}",
+                  "description": "Agent ID"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"isVerified\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
         }
       ]
     },
@@ -2900,7 +3052,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"project\": \"{{projectId}}\",\n  \"name\": \"Rahul Verma\",\n  \"email\": \"rahul.verma@example.com\",\n  \"phone\": \"+919876500002\",\n  \"message\": \"Requesting pricing and brochure for 3 BHK unit.\"\n}",
+              "raw": "{\n  \"project\": \"{{projectId}}\",\n  \"name\": \"Bob Jones\",\n  \"email\": \"bob.jones@example.com\",\n  \"phone\": \"+919876500002\",\n  \"message\": \"Requesting master floor plans and payment schedule for 3BHK units.\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -2910,12 +3062,12 @@
           }
         },
         {
-          "name": "Get Leads List (Authenticated)",
+          "name": "Get My Assigned / Purchased Leads",
           "request": {
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/leads?status=new&property={{propertyId}}&city=Hyderabad&page=1&limit=10",
+              "raw": "{{baseUrl}}/leads?status=new&city=Hyderabad&page=1&limit=10",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -2927,12 +3079,6 @@
                   "key": "status",
                   "value": "new",
                   "description": "new | contacted | qualified | closed | rejected",
-                  "disabled": false
-                },
-                {
-                  "key": "property",
-                  "value": "{{propertyId}}",
-                  "description": "Property filter",
                   "disabled": false
                 },
                 {
@@ -2959,24 +3105,42 @@
           }
         },
         {
-          "name": "Get My Received Leads (Agent / Builder)",
+          "name": "Get Marketplace Leads Pool (Masked PII)",
           "request": {
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/leads/my-leads?status=new&page=1&limit=10",
+              "raw": "{{baseUrl}}/leads/marketplace?city=Hyderabad&locality=Kondapur&minPrice=5000000&maxPrice=15000000&page=1&limit=20",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "leads",
-                "my-leads"
+                "marketplace"
               ],
               "query": [
                 {
-                  "key": "status",
-                  "value": "new",
-                  "description": "Filter status",
+                  "key": "city",
+                  "value": "Hyderabad",
+                  "description": "Filter by city",
+                  "disabled": false
+                },
+                {
+                  "key": "locality",
+                  "value": "Kondapur",
+                  "description": "Filter by locality",
+                  "disabled": false
+                },
+                {
+                  "key": "minPrice",
+                  "value": "5000000",
+                  "description": "Min price range",
+                  "disabled": false
+                },
+                {
+                  "key": "maxPrice",
+                  "value": "15000000",
+                  "description": "Max price range",
                   "disabled": false
                 },
                 {
@@ -2987,12 +3151,39 @@
                 },
                 {
                   "key": "limit",
-                  "value": "10",
+                  "value": "20",
                   "description": "Limit",
                   "disabled": false
                 }
               ],
               "variable": []
+            }
+          }
+        },
+        {
+          "name": "Purchase / Unlock Marketplace Lead",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/leads/marketplace/:id/purchase",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "leads",
+                "marketplace",
+                ":id",
+                "purchase"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{leadId}}",
+                  "description": "Marketplace Lead ID"
+                }
+              ]
             }
           }
         },
@@ -3022,90 +3213,7 @@
           }
         },
         {
-          "name": "Get Marketplace Leads (Masked Contact)",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/leads/marketplace?city=Hyderabad&locality=Kondapur&minPrice=100&maxPrice=1000&page=1&limit=20",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "leads",
-                "marketplace"
-              ],
-              "query": [
-                {
-                  "key": "city",
-                  "value": "Hyderabad",
-                  "description": "City filter",
-                  "disabled": false
-                },
-                {
-                  "key": "locality",
-                  "value": "Kondapur",
-                  "description": "Locality filter",
-                  "disabled": false
-                },
-                {
-                  "key": "minPrice",
-                  "value": "100",
-                  "description": "Min price filter",
-                  "disabled": false
-                },
-                {
-                  "key": "maxPrice",
-                  "value": "1000",
-                  "description": "Max price filter",
-                  "disabled": false
-                },
-                {
-                  "key": "page",
-                  "value": "1",
-                  "description": "Page",
-                  "disabled": false
-                },
-                {
-                  "key": "limit",
-                  "value": "20",
-                  "description": "Limit",
-                  "disabled": false
-                }
-              ],
-              "variable": []
-            }
-          }
-        },
-        {
-          "name": "Purchase Marketplace Lead (Requires Subscription)",
-          "request": {
-            "method": "POST",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/leads/marketplace/:id/purchase",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "leads",
-                "marketplace",
-                ":id",
-                "purchase"
-              ],
-              "query": [],
-              "variable": [
-                {
-                  "key": "id",
-                  "value": "{{leadId}}",
-                  "description": "Lead ID"
-                }
-              ]
-            }
-          }
-        },
-        {
-          "name": "Update Lead Status & Notes",
+          "name": "Update Lead Pipeline Status & Notes",
           "request": {
             "method": "PATCH",
             "header": [
@@ -3136,7 +3244,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"status\": \"contacted\",\n  \"notes\": \"Called buyer and scheduled site visit for Saturday 11 AM.\"\n}",
+              "raw": "{\n  \"status\": \"contacted\",\n  \"notes\": \"Called buyer. Scheduled physical site visit on Saturday 11 AM.\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -3146,7 +3254,7 @@
           }
         },
         {
-          "name": "Delete Lead Inquiry",
+          "name": "Delete Lead Record",
           "request": {
             "method": "DELETE",
             "header": [],
@@ -3174,15 +3282,15 @@
     },
     {
       "name": "10. Auctions",
-      "description": "Property Auctions, Registrations & Live Bidding System",
+      "description": "Live Real Estate Auctions, Reverse Bidding, Deposit Validation & Real-time Settlement",
       "item": [
         {
-          "name": "Get Auctions List",
+          "name": "List Auctions (Upcoming / Active / Completed)",
           "request": {
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/auctions?status=active&property={{propertyId}}&page=1&limit=10",
+              "raw": "{{baseUrl}}/auctions?status=active&page=1&limit=10",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -3194,12 +3302,6 @@
                   "key": "status",
                   "value": "active",
                   "description": "upcoming | active | completed | cancelled",
-                  "disabled": false
-                },
-                {
-                  "key": "property",
-                  "value": "{{propertyId}}",
-                  "description": "Property filter",
                   "disabled": false
                 },
                 {
@@ -3251,7 +3353,7 @@
           }
         },
         {
-          "name": "Create Property Auction",
+          "name": "Create Auction Listing",
           "request": {
             "method": "POST",
             "header": [
@@ -3274,7 +3376,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"property\": \"{{propertyId}}\",\n  \"title\": \"Prime Commercial Plot Auction in Madhapur\",\n  \"startingBid\": 15000000,\n  \"reservePrice\": 18000000,\n  \"minBidIncrement\": 100000,\n  \"startTime\": \"2026-09-01T10:00:00.000Z\",\n  \"endTime\": \"2026-09-01T17:00:00.000Z\",\n  \"terms\": \"10% EMD required prior to registration.\",\n  \"brochureUrl\": \"https://example.com/auctions/brochure-01.pdf\",\n  \"images\": [\n    \"https://images.unsplash.com/photo-1500382017468-9049fed747ef\"\n  ],\n  \"documents\": [\n    {\n      \"name\": \"Title Clearance Report\",\n      \"url\": \"https://example.com/auctions/title-report.pdf\"\n    }\n  ]\n}",
+              "raw": "{\n  \"property\": \"{{propertyId}}\",\n  \"title\": \"Prime Commercial Land Auction - Gachibowli\",\n  \"startingBid\": 25000000,\n  \"reservePrice\": 30000000,\n  \"minBidIncrement\": 500000,\n  \"startTime\": \"2026-08-19T06:27:33.568Z\",\n  \"endTime\": \"2026-08-21T06:27:33.568Z\",\n  \"terms\": \"10% earnest money deposit required before bidding. Balance in 30 days.\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -3288,7 +3390,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Auction created successfully', function () {",
+                  "pm.test('Auction created', function () {",
                   "    pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
                   "    var jsonData = pm.response.json();",
                   "    if (jsonData.data && jsonData.data._id) {",
@@ -3301,7 +3403,7 @@
           ]
         },
         {
-          "name": "Register for Auction",
+          "name": "Register for Live Auction (EMD Deposit)",
           "request": {
             "method": "POST",
             "header": [
@@ -3332,7 +3434,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"depositTransactionId\": \"{{transactionId}}\"\n}",
+              "raw": "{\n  \"depositAmount\": 2500000,\n  \"depositTransactionId\": \"tx_emd_sample123\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -3342,7 +3444,7 @@
           }
         },
         {
-          "name": "Place Bid in Auction",
+          "name": "Place Live Bid (HTTP Endpoint)",
           "request": {
             "method": "POST",
             "header": [
@@ -3373,7 +3475,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"bidAmount\": 15500000\n}",
+              "raw": "{\n  \"amount\": 25500000\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -3386,10 +3488,10 @@
     },
     {
       "name": "11. Payments & Subscriptions",
-      "description": "Razorpay Payments, Order Creation, Signature Verification & Listing Upgrades",
+      "description": "Razorpay Order Creation, Verification, Webhook Handling & Subscription Tier Lifecycle",
       "item": [
         {
-          "name": "Create Payment Order",
+          "name": "Create Subscription Order",
           "request": {
             "method": "POST",
             "header": [
@@ -3400,20 +3502,21 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/payments/create-order",
+              "raw": "{{baseUrl}}/payments/subscription/order",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "payments",
-                "create-order"
+                "subscription",
+                "order"
               ],
               "query": [],
               "variable": []
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"plan\": \"gold\",\n  \"billingCycle\": \"yearly\"\n}",
+              "raw": "{\n  \"plan\": \"gold\",\n  \"billingCycle\": \"monthly\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -3423,7 +3526,7 @@
           }
         },
         {
-          "name": "Verify Payment Signature",
+          "name": "Verify Subscription Payment",
           "request": {
             "method": "POST",
             "header": [
@@ -3434,12 +3537,13 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/payments/verify",
+              "raw": "{{baseUrl}}/payments/subscription/verify",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "payments",
+                "subscription",
                 "verify"
               ],
               "query": [],
@@ -3447,7 +3551,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"razorpayOrderId\": \"order_Kxyz123456\",\n  \"razorpayPaymentId\": \"pay_Kxyz987654\",\n  \"razorpaySignature\": \"a1b2c3d4e5f6g7h8i9j0\",\n  \"plan\": \"gold\",\n  \"billingCycle\": \"yearly\"\n}",
+              "raw": "{\n  \"razorpayOrderId\": \"order_sample123\",\n  \"razorpayPaymentId\": \"pay_sample456\",\n  \"razorpaySignature\": \"sample_signature_hash\",\n  \"plan\": \"gold\",\n  \"billingCycle\": \"monthly\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -3622,7 +3726,7 @@
     },
     {
       "name": "12. Reviews & Ratings",
-      "description": "User Reviews and Star Ratings for Properties, Builders, Vendors & Agents",
+      "description": "User Reviews and Star Ratings for Properties, Builders, Vendors & Agents with Official Owner Replies",
       "item": [
         {
           "name": "Get Reviews List",
@@ -3695,6 +3799,47 @@
             "body": {
               "mode": "raw",
               "raw": "{\n  \"targetType\": \"agent\",\n  \"targetId\": \"{{agentId}}\",\n  \"rating\": 5,\n  \"comment\": \"Excellent support, highly professional guidance throughout the process!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Reply to Review (Entity Owner / Admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/reviews/:id/reply",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reviews",
+                ":id",
+                "reply"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "650000000000000000000099",
+                  "description": "Review ID"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"Thank you for your valuable review and feedback!\"\n}",
               "options": {
                 "raw": {
                   "language": "json"

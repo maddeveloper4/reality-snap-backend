@@ -102,12 +102,13 @@ export const createLimiter = (options: LimiterConfig): RequestHandler =>
     standardHeaders: 'draft-7',
     legacyHeaders: false,
     skipSuccessfulRequests: options.skipSuccessfulRequests ?? false,
-    // Disabled entirely under test so suites are not throttled.
-    skip: () => config.isTest,
+    // Disabled entirely under test and development so local dev & testing are not throttled
+    skip: () => config.isTest || (config.isDevelopment && process.env.ENABLE_RATE_LIMIT !== 'true'),
     keyGenerator: options.keyGenerator,
     store: buildStore(options.prefix),
     handler,
   });
+
 
 /** Baseline limiter applied to the whole API surface. */
 export const globalRateLimiter = createLimiter({

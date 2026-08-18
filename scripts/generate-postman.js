@@ -998,6 +998,25 @@ const vendorModule = {
         description: "Award-winning modular kitchen and luxury interiors.",
         phone: "+919876543299"
       }
+    }),
+    createRequestItem({
+      name: "Delete Vendor Profile",
+      method: "DELETE",
+      urlPath: "vendors/:id",
+      pathVars: [{ key: "id", value: "{{vendorId}}", description: "Vendor ID" }]
+    }),
+    createRequestItem({
+      name: "Verify Vendor Profile (Admin Badge)",
+      method: "PATCH",
+      urlPath: "vendors/:id/verify",
+      pathVars: [{ key: "id", value: "{{vendorId}}", description: "Vendor ID" }],
+      auth: {
+        type: "bearer",
+        bearer: [{ key: "token", value: "{{adminToken}}", type: "string" }]
+      },
+      body: {
+        isVerified: true
+      }
     })
   ]
 };
@@ -1058,6 +1077,25 @@ const agentModule = {
         experienceYears: 9,
         operatingLocalities: ["Gachibowli", "Kondapur", "HITECH City", "Financial District", "Tellapur"]
       }
+    }),
+    createRequestItem({
+      name: "Delete Agent Profile",
+      method: "DELETE",
+      urlPath: "agents/:id",
+      pathVars: [{ key: "id", value: "{{agentId}}", description: "Agent ID" }]
+    }),
+    createRequestItem({
+      name: "Verify Agent Profile (Admin Badge)",
+      method: "PATCH",
+      urlPath: "agents/:id/verify",
+      pathVars: [{ key: "id", value: "{{agentId}}", description: "Agent ID" }],
+      auth: {
+        type: "bearer",
+        bearer: [{ key: "token", value: "{{adminToken}}", type: "string" }]
+      },
+      body: {
+        isVerified: true
+      }
     })
   ]
 };
@@ -1098,33 +1136,41 @@ const leadModule = {
       auth: { type: "noauth" },
       body: {
         project: "{{projectId}}",
-        name: "Rahul Verma",
-        email: "rahul.verma@example.com",
+        name: "Bob Jones",
+        email: "bob.jones@example.com",
         phone: "+919876500002",
-        message: "Requesting pricing and brochure for 3 BHK unit."
+        message: "Requesting master floor plans and payment schedule for 3BHK units."
       }
     }),
     createRequestItem({
-      name: "Get Leads List (Authenticated)",
+      name: "Get My Assigned / Purchased Leads",
       method: "GET",
       urlPath: "leads",
       query: [
         { key: "status", value: "new", description: "new | contacted | qualified | closed | rejected" },
-        { key: "property", value: "{{propertyId}}", description: "Property filter" },
         { key: "city", value: "Hyderabad", description: "City filter" },
         { key: "page", value: "1", description: "Page" },
         { key: "limit", value: "10", description: "Limit" }
       ]
     }),
     createRequestItem({
-      name: "Get My Received Leads (Agent / Builder)",
+      name: "Get Marketplace Leads Pool (Masked PII)",
       method: "GET",
-      urlPath: "leads/my-leads",
+      urlPath: "leads/marketplace",
       query: [
-        { key: "status", value: "new", description: "Filter status" },
+        { key: "city", value: "Hyderabad", description: "Filter by city" },
+        { key: "locality", value: "Kondapur", description: "Filter by locality" },
+        { key: "minPrice", value: "5000000", description: "Min price range" },
+        { key: "maxPrice", value: "15000000", description: "Max price range" },
         { key: "page", value: "1", description: "Page" },
-        { key: "limit", value: "10", description: "Limit" }
+        { key: "limit", value: "20", description: "Limit" }
       ]
+    }),
+    createRequestItem({
+      name: "Purchase / Unlock Marketplace Lead",
+      method: "POST",
+      urlPath: "leads/marketplace/:id/purchase",
+      pathVars: [{ key: "id", value: "{{leadId}}", description: "Marketplace Lead ID" }]
     }),
     createRequestItem({
       name: "Get Lead Details by ID",
@@ -1133,36 +1179,17 @@ const leadModule = {
       pathVars: [{ key: "id", value: "{{leadId}}", description: "Lead ID" }]
     }),
     createRequestItem({
-      name: "Get Marketplace Leads (Masked Contact)",
-      method: "GET",
-      urlPath: "leads/marketplace",
-      query: [
-        { key: "city", value: "Hyderabad", description: "City filter" },
-        { key: "locality", value: "Kondapur", description: "Locality filter" },
-        { key: "minPrice", value: "100", description: "Min price filter" },
-        { key: "maxPrice", value: "1000", description: "Max price filter" },
-        { key: "page", value: "1", description: "Page" },
-        { key: "limit", value: "20", description: "Limit" }
-      ]
-    }),
-    createRequestItem({
-      name: "Purchase Marketplace Lead (Requires Subscription)",
-      method: "POST",
-      urlPath: "leads/marketplace/:id/purchase",
-      pathVars: [{ key: "id", value: "{{leadId}}", description: "Lead ID" }]
-    }),
-    createRequestItem({
-      name: "Update Lead Status & Notes",
+      name: "Update Lead Pipeline Status & Notes",
       method: "PATCH",
       urlPath: "leads/:id/status",
       pathVars: [{ key: "id", value: "{{leadId}}", description: "Lead ID" }],
       body: {
         status: "contacted",
-        notes: "Called buyer and scheduled site visit for Saturday 11 AM."
+        notes: "Called buyer. Scheduled physical site visit on Saturday 11 AM."
       }
     }),
     createRequestItem({
-      name: "Delete Lead Inquiry",
+      name: "Delete Lead Record",
       method: "DELETE",
       urlPath: "leads/:id",
       pathVars: [{ key: "id", value: "{{leadId}}", description: "Lead ID" }]
@@ -1175,16 +1202,15 @@ const leadModule = {
 // -------------------------------------------------------------
 const auctionModule = {
   name: "10. Auctions",
-  description: "Property Auctions, Registrations & Live Bidding System",
+  description: "Live Real Estate Auctions, Reverse Bidding, Deposit Validation & Real-time Settlement",
   item: [
     createRequestItem({
-      name: "Get Auctions List",
+      name: "List Auctions (Upcoming / Active / Completed)",
       method: "GET",
       urlPath: "auctions",
       auth: { type: "noauth" },
       query: [
         { key: "status", value: "active", description: "upcoming | active | completed | cancelled" },
-        { key: "property", value: "{{propertyId}}", description: "Property filter" },
         { key: "page", value: "1", description: "Page" },
         { key: "limit", value: "10", description: "Limit" }
       ]
@@ -1197,29 +1223,21 @@ const auctionModule = {
       pathVars: [{ key: "id", value: "{{auctionId}}", description: "Auction ID" }]
     }),
     createRequestItem({
-      name: "Create Property Auction",
+      name: "Create Auction Listing",
       method: "POST",
       urlPath: "auctions",
       body: {
         property: "{{propertyId}}",
-        title: "Prime Commercial Plot Auction in Madhapur",
-        startingBid: 15000000,
-        reservePrice: 18000000,
-        minBidIncrement: 100000,
-        startTime: "2026-09-01T10:00:00.000Z",
-        endTime: "2026-09-01T17:00:00.000Z",
-        terms: "10% EMD required prior to registration.",
-        brochureUrl: "https://example.com/auctions/brochure-01.pdf",
-        images: ["https://images.unsplash.com/photo-1500382017468-9049fed747ef"],
-        documents: [
-          {
-            name: "Title Clearance Report",
-            url: "https://example.com/auctions/title-report.pdf"
-          }
-        ]
+        title: "Prime Commercial Land Auction - Gachibowli",
+        startingBid: 25000000,
+        reservePrice: 30000000,
+        minBidIncrement: 500000,
+        startTime: new Date(Date.now() + 86400000).toISOString(),
+        endTime: new Date(Date.now() + 86400000 * 3).toISOString(),
+        terms: "10% earnest money deposit required before bidding. Balance in 30 days."
       },
       testScripts: [
-        "pm.test('Auction created successfully', function () {",
+        "pm.test('Auction created', function () {",
         "    pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
         "    var jsonData = pm.response.json();",
         "    if (jsonData.data && jsonData.data._id) {",
@@ -1229,22 +1247,22 @@ const auctionModule = {
       ]
     }),
     createRequestItem({
-      name: "Register for Auction",
+      name: "Register for Live Auction (EMD Deposit)",
       method: "POST",
       urlPath: "auctions/:id/register",
       pathVars: [{ key: "id", value: "{{auctionId}}", description: "Auction ID" }],
       body: {
-        depositTransactionId: "{{transactionId}}"
+        depositAmount: 2500000,
+        depositTransactionId: "tx_emd_sample123"
       }
     }),
-
     createRequestItem({
-      name: "Place Bid in Auction",
+      name: "Place Live Bid (HTTP Endpoint)",
       method: "POST",
       urlPath: "auctions/:id/bid",
       pathVars: [{ key: "id", value: "{{auctionId}}", description: "Auction ID" }],
       body: {
-        bidAmount: 15500000
+        amount: 25500000
       }
     })
   ]
@@ -1255,27 +1273,27 @@ const auctionModule = {
 // -------------------------------------------------------------
 const paymentModule = {
   name: "11. Payments & Subscriptions",
-  description: "Razorpay Payments, Order Creation, Signature Verification & Listing Upgrades",
+  description: "Razorpay Order Creation, Verification, Webhook Handling & Subscription Tier Lifecycle",
   item: [
     createRequestItem({
-      name: "Create Payment Order",
+      name: "Create Subscription Order",
       method: "POST",
-      urlPath: "payments/create-order",
+      urlPath: "payments/subscription/order",
       body: {
         plan: "gold",
-        billingCycle: "yearly"
+        billingCycle: "monthly"
       }
     }),
     createRequestItem({
-      name: "Verify Payment Signature",
+      name: "Verify Subscription Payment",
       method: "POST",
-      urlPath: "payments/verify",
+      urlPath: "payments/subscription/verify",
       body: {
-        razorpayOrderId: "order_Kxyz123456",
-        razorpayPaymentId: "pay_Kxyz987654",
-        razorpaySignature: "a1b2c3d4e5f6g7h8i9j0",
+        razorpayOrderId: "order_sample123",
+        razorpayPaymentId: "pay_sample456",
+        razorpaySignature: "sample_signature_hash",
         plan: "gold",
-        billingCycle: "yearly"
+        billingCycle: "monthly"
       }
     }),
     createRequestItem({
@@ -1337,7 +1355,7 @@ const paymentModule = {
 // -------------------------------------------------------------
 const reviewModule = {
   name: "12. Reviews & Ratings",
-  description: "User Reviews and Star Ratings for Properties, Builders, Vendors & Agents",
+  description: "User Reviews and Star Ratings for Properties, Builders, Vendors & Agents with Official Owner Replies",
   item: [
     createRequestItem({
       name: "Get Reviews List",
@@ -1360,6 +1378,15 @@ const reviewModule = {
         targetId: "{{agentId}}",
         rating: 5,
         comment: "Excellent support, highly professional guidance throughout the process!"
+      }
+    }),
+    createRequestItem({
+      name: "Reply to Review (Entity Owner / Admin)",
+      method: "POST",
+      urlPath: "reviews/:id/reply",
+      pathVars: [{ key: "id", value: "650000000000000000000099", description: "Review ID" }],
+      body: {
+        message: "Thank you for your valuable review and feedback!"
       }
     })
   ]

@@ -213,23 +213,15 @@ describe('Unit: LeadService', () => {
     });
 
     it('should throw AppError 400 if lead is already purchased', async () => {
-      const mockLead = {
-        _id: validLeadId,
-        isPurchased: true,
-      };
-      (Lead.findById as jest.Mock).mockResolvedValue(mockLead);
+      (Lead.findOneAndUpdate as jest.Mock).mockResolvedValue(null);
+      (Lead.findById as jest.Mock).mockResolvedValue({ _id: validLeadId, isPurchased: true });
 
       await expect(
-        LeadService.purchaseLead(validLeadId, validOwnerId, 'agent')
+        LeadService.purchaseLead(validLeadId, validOwnerId, 'admin')
       ).rejects.toThrow('already been purchased');
     });
 
     it('should throw AppError 403 if agent does not have an active paid subscription', async () => {
-      const mockLead = {
-        _id: validLeadId,
-        isPurchased: false,
-      };
-      (Lead.findById as jest.Mock).mockResolvedValue(mockLead);
       (Subscription.findOne as jest.Mock).mockResolvedValue(null);
 
       await expect(
@@ -238,27 +230,28 @@ describe('Unit: LeadService', () => {
     });
 
     it('should unlock and assign lead to subscribed agent and create transaction', async () => {
-      const mockLead: any = {
+      const mockUpdatedLead: any = {
         _id: validLeadId,
-        isPurchased: false,
+        isPurchased: true,
         price: 499,
-        purchasedBy: undefined,
-        assignedTo: undefined,
-        save: jest.fn().mockResolvedValue(true),
+        purchasedBy: new Types.ObjectId(validOwnerId),
+        assignedTo: new Types.ObjectId(validOwnerId),
       };
-      (Lead.findById as jest.Mock).mockResolvedValue(mockLead);
       (Subscription.findOne as jest.Mock).mockResolvedValue({
         status: 'active',
         endDate: new Date(Date.now() + 86400000 * 30),
       });
+      (Lead.findOneAndUpdate as jest.Mock).mockResolvedValue(mockUpdatedLead);
       (Transaction.create as jest.Mock).mockResolvedValue({ _id: 'tx_123' });
 
       const result = await LeadService.purchaseLead(validLeadId, validOwnerId, 'agent');
 
-      expect(mockLead.isPurchased).toBe(true);
-      expect(mockLead.purchasedBy).toEqual(new Types.ObjectId(validOwnerId));
-      expect(mockLead.assignedTo).toEqual(new Types.ObjectId(validOwnerId));
-      expect(mockLead.save).toHaveBeenCalled();
+      expect(Lead.findOneAndUpdate).toHaveBeenCalledWith(
+        expect.objectContaining({ _id: new Types.ObjectId(validLeadId), isPurchased: { $ne: true } }),
+        expect.anything(),
+        expect.anything()
+      );
+
       expect(Transaction.create).toHaveBeenCalledWith(
         expect.objectContaining({
           user: new Types.ObjectId(validOwnerId),
@@ -266,8 +259,10 @@ describe('Unit: LeadService', () => {
           purpose: 'lead_purchase',
         })
       );
-      expect(result).toBe(mockLead);
+      expect(result).toBe(mockUpdatedLead);
+
     });
+
   });
 
   describe('updateLeadStatus', () => {

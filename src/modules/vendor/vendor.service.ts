@@ -110,4 +110,31 @@ export class VendorService {
 
     return vendor;
   }
+
+  static async deleteVendor(id: string, userId: string, userRole: string) {
+    const vendor = await Vendor.findById(id);
+    if (!vendor) {
+      throw new AppError('Vendor profile not found', 404);
+    }
+
+    if (vendor.owner?.toString() !== userId && userRole !== 'admin') {
+      throw new AppError('Unauthorized to delete this vendor profile', 403);
+    }
+
+    await Vendor.deleteOne({ _id: id });
+    return { message: 'Vendor profile deleted successfully' };
+  }
+
+  static async verifyVendor(id: string, isVerified: boolean, _adminUserId: string) {
+    const vendor = await Vendor.findById(id);
+    if (!vendor) {
+      throw new AppError('Vendor profile not found', 404);
+    }
+
+    vendor.isVerified = isVerified;
+    await vendor.save();
+
+    return vendor;
+  }
 }
+

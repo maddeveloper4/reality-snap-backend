@@ -1,7 +1,15 @@
 import { Router } from 'express';
-import { createReviewController, getReviewsController } from './review.controller';
+import {
+  createReviewController,
+  getReviewsController,
+  replyReviewController,
+} from './review.controller';
 import { authenticate, validateRequest } from '../../middlewares';
-import { createReviewSchema, reviewQuerySchema } from './review.validator';
+import {
+  createReviewSchema,
+  replyReviewSchema,
+  reviewQuerySchema,
+} from './review.validator';
 
 const router = Router();
 
@@ -12,6 +20,13 @@ router.post(
   authenticate,
   validateRequest({ body: createReviewSchema }),
   createReviewController
+);
+
+router.post(
+  '/:id/reply',
+  authenticate,
+  validateRequest({ body: replyReviewSchema }),
+  replyReviewController
 );
 
 export const reviewRoutes = router;

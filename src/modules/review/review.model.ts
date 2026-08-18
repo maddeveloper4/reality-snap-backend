@@ -8,6 +8,11 @@ export interface IReviewDocument extends Document<Types.ObjectId> {
   targetId: Types.ObjectId;
   rating: number;
   comment?: string;
+  reply?: {
+    message: string;
+    repliedAt: Date;
+    repliedBy: Types.ObjectId;
+  };
   createdAt: Date;
   updatedAt: Date;
 }
@@ -21,10 +26,14 @@ const reviewSchema = new Schema<IReviewDocument>(
       required: true,
       index: true,
     },
-
     targetId: { type: Schema.Types.ObjectId, required: true, index: true },
     rating: { type: Number, required: true, min: 1, max: 5 },
     comment: { type: String, trim: true, maxlength: 2000 },
+    reply: {
+      message: { type: String, trim: true, maxlength: 2000 },
+      repliedAt: { type: Date },
+      repliedBy: { type: Schema.Types.ObjectId, ref: 'User' },
+    },
   },
   { timestamps: true }
 );

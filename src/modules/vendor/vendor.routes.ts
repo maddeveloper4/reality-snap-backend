@@ -5,11 +5,14 @@ import {
   getVendorsController,
   getVendorByIdController,
   updateVendorController,
+  deleteVendorController,
+  verifyVendorController,
 } from './vendor.controller';
 import { authenticate, authorizeRoles, validateRequest, cacheResponse } from '../../middlewares';
 import {
   createVendorSchema,
   updateVendorSchema,
+  verifyVendorSchema,
   vendorQuerySchema,
 } from './vendor.validator';
 
@@ -33,6 +36,21 @@ router.patch(
   authorizeRoles('vendor', 'admin'),
   validateRequest({ body: updateVendorSchema }),
   updateVendorController
+);
+
+router.delete(
+  '/:id',
+  authenticate,
+  authorizeRoles('vendor', 'admin'),
+  deleteVendorController
+);
+
+router.patch(
+  '/:id/verify',
+  authenticate,
+  authorizeRoles('admin'),
+  validateRequest({ body: verifyVendorSchema }),
+  verifyVendorController
 );
 
 export const vendorRoutes = router;

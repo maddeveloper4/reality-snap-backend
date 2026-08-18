@@ -34,3 +34,26 @@ export const updateVendorController = asyncHandler(async (req: Request, res: Res
   await cacheInvalidateNamespace(CACHE_KEYS.vendorDetail);
   return sendSuccess(res, 200, 'Vendor profile updated successfully', vendor);
 });
+
+export const deleteVendorController = asyncHandler(async (req: Request, res: Response) => {
+  const result = await VendorService.deleteVendor(
+    req.params.id,
+    req.user!.id,
+    req.user!.role
+  );
+  await cacheInvalidateNamespace(CACHE_KEYS.vendorList);
+  await cacheInvalidateNamespace(CACHE_KEYS.vendorDetail);
+  return sendSuccess(res, 200, result.message);
+});
+
+export const verifyVendorController = asyncHandler(async (req: Request, res: Response) => {
+  const { isVerified = true } = req.body;
+  const vendor = await VendorService.verifyVendor(
+    req.params.id,
+    isVerified,
+    req.user!.id
+  );
+  await cacheInvalidateNamespace(CACHE_KEYS.vendorList);
+  await cacheInvalidateNamespace(CACHE_KEYS.vendorDetail);
+  return sendSuccess(res, 200, `Vendor verification status set to ${isVerified}`, vendor);
+});

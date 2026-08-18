@@ -1,0 +1,123 @@
+import mongoose from 'mongoose';
+import bcrypt from 'bcryptjs';
+import dotenv from 'dotenv';
+import path from 'path';
+
+dotenv.config({ path: path.join(__dirname, '../.env') });
+
+const MONGODB_URI = process.env.MONGODB_URI || 'mongodb://localhost:27017/real_estate_marketplace';
+
+const demoUsers = [
+  {
+    name: 'Demo Buyer',
+    email: 'buyer@demo.com',
+    password: 'Demo@123',
+    role: 'buyer',
+    isEmailVerified: true,
+    isPhoneVerified: true,
+    isActive: true,
+  },
+  {
+    name: 'Demo Agent',
+    email: 'agent@demo.com',
+    password: 'Demo@123',
+    role: 'agent',
+    isEmailVerified: true,
+    isPhoneVerified: true,
+    isActive: true,
+  },
+  {
+    name: 'Demo Admin',
+    email: 'admin@demo.com',
+    password: 'Admin@123',
+    role: 'admin',
+    isEmailVerified: true,
+    isPhoneVerified: true,
+    isActive: true,
+  },
+  {
+    name: 'Demo Vendor',
+    email: 'vendor@demo.com',
+    password: 'Demo@123',
+    role: 'vendor',
+    isEmailVerified: true,
+    isPhoneVerified: true,
+    isActive: true,
+  },
+  {
+    name: 'Demo Builder',
+    email: 'builder@demo.com',
+    password: 'Demo@123',
+    role: 'builder',
+    isEmailVerified: true,
+    isPhoneVerified: true,
+    isActive: true,
+  },
+  {
+    name: 'Demo Owner',
+    email: 'owner@demo.com',
+    password: 'Demo@123',
+    role: 'owner',
+    isEmailVerified: true,
+    isPhoneVerified: true,
+    isActive: true,
+  },
+];
+
+async function seed() {
+  console.log('[Seeder] Connecting to MongoDB at:', MONGODB_URI.replace(/:([^:@]+)@/, ':****@'));
+  await mongoose.connect(MONGODB_URI);
+
+  const UserCollection = mongoose.connection.collection('users');
+
+  for (const user of demoUsers) {
+    const hashedPassword = await bcrypt.hash(user.password, 12);
+    const existing = await UserCollection.findOne({ email: user.email });
+
+    if (existing) {
+      await UserCollection.updateOne(
+        { email: user.email },
+        {
+          $set: {
+            password: hashedPassword,
+            role: user.role,
+            isEmailVerified: true,
+            isPhoneVerified: true,
+            isActive: true,
+            isBanned: false,
+            updatedAt: new Date(),
+          },
+        }
+      );
+      console.log(`[Seeder] Updated demo user: ${user.email} (${user.role})`);
+    } else {
+      await UserCollection.insertOne({
+        name: user.name,
+        email: user.email,
+        password: hashedPassword,
+        role: user.role,
+        isEmailVerified: true,
+        isPhoneVerified: true,
+        isActive: true,
+        isBanned: false,
+        savedProperties: [],
+        savedAddresses: [],
+        savedSearches: [],
+        searchHistory: [],
+        deviceTokens: [],
+        preferences: { notifications: true, currency: 'INR', language: 'en' },
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      });
+      console.log(`[Seeder] Created demo user: ${user.email} (${user.role})`);
+    }
+  }
+
+  console.log('[Seeder] Demo users seeding completed successfully!');
+  await mongoose.disconnect();
+}
+
+seed().catch((err) => {
+  console.error('[Seeder] Failed to seed demo users:', err);
+  process.exit(1);
+});

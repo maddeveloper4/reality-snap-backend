@@ -186,13 +186,22 @@ export class PropertyService {
 
   static async compareProperties(idsString: string) {
     const ids = idsString.split(',').map((id) => id.trim()).filter(Boolean);
-    if (ids.length < 2) {
-      throw new AppError('At least 2 property IDs are required for comparison', 400);
+    if (ids.length < 2 || ids.length > 4) {
+      throw new AppError('Minimum 2 and maximum 4 property IDs are required for comparison', 400);
     }
 
-    const properties = await Property.find({ _id: { $in: ids } }).populate('owner', 'name email phone');
+    const validObjectIds = ids.filter((id) => Types.ObjectId.isValid(id));
+    if (validObjectIds.length !== ids.length) {
+      throw new AppError('One or more property IDs are invalid', 400);
+    }
+
+    const properties = await Property.find({ _id: { $in: validObjectIds } }).populate('owner', 'name email phone');
+    if (properties.length < 2) {
+      throw new AppError('At least 2 valid properties were not found for comparison', 404);
+    }
     return properties;
   }
+
 
   static async getLocalityStats(city?: string, locality?: string) {
     const match: Record<string, any> = { status: 'available' };

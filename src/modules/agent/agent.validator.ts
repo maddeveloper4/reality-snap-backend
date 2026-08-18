@@ -10,6 +10,10 @@ export const createAgentSchema = z.object({
 
 export const updateAgentSchema = createAgentSchema.partial();
 
+export const verifyAgentSchema = z.object({
+  isVerified: z.boolean().default(true),
+});
+
 export const agentQuerySchema = z.object({
   city: z.string().optional(),
   locality: z.string().optional(),
@@ -19,4 +23,5 @@ export const agentQuerySchema = z.object({
 
 export type CreateAgentInput = z.infer<typeof createAgentSchema>;
 export type UpdateAgentInput = z.infer<typeof updateAgentSchema>;
+export type VerifyAgentInput = z.infer<typeof verifyAgentSchema>;
 export type AgentQueryInput = z.infer<typeof agentQuerySchema>;

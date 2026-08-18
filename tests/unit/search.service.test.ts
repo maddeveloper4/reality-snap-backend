@@ -188,6 +188,16 @@ describe('Unit: SearchService', () => {
         }),
       });
 
+      (Agent.find as jest.Mock).mockReturnValue({
+        populate: jest.fn().mockReturnValue({
+          select: jest.fn().mockReturnValue({
+            limit: jest.fn().mockResolvedValue([
+              { _id: 'agent1', agencyName: 'Apex Realty Agents', city: 'Hyderabad' },
+            ]),
+          }),
+        }),
+      });
+
       const suggestions = await SearchService.autocomplete('ap');
 
       expect(suggestions).toEqual([
@@ -198,9 +208,11 @@ describe('Unit: SearchService', () => {
         { type: 'project', value: 'Aparna Zenith', slug: 'aparna-zenith', city: 'Hyderabad' },
         { type: 'builder', value: 'Aparna Constructions', slug: 'aparna-constructions', city: 'Hyderabad' },
         { type: 'vendor', value: 'Apex Interiors', slug: 'apex-interiors', category: 'interior_design', city: 'Hyderabad' },
+        { type: 'agent', value: 'Apex Realty Agents', id: 'agent1', city: 'Hyderabad' },
       ]);
     });
   });
+
 
   describe('compareProperties', () => {
     it('should throw AppError 400 if propertyIds has less than 2 items', async () => {
