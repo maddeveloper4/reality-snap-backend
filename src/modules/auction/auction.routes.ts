@@ -6,7 +6,10 @@ import {
   getAuctionsController,
   getAuctionByIdController,
 } from './auction.controller';
+import { Auction } from './auction.model';
+import { createLeadController } from '../lead/lead.controller';
 import { authenticate, validateRequest, cacheResponse } from '../../middlewares';
+import { asyncHandler } from '../../utils';
 import {
   createAuctionSchema,
   placeBidSchema,
@@ -32,6 +35,23 @@ router.post(
 router.post('/:id/register', authenticate, registerAuctionController);
 
 router.post(
+  '/:id/inquire',
+  asyncHandler(async (req, _res, next) => {
+    const auction = await Auction.findById(req.params.id);
+    req.body = {
+      property: auction?.property?.toString() || undefined,
+      name: req.body.name || 'Auction Inquiry',
+      email: req.body.email || 'bidder@example.com',
+      phone: req.body.phone || '9999999999',
+      message: req.body.message || `Inquiry for Auction ${req.params.id}`,
+      ...req.body,
+    };
+    next();
+  }),
+  createLeadController
+);
+
+router.post(
   '/:id/bid',
   authenticate,
   validateRequest({ body: placeBidSchema }),
@@ -39,3 +59,4 @@ router.post(
 );
 
 export const auctionRoutes = router;
+

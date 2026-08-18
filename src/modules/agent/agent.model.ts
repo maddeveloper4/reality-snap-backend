@@ -9,6 +9,7 @@ export interface IAgentDocument extends Document<Types.ObjectId> {
   operatingLocalities: string[];
   rating: number;
   reviewCount: number;
+  dealsClosed?: number;
   isVerified: boolean;
   createdAt: Date;
   updatedAt: Date;
@@ -24,6 +25,7 @@ const agentSchema = new Schema<IAgentDocument>(
     operatingLocalities: [{ type: String, trim: true }],
     rating: { type: Number, default: 0, min: 0, max: 5 },
     reviewCount: { type: Number, default: 0, min: 0 },
+    dealsClosed: { type: Number, default: 0, min: 0 },
     isVerified: { type: Boolean, default: false, index: true },
   },
   { timestamps: true }

@@ -18,6 +18,11 @@ export const getAgentByIdController = asyncHandler(async (req: Request, res: Res
   return sendSuccess(res, 200, 'Agent profile retrieved', agent);
 });
 
+export const getAgentStatsController = asyncHandler(async (req: Request, res: Response) => {
+  const stats = await AgentService.getAgentStats(req.params.id);
+  return sendSuccess(res, 200, 'Agent statistics retrieved', stats);
+});
+
 export const updateAgentController = asyncHandler(async (req: Request, res: Response) => {
   const agent = await AgentService.updateAgent(
     req.params.id,

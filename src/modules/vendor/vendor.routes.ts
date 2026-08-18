@@ -12,7 +12,11 @@ import {
   deleteVendorController,
   verifyVendorController,
 } from './vendor.controller';
+import { createLeadController, getLeadsController } from '../lead/lead.controller';
+import { submitKYCController } from '../user/user.controller';
+import { submitKYCSchema } from '../user/user.validator';
 import { authenticate, authorizeRoles, validateRequest, cacheResponse, authRateLimiter } from '../../middlewares';
+import { asyncHandler } from '../../utils';
 import {
   createVendorSchema,
   updateVendorSchema,
@@ -35,6 +39,15 @@ router.get('/categories', cacheResponse('vendor:categories', 600), getVendorCate
 router.get('/category/:category', cacheResponse('vendor:list', 300), getVendorsByCategoryController);
 router.get('/my-profile', authenticate, getMyProfileController);
 router.get('/my-listings', authenticate, getMyListingsController);
+router.get('/inquiries', authenticate, getLeadsController);
+
+// Vendor KYC upload alias
+router.post(
+  '/kyc',
+  authenticate,
+  validateRequest({ body: submitKYCSchema }),
+  submitKYCController
+);
 
 router.get('/', cacheResponse('vendor:list', 300), validateRequest({ query: vendorQuerySchema }), getVendorsController);
 
@@ -43,6 +56,21 @@ router.get('/listings', authenticate, getMyListingsController);
 router.get('/listings/:id', cacheResponse('vendor:detail', 300), getVendorByIdController);
 
 router.get('/:id', cacheResponse('vendor:detail', 300), getVendorByIdController);
+
+router.post(
+  '/:id/quote',
+  asyncHandler(async (req, _res, next) => {
+    req.body = {
+      name: req.body.name || 'Vendor Quote Request',
+      email: req.body.email || 'customer@example.com',
+      phone: req.body.phone || '9999999999',
+      message: req.body.message || `Quote requested for vendor ${req.params.id}`,
+      ...req.body,
+    };
+    next();
+  }),
+  createLeadController
+);
 
 router.post(
   '/',
@@ -115,4 +143,5 @@ router.patch(
 );
 
 export const vendorRoutes = router;
+
 
