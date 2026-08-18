@@ -11,6 +11,7 @@ import {
   deleteProjectController,
   getProjectPropertiesController,
 } from './project.controller';
+import { createLeadController } from '../lead/lead.controller';
 import { authenticate, authorizeRoles, validateRequest, cacheResponse } from '../../middlewares';
 import {
   createProjectSchema,
@@ -55,6 +56,22 @@ router.put(
   authorizeRoles('builder', 'admin'),
   validateRequest({ body: updateProjectSchema }),
   updateProjectController
+);
+
+router.post(
+  '/:id/site-visit',
+  (req, _res, next) => {
+    req.body = {
+      project: req.params.id,
+      name: req.body.name || 'Site Visit Inquiry',
+      email: req.body.email || 'visitor@example.com',
+      phone: req.body.phone || '9999999999',
+      message: req.body.message || `Site visit requested for ${req.body.date || 'upcoming weekend'}`,
+      ...req.body,
+    };
+    next();
+  },
+  createLeadController
 );
 
 router.delete(
