@@ -69,6 +69,7 @@ export interface IPropertyDocument extends Document<Types.ObjectId> {
   owner: Types.ObjectId;
   builder?: Types.ObjectId;
   project?: Types.ObjectId;
+  reraNumber?: string;
   views: number;
   reportsCount?: number;
   isVerified: boolean;
@@ -166,6 +167,7 @@ const propertySchema = new Schema<IPropertyDocument>(
     owner: { type: Schema.Types.ObjectId, ref: 'User', required: true, index: true },
     builder: { type: Schema.Types.ObjectId, ref: 'Builder', sparse: true },
     project: { type: Schema.Types.ObjectId, ref: 'Project', sparse: true },
+    reraNumber: { type: String, trim: true },
     views: { type: Number, default: 0, min: 0 },
     reportsCount: { type: Number, default: 0, min: 0 },
     isVerified: { type: Boolean, default: false, index: true },

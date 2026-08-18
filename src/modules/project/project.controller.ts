@@ -53,3 +53,19 @@ export const getProjectPropertiesController = asyncHandler(async (req: Request, 
   return sendSuccess(res, 200, 'Project properties retrieved', properties, meta);
 });
 
+export const getMyProjectsController = asyncHandler(async (req: Request, res: Response) => {
+  const { projects, meta } = await ProjectService.getMyProjects(req.user!.id);
+  return sendSuccess(res, 200, 'My projects retrieved', projects, meta);
+});
+
+export const getComparableProjectsController = asyncHandler(async (req: Request, res: Response) => {
+  const comparables = await ProjectService.getComparableProjects(req.params.id);
+  return sendSuccess(res, 200, 'Comparable projects retrieved', comparables);
+});
+
+export const getProjectStatsController = asyncHandler(async (_req: Request, res: Response) => {
+  const stats = await ProjectService.getProjectStats();
+  return sendSuccess(res, 200, 'Project statistics retrieved', stats);
+});
+
+

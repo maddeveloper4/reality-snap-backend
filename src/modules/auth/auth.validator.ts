@@ -35,16 +35,36 @@ export const changePasswordSchema = z.object({
   newPassword: z.string().min(6, 'New password must be at least 6 characters'),
 });
 
-export const requestOtpSchema = z.object({
+export const requestOtpSchema = z.preprocess((val: any) => {
+  if (val && typeof val === 'object') {
+    if (!val.identifier && val.phone) {
+      return { ...val, identifier: val.phone, type: 'phone' };
+    }
+    if (!val.identifier && val.email) {
+      return { ...val, identifier: val.email, type: 'email' };
+    }
+  }
+  return val;
+}, z.object({
   identifier: z.string().min(1, 'Email or Phone is required'),
   type: z.enum(['email', 'phone', 'password_reset']).default('email'),
-});
+}));
 
-export const verifyOtpSchema = z.object({
+export const verifyOtpSchema = z.preprocess((val: any) => {
+  if (val && typeof val === 'object') {
+    if (!val.identifier && val.phone) {
+      return { ...val, identifier: val.phone, type: 'phone' };
+    }
+    if (!val.identifier && val.email) {
+      return { ...val, identifier: val.email, type: 'email' };
+    }
+  }
+  return val;
+}, z.object({
   identifier: z.string().min(1, 'Email or Phone is required'),
   otp: z.string().min(4, 'OTP code is required'),
   type: z.enum(['email', 'phone', 'password_reset']).default('email'),
-});
+}));
 
 export const verifyEmailSchema = z.object({
   otp: z.string().min(4, 'OTP code is required'),
@@ -58,3 +78,4 @@ export type ChangePasswordInput = z.infer<typeof changePasswordSchema>;
 export type RequestOtpInput = z.infer<typeof requestOtpSchema>;
 export type VerifyOtpInput = z.infer<typeof verifyOtpSchema>;
 export type VerifyEmailInput = z.infer<typeof verifyEmailSchema>;
+

@@ -135,11 +135,12 @@ Revokes current session in database and clears the `refreshToken` cookie.
 
 ---
 
-### 5. Forgot Password & OTP
+### 5. Forgot Password
 Sends a 6-digit verification code / password reset OTP to email.
 
 - **Method**: `POST`
-- **Path**: `/api/v1/auth/forgot-password`
+- **Paths**: `/api/v1/auth/password/forgot` (Primary), `/api/v1/auth/forgot-password` (Alias)
+- **Rate Limit**: Auth Rate Limiter (10 req/15min)
 
 #### Request Body
 ```json
@@ -163,7 +164,8 @@ Sends a 6-digit verification code / password reset OTP to email.
 Resets account password using verified OTP code.
 
 - **Method**: `POST`
-- **Path**: `/api/v1/auth/reset-password`
+- **Paths**: `/api/v1/auth/password/reset` (Primary), `/api/v1/auth/reset-password` (Alias)
+- **Rate Limit**: Auth Rate Limiter (10 req/15min)
 
 #### Request Body
 ```json
@@ -176,14 +178,37 @@ Resets account password using verified OTP code.
 
 ---
 
-### 7. OTP Request & Verification
-- `POST /api/v1/auth/otp/request`: Request OTP via Email or SMS (`identifier`, `type: 'email' | 'phone' | 'password_reset'`).
-- `POST /api/v1/auth/otp/verify`: Verify received OTP code.
-- `POST /api/v1/auth/verify-email`: Verify registration OTP for email address.
+### 7. Change Password
+Changes password for authenticated user.
+
+- **Method**: `POST` or `PUT`
+- **Paths**: `/api/v1/auth/password/change` (Primary), `/api/v1/auth/change-password` (Alias)
+- **Authentication**: Bearer Token (`authenticate`)
+
+#### Request Body
+```json
+{
+  "currentPassword": "SecurePassword123!",
+  "newPassword": "NewSecurePassword456!"
+}
+```
 
 ---
 
-### 8. Session Management & Global Logout
+### 8. OTP Request & Verification
+- `POST /api/v1/auth/otp/request` & `POST /api/v1/auth/send-phone-otp`: Request OTP via Email or Phone (Accepts `{ identifier, type }` or `{ phone }` or `{ email }`).
+- `POST /api/v1/auth/otp/verify` & `POST /api/v1/auth/verify-phone`: Verify received OTP code.
+- `POST /api/v1/auth/email/verify` & `POST /api/v1/auth/verify-email`: Verify registration OTP for email address.
+
+---
+
+### 9. Profile Update Alias
+- `PUT /api/v1/auth/update-profile` & `PATCH /api/v1/auth/update-profile`: Update user profile details and preferences (alias to `/users/profile`).
+
+---
+
+### 10. Session Management & Global Logout
 - `GET /api/v1/auth/sessions`: List active login sessions for authenticated user (`authenticate`).
 - `DELETE /api/v1/auth/sessions/:sessionId`: Revoke specific session ID (`authenticate`).
-- `POST /api/v1/auth/logout-everywhere`: Invalidate all active sessions for current user (`authenticate`).
+- `POST /api/v1/auth/logout-all`: Invalidate all active sessions for current user (`authenticate`).
+

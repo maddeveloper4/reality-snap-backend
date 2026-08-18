@@ -29,6 +29,12 @@ export class UserService {
     if (input.name) user.name = input.name;
     if (input.phone) user.phone = input.phone;
     if (input.avatar !== undefined) user.avatar = input.avatar as string | undefined;
+    if (input.preferences) {
+      user.preferences = {
+        ...user.preferences,
+        ...input.preferences,
+      };
+    }
 
     await user.save();
     return user;

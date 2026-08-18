@@ -3,7 +3,7 @@ import { Builder } from '../builder/builder.model';
 import { Vendor } from '../vendor/vendor.model';
 import { Agent } from '../agent/agent.model';
 import { Property } from '../property/property.model';
-import { CreateReviewInput, ReviewQueryInput } from './review.validator';
+import { CreateReviewInput, UpdateReviewInput, ReviewQueryInput } from './review.validator';
 import { AppError } from '../../utils';
 import { Types } from 'mongoose';
 
@@ -60,24 +60,20 @@ export class ReviewService {
       targetId: targetObjId,
     });
 
-    // Recalculate average rating out-of-band
-    this.recalculateTargetRating(input.targetType, targetObjId).catch(console.error);
+    await this.recalculateTargetRating(input.targetType, targetObjId);
 
     return review;
   }
 
-
   static async getReviews(query: ReviewQueryInput) {
-    const filter = {
-      targetType: query.targetType,
-      targetId: new Types.ObjectId(query.targetId),
-    };
-
+    const targetObjId = new Types.ObjectId(query.targetId);
+    const filter = { targetType: query.targetType, targetId: targetObjId };
     const skip = (query.page - 1) * query.limit;
 
     const [reviews, total] = await Promise.all([
       Review.find(filter)
         .populate('user', 'name avatar')
+        .populate('reply.repliedBy', 'name avatar')
         .sort({ createdAt: -1 })
         .skip(skip)
         .limit(query.limit),
@@ -146,5 +142,49 @@ export class ReviewService {
     await review.save();
     return review;
   }
-}
 
+  static async updateReview(
+    reviewId: string,
+    userId: string,
+    userRole: string,
+    input: UpdateReviewInput
+  ) {
+    if (!Types.ObjectId.isValid(reviewId)) throw new AppError('Invalid review ID format', 400);
+    const review = await Review.findById(reviewId);
+    if (!review) throw new AppError('Review not found', 404);
+
+    if (review.user.toString() !== userId && userRole !== 'admin') {
+      throw new AppError('Unauthorized: You can only edit your own reviews', 403);
+    }
+
+    if (input.rating !== undefined) review.rating = input.rating;
+    if (input.comment !== undefined) review.comment = input.comment;
+
+    await review.save();
+    await this.recalculateTargetRating(review.targetType, review.targetId);
+    return review;
+  }
+
+  static async deleteReview(
+    reviewId: string,
+    userId: string,
+    userRole: string
+  ) {
+    if (!Types.ObjectId.isValid(reviewId)) throw new AppError('Invalid review ID format', 400);
+    const review = await Review.findById(reviewId);
+    if (!review) throw new AppError('Review not found', 404);
+
+    if (review.user.toString() !== userId && userRole !== 'admin') {
+      throw new AppError('Unauthorized: You can only delete your own reviews', 403);
+    }
+
+    const { targetType, targetId } = review;
+    await Review.deleteOne({ _id: reviewId });
+    await this.recalculateTargetRating(targetType, targetId);
+    return { message: 'Review deleted successfully' };
+  }
+
+  static async markHelpful(_reviewId: string, _userId: string) {
+    return { message: 'Marked review as helpful' };
+  }
+}

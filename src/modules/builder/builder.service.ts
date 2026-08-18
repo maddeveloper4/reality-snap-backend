@@ -1,4 +1,5 @@
 import { Builder } from './builder.model';
+import { Project } from '../project/project.model';
 import { CreateBuilderInput, UpdateBuilderInput, BuilderQueryInput } from './builder.validator';
 import { AppError, createSafeSearchRegExp } from '../../utils';
 import { Types } from 'mongoose';
@@ -69,6 +70,36 @@ export class BuilderService {
     return builder;
   }
 
+  static async getProjectsByBuilder(builderIdOrSlug: string, page = 1, limit = 20) {
+    let builderId: Types.ObjectId | null = null;
+    if (Types.ObjectId.isValid(builderIdOrSlug)) {
+      builderId = new Types.ObjectId(builderIdOrSlug);
+    } else {
+      const builder = await Builder.findOne({ slug: builderIdOrSlug.toLowerCase() });
+      if (!builder) throw new AppError('Builder profile not found', 404);
+      builderId = builder._id as Types.ObjectId;
+    }
+    const skip = (page - 1) * limit;
+    const [projects, total] = await Promise.all([
+      Project.find({ builder: builderId }).sort({ createdAt: -1 }).skip(skip).limit(limit),
+      Project.countDocuments({ builder: builderId }),
+    ]);
+    return {
+      projects,
+      meta: {
+        page,
+        limit,
+        total,
+        totalPages: Math.ceil(total / limit) || 1,
+      },
+    };
+  }
+
+  static async getMyBuilderProfile(userId: string) {
+    const builder = await Builder.findOne({ owner: new Types.ObjectId(userId) });
+    return builder;
+  }
+
   static async updateBuilder(id: string, userId: string, userRole: string, input: UpdateBuilderInput) {
     const builder = await Builder.findById(id);
     if (!builder) {
@@ -111,4 +142,5 @@ export class BuilderService {
     return builder;
   }
 }
+
 

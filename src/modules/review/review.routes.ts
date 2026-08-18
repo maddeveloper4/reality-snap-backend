@@ -3,10 +3,14 @@ import {
   createReviewController,
   getReviewsController,
   replyReviewController,
+  updateReviewController,
+  deleteReviewController,
+  markHelpfulController,
 } from './review.controller';
 import { authenticate, validateRequest } from '../../middlewares';
 import {
   createReviewSchema,
+  updateReviewSchema,
   replyReviewSchema,
   reviewQuerySchema,
 } from './review.validator';
@@ -22,6 +26,22 @@ router.post(
   createReviewController
 );
 
+router.patch(
+  '/:id',
+  authenticate,
+  validateRequest({ body: updateReviewSchema }),
+  updateReviewController
+);
+
+router.put(
+  '/:id',
+  authenticate,
+  validateRequest({ body: updateReviewSchema }),
+  updateReviewController
+);
+
+router.delete('/:id', authenticate, deleteReviewController);
+
 router.post(
   '/:id/reply',
   authenticate,
@@ -29,4 +49,11 @@ router.post(
   replyReviewController
 );
 
+router.post(
+  '/:id/helpful',
+  authenticate,
+  markHelpfulController
+);
+
 export const reviewRoutes = router;
+

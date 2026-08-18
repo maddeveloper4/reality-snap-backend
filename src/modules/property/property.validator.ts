@@ -69,6 +69,7 @@ export const createPropertySchema = z.object({
   videoUrls: z.array(z.string().url()).optional(),
   builder: z.string().optional(),
   project: z.string().optional(),
+  reraNumber: z.string().optional(),
 });
 
 export const updatePropertySchema = createPropertySchema.partial();

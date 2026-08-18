@@ -49,6 +49,14 @@ router.patch(
   updateArticleController
 );
 
+router.put(
+  '/:id',
+  authenticate,
+  authorizeRoles('admin'),
+  validateRequest({ body: updateArticleSchema }),
+  updateArticleController
+);
+
 router.delete(
   '/:id',
   authenticate,

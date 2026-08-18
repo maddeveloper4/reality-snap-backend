@@ -4,6 +4,12 @@ export const updateProfileSchema = z.object({
   name: z.string().min(2).max(120).optional(),
   phone: z.string().optional(),
   avatar: z.string().nullable().optional(),
+  preferences: z.object({
+    notifications: z.boolean().optional(),
+    currency: z.string().optional(),
+    language: z.string().optional(),
+    theme: z.string().optional(),
+  }).optional(),
 });
 
 export const changePasswordSchema = z.object({

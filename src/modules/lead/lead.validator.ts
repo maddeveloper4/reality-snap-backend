@@ -22,10 +22,18 @@ export const createLeadSchema = z
     path: ['property'],
   });
 
-export const updateLeadStatusSchema = z.object({
+export const updateLeadStatusSchema = z.preprocess((val: any) => {
+  if (val && typeof val === 'object' && val.status) {
+    let status = val.status;
+    if (status === 'interested') status = 'qualified';
+    if (status === 'not_interested') status = 'rejected';
+    return { ...val, status };
+  }
+  return val;
+}, z.object({
   status: z.enum(LEAD_STATUSES),
   notes: z.string().max(3000).optional(),
-});
+}));
 
 export const leadQuerySchema = z.object({
   status: z.enum(LEAD_STATUSES).optional(),

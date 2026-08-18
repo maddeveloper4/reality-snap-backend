@@ -18,6 +18,18 @@ export const getBuilderByIdController = asyncHandler(async (req: Request, res: R
   return sendSuccess(res, 200, 'Builder profile retrieved', builder);
 });
 
+export const getProjectsByBuilderController = asyncHandler(async (req: Request, res: Response) => {
+  const page = Number(req.query.page) || 1;
+  const limit = Number(req.query.limit) || 20;
+  const { projects, meta } = await BuilderService.getProjectsByBuilder(req.params.id, page, limit);
+  return sendSuccess(res, 200, 'Builder projects retrieved', projects, meta);
+});
+
+export const getMyBuilderProfileController = asyncHandler(async (req: Request, res: Response) => {
+  const builder = await BuilderService.getMyBuilderProfile(req.user!.id);
+  return sendSuccess(res, 200, 'My builder profile retrieved', builder);
+});
+
 export const updateBuilderController = asyncHandler(async (req: Request, res: Response) => {
   const builder = await BuilderService.updateBuilder(
     req.params.id,

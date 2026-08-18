@@ -47,6 +47,11 @@ router.patch(
   validateRequest({ body: updateProfileSchema }),
   updateProfileController
 );
+router.put(
+  '/profile',
+  validateRequest({ body: updateProfileSchema }),
+  updateProfileController
+);
 
 router.delete('/me', deleteMyAccountController);
 

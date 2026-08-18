@@ -11,6 +11,7 @@ import {
   generateDescriptionController,
   chatAssistantController,
   getRecommendationsController,
+  getProjectReportController,
 } from './ai.controller';
 import { authenticate, validateRequest } from '../../middlewares';
 import {
@@ -29,6 +30,7 @@ const router = Router();
 router.get('/investment-score/:propertyId', getInvestmentScoreController);
 router.get('/growth-prediction/:propertyId', getGrowthPredictionController);
 router.get('/legal-analysis/:propertyId', getLegalAnalysisController);
+router.get('/project-report/:id', getProjectReportController);
 
 router.post(
   '/valuation',
@@ -52,6 +54,11 @@ router.post(
   '/chat',
   validateRequest({ body: chatAssistantSchema }),
   chatAssistantController
+);
+
+router.get(
+  '/recommendations',
+  getRecommendationsController
 );
 
 router.post(

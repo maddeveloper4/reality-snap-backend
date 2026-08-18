@@ -95,6 +95,10 @@ export class NotificationService {
       );
     }
   }
+
+  static async deleteNotification(userId: string, notificationId: string) {
+    await Notification.deleteOne({ _id: notificationId, user: new Types.ObjectId(userId) });
+  }
 }
 
 

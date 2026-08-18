@@ -12,6 +12,11 @@ export interface IProjectDocument extends Document<Types.ObjectId> {
   status: ProjectStatus;
   possessionDate?: Date;
   reraNumber?: string;
+  totalUnits?: number;
+  priceRange?: {
+    min?: number;
+    max?: number;
+  };
   location?: {
     type: 'Point';
     coordinates: [number, number];
@@ -60,6 +65,11 @@ const projectSchema = new Schema<IProjectDocument>(
     },
     possessionDate: { type: Date },
     reraNumber: { type: String, trim: true },
+    totalUnits: { type: Number },
+    priceRange: {
+      min: { type: Number },
+      max: { type: Number },
+    },
     location: {
       type: { type: String, enum: ['Point'], default: 'Point' },
       coordinates: { type: [Number] },

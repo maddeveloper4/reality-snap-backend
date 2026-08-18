@@ -11,6 +11,9 @@ import {
   listPendingKYCController,
   approveKYCController,
   rejectKYCController,
+  getSubscriptionsController,
+  manageBannersController,
+  manageSEOController,
   listEntitiesController,
   getEntityController,
   updateEntityController,
@@ -33,6 +36,9 @@ router.get('/audit-logs', getAuditLogsController);
 router.get('/kyc/pending', listPendingKYCController);
 router.patch('/kyc/:id/approve', approveKYCController);
 router.patch('/kyc/:id/reject', rejectKYCController);
+router.get('/subscriptions', getSubscriptionsController);
+router.post('/banners', manageBannersController);
+router.post('/seo', manageSEOController);
 
 // Entity Management Routes
 router.get('/entities/:type', listEntitiesController);
@@ -41,3 +47,4 @@ router.put('/entities/:type/:id', updateEntityController);
 router.delete('/entities/:type/:id', deleteEntityController);
 
 export const adminRoutes = router;
+

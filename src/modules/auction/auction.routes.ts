@@ -15,6 +15,10 @@ import {
 
 const router = Router();
 
+router.get('/upcoming', cacheResponse('auction:list', 60), (req, res, next) => {
+  req.query.status = 'upcoming';
+  return getAuctionsController(req, res, next);
+});
 router.get('/', cacheResponse('auction:list', 60), validateRequest({ query: auctionQuerySchema }), getAuctionsController);
 router.get('/:id', cacheResponse('auction:detail', 30), getAuctionByIdController);
 

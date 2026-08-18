@@ -15,6 +15,8 @@ import {
   logoutController,
   getMeController,
 } from './auth.controller';
+import { updateProfileController } from '../user/user.controller';
+import { updateProfileSchema } from '../user/user.validator';
 import { validateRequest, authRateLimiter, otpRateLimiter, authenticate } from '../../middlewares';
 import {
   registerSchema,
@@ -52,8 +54,24 @@ router.post(
   forgotPasswordController
 );
 
+// Alias: /auth/forgot-password
+router.post(
+  '/forgot-password',
+  authRateLimiter,
+  validateRequest({ body: forgotPasswordSchema }),
+  forgotPasswordController
+);
+
 router.post(
   '/password/reset',
+  authRateLimiter,
+  validateRequest({ body: resetPasswordSchema }),
+  resetPasswordController
+);
+
+// Alias: /auth/reset-password
+router.post(
+  '/reset-password',
   authRateLimiter,
   validateRequest({ body: resetPasswordSchema }),
   resetPasswordController
@@ -66,8 +84,24 @@ router.post(
   requestOtpController
 );
 
+// Alias: /auth/send-phone-otp
+router.post(
+  '/send-phone-otp',
+  otpRateLimiter,
+  validateRequest({ body: requestOtpSchema }),
+  requestOtpController
+);
+
 router.post(
   '/otp/verify',
+  otpRateLimiter,
+  validateRequest({ body: verifyOtpSchema }),
+  verifyOtpController
+);
+
+// Alias: /auth/verify-phone
+router.post(
+  '/verify-phone',
   otpRateLimiter,
   validateRequest({ body: verifyOtpSchema }),
   verifyOtpController
@@ -92,10 +126,41 @@ router.post(
   changePasswordController
 );
 
+// Aliases: /auth/change-password (POST & PUT)
+router.post(
+  '/change-password',
+  validateRequest({ body: changePasswordSchema }),
+  changePasswordController
+);
+router.put(
+  '/change-password',
+  validateRequest({ body: changePasswordSchema }),
+  changePasswordController
+);
+
 router.post(
   '/email/verify',
   validateRequest({ body: verifyEmailSchema }),
   verifyEmailController
+);
+
+// Alias: /auth/verify-email
+router.post(
+  '/verify-email',
+  validateRequest({ body: verifyEmailSchema }),
+  verifyEmailController
+);
+
+// Alias: /auth/update-profile (PUT & PATCH)
+router.put(
+  '/update-profile',
+  validateRequest({ body: updateProfileSchema }),
+  updateProfileController
+);
+router.patch(
+  '/update-profile',
+  validateRequest({ body: updateProfileSchema }),
+  updateProfileController
 );
 
 router.get('/sessions', listSessionsController);
@@ -103,3 +168,4 @@ router.delete('/sessions/:sessionId', revokeSessionController);
 router.post('/logout-all', logoutEverywhereController);
 
 export const authRoutes = router;
+

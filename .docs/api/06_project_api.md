@@ -7,9 +7,9 @@ The Project API manages master-planned construction developments, townships, gat
 ## 📌 Base Endpoint: `/api/v1/projects`
 
 ### 🔐 Authorization & Ownership Model (IDOR Protection)
-- **Public**: `GET /`, `GET /:id`, `GET /slug/:slug`, `GET /:id/properties`
-- **Builder / Admin**: `POST /`, `PATCH /:id`, `DELETE /:id`
-- **Ownership Verification**: For `POST`, `PATCH`, and `DELETE`, the authenticated user must own the associated `builder` profile (`builder.owner == userId`), or possess the `admin` role. Attempting to modify or delete another builder's project returns `403 Forbidden`.
+- **Public**: `GET /`, `GET /stats`, `GET /:id`, `GET /slug/:slug`, `GET /:id/properties`, `GET /:id/comparable`
+- **Builder / Admin**: `GET /my-projects`, `POST /`, `PATCH /:id`, `PUT /:id`, `DELETE /:id`
+- **Ownership & Flexible Schema**: For `POST`, `PATCH`, and `DELETE`, the authenticated user must own the associated `builder` profile (`builder.owner == userId`) or possess the `admin` role. If `builder` is omitted on `POST /`, it is automatically resolved from the caller's builder account. `propertyType` is accepted as an alias for `projectType`. Attempting to modify or delete another builder's project returns `403 Forbidden`.
 
 ---
 

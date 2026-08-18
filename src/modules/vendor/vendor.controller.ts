@@ -1,6 +1,40 @@
 import { Request, Response } from 'express';
 import { VendorService } from './vendor.service';
+import { VENDOR_CATEGORIES } from './vendor.validator';
+import { AuthService } from '../auth/auth.service';
 import { sendSuccess, asyncHandler, cacheInvalidateNamespace, CACHE_KEYS } from '../../utils';
+
+export const vendorRegisterController = asyncHandler(async (req: Request, res: Response) => {
+  const userAgent = req.headers['user-agent'];
+  const ipAddress = req.ip;
+  const { user, tokens } = await AuthService.register(
+    { ...req.body, role: 'vendor' },
+    userAgent,
+    ipAddress
+  );
+
+  res.cookie('refreshToken', tokens.refreshToken, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: 'lax',
+    maxAge: 7 * 24 * 60 * 60 * 1000,
+  });
+
+  return sendSuccess(res, 201, 'Vendor registered successfully', {
+    user,
+    accessToken: tokens.accessToken,
+    refreshToken: tokens.refreshToken,
+  });
+});
+
+export const getVendorCategoriesController = asyncHandler(async (_req: Request, res: Response) => {
+  return sendSuccess(res, 200, 'Vendor categories retrieved', VENDOR_CATEGORIES);
+});
+
+export const getMyProfileController = asyncHandler(async (req: Request, res: Response) => {
+  const { vendors } = await VendorService.getMyListings(req.user!.id);
+  return sendSuccess(res, 200, 'Vendor profile retrieved', vendors[0] || null);
+});
 
 export const createVendorController = asyncHandler(async (req: Request, res: Response) => {
   const vendor = await VendorService.createVendor(req.user!.id, req.body);
@@ -11,6 +45,14 @@ export const createVendorController = asyncHandler(async (req: Request, res: Res
 export const getVendorsController = asyncHandler(async (req: Request, res: Response) => {
   const { vendors, meta } = await VendorService.getVendors(req.query as any);
   return sendSuccess(res, 200, 'Vendor directory retrieved', vendors, meta);
+});
+
+export const getVendorsByCategoryController = asyncHandler(async (req: Request, res: Response) => {
+  const { vendors, meta } = await VendorService.getVendors({
+    ...req.query,
+    category: req.params.category as any,
+  } as any);
+  return sendSuccess(res, 200, `Vendors for category ${req.params.category}`, vendors, meta);
 });
 
 export const getMyListingsController = asyncHandler(async (req: Request, res: Response) => {
@@ -57,3 +99,4 @@ export const verifyVendorController = asyncHandler(async (req: Request, res: Res
   await cacheInvalidateNamespace(CACHE_KEYS.vendorDetail);
   return sendSuccess(res, 200, `Vendor verification status set to ${isVerified}`, vendor);
 });
+
