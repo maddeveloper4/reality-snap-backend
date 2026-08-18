@@ -62,7 +62,7 @@ const envSchema = z.object({
   ELASTICSEARCH_INDEX_PROJECTS: z.string().default('projects'),
 
   REDIS_URL: z.string().default('redis://localhost:6379'),
-  REDIS_ENABLED: z.coerce.boolean().default(true),
+  REDIS_ENABLED: z.coerce.boolean().default(false),
 
   RATE_LIMIT_WINDOW_MS: z.coerce.number().default(15 * 60 * 1000),
   RATE_LIMIT_MAX: z.coerce.number().default(5000),

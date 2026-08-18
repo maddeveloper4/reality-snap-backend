@@ -105,7 +105,7 @@ export const createLimiter = (options: LimiterConfig): RequestHandler =>
     // Disabled entirely under test and development so local dev & testing are not throttled
     skip: () => config.isTest || (config.isDevelopment && process.env.ENABLE_RATE_LIMIT !== 'true'),
     keyGenerator: options.keyGenerator,
-    store: buildStore(options.prefix),
+    store: config.redis?.enabled ? buildStore(options.prefix) : undefined,
     handler,
   });
 
