@@ -65,8 +65,9 @@ const envSchema = z.object({
   REDIS_ENABLED: z.coerce.boolean().default(true),
 
   RATE_LIMIT_WINDOW_MS: z.coerce.number().default(15 * 60 * 1000),
-  RATE_LIMIT_MAX: z.coerce.number().default(100),
-  AUTH_RATE_LIMIT_MAX: z.coerce.number().default(15),
+  RATE_LIMIT_MAX: z.coerce.number().default(5000),
+  AUTH_RATE_LIMIT_MAX: z.coerce.number().default(500),
+
 
   OTP_RATE_LIMIT_WINDOW_MS: z.coerce.number().default(15 * 60 * 1000),
   OTP_RATE_LIMIT_MAX: z.coerce.number().default(5),
