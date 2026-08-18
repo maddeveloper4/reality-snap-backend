@@ -1010,18 +1010,53 @@
           }
         },
         {
-          "name": "Clear Search History",
+          "name": "Submit KYC Document",
           "request": {
-            "method": "DELETE",
-            "header": [],
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
             "url": {
-              "raw": "{{baseUrl}}/users/search-history",
+              "raw": "{{baseUrl}}/users/kyc",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "users",
-                "search-history"
+                "kyc"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"docType\": \"aadhaar\",\n  \"docNumberMasked\": \"XXXXXXXX1234\",\n  \"frontImageUrl\": \"https://cdn.realitysnap.com/documents/kyc-front.jpg\",\n  \"backImageUrl\": \"https://cdn.realitysnap.com/documents/kyc-back.jpg\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Get KYC Verification Status",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/users/kyc/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "kyc",
+                "status"
               ],
               "query": [],
               "variable": []
@@ -2050,6 +2085,72 @@
                   "language": "json"
                 }
               }
+            }
+          }
+        },
+        {
+          "name": "Verify Builder Badge (Admin Only)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/builders/:id/verify",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "builders",
+                ":id",
+                "verify"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{builderId}}",
+                  "description": "Builder ID"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"isVerified\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Delete Builder Profile",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/builders/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "builders",
+                ":id"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{builderId}}",
+                  "description": "Builder ID"
+                }
+              ]
             }
           }
         }
@@ -3203,7 +3304,13 @@
           "name": "Register for Auction",
           "request": {
             "method": "POST",
-            "header": [],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
             "url": {
               "raw": "{{baseUrl}}/auctions/:id/register",
               "host": [
@@ -3222,6 +3329,15 @@
                   "description": "Auction ID"
                 }
               ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"depositTransactionId\": \"{{transactionId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             }
           }
         },
@@ -3833,6 +3949,31 @@
                   "language": "json"
                 }
               }
+            }
+          }
+        },
+        {
+          "name": "Delete Article (Admin Only)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/content/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "content",
+                ":id"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{articleId}}",
+                  "description": "Article ID"
+                }
+              ]
             }
           }
         }

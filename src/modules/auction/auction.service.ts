@@ -22,14 +22,19 @@ export class AuctionService {
       throw new AppError('Auction end time must be after start time', 400);
     }
 
+    const now = new Date();
+    const derivedStatus = input.startTime <= now && input.endTime >= now ? 'active' : 'upcoming';
+
     const auction = await Auction.create({
       ...input,
       property: new Types.ObjectId(input.property),
       currentHighestBid: input.startingBid,
+      status: (input as any).status || derivedStatus,
     });
 
     return auction;
   }
+
 
   static async registerForAuction(auctionId: string, userId: string, depositTransactionId?: string) {
     const auction = await Auction.findById(auctionId);

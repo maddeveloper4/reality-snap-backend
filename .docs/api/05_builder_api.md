@@ -1,45 +1,96 @@
 # 🏢 Builder API Specification
 
-The Builder API provides developer directory services, builder verification credentials, ongoing development portfolios, and builder analytics.
+The Builder API provides developer directory listings, builder verification credentials, ongoing project metrics, and administrative moderation workflows.
 
 ---
 
 ## 📌 Base Endpoint: `/api/v1/builders`
 
-### 1. List Builders
-- **Method**: `GET`
-- **Path**: `/api/v1/builders`
+---
+
+## 📡 Endpoints
+
+### 1. List Builders (`GET /api/v1/builders`)
+- **Authentication**: None (Public)
 - **Caching**: 300s TTL (`builder:list`)
-- **Query Params**: `page`, `limit`, `search`, `city`, `verified`
+- **Query Parameters**:
+  - `city` *(string, optional)*
+  - `search` *(string, sanitized via `createSafeSearchRegExp`)*
+  - `isVerified` *(boolean, optional)*
+  - `page` *(number, default: 1)*
+  - `limit` *(number, default: 10)*
 
 #### Response `200 OK`
 ```json
 {
   "success": true,
   "statusCode": 200,
+  "message": "Builders directory retrieved",
   "data": [
     {
-      "id": "650000000000000000000003",
-      "companyName": "Apex Realty Developers",
-      "logo": "https://cdn.realitysnap.com/builders/apex.png",
-      "isVerified": true,
-      "totalProjects": 14,
+      "_id": "650000000000000000000003",
+      "name": "Prestige Group",
+      "slug": "prestige-group-abc1",
+      "logo": "https://cdn.realitysnap.com/builders/prestige.png",
+      "city": "Bangalore",
+      "establishedYear": 1995,
+      "totalProjects": 18,
+      "ongoingProjects": 4,
+      "completedProjects": 14,
       "rating": 4.8,
-      "establishedYear": 2005
+      "isVerified": true
     }
-  ]
+  ],
+  "meta": {
+    "page": 1,
+    "limit": 10,
+    "total": 1,
+    "totalPages": 1
+  }
 }
 ```
 
 ---
 
-### 2. Create Builder Profile
-- **Method**: `POST`
-- **Path**: `/api/v1/builders`
-- **Authentication**: Bearer Token (Builder / Admin)
+### 2. Create Builder Profile (`POST /api/v1/builders`)
+- **Authentication**: `Bearer <token>` (`builder` or `admin` role required)
+- **Validation**:
+  - `name` *(string, 2-150 chars, required)*
+  - `city` *(string, required)*
+  - `logo` *(URL, optional)*
+  - `description` *(string, max 4000 chars, optional)*
+  - `establishedYear` *(number, 1800-2100, optional)*
+  - `contactEmail` *(email, optional)*
+  - `contactPhone` *(string, optional)*
+  - `website` *(URL, optional)*
 
 ---
 
-### 3. Get / Update Builder
-- `GET /api/v1/builders/:id`: Get builder details & projects list.
-- `PATCH /api/v1/builders/:id`: Update builder details.
+### 3. Get Builder by ID (`GET /api/v1/builders/:id`)
+- **Authentication**: None (Public)
+- **Caching**: 300s TTL (`builder:detail`)
+
+---
+
+### 4. Update Builder Profile (`PATCH /api/v1/builders/:id`)
+- **Authentication**: `Bearer <token>` (Builder Owner or Admin only)
+
+---
+
+### 5. Verify Builder Status (`PATCH /api/v1/builders/:id/verify`)
+- **Authentication**: `Bearer <token>` (`admin` only)
+- **Validation**:
+  - `isVerified` *(boolean, default: true)*
+
+#### Request Body
+```json
+{
+  "isVerified": true
+}
+```
+
+---
+
+### 6. Delete Builder Profile (`DELETE /api/v1/builders/:id`)
+- **Authentication**: `Bearer <token>` (Builder Owner or Admin only)
+- **Behavior**: Permanently deletes builder entity and automatically invalidates list/detail caches.
