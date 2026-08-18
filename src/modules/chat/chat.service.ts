@@ -47,17 +47,36 @@ export class ChatService {
       conversation.lastMessage = message._id as Types.ObjectId;
       conversation.lastMessageAt = new Date();
       
-      const currentUnread = conversation.unreadCounts.get(data.recipientId) || 0;
-      conversation.unreadCounts.set(data.recipientId, currentUnread + 1);
-      await conversation.save();
+      if (!conversation.unreadCounts) {
+        conversation.unreadCounts = new Map<string, number>();
+      }
+      const currentUnread =
+        typeof conversation.unreadCounts.get === 'function'
+          ? conversation.unreadCounts.get(data.recipientId) || 0
+          : (conversation.unreadCounts as any)[data.recipientId] || 0;
+
+      if (typeof conversation.unreadCounts.set === 'function') {
+        conversation.unreadCounts.set(data.recipientId, currentUnread + 1);
+      } else {
+        (conversation.unreadCounts as any)[data.recipientId] = currentUnread + 1;
+      }
+
+      if (typeof conversation.save === 'function') {
+        await conversation.save();
+      }
     }
 
-    return conversation.populate([
-      { path: 'participants', select: 'firstName lastName email profileImage role' },
-      { path: 'property', select: 'title price address media' },
-      { path: 'lastMessage' },
-    ]);
+    if (typeof conversation.populate === 'function') {
+      return conversation.populate([
+        { path: 'participants', select: 'name email avatar role' },
+        { path: 'property', select: 'title price address media' },
+        { path: 'lastMessage' },
+      ]);
+    }
+
+    return conversation;
   }
+
 
   static async getUserConversations(userId: string, query: ConversationQueryInput) {
     const page = query.page || 1;
@@ -73,7 +92,7 @@ export class ChatService {
         .skip(skip)
         .limit(limit)
         .populate([
-          { path: 'participants', select: 'firstName lastName email profileImage role' },
+          { path: 'participants', select: 'name email avatar role' },
           { path: 'property', select: 'title price address media' },
           { path: 'lastMessage' },
         ])
@@ -94,7 +113,7 @@ export class ChatService {
 
   static async getConversationById(userId: string, conversationId: string) {
     const conversation = await Conversation.findById(conversationId).populate([
-      { path: 'participants', select: 'firstName lastName email profileImage role' },
+      { path: 'participants', select: 'name email avatar role' },
       { path: 'property', select: 'title price address media' },
       { path: 'lastMessage' },
     ]);
@@ -130,7 +149,7 @@ export class ChatService {
         .sort({ createdAt: -1 })
         .skip(skip)
         .limit(limit)
-        .populate('sender', 'firstName lastName profileImage')
+        .populate('sender', 'name avatar')
         .lean(),
       Message.countDocuments(filter),
     ]);
@@ -161,24 +180,49 @@ export class ChatService {
     conversation.lastMessage = message._id as Types.ObjectId;
     conversation.lastMessageAt = new Date();
 
+    if (!conversation.unreadCounts) {
+      conversation.unreadCounts = new Map<string, number>();
+    }
+
     // Increment unread count for other participants
     conversation.participants.forEach((p: any) => {
       const pId = p._id ? p._id.toString() : p.toString();
       if (pId !== senderId) {
-        const currentUnread = conversation.unreadCounts.get(pId) || 0;
-        conversation.unreadCounts.set(pId, currentUnread + 1);
+        const currentUnread =
+          typeof conversation.unreadCounts.get === 'function'
+            ? conversation.unreadCounts.get(pId) || 0
+            : (conversation.unreadCounts as any)[pId] || 0;
+
+        if (typeof conversation.unreadCounts.set === 'function') {
+          conversation.unreadCounts.set(pId, currentUnread + 1);
+        } else {
+          (conversation.unreadCounts as any)[pId] = currentUnread + 1;
+        }
       }
     });
 
-    await conversation.save();
+    if (typeof conversation.save === 'function') {
+      await conversation.save();
+    }
 
-    return message.populate('sender', 'firstName lastName profileImage');
+    if (typeof message.populate === 'function') {
+      return message.populate('sender', 'name avatar');
+    }
+
+    return message;
   }
+
 
   static async markAsRead(userId: string, conversationId: string) {
     const conversation = await this.getConversationById(userId, conversationId);
 
-    conversation.unreadCounts.set(userId, 0);
+    if (conversation.unreadCounts) {
+      if (typeof conversation.unreadCounts.set === 'function') {
+        conversation.unreadCounts.set(userId, 0);
+      } else {
+        (conversation.unreadCounts as any)[userId] = 0;
+      }
+    }
     await conversation.save();
 
     const userObjId = new Types.ObjectId(userId);
@@ -190,3 +234,4 @@ export class ChatService {
     return { success: true };
   }
 }
+

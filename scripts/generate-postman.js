@@ -1284,7 +1284,7 @@ const paymentModule = {
 // -------------------------------------------------------------
 const reviewModule = {
   name: "12. Reviews & Ratings",
-  description: "User Reviews and Star Ratings for Properties, Builders & Vendors",
+  description: "User Reviews and Star Ratings for Properties, Builders, Vendors & Agents",
   item: [
     createRequestItem({
       name: "Get Reviews List",
@@ -1292,8 +1292,8 @@ const reviewModule = {
       urlPath: "reviews",
       auth: { type: "noauth" },
       query: [
-        { key: "targetType", value: "property", description: "property | builder | vendor" },
-        { key: "targetId", value: "{{propertyId}}", description: "ID of property/builder/vendor" },
+        { key: "targetType", value: "agent", description: "property | builder | vendor | agent" },
+        { key: "targetId", value: "{{agentId}}", description: "ID of property/builder/vendor/agent" },
         { key: "page", value: "1", description: "Page" },
         { key: "limit", value: "10", description: "Limit" }
       ]
@@ -1303,14 +1303,15 @@ const reviewModule = {
       method: "POST",
       urlPath: "reviews",
       body: {
-        targetType: "property",
-        targetId: "{{propertyId}}",
+        targetType: "agent",
+        targetId: "{{agentId}}",
         rating: 5,
-        comment: "Excellent property layout, clean maintenance, and super responsive builder!"
+        comment: "Excellent support, highly professional guidance throughout the process!"
       }
     })
   ]
 };
+
 
 // -------------------------------------------------------------
 // MODULE 13: CONTENT & ARTICLES
@@ -1658,8 +1659,9 @@ const searchModule = {
       auth: { type: "noauth" },
       query: [
         { key: "q", value: "Gachibowli", description: "Search query keyword" },
-        { key: "type", value: "properties", description: "properties | projects | builders | vendors" }
+        { key: "type", value: "properties", description: "properties | projects | builders | vendors | agents" }
       ]
+
     }),
     createRequestItem({
       name: "Autocomplete Search Suggestions",

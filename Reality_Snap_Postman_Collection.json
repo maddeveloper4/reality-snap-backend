@@ -3464,7 +3464,7 @@
     },
     {
       "name": "12. Reviews & Ratings",
-      "description": "User Reviews and Star Ratings for Properties, Builders & Vendors",
+      "description": "User Reviews and Star Ratings for Properties, Builders, Vendors & Agents",
       "item": [
         {
           "name": "Get Reviews List",
@@ -3472,7 +3472,7 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/reviews?targetType=property&targetId={{propertyId}}&page=1&limit=10",
+              "raw": "{{baseUrl}}/reviews?targetType=agent&targetId={{agentId}}&page=1&limit=10",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -3482,14 +3482,14 @@
               "query": [
                 {
                   "key": "targetType",
-                  "value": "property",
-                  "description": "property | builder | vendor",
+                  "value": "agent",
+                  "description": "property | builder | vendor | agent",
                   "disabled": false
                 },
                 {
                   "key": "targetId",
-                  "value": "{{propertyId}}",
-                  "description": "ID of property/builder/vendor",
+                  "value": "{{agentId}}",
+                  "description": "ID of property/builder/vendor/agent",
                   "disabled": false
                 },
                 {
@@ -3536,7 +3536,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"targetType\": \"property\",\n  \"targetId\": \"{{propertyId}}\",\n  \"rating\": 5,\n  \"comment\": \"Excellent property layout, clean maintenance, and super responsive builder!\"\n}",
+              "raw": "{\n  \"targetType\": \"agent\",\n  \"targetId\": \"{{agentId}}\",\n  \"rating\": 5,\n  \"comment\": \"Excellent support, highly professional guidance throughout the process!\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -4693,7 +4693,7 @@
                 {
                   "key": "type",
                   "value": "properties",
-                  "description": "properties | projects | builders | vendors",
+                  "description": "properties | projects | builders | vendors | agents",
                   "disabled": false
                 }
               ],

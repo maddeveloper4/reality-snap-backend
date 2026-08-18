@@ -11,8 +11,10 @@ import {
 import { authenticate, validateRequest, cacheResponse } from '../../middlewares';
 import {
   globalSearchSchema,
+  autocompleteQuerySchema,
   propertyCompareSchema,
   createSavedSearchSchema,
+  updateSavedSearchSchema,
 } from './search.validator';
 
 export const searchRoutes = Router();
@@ -21,7 +23,7 @@ export const comparisonRoutes = Router();
 
 // Search endpoints
 searchRoutes.get('/', cacheResponse('search:global', 120), validateRequest({ query: globalSearchSchema }), globalSearchController);
-searchRoutes.get('/autocomplete', cacheResponse('search:global', 300), autocompleteController);
+searchRoutes.get('/autocomplete', cacheResponse('search:global', 300), validateRequest({ query: autocompleteQuerySchema }), autocompleteController);
 
 // Comparison endpoints
 comparisonRoutes.post('/', validateRequest({ body: propertyCompareSchema }), comparePropertiesController);
@@ -30,5 +32,6 @@ comparisonRoutes.post('/', validateRequest({ body: propertyCompareSchema }), com
 savedSearchRoutes.use(authenticate);
 savedSearchRoutes.get('/', getSavedSearchesController);
 savedSearchRoutes.post('/', validateRequest({ body: createSavedSearchSchema }), createSavedSearchController);
-savedSearchRoutes.patch('/:id', updateSavedSearchController);
+savedSearchRoutes.patch('/:id', validateRequest({ body: updateSavedSearchSchema }), updateSavedSearchController);
 savedSearchRoutes.delete('/:id', deleteSavedSearchController);
+

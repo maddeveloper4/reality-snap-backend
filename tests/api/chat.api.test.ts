@@ -47,6 +47,9 @@ describe('API: Chat & Messaging Supertest with Real MongoDB Container', () => {
     expect(response.status).toBe(201);
     expect(response.body.success).toBe(true);
     expect(response.body.data._id || response.body.data.id).toBeDefined();
+    expect(response.body.data.participants.length).toBe(2);
+    expect(response.body.data.participants[0].name).toBeDefined();
+    expect(response.body.data.participants[1].name).toBeDefined();
     conversationId = response.body.data._id || response.body.data.id;
   });
 
@@ -57,6 +60,7 @@ describe('API: Chat & Messaging Supertest with Real MongoDB Container', () => {
 
     expect(response.status).toBe(200);
     expect(response.body.data.length).toBeGreaterThanOrEqual(1);
+    expect(response.body.data[0].participants[0].name).toBeDefined();
   });
 
   it('POST /api/v1/chat/conversations/:id/messages - send message in conversation', async () => {
@@ -69,6 +73,7 @@ describe('API: Chat & Messaging Supertest with Real MongoDB Container', () => {
 
     expect(response.status).toBe(201);
     expect(response.body.data.content).toBe('Hi Alice! Yes, it is available for viewing this weekend.');
+    expect(response.body.data.sender.name).toBe('Bob Seller');
   });
 
   it('GET /api/v1/chat/conversations/:id/messages - fetch conversation messages', async () => {
@@ -78,6 +83,7 @@ describe('API: Chat & Messaging Supertest with Real MongoDB Container', () => {
 
     expect(response.status).toBe(200);
     expect(response.body.data.length).toBeGreaterThanOrEqual(2);
+    expect(response.body.data[0].sender.name).toBeDefined();
   });
 
   it('PATCH /api/v1/chat/conversations/:id/read - mark conversation as read', async () => {
@@ -89,3 +95,4 @@ describe('API: Chat & Messaging Supertest with Real MongoDB Container', () => {
     expect(response.body.success).toBe(true);
   });
 });
+

@@ -1,6 +1,8 @@
 import { Review } from './review.model';
 import { Builder } from '../builder/builder.model';
 import { Vendor } from '../vendor/vendor.model';
+import { Agent } from '../agent/agent.model';
+import { Property } from '../property/property.model';
 import { CreateReviewInput, ReviewQueryInput } from './review.validator';
 import { AppError } from '../../utils';
 import { Types } from 'mongoose';
@@ -19,11 +21,28 @@ export class ReviewService {
       await Builder.updateOne({ _id: targetId }, { rating: avgRating });
     } else if (targetType === 'vendor') {
       await Vendor.updateOne({ _id: targetId }, { rating: avgRating, reviewCount: count });
+    } else if (targetType === 'agent') {
+      await Agent.updateOne({ _id: targetId }, { rating: avgRating, reviewCount: count });
     }
   }
 
   static async createReview(userId: string, input: CreateReviewInput) {
     const targetObjId = new Types.ObjectId(input.targetId);
+
+    // Validate target entity existence
+    if (input.targetType === 'property') {
+      const exists = await Property.findById(targetObjId);
+      if (!exists) throw new AppError('Property not found', 404);
+    } else if (input.targetType === 'builder') {
+      const exists = await Builder.findById(targetObjId);
+      if (!exists) throw new AppError('Builder not found', 404);
+    } else if (input.targetType === 'vendor') {
+      const exists = await Vendor.findById(targetObjId);
+      if (!exists) throw new AppError('Vendor not found', 404);
+    } else if (input.targetType === 'agent') {
+      const exists = await Agent.findById(targetObjId);
+      if (!exists) throw new AppError('Agent not found', 404);
+    }
 
     const existing = await Review.findOne({
       user: userId,
@@ -46,6 +65,7 @@ export class ReviewService {
 
     return review;
   }
+
 
   static async getReviews(query: ReviewQueryInput) {
     const filter = {

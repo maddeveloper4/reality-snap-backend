@@ -2,20 +2,27 @@ import { Property } from '../property/property.model';
 import { Project } from '../project/project.model';
 import { Builder } from '../builder/builder.model';
 import { Vendor } from '../vendor/vendor.model';
+import { Agent } from '../agent/agent.model';
 import { SavedSearch } from './saved-search.model';
 import { AppError, createSafeSearchRegExp } from '../../utils';
 
 export class SearchService {
   static async globalSearch(q: string, type?: string) {
-    const regex = createSafeSearchRegExp(q);
+    const regex = createSafeSearchRegExp(q.trim());
     const results: Record<string, any> = {};
 
     if (!type || type === 'properties') {
       results.properties = await Property.find({
         status: 'available',
-        $or: [{ title: regex }, { description: regex }, { 'address.locality': regex }, { 'address.city': regex }],
+        $or: [
+          { title: regex },
+          { description: regex },
+          { 'address.locality': regex },
+          { 'address.city': regex },
+        ],
       })
-        .select('title price size address media propertyType listingType')
+        .select('title slug price address media propertyType listingType features')
+        .populate('owner', 'name avatar')
         .limit(10);
     }
 
@@ -38,7 +45,7 @@ export class SearchService {
       results.builders = await Builder.find({
         $or: [{ name: regex }, { description: regex }, { city: regex }],
       })
-        .select('name slug logo city rating totalProjects')
+        .select('name slug logo city rating totalProjects completedProjects ongoingProjects isVerified')
         .limit(10);
     }
 
@@ -46,7 +53,16 @@ export class SearchService {
       results.vendors = await Vendor.find({
         $or: [{ name: regex }, { description: regex }, { city: regex }],
       })
-        .select('name slug category rating city phone email')
+        .select('name slug logo category rating city phone email isVerified')
+        .limit(10);
+    }
+
+    if (!type || type === 'agents') {
+      results.agents = await Agent.find({
+        $or: [{ city: regex }, { operatingLocalities: regex }, { agencyName: regex }],
+      })
+        .populate('user', 'name email avatar')
+        .select('agencyName city operatingLocalities rating reviewCount isVerified')
         .limit(10);
     }
 
@@ -54,11 +70,11 @@ export class SearchService {
   }
 
   static async autocomplete(q: string) {
-    if (!q || q.length < 2) return [];
+    if (!q || q.trim().length < 2) return [];
 
-    const regex = createSafeSearchRegExp(q);
+    const regex = createSafeSearchRegExp(q.trim());
 
-    const [cities, localities, projects] = await Promise.all([
+    const [cities, localities, projects, builders, vendors] = await Promise.all([
       Property.distinct('address.city', { 'address.city': regex, status: 'available' }),
       Property.distinct('address.locality', { 'address.locality': regex, status: 'available' }),
       Project.find({
@@ -66,6 +82,16 @@ export class SearchService {
         status: { $in: ['upcoming', 'under_construction', 'ready_to_move'] },
       })
         .select('name slug address.city')
+        .limit(5),
+      Builder.find({
+        $or: [{ name: regex }, { city: regex }],
+      })
+        .select('name slug logo city')
+        .limit(5),
+      Vendor.find({
+        $or: [{ name: regex }, { city: regex }],
+      })
+        .select('name slug category city')
         .limit(5),
     ]);
 
@@ -78,14 +104,36 @@ export class SearchService {
         slug: p.slug,
         city: p.address?.city,
       })),
+      ...builders.map((b: any) => ({
+        type: 'builder',
+        value: b.name,
+        slug: b.slug,
+        city: b.city,
+      })),
+      ...vendors.map((v: any) => ({
+        type: 'vendor',
+        value: v.name,
+        slug: v.slug,
+        category: v.category,
+        city: v.city,
+      })),
     ];
   }
 
   static async compareProperties(propertyIds: string[]) {
-    const properties = await Property.find({ _id: { $in: propertyIds } }).populate('owner', 'name avatar');
+    if (!Array.isArray(propertyIds) || propertyIds.length < 2 || propertyIds.length > 4) {
+      throw new AppError('Minimum 2 and maximum 4 valid properties required for comparison', 400);
+    }
+
+    const properties = await Property.find({ _id: { $in: propertyIds } })
+      .populate('owner', 'name avatar email phone')
+      .populate('builder', 'name slug logo')
+      .populate('project', 'name slug');
+
     if (properties.length < 2) {
       throw new AppError('Minimum 2 valid properties required for comparison', 400);
     }
+
     return properties;
   }
 
@@ -109,3 +157,4 @@ export class SearchService {
     return true;
   }
 }
+
