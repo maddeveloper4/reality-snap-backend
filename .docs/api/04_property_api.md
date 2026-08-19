@@ -99,6 +99,70 @@ Retrieves listings based on location, price, property type, sub-types, amenities
 
 ---
 
+### 1.1. Custom Drawn Map Polygon Spatial Search
+Filters properties located within or intersecting a custom hand-drawn boundary polygon on the interactive map using MongoDB `$geoWithin` and `$geoIntersects`.
+
+- **Method**: `POST` or `GET`
+- **Path**: `/api/v1/properties/search-polygon`
+- **Authentication**: None (Public)
+
+#### Request Body (`POST /api/v1/properties/search-polygon`)
+```json
+{
+  "polygon": [
+    [78.3200, 17.3900],
+    [78.3600, 17.3900],
+    [78.3600, 17.4300],
+    [78.3200, 17.4300],
+    [78.3200, 17.3900]
+  ],
+  "city": "Hyderabad",
+  "listingType": "sale",
+  "propertyType": "apartment",
+  "bedrooms": 3,
+  "minPrice": 10000000,
+  "maxPrice": 30000000,
+  "limit": 50
+}
+```
+
+#### Response `200 OK`
+```json
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Properties within custom polygon boundary retrieved successfully",
+  "data": {
+    "total": 2,
+    "polygon": {
+      "type": "Polygon",
+      "coordinates": [
+        [
+          [78.3200, 17.3900],
+          [78.3600, 17.3900],
+          [78.3600, 17.4300],
+          [78.3200, 17.4300],
+          [78.3200, 17.3900]
+        ]
+      ]
+    },
+    "properties": [
+      {
+        "_id": "650000000000000000000002",
+        "title": "Kokapet Villa Inside Boundary",
+        "price": 35000000,
+        "location": {
+          "type": "Point",
+          "coordinates": [78.3350, 17.4050]
+        }
+      }
+    ]
+  }
+}
+```
+
+---
+
 ### 2. Create Property Listing
 Creates a new property listing. Open to any authenticated user (buyers, owners, agents, builders).
 

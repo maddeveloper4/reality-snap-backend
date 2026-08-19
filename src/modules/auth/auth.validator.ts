@@ -75,6 +75,21 @@ export const googleAuthSchema = z.object({
   role: z.enum(['buyer', 'owner', 'agent', 'builder', 'vendor']).optional(),
 });
 
+export const enableBiometricSchema = z.object({
+  deviceId: z.string().min(3, 'Device ID must be at least 3 characters'),
+  deviceName: z.string().optional(),
+  publicKey: z.string().optional(),
+});
+
+export const biometricLoginSchema = z.object({
+  deviceId: z.string().min(3, 'Device ID must be at least 3 characters'),
+  biometricToken: z.string().min(16, 'Biometric token must be at least 16 characters'),
+});
+
+export const disableBiometricSchema = z.object({
+  deviceId: z.string().min(3, 'Device ID must be at least 3 characters'),
+});
+
 export type RegisterInput = z.infer<typeof registerSchema>;
 export type LoginInput = z.infer<typeof loginSchema>;
 export type ForgotPasswordInput = z.infer<typeof forgotPasswordSchema>;
@@ -84,4 +99,7 @@ export type RequestOtpInput = z.infer<typeof requestOtpSchema>;
 export type VerifyOtpInput = z.infer<typeof verifyOtpSchema>;
 export type VerifyEmailInput = z.infer<typeof verifyEmailSchema>;
 export type GoogleAuthInput = z.infer<typeof googleAuthSchema>;
+export type EnableBiometricInput = z.infer<typeof enableBiometricSchema>;
+export type BiometricLoginInput = z.infer<typeof biometricLoginSchema>;
+export type DisableBiometricInput = z.infer<typeof disableBiometricSchema>;
 

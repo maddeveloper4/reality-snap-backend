@@ -35,6 +35,12 @@ export const getMapPropertiesController = asyncHandler(async (req: Request, res:
   return sendSuccess(res, 200, 'Map boundary properties retrieved', properties);
 });
 
+export const searchPropertiesByPolygonController = asyncHandler(async (req: Request, res: Response) => {
+  const input = req.method === 'POST' ? req.body : { ...req.query, polygon: req.query.polygon };
+  const result = await PropertyService.searchPropertiesByPolygon(input);
+  return sendSuccess(res, 200, 'Properties within custom polygon boundary retrieved successfully', result);
+});
+
 export const comparePropertiesController = asyncHandler(async (req: Request, res: Response) => {
   const ids = req.query.ids as string;
   const properties = await PropertyService.compareProperties(ids);

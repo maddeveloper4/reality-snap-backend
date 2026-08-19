@@ -1883,6 +1883,120 @@
               }
             }
           ]
+        },
+        {
+          "name": "06. Biometric Authentication",
+          "description": "Hardware-backed Mobile Biometric Authentication (FaceID / Fingerprint) & Session Refresh Flow",
+          "item": [
+            {
+              "name": "Enable Biometric Authentication (Authenticated)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/auth/biometric/enable",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "biometric",
+                    "enable"
+                  ],
+                  "query": [],
+                  "variable": []
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"deviceId\": \"iphone-15-pro-device-uid\",\n  \"deviceName\": \"My iPhone 15 Pro\",\n  \"publicKey\": \"optional-device-public-key\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "Biometric Login & Session Refresh (Public)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/auth/biometric/login",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "biometric",
+                    "login"
+                  ],
+                  "query": [],
+                  "variable": []
+                },
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"deviceId\": \"iphone-15-pro-device-uid\",\n  \"biometricToken\": \"7f8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "Disable Biometric Authentication (Authenticated)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/auth/biometric/disable",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "biometric",
+                    "disable"
+                  ],
+                  "query": [],
+                  "variable": []
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"deviceId\": \"iphone-15-pro-device-uid\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            }
+          ]
         }
       ]
     },
@@ -2454,6 +2568,40 @@
       "name": "04. Properties",
       "description": "Property Catalogues, Spatial & Geospatial Search, Listings Management & Analytics",
       "item": [
+        {
+          "name": "Search Properties by Custom Drawn Polygon (POST)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/properties/search-polygon",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "properties",
+                "search-polygon"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"polygon\": [\n    [78.3200, 17.3900],\n    [78.3600, 17.3900],\n    [78.3600, 17.4300],\n    [78.3200, 17.4300],\n    [78.3200, 17.3900]\n  ],\n  \"city\": \"Hyderabad\",\n  \"listingType\": \"sale\",\n  \"propertyType\": \"apartment\",\n  \"bedrooms\": 3,\n  \"limit\": 50\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
         {
           "name": "Get Properties List (Catalogue with Filters)",
           "request": {

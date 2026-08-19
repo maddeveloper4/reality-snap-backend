@@ -145,3 +145,26 @@ export const logoutController = asyncHandler(async (req: Request, res: Response)
 export const getMeController = asyncHandler(async (req: Request, res: Response) => {
   return sendSuccess(res, 200, 'User authenticated', { user: req.user });
 });
+
+export const enableBiometricController = asyncHandler(async (req: Request, res: Response) => {
+  const result = await AuthService.enableBiometric(req.user!.id, req.body);
+  return sendSuccess(res, 200, result.message, result);
+});
+
+export const biometricLoginController = asyncHandler(async (req: Request, res: Response) => {
+  const result = await AuthService.biometricLogin(req.body);
+
+  res.cookie('refreshToken', result.refreshToken, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: 'lax',
+    maxAge: 7 * 24 * 60 * 60 * 1000,
+  });
+
+  return sendSuccess(res, 200, 'Biometric login successful', result);
+});
+
+export const disableBiometricController = asyncHandler(async (req: Request, res: Response) => {
+  const result = await AuthService.disableBiometric(req.user!.id, req.body.deviceId);
+  return sendSuccess(res, 200, result.message);
+});

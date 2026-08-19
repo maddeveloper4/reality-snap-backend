@@ -127,3 +127,65 @@ export function calculateParcelMetrics(
     acres,
   };
 }
+
+/**
+ * Normalizes various polygon input formats (GeoJSON object, 2D ring array, 3D array, or JSON string)
+ * into a standardized GeoJSON 3D coordinates array `[[[lng, lat], ...]]` and ensures closed linear ring.
+ */
+export function normalizePolygonCoordinates(input: any): {
+  isValid: boolean;
+  coordinates?: number[][][];
+  error?: string;
+} {
+  if (!input) {
+    return { isValid: false, error: 'Polygon input is required.' };
+  }
+
+  let parsed = input;
+  if (typeof input === 'string') {
+    try {
+      parsed = JSON.parse(input);
+    } catch {
+      return { isValid: false, error: 'Polygon string could not be parsed as valid JSON.' };
+    }
+  }
+
+  let coords: any = parsed;
+  if (parsed && typeof parsed === 'object' && parsed.type === 'Polygon' && Array.isArray(parsed.coordinates)) {
+    coords = parsed.coordinates;
+  }
+
+  if (!Array.isArray(coords) || coords.length === 0) {
+    return { isValid: false, error: 'Polygon must be an array of coordinates.' };
+  }
+
+  // If 2D array [[lng, lat], ...]
+  let ring: number[][];
+  if (Array.isArray(coords[0]) && typeof coords[0][0] === 'number') {
+    ring = coords as number[][];
+  } else if (Array.isArray(coords[0]) && Array.isArray(coords[0][0])) {
+    ring = coords[0] as number[][];
+  } else {
+    return { isValid: false, error: 'Invalid coordinate array structure.' };
+  }
+
+  if (ring.length < 3) {
+    return { isValid: false, error: 'Polygon boundary requires at least 3 vertices.' };
+  }
+
+  // Auto-close ring if not closed
+  const first = ring[0];
+  const last = ring[ring.length - 1];
+  const isClosed = Math.abs(first[0] - last[0]) < 1e-7 && Math.abs(first[1] - last[1]) < 1e-7;
+  const closedRing = isClosed ? ring : [...ring, [first[0], first[1]]];
+
+  const validation = validateClosedPolygonRing(closedRing);
+  if (!validation.isValid) {
+    return { isValid: false, error: validation.error };
+  }
+
+  return {
+    isValid: true,
+    coordinates: [closedRing],
+  };
+}

@@ -100,12 +100,25 @@ export const propertyQuerySchema = z.object({
   maxPrice: z.coerce.number().optional(),
   bedrooms: z.coerce.number().optional(),
   search: z.string().optional(),
+  polygon: z.any().optional(),
   nearLat: z.coerce.number().optional(),
   nearLng: z.coerce.number().optional(),
   radiusKm: z.coerce.number().default(10),
   page: z.coerce.number().min(1).default(1),
   limit: z.coerce.number().min(1).max(100).default(10),
   sort: z.enum(['price_asc', 'price_desc', 'newest', 'views']).default('newest'),
+});
+
+export const polygonSearchSchema = z.object({
+  polygon: z.any({ required_error: 'Polygon coordinates or GeoJSON geometry object is required' }),
+  city: z.string().optional(),
+  locality: z.string().optional(),
+  listingType: z.enum(['sale', 'rent', 'lease']).optional(),
+  propertyType: z.enum(PROPERTY_TYPES).optional(),
+  minPrice: z.coerce.number().optional(),
+  maxPrice: z.coerce.number().optional(),
+  bedrooms: z.coerce.number().optional(),
+  limit: z.coerce.number().min(1).max(100).default(50),
 });
 
 export const nearbyQuerySchema = z.object({
@@ -145,6 +158,7 @@ export const exploreBundleQuerySchema = z.object({
 export type CreatePropertyInput = z.infer<typeof createPropertySchema>;
 export type UpdatePropertyInput = z.infer<typeof updatePropertySchema>;
 export type PropertyQueryInput = z.infer<typeof propertyQuerySchema>;
+export type PolygonSearchInput = z.infer<typeof polygonSearchSchema>;
 export type NearbyQueryInput = z.infer<typeof nearbyQuerySchema>;
 export type MapQueryInput = z.infer<typeof mapQuerySchema>;
 export type CompareQueryInput = z.infer<typeof compareQuerySchema>;

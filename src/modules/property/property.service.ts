@@ -10,6 +10,7 @@ import {
   CreatePropertyInput,
   UpdatePropertyInput,
   PropertyQueryInput,
+  PolygonSearchInput,
   NearbyQueryInput,
   MapQueryInput,
   UpdateStatusInput,
@@ -21,6 +22,7 @@ import {
   createSafeSearchRegExp,
   validateClosedPolygonRing,
   calculateParcelMetrics,
+  normalizePolygonCoordinates,
 } from '../../utils';
 import { Types } from 'mongoose';
 
@@ -175,6 +177,34 @@ export class PropertyService {
       ];
     }
 
+    if (query.polygon) {
+      const polyResult = normalizePolygonCoordinates(query.polygon);
+      if (polyResult.isValid && polyResult.coordinates) {
+        filter.$or = [
+          {
+            location: {
+              $geoWithin: {
+                $geometry: {
+                  type: 'Polygon',
+                  coordinates: polyResult.coordinates,
+                },
+              },
+            },
+          },
+          {
+            parcelPolygon: {
+              $geoIntersects: {
+                $geometry: {
+                  type: 'Polygon',
+                  coordinates: polyResult.coordinates,
+                },
+              },
+            },
+          },
+        ];
+      }
+    }
+
     if (query.nearLat !== undefined && query.nearLng !== undefined) {
       const radiusInMeters = (query.radiusKm || 10) * 1000;
       filter.location = {
@@ -214,6 +244,83 @@ export class PropertyService {
         total,
         totalPages,
       },
+    };
+  }
+
+  static async searchPropertiesByPolygon(input: PolygonSearchInput) {
+    const polyResult = normalizePolygonCoordinates(input.polygon);
+    if (!polyResult.isValid || !polyResult.coordinates) {
+      throw new AppError(polyResult.error || 'Invalid polygon boundary coordinates', 400);
+    }
+
+    const filter: Record<string, any> = {
+      status: 'available',
+      $or: [
+        {
+          location: {
+            $geoWithin: {
+              $geometry: {
+                type: 'Polygon',
+                coordinates: polyResult.coordinates,
+              },
+            },
+          },
+        },
+        {
+          parcelPolygon: {
+            $geoIntersects: {
+              $geometry: {
+                type: 'Polygon',
+                coordinates: polyResult.coordinates,
+              },
+            },
+          },
+        },
+      ],
+    };
+
+    if (input.city && input.city.trim()) {
+      filter['address.city'] = createSafeSearchRegExp(input.city.trim());
+    }
+
+    if (input.locality && input.locality.trim()) {
+      filter['address.locality'] = createSafeSearchRegExp(input.locality.trim());
+    }
+
+    if (input.listingType) {
+      filter.listingType = input.listingType;
+    }
+
+    if (input.propertyType) {
+      filter.propertyType = input.propertyType;
+    }
+
+    if (input.bedrooms !== undefined) {
+      filter['features.bedrooms'] = input.bedrooms;
+    }
+
+    if (input.minPrice !== undefined || input.maxPrice !== undefined) {
+      filter.price = {};
+      if (input.minPrice !== undefined) filter.price.$gte = input.minPrice;
+      if (input.maxPrice !== undefined) filter.price.$lte = input.maxPrice;
+    }
+
+    const limit = input.limit || 50;
+
+    const properties = await Property.find(filter)
+      .populate('owner', 'name email phone avatar')
+      .populate('builder', 'name slug logo')
+      .populate('project', 'name slug')
+      .sort({ createdAt: -1 })
+      .limit(limit);
+
+    return {
+      total: properties.length,
+      polygon: {
+        type: 'Polygon',
+        coordinates: polyResult.coordinates,
+      },
+      properties,
     };
   }
 

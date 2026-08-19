@@ -6,6 +6,7 @@ import {
   getExploreBundleController,
   getNearbyPropertiesController,
   getMapPropertiesController,
+  searchPropertiesByPolygonController,
   comparePropertiesController,
   getLocalityStatsController,
   getMyListingsController,
@@ -24,6 +25,7 @@ import {
   createPropertySchema,
   updatePropertySchema,
   propertyQuerySchema,
+  polygonSearchSchema,
   exploreBundleQuerySchema,
   nearbyQuerySchema,
   mapQuerySchema,
@@ -42,6 +44,8 @@ router.get('/featured', cacheResponse('property:list', 120), getFeaturedProperti
 router.get('/nearby', cacheResponse('property:list', 120), validateRequest({ query: nearbyQuerySchema }), getNearbyPropertiesController);
 router.get('/map', cacheResponse('property:list', 120), validateRequest({ query: mapQuerySchema }), getMapPropertiesController);
 router.get('/hotspots', cacheResponse('property:list', 120), getLocalityHotspotsController);
+router.post('/search-polygon', validateRequest({ body: polygonSearchSchema }), searchPropertiesByPolygonController);
+router.get('/search-polygon', validateRequest({ query: polygonSearchSchema }), searchPropertiesByPolygonController);
 router.get('/compare', validateRequest({ query: compareQuerySchema }), comparePropertiesController);
 router.get('/locality-stats', cacheResponse('property:list', 300), getLocalityStatsController);
 
