@@ -6607,6 +6607,134 @@
           }
         },
         {
+          "name": "Get Magazine Articles Feed",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/magazine?category=market_trends&page=1&limit=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "magazine"
+              ],
+              "query": [
+                {
+                  "key": "category",
+                  "value": "market_trends",
+                  "description": "news | buying_guide | market_trends | magazine_edition",
+                  "disabled": false
+                },
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "Page",
+                  "disabled": false
+                },
+                {
+                  "key": "limit",
+                  "value": "10",
+                  "description": "Limit",
+                  "disabled": false
+                }
+              ],
+              "variable": []
+            },
+            "description": "Public feed of published magazine articles",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Featured Magazine Articles",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/magazine/featured?limit=5",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "magazine",
+                "featured"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "5",
+                  "description": "Max articles to return",
+                  "disabled": false
+                }
+              ],
+              "variable": []
+            },
+            "description": "Curated / pinned featured magazine articles",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Trending Magazine Articles",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/magazine/trending?limit=5",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "magazine",
+                "trending"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "5",
+                  "description": "Max articles to return",
+                  "disabled": false
+                }
+              ],
+              "variable": []
+            },
+            "description": "Most viewed and engaged magazine articles",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Magazine Categories",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/magazine/categories",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "magazine",
+                "categories"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "description": "Dynamic magazine categories with live article counts",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
           "name": "Get Articles List",
           "request": {
             "method": "GET",
