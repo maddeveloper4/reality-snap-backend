@@ -1,4 +1,5 @@
 import { Notification, NotificationType } from './notification.model';
+import { NotificationPreferences } from './notification-preferences.model';
 import { Types } from 'mongoose';
 import { emitUserNotification } from '../../socket';
 import { User } from '../user/user.model';
@@ -98,8 +99,73 @@ export class NotificationService {
 
   static async deleteNotification(userId: string, notificationId: string) {
     await Notification.deleteOne({ _id: notificationId, user: new Types.ObjectId(userId) });
+    return { message: 'Notification deleted successfully' };
+  }
+
+  static async getPreferences(userId: string) {
+    let preferences = await NotificationPreferences.findOne({
+      user: new Types.ObjectId(userId),
+    });
+
+    if (!preferences) {
+      preferences = await NotificationPreferences.create({
+        user: new Types.ObjectId(userId),
+        channels: {
+          push: true,
+          email: true,
+          sms: true,
+          whatsapp: false,
+        },
+        categories: {
+          leads: true,
+          propertyAlerts: true,
+          auctionUpdates: true,
+          marketing: false,
+        },
+        frequency: 'instant',
+      });
+    }
+
+    return preferences;
+  }
+
+  static async updatePreferences(
+    userId: string,
+    input: {
+      channels?: { push?: boolean; email?: boolean; sms?: boolean; whatsapp?: boolean };
+      categories?: { leads?: boolean; propertyAlerts?: boolean; auctionUpdates?: boolean; marketing?: boolean };
+      frequency?: 'instant' | 'daily' | 'weekly' | 'muted';
+    }
+  ) {
+    let preferences = await NotificationPreferences.findOne({
+      user: new Types.ObjectId(userId),
+    });
+
+    if (!preferences) {
+      preferences = new NotificationPreferences({
+        user: new Types.ObjectId(userId),
+      });
+    }
+
+    if (input.channels) {
+      preferences.channels = {
+        ...preferences.channels,
+        ...input.channels,
+      };
+    }
+
+    if (input.categories) {
+      preferences.categories = {
+        ...preferences.categories,
+        ...input.categories,
+      };
+    }
+
+    if (input.frequency) {
+      preferences.frequency = input.frequency;
+    }
+
+    await preferences.save();
+    return preferences;
   }
 }
-
-
-

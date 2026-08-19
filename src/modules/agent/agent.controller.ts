@@ -57,3 +57,44 @@ export const verifyAgentController = asyncHandler(async (req: Request, res: Resp
   await cacheInvalidateNamespace(CACHE_KEYS.agentDetail);
   return sendSuccess(res, 200, `Agent verification status set to ${isVerified}`, agent);
 });
+
+// Team & Hierarchy Controllers
+
+export const getTeamMembersController = asyncHandler(async (req: Request, res: Response) => {
+  const team = await AgentService.getTeamMembers(req.params.id);
+  return sendSuccess(res, 200, 'Agent team roster retrieved successfully', team);
+});
+
+export const addTeamMemberController = asyncHandler(async (req: Request, res: Response) => {
+  const result = await AgentService.addTeamMember(
+    req.params.id,
+    req.user!.id,
+    req.user!.role,
+    req.body
+  );
+  await cacheInvalidateNamespace(CACHE_KEYS.agentDetail);
+  return sendSuccess(res, 201, result.message, result);
+});
+
+export const updateTeamMemberController = asyncHandler(async (req: Request, res: Response) => {
+  const result = await AgentService.updateTeamMember(
+    req.params.id,
+    req.params.memberId,
+    req.user!.id,
+    req.user!.role,
+    req.body
+  );
+  await cacheInvalidateNamespace(CACHE_KEYS.agentDetail);
+  return sendSuccess(res, 200, result.message, result);
+});
+
+export const removeTeamMemberController = asyncHandler(async (req: Request, res: Response) => {
+  const result = await AgentService.removeTeamMember(
+    req.params.id,
+    req.params.memberId,
+    req.user!.id,
+    req.user!.role
+  );
+  await cacheInvalidateNamespace(CACHE_KEYS.agentDetail);
+  return sendSuccess(res, 200, result.message, result);
+});

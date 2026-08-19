@@ -57,3 +57,12 @@ export const getLocalityHotspotsController = asyncHandler(async (req: Request, r
   const data = await HotspotsService.getLocalityHotspots(city, limit);
   return sendSuccess(res, 200, 'Locality hotspots and heatmap data retrieved successfully', data);
 });
+
+export const getLocalityForecastController = asyncHandler(async (req: Request, res: Response) => {
+  const locality = req.params.locality;
+  const city = typeof req.query.city === 'string' ? req.query.city : undefined;
+
+  const { ForecastService } = await import('./forecast.service');
+  const data = await ForecastService.getLocalityForecast(locality, city);
+  return sendSuccess(res, 200, 'Locality appreciation forecast retrieved successfully', data);
+});

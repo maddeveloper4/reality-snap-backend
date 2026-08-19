@@ -31,7 +31,13 @@ export const ticketQuerySchema = z.object({
   limit: z.coerce.number().min(1).max(100).default(10),
 });
 
+export const escalateTicketSchema = z.object({
+  reason: z.string().min(5, 'Escalation reason must be at least 5 characters').max(1000),
+  level: z.number().int().min(1).max(3).optional(),
+});
+
 export type CreateTicketInput = z.infer<typeof createTicketSchema>;
 export type AddReplyInput = z.infer<typeof addReplySchema>;
 export type UpdateTicketStatusInput = z.infer<typeof updateTicketStatusSchema>;
+export type EscalateTicketInput = z.infer<typeof escalateTicketSchema>;
 export type TicketQueryInput = z.infer<typeof ticketQuerySchema>;

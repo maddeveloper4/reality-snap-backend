@@ -5084,6 +5084,149 @@
               }
             }
           }
+        },
+        {
+          "name": "Get Agent Team Roster",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/agents/:id/team",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "agents",
+                ":id",
+                "team"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{agentId}}",
+                  "description": "Agent ID"
+                }
+              ]
+            },
+            "description": "Retrieves the agent team roster and sub-agent hierarchy",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Add Agent Team Member",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/agents/:id/team",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "agents",
+                ":id",
+                "team"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{agentId}}",
+                  "description": "Agent ID"
+                }
+              ]
+            },
+            "description": "Adds a new sub-agent or associate to the agent's team roster",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Rohan Sharma\",\n  \"role\": \"junior_agent\",\n  \"email\": \"rohan@apexrealty.com\",\n  \"phone\": \"+919876543210\",\n  \"designation\": \"Commercial Property Associate\",\n  \"dealsClosed\": 6\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{authToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update Team Member",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/agents/:id/team/:memberId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "agents",
+                ":id",
+                "team",
+                ":memberId"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{agentId}}",
+                  "description": "Agent ID"
+                },
+                {
+                  "key": "memberId",
+                  "value": "650000000000000000000002",
+                  "description": "Team member ID"
+                }
+              ]
+            },
+            "description": "Updates team member designation and closed deals",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"designation\": \"Senior Commercial Lead\",\n  \"dealsClosed\": 12\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{authToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
         }
       ]
     },
@@ -5431,6 +5574,100 @@
             }
           },
           "response": []
+        },
+        {
+          "name": "Register Outbound CRM Webhook",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/leads/webhooks",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "leads",
+                "webhooks"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"targetUrl\": \"https://hooks.zapier.com/hooks/catch/123456/realitysnap\",\n  \"events\": [\"lead.created\", \"lead.status_updated\"],\n  \"provider\": \"zapier\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "List Configured CRM Webhooks",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/leads/webhooks",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "leads",
+                "webhooks"
+              ],
+              "query": [],
+              "variable": []
+            }
+          }
+        },
+        {
+          "name": "Test Outbound Webhook Ping",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/leads/webhooks/{{webhookId}}/test",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "leads",
+                "webhooks",
+                "{{webhookId}}",
+                "test"
+              ],
+              "query": [],
+              "variable": []
+            }
+          }
+        },
+        {
+          "name": "Delete Outbound CRM Webhook",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/leads/webhooks/{{webhookId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "leads",
+                "webhooks",
+                "{{webhookId}}"
+              ],
+              "query": [],
+              "variable": []
+            }
+          }
         }
       ]
     },
@@ -5662,6 +5899,119 @@
             "description": "Returns upcoming real estate property auctions"
           },
           "response": []
+        },
+        {
+          "name": "Lock EMD Escrow Deposit",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auctions/{{auctionId}}/emd/lock",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auctions",
+                "{{auctionId}}",
+                "emd",
+                "lock"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"depositAmount\": 3000000,\n  \"depositTransactionId\": \"TXN_EMD_LOCK_101\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Get My Auction Registration & Bidder Badge",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/auctions/{{auctionId}}/my-registration",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auctions",
+                "{{auctionId}}",
+                "my-registration"
+              ],
+              "query": [],
+              "variable": []
+            }
+          }
+        },
+        {
+          "name": "List Auction Registrations (Owner / Admin)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/auctions/{{auctionId}}/registrations",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auctions",
+                "{{auctionId}}",
+                "registrations"
+              ],
+              "query": [],
+              "variable": []
+            }
+          }
+        },
+        {
+          "name": "Settle EMD Escrow (Refund / Release)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auctions/{{auctionId}}/emd/settle/650000000000000000000099",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auctions",
+                "{{auctionId}}",
+                "emd",
+                "settle",
+                "650000000000000000000099"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"decision\": \"refund\",\n  \"refundTransactionId\": \"REFUND_TXN_888\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
         }
       ]
     },
@@ -5983,8 +6333,63 @@
                   "language": "json"
                 }
               }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{authToken}}",
+                  "type": "string"
+                }
+              ]
             }
           }
+        },
+        {
+          "name": "Post Project Review (Verified Buyer)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/reviews",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reviews"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "description": "Submit a review on a residential/commercial project with verified buyer badge",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"targetType\": \"project\",\n  \"targetId\": \"{{projectId}}\",\n  \"rating\": 5,\n  \"comment\": \"Outstanding construction progress and clubhouse facilities!\",\n  \"isVerifiedBuyer\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{authToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
         },
         {
           "name": "Reply to Review (Entity Owner / Admin)",
@@ -6634,6 +7039,83 @@
             }
           },
           "response": []
+        },
+        {
+          "name": "Get Notification Preferences",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/notifications/preferences",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "notifications",
+                "preferences"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "description": "Get user notification channels, categories, and digest frequency preferences",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{authToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update Notification Preferences",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/notifications/preferences",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "notifications",
+                "preferences"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"channels\": {\n    \"whatsapp\": true,\n    \"email\": false\n  },\n  \"categories\": {\n    \"marketing\": false\n  },\n  \"frequency\": \"daily\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Update user notification channels, categories, and digest frequency",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{authToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
         }
       ]
     },
@@ -7219,6 +7701,137 @@
             "body": {
               "mode": "raw",
               "raw": "{\n  \"title\": \"Reality Snap Real Estate\",\n  \"defaultMetaDescription\": \"Find luxury homes and commercial spaces\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List Admin Roles",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/roles",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "roles"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "description": "Lists all defined custom admin roles and permission matrices",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create Custom Admin Role",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/roles",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "roles"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "description": "Creates a custom admin role with granular permission matrix",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Listing Moderator\",\n  \"description\": \"Role responsible for property moderation and KYC approvals\",\n  \"permissions\": {\n    \"properties\": { \"view\": true, \"create\": true, \"edit\": true, \"delete\": false, \"verify\": true },\n    \"users\": { \"view\": true, \"edit\": false, \"ban\": false, \"verifyBadge\": true },\n    \"kyc\": { \"view\": true, \"approve\": true, \"reject\": true },\n    \"moderation\": { \"reviewQueue\": true, \"bulkApprove\": true }\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Assign Custom Role to User",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/users/:userId/assign-role",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "users",
+                ":userId",
+                "assign-role"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "userId",
+                  "value": "650000000000000000000001",
+                  "description": "Target user ID"
+                }
+              ]
+            },
+            "description": "Assigns a custom admin role to a user account",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"roleId\": \"650000000000000000000099\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -8084,6 +8697,38 @@
             }
           },
           "response": []
+        },
+        {
+          "name": "Get Locality Appreciation Forecast (Public)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/analytics/forecast/Gachibowli?city=Hyderabad",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "analytics",
+                "forecast",
+                "Gachibowli"
+              ],
+              "query": [
+                {
+                  "key": "city",
+                  "value": "Hyderabad",
+                  "description": "Optional city filter",
+                  "disabled": false
+                }
+              ],
+              "variable": []
+            },
+            "description": "Get 1-year, 3-year, and 5-year capital growth forecasts and investment rating for a locality",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
         }
       ]
     },
@@ -8629,6 +9274,78 @@
               "variable": []
             }
           }
+        },
+        {
+          "name": "Escalate Support Ticket",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/support/tickets/:id/escalate",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "support",
+                "tickets",
+                ":id",
+                "escalate"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "650000000000000000000099",
+                  "description": "Ticket ID or MongoDB _id"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Critical issue pending beyond standard turnaround SLA\",\n  \"level\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Get SLA Breached Tickets (Admin Only)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/support/admin/tickets/sla-breached?page=1&limit=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "support",
+                "admin",
+                "tickets",
+                "sla-breached"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                }
+              ],
+              "variable": []
+            }
+          }
         }
       ]
     },
@@ -8849,6 +9566,42 @@
                   "key": "id",
                   "value": "{{conversationId}}",
                   "description": "Conversation ID"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Send Message with File Attachment",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/chat/conversations/{{conversationId}}/attachment",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "chat",
+                "conversations",
+                "{{conversationId}}",
+                "attachment"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": []
+                },
+                {
+                  "key": "caption",
+                  "value": "Here is the property blueprint PDF",
+                  "type": "text"
                 }
               ]
             }

@@ -5,9 +5,10 @@ import {
   getConversationByIdController,
   getMessagesController,
   sendMessageController,
+  sendAttachmentMessageController,
   markAsReadController,
 } from './chat.controller';
-import { authenticate, validateRequest, writeRateLimiter } from '../../middlewares';
+import { authenticate, validateRequest, writeRateLimiter, uploadMemory } from '../../middlewares';
 import {
   startConversationSchema,
   sendMessageSchema,
@@ -50,6 +51,14 @@ router.post(
   writeRateLimiter,
   validateRequest({ body: sendMessageSchema }),
   sendMessageController
+);
+
+// Send file & media attachment in a conversation
+router.post(
+  '/conversations/:id/attachment',
+  writeRateLimiter,
+  uploadMemory.single('file'),
+  sendAttachmentMessageController
 );
 
 // Mark conversation as read

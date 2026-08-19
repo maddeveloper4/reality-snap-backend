@@ -35,3 +35,13 @@ export const deleteNotificationController = asyncHandler(async (req: Request, re
   return sendSuccess(res, 200, 'Notification deleted successfully');
 });
 
+export const getNotificationPreferencesController = asyncHandler(async (req: Request, res: Response) => {
+  const preferences = await NotificationService.getPreferences(req.user!.id);
+  return sendSuccess(res, 200, 'Notification preferences retrieved', preferences);
+});
+
+export const updateNotificationPreferencesController = asyncHandler(async (req: Request, res: Response) => {
+  const preferences = await NotificationService.updatePreferences(req.user!.id, req.body);
+  return sendSuccess(res, 200, 'Notification preferences updated successfully', preferences);
+});
+

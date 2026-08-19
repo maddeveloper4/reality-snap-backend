@@ -57,7 +57,18 @@ export const marketplaceQuerySchema = z.object({
   limit: z.coerce.number().min(1).max(100).default(20),
 });
 
+export const createLeadWebhookSchema = z.object({
+  targetUrl: z.string().url('Invalid webhook target URL format'),
+  events: z
+    .array(z.enum(['lead.created', 'lead.status_updated', 'lead.purchased']))
+    .min(1, 'At least one subscribed event is required')
+    .default(['lead.created']),
+  provider: z.enum(['hubspot', 'salesforce', 'zapier', 'zoho', 'custom']).default('custom'),
+  secretKey: z.string().min(8).optional(),
+});
+
 export type CreateLeadInput = z.infer<typeof createLeadSchema>;
 export type UpdateLeadStatusInput = z.infer<typeof updateLeadStatusSchema>;
 export type LeadQueryInput = z.infer<typeof leadQuerySchema>;
 export type MarketplaceQueryInput = z.infer<typeof marketplaceQuerySchema>;
+export type CreateLeadWebhookInput = z.infer<typeof createLeadWebhookSchema>;

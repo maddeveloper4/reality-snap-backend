@@ -4,6 +4,8 @@ export const createAgentSchema = z.object({
   licenseNumber: z.string().optional(),
   experienceYears: z.number().min(0).optional(),
   agencyName: z.string().optional(),
+  teamName: z.string().optional(),
+  isAgencyLead: z.boolean().optional(),
   city: z.string().min(1, 'City is required'),
   operatingLocalities: z.array(z.string()).default([]),
 });
@@ -13,6 +15,19 @@ export const updateAgentSchema = createAgentSchema.partial();
 export const verifyAgentSchema = z.object({
   isVerified: z.boolean().default(true),
 });
+
+export const addTeamMemberSchema = z.object({
+  name: z.string().min(2, 'Member name must be at least 2 characters'),
+  role: z
+    .enum(['associate', 'specialist', 'junior_agent', 'team_lead', 'coordinator'])
+    .default('associate'),
+  phone: z.string().optional(),
+  email: z.string().email('Invalid email address').optional(),
+  designation: z.string().optional(),
+  dealsClosed: z.number().min(0).default(0),
+});
+
+export const updateTeamMemberSchema = addTeamMemberSchema.partial();
 
 export const agentQuerySchema = z.object({
   city: z.string().optional(),
@@ -24,4 +39,6 @@ export const agentQuerySchema = z.object({
 export type CreateAgentInput = z.infer<typeof createAgentSchema>;
 export type UpdateAgentInput = z.infer<typeof updateAgentSchema>;
 export type VerifyAgentInput = z.infer<typeof verifyAgentSchema>;
+export type AddTeamMemberInput = z.infer<typeof addTeamMemberSchema>;
+export type UpdateTeamMemberInput = z.infer<typeof updateTeamMemberSchema>;
 export type AgentQueryInput = z.infer<typeof agentQuerySchema>;

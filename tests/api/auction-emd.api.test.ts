@@ -29,15 +29,23 @@ describe('API: Auction EMD Escrow & Bidder Registration Endpoints', () => {
         description: 'Bank auction under SARFAESI Act, clear titles.',
         price: 35000000,
         propertyType: 'villa',
-        listingType: 'auction',
-        status: 'active',
-        bhk: 4,
-        bathrooms: 4,
-        size: 4500,
-        city: 'Hyderabad',
-        locality: 'Jubilee Hills',
-        address: 'Road No 36, Jubilee Hills',
-        coordinates: [78.401, 17.432],
+        listingType: 'sale',
+        address: {
+          line1: 'Road No 36, Jubilee Hills',
+          locality: 'Jubilee Hills',
+          city: 'Hyderabad',
+          state: 'Telangana',
+          pincode: '500033',
+        },
+        location: {
+          type: 'Point',
+          coordinates: [78.401, 17.432],
+        },
+        features: {
+          bedrooms: 4,
+          bathrooms: 4,
+          areaSqFt: 4500,
+        },
       });
     const propertyId = propRes.body.data._id;
 

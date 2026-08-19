@@ -156,3 +156,39 @@ The Chat API provides REST endpoints for initializing direct user-to-user and bu
 ### 6. Mark Conversation Read (`PATCH /api/v1/chat/conversations/:id/read`)
 - Resets the caller's unread counter to `0` and adds the user to `readBy` on all messages in the thread.
 - **Response**: `200 OK`
+
+---
+
+### 7. Send File & Media Attachment (`POST /api/v1/chat/conversations/:id/attachment`)
+- **Authentication**: `Bearer <token>` (Required, participant only)
+- **Content-Type**: `multipart/form-data`
+- **Form Data Fields**:
+  - `file` *(binary file, required)*: Image (JPEG, PNG, WEBP), Floor Plan, or Document (PDF)
+  - `caption` *(string, optional)*: Text description accompanying the attachment
+- **Response `201 Created`**:
+```json
+{
+  "success": true,
+  "statusCode": 201,
+  "message": "Attachment sent successfully",
+  "data": {
+    "_id": "650000000000000000000030",
+    "conversation": "650000000000000000000010",
+    "sender": {
+      "_id": "650000000000000000000006",
+      "name": "Bob Seller",
+      "avatar": "https://example.com/avatars/bob.jpg"
+    },
+    "content": "Here is the requested 3BHK blueprint PDF",
+    "attachments": [
+      {
+        "url": "/uploads/chat/17871309-blueprint_3bhk.pdf",
+        "fileType": "application/pdf",
+        "fileName": "blueprint_3bhk.pdf"
+      }
+    ],
+    "readBy": ["650000000000000000000006"],
+    "createdAt": "2026-08-19T12:00:00.000Z"
+  }
+}
+```

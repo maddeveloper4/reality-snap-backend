@@ -123,3 +123,68 @@ Returns aggregate stats on active listings, total views, total leads, conversion
   }
 }
 ```
+
+---
+
+## 3. Predictive Locality Appreciation Forecast (Public)
+
+Provides 1-year, 3-year, and 5-year capital growth forecasts by locality based on real-time inventory averages, demand-to-supply velocity, and regional infrastructure growth indicators.
+
+- **Method**: `GET`
+- **Path**: `/api/v1/analytics/forecast/:locality`
+- **Authentication**: None (Public)
+- **Caching**: 60s TTL
+
+### Query Parameters
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `city` | string | `undefined` | Filter by city name (e.g. `Hyderabad`, `Bengaluru`) |
+
+### Response `200 OK`
+```json
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Locality appreciation forecast retrieved successfully",
+  "data": {
+    "locality": "Gachibowli",
+    "city": "Hyderabad",
+    "currentMarket": {
+      "totalListings": 12,
+      "avgPrice": 14500000,
+      "avgPricePerSqFt": 7250,
+      "demandVelocity": 3.4
+    },
+    "metrics": {
+      "annualCagrPercent": 14.8,
+      "infrastructureGrowthIndex": 8.5,
+      "confidenceScore": "high",
+      "investmentRating": "Strong Buy",
+      "outlookSummary": "High-growth infrastructure corridor with strong buyer demand and rapid capital appreciation."
+    },
+    "projections": [
+      {
+        "period": "1_year",
+        "targetYear": 2027,
+        "projectedPricePerSqFt": 8323,
+        "appreciationPercent": 14.8,
+        "projectedAvgPrice": 16646000
+      },
+      {
+        "period": "3_year",
+        "targetYear": 2029,
+        "projectedPricePerSqFt": 10972,
+        "appreciationPercent": 51.3,
+        "projectedAvgPrice": 21944000
+      },
+      {
+        "period": "5_year",
+        "targetYear": 2031,
+        "projectedPricePerSqFt": 14461,
+        "appreciationPercent": 99.5,
+        "projectedAvgPrice": 28922000
+      }
+    ]
+  }
+}
+```

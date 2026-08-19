@@ -260,3 +260,49 @@ Retrieves all subscription records with populated user profile details.
 - `POST /api/v1/admin/banners`: Manage promotional platform banners.
 - `POST /api/v1/admin/seo`: Update meta tags and global SEO configuration.
 
+---
+
+## 8. Granular RBAC Roles & Permissions Management
+
+Allows superadministrators to define and manage custom admin roles with modular capability toggles across 8 core domains (`properties`, `users`, `kyc`, `finance`, `moderation`, `content`, `support`, `auditLogs`), and assign them to staff accounts.
+
+### A. List Admin Roles (`GET /api/v1/admin/roles`)
+- **Authentication**: Bearer Token (`admin` only)
+- Returns all defined roles with their permission matrices.
+
+### B. Create Custom Admin Role (`POST /api/v1/admin/roles`)
+- **Authentication**: Bearer Token (`admin` only)
+
+#### Request Body
+```json
+{
+  "name": "Listing Moderator",
+  "description": "Specialized role for property approvals and KYC review",
+  "permissions": {
+    "properties": { "view": true, "create": true, "edit": true, "delete": false, "verify": true },
+    "users": { "view": true, "edit": false, "ban": false, "verifyBadge": true },
+    "kyc": { "view": true, "approve": true, "reject": true },
+    "moderation": { "reviewQueue": true, "bulkApprove": true },
+    "support": { "viewTickets": true, "replyTickets": true, "escalateTickets": false }
+  }
+}
+```
+
+### C. Update Admin Role (`PUT /api/v1/admin/roles/:id`)
+- **Authentication**: Bearer Token (`admin` only)
+- Supports partial updates to descriptions and nested domain permission flags.
+
+### D. Delete Custom Role (`DELETE /api/v1/admin/roles/:id`)
+- **Authentication**: Bearer Token (`admin` only)
+- Note: Built-in system roles (`isSystem: true`) are protected against deletion.
+
+### E. Assign Role to User (`POST /api/v1/admin/users/:userId/assign-role`)
+- **Authentication**: Bearer Token (`admin` only)
+
+#### Request Body
+```json
+{
+  "roleId": "650000000000000000000088"
+}
+```
+

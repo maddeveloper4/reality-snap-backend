@@ -1,5 +1,11 @@
-import { SupportTicket, TicketStatus } from './support.model';
-import { CreateTicketInput, AddReplyInput, UpdateTicketStatusInput, TicketQueryInput } from './support.validator';
+import { SupportTicket, TicketPriority, TicketStatus } from './support.model';
+import {
+  CreateTicketInput,
+  AddReplyInput,
+  UpdateTicketStatusInput,
+  EscalateTicketInput,
+  TicketQueryInput,
+} from './support.validator';
 import { AppError, createSafeSearchRegExp, sendEmail } from '../../utils';
 import { Types } from 'mongoose';
 
@@ -9,8 +15,24 @@ export class SupportService {
     return `TCK-${randomNum}`;
   }
 
+  private static calculateSlaDue(priority: TicketPriority): Date {
+    const now = new Date();
+    switch (priority) {
+      case 'urgent':
+        return new Date(now.getTime() + 2 * 60 * 60 * 1000); // 2 hours
+      case 'high':
+        return new Date(now.getTime() + 6 * 60 * 60 * 1000); // 6 hours
+      case 'medium':
+        return new Date(now.getTime() + 24 * 60 * 60 * 1000); // 24 hours
+      case 'low':
+      default:
+        return new Date(now.getTime() + 48 * 60 * 60 * 1000); // 48 hours
+    }
+  }
+
   static async createTicket(userId: string | undefined, data: CreateTicketInput) {
     const ticketId = this.generateTicketId();
+    const slaDueAt = this.calculateSlaDue(data.priority);
 
     const ticket = await SupportTicket.create({
       ticketId,
@@ -25,6 +47,9 @@ export class SupportService {
       attachments: data.attachments || [],
       responses: [],
       status: 'open',
+      slaDueAt,
+      isEscalated: false,
+      escalationLevel: 0,
     });
 
     if (ticket.email) {
@@ -121,6 +146,64 @@ export class SupportService {
     return ticket;
   }
 
+  static async escalateTicket(
+    ticketIdOrMongoId: string,
+    userId: string | undefined,
+    userName: string,
+    role: string | undefined,
+    data: EscalateTicketInput
+  ) {
+    const ticket = await this.getTicketById(ticketIdOrMongoId, userId, role);
+
+    ticket.isEscalated = true;
+    ticket.escalationLevel = data.level || (ticket.escalationLevel ? Math.min(3, ticket.escalationLevel + 1) : 1);
+    ticket.escalatedAt = new Date();
+    ticket.escalationReason = data.reason;
+    ticket.priority = 'urgent';
+
+    // Recalculate SLA due time with urgent threshold (2 hours)
+    ticket.slaDueAt = new Date(Date.now() + 2 * 60 * 60 * 1000);
+
+    const isAdmin = role === 'admin';
+    ticket.responses.push({
+      sender: userId ? new Types.ObjectId(userId) : undefined,
+      senderType: isAdmin ? 'admin' : 'user',
+      senderName: userName || (isAdmin ? 'Support Staff' : 'Customer'),
+      message: `[ESCALATION - Level ${ticket.escalationLevel}] ${data.reason}`,
+      attachments: [],
+      createdAt: new Date(),
+    });
+
+    await ticket.save();
+    return ticket;
+  }
+
+  static async getSlaBreachedTickets(query: TicketQueryInput) {
+    const page = query.page || 1;
+    const limit = query.limit || 10;
+    const skip = (page - 1) * limit;
+
+    const filter: Record<string, any> = {
+      status: { $in: ['open', 'in_progress'] },
+      slaDueAt: { $lt: new Date() },
+    };
+
+    const [tickets, total] = await Promise.all([
+      SupportTicket.find(filter).sort({ slaDueAt: 1 }).skip(skip).limit(limit).lean(),
+      SupportTicket.countDocuments(filter),
+    ]);
+
+    return {
+      tickets,
+      meta: {
+        total,
+        page,
+        limit,
+        totalPages: Math.ceil(total / limit),
+      },
+    };
+  }
+
   static async updateTicketStatus(
     ticketIdOrMongoId: string,
     userId: string | undefined,
@@ -155,7 +238,6 @@ export class SupportService {
         { name: regex },
       ];
     }
-
 
     const [tickets, total] = await Promise.all([
       SupportTicket.find(filter).sort({ updatedAt: -1 }).skip(skip).limit(limit).lean(),
