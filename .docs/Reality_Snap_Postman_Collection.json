@@ -8368,6 +8368,38 @@
             }
           },
           "response": []
+        },
+        {
+          "name": "Get Locality Appreciation Forecast (Public)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/analytics/forecast/Gachibowli?city=Hyderabad",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "analytics",
+                "forecast",
+                "Gachibowli"
+              ],
+              "query": [
+                {
+                  "key": "city",
+                  "value": "Hyderabad",
+                  "description": "Optional city filter",
+                  "disabled": false
+                }
+              ],
+              "variable": []
+            },
+            "description": "Get 1-year, 3-year, and 5-year capital growth forecasts and investment rating for a locality",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
         }
       ]
     },
