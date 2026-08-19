@@ -3,6 +3,9 @@ import {
   createArticleController,
   getArticlesController,
   getArticleBySlugController,
+  getFeaturedArticlesController,
+  getTrendingArticlesController,
+  getMagazineCategoriesController,
   publishArticleController,
   suggestLocationsController,
   getPopularLocalitiesController,
@@ -22,10 +25,16 @@ const router = Router();
 router.get('/locations/suggest', cacheResponse('content:location', 600), suggestLocationsController);
 router.get('/locations/popular', cacheResponse('content:location', 600), getPopularLocalitiesController);
 
-// Magazine routes
+// Magazine & Content featured / trending / categories sub-routes (Must precede `/:slug`)
+router.get('/featured', cacheResponse('content:featured', 300), getFeaturedArticlesController);
+router.get('/trending', cacheResponse('content:trending', 300), getTrendingArticlesController);
+router.get('/categories', cacheResponse('content:categories', 600), getMagazineCategoriesController);
+
+// Main articles feed & detail
 router.get('/', cacheResponse('content:article', 300), validateRequest({ query: articleQuerySchema }), getArticlesController);
 router.get('/:slug', cacheResponse('content:article', 300), getArticleBySlugController);
 
+// Admin management routes
 router.post(
   '/',
   authenticate,

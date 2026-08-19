@@ -429,13 +429,21 @@ export class PropertyService {
   }
 
   static async getFeaturedProperties(limit = 10) {
-    const properties = await Property.find({
+    let properties = await Property.find({
       $or: [{ listingTier: { $in: ['featured', 'premium'] } }, { isFeatured: true }],
       status: 'available',
     })
       .sort({ createdAt: -1 })
       .limit(limit)
       .populate('owner', 'name email phone avatar');
+
+    // Graceful fallback: If no properties are explicitly flagged as featured, return top available properties
+    if (properties.length === 0) {
+      properties = await Property.find({ status: 'available' })
+        .sort({ views: -1, rating: -1, createdAt: -1 })
+        .limit(limit)
+        .populate('owner', 'name email phone avatar');
+    }
 
     return properties;
   }

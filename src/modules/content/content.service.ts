@@ -63,11 +63,62 @@ export class ContentService {
     };
   }
 
+  static async getFeaturedArticles(limit = 5) {
+    let articles = await Article.find({ status: 'published', isFeatured: true })
+      .populate('author', 'name avatar')
+      .sort({ publishedAt: -1, createdAt: -1 })
+      .limit(limit);
+
+    // Graceful fallback to latest published if no articles are explicitly marked as featured
+    if (articles.length === 0) {
+      articles = await Article.find({ status: 'published' })
+        .populate('author', 'name avatar')
+        .sort({ publishedAt: -1, createdAt: -1 })
+        .limit(limit);
+    }
+
+    return articles;
+  }
+
+  static async getTrendingArticles(limit = 5) {
+    const articles = await Article.find({ status: 'published' })
+      .populate('author', 'name avatar')
+      .sort({ views: -1, publishedAt: -1, createdAt: -1 })
+      .limit(limit);
+
+    return articles;
+  }
+
+  static async getMagazineCategories() {
+    const categories = [
+      { key: 'news', label: 'Real Estate News', description: 'Latest property market updates and regulatory news' },
+      { key: 'buying_guide', label: 'Home Buying Guides', description: 'Comprehensive guides for first-time buyers and investors' },
+      { key: 'market_trends', label: 'Market Trends & Analytics', description: 'Price trends, rental yield data, and locality insights' },
+      { key: 'magazine_edition', label: 'Magazine Editions', description: 'Monthly digital print editions and exclusive features' },
+    ];
+
+    const counts = await Article.aggregate([
+      { $match: { status: 'published' } },
+      { $group: { _id: '$category', count: { $sum: 1 } } },
+    ]);
+
+    const countMap = new Map(counts.map((c) => [c._id, c.count]));
+
+    return categories.map((cat) => ({
+      ...cat,
+      articleCount: countMap.get(cat.key) || 0,
+    }));
+  }
+
   static async getArticleBySlug(slug: string) {
     const article = await Article.findOne({ slug }).populate('author', 'name avatar');
     if (!article) {
       throw new AppError('Article not found', 404);
     }
+
+    // Increment view count asynchronously
+    Article.updateOne({ _id: article._id }, { $inc: { views: 1 } }).catch(() => {});
+
     return article;
   }
 
@@ -165,4 +216,3 @@ export class ContentService {
     return { message: 'Article deleted successfully' };
   }
 }
-

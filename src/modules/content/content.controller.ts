@@ -13,6 +13,23 @@ export const getArticlesController = asyncHandler(async (req: Request, res: Resp
   return sendSuccess(res, 200, 'Articles list retrieved', articles, meta);
 });
 
+export const getFeaturedArticlesController = asyncHandler(async (req: Request, res: Response) => {
+  const limit = req.query.limit ? Number(req.query.limit) : 5;
+  const articles = await ContentService.getFeaturedArticles(limit);
+  return sendSuccess(res, 200, 'Featured magazine articles retrieved successfully', articles);
+});
+
+export const getTrendingArticlesController = asyncHandler(async (req: Request, res: Response) => {
+  const limit = req.query.limit ? Number(req.query.limit) : 5;
+  const articles = await ContentService.getTrendingArticles(limit);
+  return sendSuccess(res, 200, 'Trending magazine articles retrieved successfully', articles);
+});
+
+export const getMagazineCategoriesController = asyncHandler(async (_req: Request, res: Response) => {
+  const categories = await ContentService.getMagazineCategories();
+  return sendSuccess(res, 200, 'Magazine categories retrieved successfully', categories);
+});
+
 export const getArticleBySlugController = asyncHandler(async (req: Request, res: Response) => {
   const article = await ContentService.getArticleBySlug(req.params.slug);
   return sendSuccess(res, 200, 'Article details retrieved', article);
