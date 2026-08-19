@@ -92,3 +92,65 @@ The Support API provides customer support ticketing, complaint tracking, categor
   - `category` *(optional)*
   - `priority` *(optional)*
   - `page`, `limit`
+
+---
+
+### 7. Escalate Support Ticket (`POST /api/v1/support/tickets/:id/escalate`)
+- **Authentication**: Optional (Guest with ticket access, Authenticated User, or Admin)
+- Automatically marks ticket `isEscalated: true`, bumps priority to `urgent`, recalibrates SLA threshold to 2 hours, and logs an escalation timeline note.
+
+#### Request Body
+```json
+{
+  "reason": "Critical billing discrepancy unresolved after standard turnaround.",
+  "level": 1
+}
+```
+
+#### Response `200 OK`
+```json
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Support ticket escalated successfully",
+  "data": {
+    "ticketId": "TCK-48291",
+    "isEscalated": true,
+    "priority": "urgent",
+    "escalationLevel": 1,
+    "escalationReason": "Critical billing discrepancy unresolved after standard turnaround.",
+    "slaDueAt": "2026-08-19T14:00:00.000Z"
+  }
+}
+```
+
+---
+
+### 8. Admin SLA Breached Tickets Queue (`GET /api/v1/support/admin/tickets/sla-breached`)
+- **Authentication**: `Bearer <token>` (**`admin` only**)
+- Returns unresolved tickets where current time exceeds `slaDueAt`.
+
+#### Response `200 OK`
+```json
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "SLA breached support tickets retrieved successfully",
+  "data": [
+    {
+      "ticketId": "TCK-48291",
+      "subject": "Critical billing discrepancy",
+      "priority": "urgent",
+      "status": "open",
+      "slaDueAt": "2026-08-19T10:00:00.000Z",
+      "isEscalated": true
+    }
+  ],
+  "meta": {
+    "total": 1,
+    "page": 1,
+    "limit": 10,
+    "totalPages": 1
+  }
+}
+```

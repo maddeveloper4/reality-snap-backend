@@ -39,3 +39,16 @@ export const getAllTicketsController = asyncHandler(async (req: Request, res: Re
   const { tickets, meta } = await SupportService.getAllTickets(req.query as any);
   return sendSuccess(res, 200, 'All support tickets retrieved successfully', tickets, meta);
 });
+
+export const escalateTicketController = asyncHandler(async (req: Request, res: Response) => {
+  const userId = req.user?.id;
+  const userName = req.user ? `${req.user.firstName || ''} ${req.user.lastName || ''}`.trim() : 'Customer';
+  const role = req.user?.role;
+  const ticket = await SupportService.escalateTicket(req.params.id, userId, userName, role, req.body);
+  return sendSuccess(res, 200, 'Support ticket escalated successfully', ticket);
+});
+
+export const getSlaBreachedTicketsController = asyncHandler(async (req: Request, res: Response) => {
+  const { tickets, meta } = await SupportService.getSlaBreachedTickets(req.query as any);
+  return sendSuccess(res, 200, 'SLA breached support tickets retrieved successfully', tickets, meta);
+});

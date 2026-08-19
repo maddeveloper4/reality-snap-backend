@@ -26,6 +26,11 @@ export interface ISupportTicketDocument extends Document<Types.ObjectId> {
   message: string;
   attachments?: string[];
   responses: ITicketResponse[];
+  slaDueAt?: Date;
+  isEscalated: boolean;
+  escalationLevel: number;
+  escalatedAt?: Date;
+  escalationReason?: string;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -71,6 +76,11 @@ const supportTicketSchema = new Schema<ISupportTicketDocument>(
     message: { type: String, required: true, trim: true, minlength: 10, maxlength: 4000 },
     attachments: [{ type: String }],
     responses: [ticketResponseSchema],
+    slaDueAt: { type: Date, index: true },
+    isEscalated: { type: Boolean, default: false, index: true },
+    escalationLevel: { type: Number, default: 0, min: 0, max: 3 },
+    escalatedAt: { type: Date },
+    escalationReason: { type: String, trim: true },
   },
   { timestamps: true }
 );

@@ -6,12 +6,15 @@ import {
   addReplyController,
   updateTicketStatusController,
   getAllTicketsController,
+  escalateTicketController,
+  getSlaBreachedTicketsController,
 } from './support.controller';
 import { authenticate, authorize, validateRequest, writeRateLimiter, optionalAuth } from '../../middlewares';
 import {
   createTicketSchema,
   addReplySchema,
   updateTicketStatusSchema,
+  escalateTicketSchema,
   ticketQuerySchema,
 } from './support.validator';
 
@@ -34,6 +37,15 @@ router.get(
   getUserTicketsController
 );
 
+// Admin get SLA breached tickets
+router.get(
+  '/admin/tickets/sla-breached',
+  authenticate,
+  authorize('admin'),
+  validateRequest({ query: ticketQuerySchema }),
+  getSlaBreachedTicketsController
+);
+
 // Get single ticket details
 router.get(
   '/tickets/:id',
@@ -50,6 +62,15 @@ router.post(
   addReplyController
 );
 
+// Escalate ticket priority
+router.post(
+  '/tickets/:id/escalate',
+  optionalAuth,
+  writeRateLimiter,
+  validateRequest({ body: escalateTicketSchema }),
+  escalateTicketController
+);
+
 // Update ticket status (Support Staff & Admin only)
 router.patch(
   '/tickets/:id/status',
@@ -58,7 +79,6 @@ router.patch(
   validateRequest({ body: updateTicketStatusSchema }),
   updateTicketStatusController
 );
-
 
 // Admin get all tickets
 router.get(
