@@ -12,6 +12,8 @@ export interface IArticleDocument extends Document<Types.ObjectId> {
   category: ArticleCategory;
   author: Types.ObjectId;
   status: ArticleStatus;
+  isFeatured: boolean;
+  views: number;
   publishedAt?: Date;
   createdAt: Date;
   updatedAt: Date;
@@ -37,6 +39,8 @@ const articleSchema = new Schema<IArticleDocument>(
       default: 'draft',
       index: true,
     },
+    isFeatured: { type: Boolean, default: false, index: true },
+    views: { type: Number, default: 0, min: 0 },
     publishedAt: { type: Date },
   },
   { timestamps: true }

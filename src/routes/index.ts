@@ -40,6 +40,7 @@ apiRouter.use('/auctions', auctionRoutes);
 apiRouter.use('/payments', paymentRoutes);
 apiRouter.use('/reviews', reviewRoutes);
 apiRouter.use('/content', contentRoutes);
+apiRouter.use('/magazine', contentRoutes);
 apiRouter.use('/notifications', notificationRoutes);
 apiRouter.use('/admin', adminRoutes);
 

@@ -6,6 +6,7 @@ export const createArticleSchema = z.object({
   summary: z.string().max(1000).optional(),
   coverImage: z.string().url().optional(),
   category: z.enum(['news', 'buying_guide', 'market_trends', 'magazine_edition']),
+  isFeatured: z.boolean().optional(),
   status: z.enum(['draft', 'published']).default('published'),
 });
 
