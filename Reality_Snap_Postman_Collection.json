@@ -6333,8 +6333,63 @@
                   "language": "json"
                 }
               }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{authToken}}",
+                  "type": "string"
+                }
+              ]
             }
           }
+        },
+        {
+          "name": "Post Project Review (Verified Buyer)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/reviews",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reviews"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "description": "Submit a review on a residential/commercial project with verified buyer badge",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"targetType\": \"project\",\n  \"targetId\": \"{{projectId}}\",\n  \"rating\": 5,\n  \"comment\": \"Outstanding construction progress and clubhouse facilities!\",\n  \"isVerifiedBuyer\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{authToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
         },
         {
           "name": "Reply to Review (Entity Owner / Admin)",
