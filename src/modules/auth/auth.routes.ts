@@ -2,6 +2,7 @@ import { Router } from 'express';
 import {
   registerController,
   loginController,
+  googleAuthController,
   forgotPasswordController,
   resetPasswordController,
   changePasswordController,
@@ -21,6 +22,7 @@ import { validateRequest, authRateLimiter, otpRateLimiter, authenticate } from '
 import {
   registerSchema,
   loginSchema,
+  googleAuthSchema,
   forgotPasswordSchema,
   resetPasswordSchema,
   changePasswordSchema,
@@ -45,6 +47,13 @@ router.post(
   authRateLimiter,
   validateRequest({ body: loginSchema }),
   loginController
+);
+
+router.post(
+  '/google',
+  authRateLimiter,
+  validateRequest({ body: googleAuthSchema }),
+  googleAuthController
 );
 
 router.post(

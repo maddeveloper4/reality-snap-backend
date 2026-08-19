@@ -1,6 +1,6 @@
 import { Request, Response } from 'express';
 import { AdminService } from './admin.service';
-import { sendSuccess, asyncHandler, AppError } from '../../utils';
+import { sendSuccess, asyncHandler, AppError, sendEmail } from '../../utils';
 import { KYCSubmission } from '../user/kyc.model';
 import { User } from '../user/user.model';
 import { Subscription } from '../payment/subscription.model';
@@ -77,7 +77,20 @@ export const approveKYCController = asyncHandler(async (req: Request, res: Respo
   kyc.verifiedAt = new Date();
   await kyc.save();
 
-  await User.findByIdAndUpdate(kyc.user, { isEmailVerified: true, isPhoneVerified: true });
+  const user = await User.findByIdAndUpdate(
+    kyc.user,
+    { isEmailVerified: true, isPhoneVerified: true },
+    { new: true }
+  );
+
+  if (user && user.email) {
+    sendEmail({
+      to: user.email,
+      subject: 'KYC Verification Approved — Reality Snap',
+      text: `Hello ${user.name},\n\nYour KYC identity verification has been reviewed and approved. You now have full access to bidding, verified seller tools, and premium features on Reality Snap.`,
+    }).catch(() => {});
+  }
+
   return sendSuccess(res, 200, 'KYC submission approved successfully', kyc);
 });
 
@@ -92,6 +105,15 @@ export const rejectKYCController = asyncHandler(async (req: Request, res: Respon
   kyc.verifiedBy = req.user!.id as any;
   kyc.verifiedAt = new Date();
   await kyc.save();
+
+  const user = await User.findById(kyc.user);
+  if (user && user.email) {
+    sendEmail({
+      to: user.email,
+      subject: 'KYC Verification Update — Action Required — Reality Snap',
+      text: `Hello ${user.name},\n\nYour KYC verification submission could not be approved at this time.\nReason: ${kyc.rejectionReason}\n\nPlease visit your dashboard to re-upload clear and valid documents.`,
+    }).catch(() => {});
+  }
 
   return sendSuccess(res, 200, 'KYC submission rejected', kyc);
 });

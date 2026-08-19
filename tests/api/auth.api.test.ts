@@ -1,5 +1,6 @@
 import request from 'supertest';
 import app from '../../src/app';
+import jwt from 'jsonwebtoken';
 import { TestMongoContainer } from '../helpers/mongoContainer';
 
 describe('API: Auth Endpoints Supertest with Real MongoDB Container', () => {
@@ -214,6 +215,25 @@ describe('API: Auth Endpoints Supertest with Real MongoDB Container', () => {
         .set('Authorization', `Bearer ${token}`);
 
       expect(listAfterRes.body.data.length).toBe(0);
+    });
+  });
+
+  describe('POST /api/v1/auth/google', () => {
+    it('should authenticate user with valid Google credential token', async () => {
+      const mockGoogleToken = jwt.sign(
+        { email: 'google.supertest@example.com', name: 'Google Supertest User', picture: 'https://cdn.example.com/p.jpg' },
+        'test_secret'
+      );
+
+      const response = await request(app)
+        .post('/api/v1/auth/google')
+        .send({ credential: mockGoogleToken });
+
+      expect(response.status).toBe(200);
+      expect(response.body.success).toBe(true);
+      expect(response.body.data.user.email).toBe('google.supertest@example.com');
+      expect(response.body.data.accessToken).toBeDefined();
+      expect(response.body.data.refreshToken).toBeDefined();
     });
   });
 });

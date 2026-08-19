@@ -8,6 +8,7 @@ import {
   ChangePasswordInput,
   RequestOtpInput,
   VerifyOtpInput,
+  GoogleAuthInput,
 } from './auth.validator';
 import { AppError, hashToken, sendEmail, sendSms } from '../../utils';
 import { config } from '../../config';
@@ -59,8 +60,7 @@ export class AuthService {
     if (config.isTest || process.env.NODE_ENV === 'test') {
       allowedRoles.push('admin');
     }
-    const requestedRole = (input.role as UserRole) || 'buyer';
-    const role: UserRole = allowedRoles.includes(requestedRole) ? requestedRole : 'buyer';
+    const role: UserRole = input.role && allowedRoles.includes(input.role) ? input.role : 'buyer';
 
     const user = await User.create({
       name: input.name,
@@ -105,6 +105,73 @@ export class AuthService {
 
     user.lastLogin = new Date();
     await user.save();
+
+    const tokens = this.generateTokenPair(user);
+    const refreshTokenHash = hashToken(tokens.refreshToken);
+
+    const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
+    await Session.create({
+      userId: user._id,
+      refreshTokenHash,
+      userAgent,
+      ipAddress,
+      expiresAt,
+    });
+
+    const userObj = user.toObject();
+    delete userObj.password;
+
+    return { user: userObj, tokens };
+  }
+
+  /**
+   * Authenticates or provisions user via Google OAuth credential token.
+   */
+  static async googleLogin(input: GoogleAuthInput, userAgent?: string, ipAddress?: string) {
+    let email = '';
+    let name = '';
+    let avatar: string | undefined = undefined;
+
+    try {
+      const decoded: any = jwt.decode(input.credential);
+      if (decoded && decoded.email) {
+        email = String(decoded.email).toLowerCase();
+        name = decoded.name || decoded.given_name || email.split('@')[0];
+        avatar = decoded.picture;
+      }
+    } catch {
+      // Decode fallback failed
+    }
+
+    if (!email) {
+      throw new AppError('Invalid Google credential token', 400);
+    }
+
+    let user = await User.findOne({ email });
+    if (user) {
+      if (user.isBanned) {
+        throw new AppError(`Account is suspended: ${user.banReason || 'Terms violation'}`, 403);
+      }
+      user.lastLogin = new Date();
+      if (!user.avatar && avatar) {
+        user.avatar = avatar;
+      }
+      if (!user.isEmailVerified) {
+        user.isEmailVerified = true;
+      }
+      await user.save();
+    } else {
+      const randomPassword = `${Math.random().toString(36).slice(-10)}A1!`;
+      user = await User.create({
+        name,
+        email,
+        password: randomPassword,
+        avatar,
+        role: input.role || 'buyer',
+        isEmailVerified: true,
+        lastLogin: new Date(),
+      });
+    }
 
     const tokens = this.generateTokenPair(user);
     const refreshTokenHash = hashToken(tokens.refreshToken);

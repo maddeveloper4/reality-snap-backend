@@ -41,6 +41,25 @@ export const loginController = asyncHandler(async (req: Request, res: Response) 
   });
 });
 
+export const googleAuthController = asyncHandler(async (req: Request, res: Response) => {
+  const userAgent = req.headers['user-agent'];
+  const ipAddress = req.ip;
+  const { user, tokens } = await AuthService.googleLogin(req.body, userAgent, ipAddress);
+
+  res.cookie('refreshToken', tokens.refreshToken, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: 'lax',
+    maxAge: 7 * 24 * 60 * 60 * 1000,
+  });
+
+  return sendSuccess(res, 200, 'Google authentication successful', {
+    user,
+    accessToken: tokens.accessToken,
+    refreshToken: tokens.refreshToken,
+  });
+});
+
 export const forgotPasswordController = asyncHandler(async (req: Request, res: Response) => {
   const result = await AuthService.forgotPassword(req.body.email);
   return sendSuccess(res, 200, result.message, result.otp ? { otp: result.otp } : undefined);

@@ -1,9 +1,10 @@
 import { Auction } from './auction.model';
 import { AuctionRegistration } from './auction-registration.model';
 import { Property } from '../property/property.model';
+import { User } from '../user/user.model';
 import { Transaction } from '../payment/transaction.model';
 import { CreateAuctionInput, PlaceBidInput, AuctionQueryInput } from './auction.validator';
-import { AppError } from '../../utils';
+import { AppError, sendEmail } from '../../utils';
 import { Types } from 'mongoose';
 import { emitAuctionBid } from '../../socket';
 
@@ -137,6 +138,19 @@ export class AuctionService {
       highestBidder: userId,
       updatedAt: updatedAuction.updatedAt,
     });
+
+    // Notify previous highest bidder if outbid
+    if (auction.highestBidder && auction.highestBidder.toString() !== userId) {
+      User.findById(auction.highestBidder).then((prevBidder) => {
+        if (prevBidder && prevBidder.email) {
+          sendEmail({
+            to: prevBidder.email,
+            subject: 'You have been outbid on Reality Snap Live Auction',
+            text: `Hello ${prevBidder.name},\n\nA new higher bid of ₹${input.bidAmount.toLocaleString('en-IN')} has been placed on the live auction.\n\nVisit the live auction page to place a new bid before time runs out.`,
+          }).catch(() => {});
+        }
+      }).catch(() => {});
+    }
 
     return updatedAuction;
   }

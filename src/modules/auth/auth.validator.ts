@@ -70,6 +70,11 @@ export const verifyEmailSchema = z.object({
   otp: z.string().min(4, 'OTP code is required'),
 });
 
+export const googleAuthSchema = z.object({
+  credential: z.string().min(1, 'Google credential token is required'),
+  role: z.enum(['buyer', 'owner', 'agent', 'builder', 'vendor']).optional(),
+});
+
 export type RegisterInput = z.infer<typeof registerSchema>;
 export type LoginInput = z.infer<typeof loginSchema>;
 export type ForgotPasswordInput = z.infer<typeof forgotPasswordSchema>;
@@ -78,4 +83,5 @@ export type ChangePasswordInput = z.infer<typeof changePasswordSchema>;
 export type RequestOtpInput = z.infer<typeof requestOtpSchema>;
 export type VerifyOtpInput = z.infer<typeof verifyOtpSchema>;
 export type VerifyEmailInput = z.infer<typeof verifyEmailSchema>;
+export type GoogleAuthInput = z.infer<typeof googleAuthSchema>;
 
