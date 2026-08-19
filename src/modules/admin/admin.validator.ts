@@ -58,6 +58,17 @@ const permissionsSchema = z.object({
     .default({ view: false }),
 });
 
+const partialPermissionsSchema = z.object({
+  properties: z.record(z.boolean()).optional(),
+  users: z.record(z.boolean()).optional(),
+  kyc: z.record(z.boolean()).optional(),
+  finance: z.record(z.boolean()).optional(),
+  moderation: z.record(z.boolean()).optional(),
+  content: z.record(z.boolean()).optional(),
+  support: z.record(z.boolean()).optional(),
+  auditLogs: z.record(z.boolean()).optional(),
+});
+
 export const createAdminRoleSchema = z.object({
   name: z.string().min(2, 'Role name must be at least 2 characters').max(100),
   description: z.string().max(500).optional(),
@@ -67,7 +78,7 @@ export const createAdminRoleSchema = z.object({
 export const updateAdminRoleSchema = z.object({
   name: z.string().min(2).max(100).optional(),
   description: z.string().max(500).optional(),
-  permissions: permissionsSchema.partial().optional(),
+  permissions: partialPermissionsSchema.optional(),
 });
 
 export const assignRoleSchema = z.object({

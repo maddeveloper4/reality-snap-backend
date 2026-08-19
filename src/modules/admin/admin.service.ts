@@ -386,7 +386,17 @@ export class AdminService {
       role.description = data.description;
     }
     if (data.permissions) {
-      role.permissions = { ...role.permissions, ...data.permissions };
+      for (const [domain, perms] of Object.entries(data.permissions)) {
+        if (role.permissions && (role.permissions as any)[domain]) {
+          (role.permissions as any)[domain] = {
+            ...(role.permissions as any)[domain],
+            ...(perms as any),
+          };
+        } else {
+          (role.permissions as any)[domain] = perms;
+        }
+      }
+      role.markModified('permissions');
     }
 
     await role.save();
