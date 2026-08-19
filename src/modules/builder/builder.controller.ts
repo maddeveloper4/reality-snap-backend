@@ -64,3 +64,36 @@ export const verifyBuilderController = asyncHandler(async (req: Request, res: Re
   await cacheInvalidateNamespace(CACHE_KEYS.builderDetail);
   return sendSuccess(res, 200, `Builder verification status set to ${isVerified}`, builder);
 });
+
+export const addBuilderAwardController = asyncHandler(async (req: Request, res: Response) => {
+  const result = await BuilderService.addAward(
+    req.params.id,
+    req.user!.id,
+    req.user!.role,
+    req.body
+  );
+  await cacheInvalidateNamespace(CACHE_KEYS.builderDetail);
+  return sendSuccess(res, 201, result.message, result);
+});
+
+export const removeBuilderAwardController = asyncHandler(async (req: Request, res: Response) => {
+  const result = await BuilderService.removeAward(
+    req.params.id,
+    req.params.awardId,
+    req.user!.id,
+    req.user!.role
+  );
+  await cacheInvalidateNamespace(CACHE_KEYS.builderDetail);
+  return sendSuccess(res, 200, result.message);
+});
+
+export const verifyBuilderAwardController = asyncHandler(async (req: Request, res: Response) => {
+  const { isVerified = true } = req.body;
+  const result = await BuilderService.verifyAward(
+    req.params.id,
+    req.params.awardId,
+    isVerified
+  );
+  await cacheInvalidateNamespace(CACHE_KEYS.builderDetail);
+  return sendSuccess(res, 200, result.message, result);
+});

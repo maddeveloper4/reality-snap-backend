@@ -8,6 +8,9 @@ import {
   updateBuilderController,
   deleteBuilderController,
   verifyBuilderController,
+  addBuilderAwardController,
+  removeBuilderAwardController,
+  verifyBuilderAwardController,
 } from './builder.controller';
 import { authenticate, authorizeRoles, validateRequest, cacheResponse } from '../../middlewares';
 import {
@@ -15,6 +18,8 @@ import {
   updateBuilderSchema,
   verifyBuilderSchema,
   builderQuerySchema,
+  addBuilderAwardSchema,
+  verifyBuilderAwardSchema,
 } from './builder.validator';
 
 const router = Router();
@@ -61,6 +66,30 @@ router.patch(
   authorizeRoles('admin'),
   validateRequest({ body: verifyBuilderSchema }),
   verifyBuilderController
+);
+
+// --- Builder Awards Management ---
+router.post(
+  '/:id/awards',
+  authenticate,
+  authorizeRoles('builder', 'admin'),
+  validateRequest({ body: addBuilderAwardSchema }),
+  addBuilderAwardController
+);
+
+router.delete(
+  '/:id/awards/:awardId',
+  authenticate,
+  authorizeRoles('builder', 'admin'),
+  removeBuilderAwardController
+);
+
+router.patch(
+  '/:id/awards/:awardId/verify',
+  authenticate,
+  authorizeRoles('admin'),
+  validateRequest({ body: verifyBuilderAwardSchema }),
+  verifyBuilderAwardController
 );
 
 export const builderRoutes = router;

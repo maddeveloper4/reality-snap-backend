@@ -1,5 +1,23 @@
 import { Schema, model, Document, Types } from 'mongoose';
 
+export interface IBuilderAward {
+  _id?: Types.ObjectId;
+  title: string;
+  issuedBy: string;
+  year: number;
+  category?: 'architecture' | 'sustainability' | 'delivery_excellence' | 'luxury' | 'affordable_housing' | 'other';
+  certificateUrl?: string;
+  isVerified: boolean;
+  createdAt?: Date;
+}
+
+export interface IBuilderAccreditation {
+  _id?: Types.ObjectId;
+  name: string;
+  body: string;
+  validUntil?: Date;
+}
+
 export interface IBuilderDocument extends Document<Types.ObjectId> {
   name: string;
   slug: string;
@@ -16,9 +34,31 @@ export interface IBuilderDocument extends Document<Types.ObjectId> {
   city: string;
   isVerified: boolean;
   owner?: Types.ObjectId;
+  awards?: IBuilderAward[];
+  accreditations?: IBuilderAccreditation[];
   createdAt: Date;
   updatedAt: Date;
 }
+
+const builderAwardSchema = new Schema<IBuilderAward>({
+  title: { type: String, required: true, trim: true },
+  issuedBy: { type: String, required: true, trim: true },
+  year: { type: Number, required: true, min: 1950, max: 2100 },
+  category: {
+    type: String,
+    enum: ['architecture', 'sustainability', 'delivery_excellence', 'luxury', 'affordable_housing', 'other'],
+    default: 'other',
+  },
+  certificateUrl: { type: String, trim: true },
+  isVerified: { type: Boolean, default: false },
+  createdAt: { type: Date, default: Date.now },
+});
+
+const builderAccreditationSchema = new Schema<IBuilderAccreditation>({
+  name: { type: String, required: true, trim: true },
+  body: { type: String, required: true, trim: true },
+  validUntil: { type: Date },
+});
 
 const builderSchema = new Schema<IBuilderDocument>(
   {
@@ -37,6 +77,8 @@ const builderSchema = new Schema<IBuilderDocument>(
     city: { type: String, required: true, trim: true, index: true },
     isVerified: { type: Boolean, default: false, index: true },
     owner: { type: Schema.Types.ObjectId, ref: 'User', sparse: true },
+    awards: [builderAwardSchema],
+    accreditations: [builderAccreditationSchema],
   },
   { timestamps: true }
 );

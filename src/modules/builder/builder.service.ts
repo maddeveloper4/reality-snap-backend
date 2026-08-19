@@ -141,6 +141,79 @@ export class BuilderService {
 
     return builder;
   }
+
+  static async addAward(builderId: string, userId: string, userRole: string, input: any) {
+    const builder = await Builder.findById(builderId);
+    if (!builder) {
+      throw new AppError('Builder profile not found', 404);
+    }
+
+    if (builder.owner?.toString() !== userId && userRole !== 'admin') {
+      throw new AppError('Unauthorized to add awards to this builder profile', 403);
+    }
+
+    const awards = builder.awards ? [...builder.awards] : [];
+
+    const award = {
+      _id: new Types.ObjectId(),
+      title: input.title,
+      issuedBy: input.issuedBy,
+      year: input.year,
+      category: input.category || 'other',
+      certificateUrl: input.certificateUrl,
+      isVerified: userRole === 'admin',
+      createdAt: new Date(),
+    };
+
+    awards.push(award as any);
+    builder.awards = awards as any;
+    await builder.save();
+
+    return {
+      builderId,
+      award,
+      message: 'Builder award added successfully',
+    };
+  }
+
+  static async removeAward(builderId: string, awardId: string, userId: string, userRole: string) {
+    const builder = await Builder.findById(builderId);
+    if (!builder) {
+      throw new AppError('Builder profile not found', 404);
+    }
+
+    if (builder.owner?.toString() !== userId && userRole !== 'admin') {
+      throw new AppError('Unauthorized to remove awards from this builder profile', 403);
+    }
+
+    if (builder.awards) {
+      builder.awards = builder.awards.filter((a) => a._id?.toString() !== awardId) as any;
+      await builder.save();
+    }
+
+    return { message: 'Builder award removed successfully' };
+  }
+
+  static async verifyAward(builderId: string, awardId: string, isVerified: boolean) {
+    const builder = await Builder.findById(builderId);
+    if (!builder) {
+      throw new AppError('Builder profile not found', 404);
+    }
+
+    const award = builder.awards?.find((a) => a._id?.toString() === awardId);
+    if (!award) {
+      throw new AppError('Builder award not found', 404);
+    }
+
+    award.isVerified = isVerified;
+    await builder.save();
+
+    return {
+      awardId,
+      isVerified,
+      message: `Builder award ${isVerified ? 'verified' : 'unverified'} successfully`,
+    };
+  }
 }
 
 
