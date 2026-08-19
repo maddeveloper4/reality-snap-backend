@@ -7521,6 +7521,137 @@
             }
           },
           "response": []
+        },
+        {
+          "name": "List Admin Roles",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/roles",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "roles"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "description": "Lists all defined custom admin roles and permission matrices",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create Custom Admin Role",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/roles",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "roles"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "description": "Creates a custom admin role with granular permission matrix",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Listing Moderator\",\n  \"description\": \"Role responsible for property moderation and KYC approvals\",\n  \"permissions\": {\n    \"properties\": { \"view\": true, \"create\": true, \"edit\": true, \"delete\": false, \"verify\": true },\n    \"users\": { \"view\": true, \"edit\": false, \"ban\": false, \"verifyBadge\": true },\n    \"kyc\": { \"view\": true, \"approve\": true, \"reject\": true },\n    \"moderation\": { \"reviewQueue\": true, \"bulkApprove\": true }\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Assign Custom Role to User",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/users/:userId/assign-role",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "users",
+                ":userId",
+                "assign-role"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "userId",
+                  "value": "650000000000000000000001",
+                  "description": "Target user ID"
+                }
+              ]
+            },
+            "description": "Assigns a custom admin role to a user account",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"roleId\": \"650000000000000000000099\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
         }
       ]
     },
