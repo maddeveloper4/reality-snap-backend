@@ -3,6 +3,7 @@ import { Builder } from '../builder/builder.model';
 import { Vendor } from '../vendor/vendor.model';
 import { Agent } from '../agent/agent.model';
 import { Property } from '../property/property.model';
+import { Project } from '../project/project.model';
 import { CreateReviewInput, UpdateReviewInput, ReviewQueryInput } from './review.validator';
 import { AppError } from '../../utils';
 import { Types } from 'mongoose';
@@ -23,6 +24,8 @@ export class ReviewService {
       await Vendor.updateOne({ _id: targetId }, { rating: avgRating, reviewCount: count });
     } else if (targetType === 'agent') {
       await Agent.updateOne({ _id: targetId }, { rating: avgRating, reviewCount: count });
+    } else if (targetType === 'project') {
+      await Project.updateOne({ _id: targetId }, { rating: avgRating, reviewCount: count });
     }
   }
 
@@ -33,6 +36,9 @@ export class ReviewService {
     if (input.targetType === 'property') {
       const exists = await Property.findById(targetObjId);
       if (!exists) throw new AppError('Property not found', 404);
+    } else if (input.targetType === 'project') {
+      const exists = await Project.findById(targetObjId);
+      if (!exists) throw new AppError('Project not found', 404);
     } else if (input.targetType === 'builder') {
       const exists = await Builder.findById(targetObjId);
       if (!exists) throw new AppError('Builder not found', 404);
@@ -58,6 +64,7 @@ export class ReviewService {
       ...input,
       user: new Types.ObjectId(userId),
       targetId: targetObjId,
+      isVerifiedBuyer: input.isVerifiedBuyer || false,
     });
 
     await this.recalculateTargetRating(input.targetType, targetObjId);
@@ -115,6 +122,12 @@ export class ReviewService {
         if (!property || property.owner.toString() !== userId) {
           throw new AppError('Unauthorized: You can only reply to reviews on your own property listings', 403);
         }
+      } else if (review.targetType === 'project') {
+        const project = await Project.findById(review.targetId).populate('builder');
+        const builderOwner = (project?.builder as any)?.owner?.toString();
+        if (builderOwner && builderOwner !== userId) {
+          throw new AppError('Unauthorized: You can only reply to reviews on your own project developments', 403);
+        }
       } else if (review.targetType === 'builder') {
         const builder = await Builder.findById(review.targetId);
         if (!builder || builder.owner?.toString() !== userId) {
@@ -159,6 +172,7 @@ export class ReviewService {
 
     if (input.rating !== undefined) review.rating = input.rating;
     if (input.comment !== undefined) review.comment = input.comment;
+    if (input.photos !== undefined) review.photos = input.photos;
 
     await review.save();
     await this.recalculateTargetRating(review.targetType, review.targetId);
@@ -184,7 +198,28 @@ export class ReviewService {
     return { message: 'Review deleted successfully' };
   }
 
-  static async markHelpful(_reviewId: string, _userId: string) {
-    return { message: 'Marked review as helpful' };
+  static async markHelpful(reviewId: string, userId: string) {
+    if (!Types.ObjectId.isValid(reviewId)) throw new AppError('Invalid review ID format', 400);
+    const review = await Review.findById(reviewId);
+    if (!review) throw new AppError('Review not found', 404);
+
+    const userObjId = new Types.ObjectId(userId);
+    const hasVoted = review.helpfulUsers?.some((id) => id.toString() === userId);
+
+    if (hasVoted) {
+      review.helpfulUsers = (review.helpfulUsers || []).filter((id) => id.toString() !== userId);
+      review.helpfulCount = Math.max(0, (review.helpfulCount || 1) - 1);
+    } else {
+      if (!review.helpfulUsers) review.helpfulUsers = [];
+      review.helpfulUsers.push(userObjId);
+      review.helpfulCount = (review.helpfulCount || 0) + 1;
+    }
+
+    await review.save();
+    return {
+      message: hasVoted ? 'Helpful vote removed' : 'Marked review as helpful',
+      helpfulCount: review.helpfulCount,
+      hasVoted: !hasVoted,
+    };
   }
 }

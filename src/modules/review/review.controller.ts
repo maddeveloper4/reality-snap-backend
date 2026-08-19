@@ -43,6 +43,6 @@ export const deleteReviewController = asyncHandler(async (req: Request, res: Res
 
 export const markHelpfulController = asyncHandler(async (req: Request, res: Response) => {
   const result = await ReviewService.markHelpful(req.params.id, req.user!.id);
-  return sendSuccess(res, 200, result.message);
+  return sendSuccess(res, 200, result.message, result);
 });
 

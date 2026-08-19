@@ -1,6 +1,6 @@
 # ⭐ Review & Rating API Specification
 
-The Review API manages ratings, comments, and reviews for properties, builders, vendors, and verified real estate agents, with automatic background rating and review count recalculation, as well as verified entity owner response handling.
+The Review API manages ratings, comments, and reviews for properties, projects, builders, vendors, and verified real estate agents, with automatic background rating and review count recalculation, verified buyer badges, helpful upvoting, as well as verified entity owner response handling.
 
 ---
 
@@ -12,7 +12,7 @@ The Review API manages ratings, comments, and reviews for properties, builders, 
 
 ### 1. List Entity Reviews (`GET /api/v1/reviews`)
 - **Query Parameters**:
-  - `targetType` *(enum, required)*: Target entity type: `property` | `builder` | `vendor` | `agent`.
+  - `targetType` *(enum, required)*: Target entity type: `property` | `project` | `builder` | `vendor` | `agent`.
   - `targetId` *(string, required)*: MongoDB ObjectId of the target entity.
   - `page` *(number, optional, default: 1)*: Page number for pagination.
   - `limit` *(number, optional, default: 10, max: 100)*: Items per page.
@@ -25,10 +25,12 @@ The Review API manages ratings, comments, and reviews for properties, builders, 
   "data": [
     {
       "_id": "650000000000000000000099",
-      "targetType": "agent",
+      "targetType": "project",
       "targetId": "650000000000000000000006",
       "rating": 5,
       "comment": "Outstanding support and transparent guidance throughout the home buying process!",
+      "isVerifiedBuyer": true,
+      "helpfulCount": 14,
       "user": {
         "_id": "650000000000000000000001",
         "name": "Alice Buyer",
@@ -57,22 +59,25 @@ The Review API manages ratings, comments, and reviews for properties, builders, 
 ### 2. Submit Review & Rating (`POST /api/v1/reviews`)
 - **Authentication**: `Bearer <token>` (Required)
 - **Validation**:
-  - `targetType` *(enum, required)*: `property` | `builder` | `vendor` | `agent`
+  - `targetType` *(enum, required)*: `property` | `project` | `builder` | `vendor` | `agent`
   - `targetId` *(string, required)*: Target entity ID (must exist in DB)
   - `rating` *(integer, required, min: 1, max: 5)*: Star rating
   - `comment` *(string, optional, max 2000 chars)*: Review feedback
+  - `photos` *(array of string URLs, optional)*: Attached photo evidence
+  - `isVerifiedBuyer` *(boolean, optional)*: Verified purchaser badge
 - **Behavior**:
   - Rejects duplicate reviews from the same user with `409 Conflict`.
   - Validates target entity existence and returns `404 Not Found` if the entity is missing.
-  - Automatically updates aggregated `rating` (and `reviewCount` where applicable) on `Builder`, `Vendor`, and `Agent` records.
+  - Automatically updates aggregated `rating` (and `reviewCount` where applicable) on `Project`, `Builder`, `Vendor`, and `Agent` records.
 
 #### Request Body
 ```json
 {
-  "targetType": "agent",
+  "targetType": "project",
   "targetId": "650000000000000000000006",
   "rating": 5,
-  "comment": "Outstanding support throughout the home purchasing process!"
+  "comment": "Outstanding construction progress and clubhouse facilities!",
+  "isVerifiedBuyer": true
 }
 ```
 
@@ -85,10 +90,12 @@ The Review API manages ratings, comments, and reviews for properties, builders, 
   "data": {
     "_id": "650000000000000000000099",
     "user": "650000000000000000000001",
-    "targetType": "agent",
+    "targetType": "project",
     "targetId": "650000000000000000000006",
     "rating": 5,
-    "comment": "Outstanding support throughout the home purchasing process!",
+    "comment": "Outstanding construction progress and clubhouse facilities!",
+    "isVerifiedBuyer": true,
+    "helpfulCount": 0,
     "createdAt": "2026-08-18T10:00:00.000Z",
     "updatedAt": "2026-08-18T10:00:00.000Z"
   }
@@ -101,7 +108,7 @@ The Review API manages ratings, comments, and reviews for properties, builders, 
 - **Authentication**: `Bearer <token>` (Required - Target Entity Owner or Admin)
 - **Validation**:
   - `message` *(string, required, min 2, max 2000 chars)*: Official owner reply response.
-- **Authorization**: Ensures only the verified owner of the reviewed property, builder, vendor, or agent profile (or admin) can reply.
+- **Authorization**: Ensures only the verified owner/builder of the reviewed property, project, builder, vendor, or agent profile (or admin) can reply.
 
 #### Request Body
 ```json
@@ -123,6 +130,26 @@ The Review API manages ratings, comments, and reviews for properties, builders, 
       "repliedAt": "2026-08-18T10:30:00.000Z",
       "repliedBy": "650000000000000000000006"
     }
+  }
+}
+```
+
+---
+
+### 4. Toggle Helpful Upvote (`POST /api/v1/reviews/:id/helpful`)
+- **Authentication**: `Bearer <token>` (Required)
+- Toggles the calling user's helpful vote on the review and returns updated helpful count.
+
+#### Response `200 OK`
+```json
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Marked review as helpful",
+  "data": {
+    "message": "Marked review as helpful",
+    "helpfulCount": 15,
+    "hasVoted": true
   }
 }
 ```
