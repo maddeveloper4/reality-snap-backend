@@ -1,12 +1,18 @@
 import { Router } from 'express';
-import { getDashboardAnalyticsController } from './analytics.controller';
-import { authenticate } from '../../middlewares';
+import {
+  getDashboardAnalyticsController,
+  getLocalityHotspotsController,
+} from './analytics.controller';
+import { authenticate, cacheResponse } from '../../middlewares';
 
 const router = Router();
 
-router.use(authenticate);
-router.get('/', getDashboardAnalyticsController);
-router.get('/dashboard', getDashboardAnalyticsController);
+// Public Map Analytics & Hotspots Heatmap Layer (60s TTL cache)
+router.get('/hotspots', cacheResponse('property:list', 60), getLocalityHotspotsController);
+
+// Authenticated User & Admin Dashboard Analytics
+router.get('/', authenticate, getDashboardAnalyticsController);
+router.get('/dashboard', authenticate, getDashboardAnalyticsController);
 
 export const analyticsRoutes = router;
 

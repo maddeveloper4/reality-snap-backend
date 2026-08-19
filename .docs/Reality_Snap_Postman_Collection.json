@@ -7622,6 +7622,41 @@
       "description": "User Dashboard Analytics & Listing Performance Summary",
       "item": [
         {
+          "name": "Get Locality Hotspots & Heatmap Data (Public)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/analytics/hotspots?city=Hyderabad&limit=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "analytics",
+                "hotspots"
+              ],
+              "query": [
+                {
+                  "key": "city",
+                  "value": "Hyderabad",
+                  "description": "City filter (e.g. Hyderabad, Bangalore)",
+                  "disabled": false
+                },
+                {
+                  "key": "limit",
+                  "value": "20",
+                  "description": "Max locality clusters",
+                  "disabled": false
+                }
+              ],
+              "variable": []
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
           "name": "Get User Dashboard Analytics",
           "request": {
             "method": "GET",

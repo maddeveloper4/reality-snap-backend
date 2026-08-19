@@ -18,6 +18,7 @@ import {
   updatePropertyController,
   deletePropertyController,
 } from './property.controller';
+import { getLocalityHotspotsController } from '../analytics/analytics.controller';
 import { authenticate, authorizeRoles, validateRequest, cacheResponse, writeRateLimiter } from '../../middlewares';
 import {
   createPropertySchema,
@@ -40,6 +41,7 @@ router.get('/explore-bundle', cacheResponse('property:explore', 180), validateRe
 router.get('/featured', cacheResponse('property:list', 120), getFeaturedPropertiesController);
 router.get('/nearby', cacheResponse('property:list', 120), validateRequest({ query: nearbyQuerySchema }), getNearbyPropertiesController);
 router.get('/map', cacheResponse('property:list', 120), validateRequest({ query: mapQuerySchema }), getMapPropertiesController);
+router.get('/hotspots', cacheResponse('property:list', 120), getLocalityHotspotsController);
 router.get('/compare', validateRequest({ query: compareQuerySchema }), comparePropertiesController);
 router.get('/locality-stats', cacheResponse('property:list', 300), getLocalityStatsController);
 
