@@ -5,8 +5,11 @@ import {
   registerPushTokenController,
   removePushTokenController,
   deleteNotificationController,
+  getNotificationPreferencesController,
+  updateNotificationPreferencesController,
 } from './notification.controller';
-import { authenticate } from '../../middlewares';
+import { authenticate, validateRequest } from '../../middlewares';
+import { updateNotificationPreferencesSchema } from './notification.validator';
 
 const router = Router();
 
@@ -18,6 +21,18 @@ router.put('/read-all', markReadController);
 router.patch('/:id/read', markReadController);
 router.put('/:id/read', markReadController);
 router.delete('/:id', deleteNotificationController);
+
+router.get('/preferences', getNotificationPreferencesController);
+router.put(
+  '/preferences',
+  validateRequest({ body: updateNotificationPreferencesSchema }),
+  updateNotificationPreferencesController
+);
+router.patch(
+  '/preferences',
+  validateRequest({ body: updateNotificationPreferencesSchema }),
+  updateNotificationPreferencesController
+);
 
 router.post('/push-token', registerPushTokenController);
 router.post('/fcm-token', registerPushTokenController);
