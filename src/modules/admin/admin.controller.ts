@@ -3,6 +3,7 @@ import { AdminService } from './admin.service';
 import { sendSuccess, asyncHandler, AppError } from '../../utils';
 import { KYCSubmission } from '../user/kyc.model';
 import { User } from '../user/user.model';
+import { Subscription } from '../payment/subscription.model';
 
 export const getDashboardStatsController = asyncHandler(async (_req: Request, res: Response) => {
   const stats = await AdminService.getDashboardStats();
@@ -126,10 +127,10 @@ export const deleteEntityController = asyncHandler(async (req: Request, res: Res
 });
 
 export const getSubscriptionsController = asyncHandler(async (_req: Request, res: Response) => {
-  const usersWithSub = await User.find({ 'subscription.plan': { $ne: 'free' } })
-    .select('name email role subscription createdAt')
-    .sort({ 'subscription.expiresAt': -1 });
-  return sendSuccess(res, 200, 'Subscriptions retrieved successfully', usersWithSub);
+  const subscriptions = await Subscription.find()
+    .populate('user', 'name email role phone avatar')
+    .sort({ endDate: -1, createdAt: -1 });
+  return sendSuccess(res, 200, 'Subscriptions retrieved successfully', subscriptions);
 });
 
 export const manageBannersController = asyncHandler(async (req: Request, res: Response) => {

@@ -2,6 +2,7 @@ import { Router } from 'express';
 import {
   globalSearchController,
   autocompleteController,
+  getFrequentSearchesController,
   comparePropertiesController,
   getSavedSearchesController,
   createSavedSearchController,
@@ -27,6 +28,7 @@ export const comparisonRoutes = Router();
 searchRoutes.get('/', cacheResponse('search:global', 120), validateRequest({ query: globalSearchSchema }), globalSearchController);
 searchRoutes.get('/properties', cacheResponse('property:list', 120), validateRequest({ query: propertyQuerySchema }), getPropertiesController);
 searchRoutes.get('/autocomplete', cacheResponse('search:global', 300), validateRequest({ query: autocompleteQuerySchema }), autocompleteController);
+searchRoutes.get('/frequent', cacheResponse('search:frequent', 300), getFrequentSearchesController);
 
 // Comparison endpoints
 comparisonRoutes.post('/', validateRequest({ body: propertyCompareSchema }), comparePropertiesController);

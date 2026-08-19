@@ -33,6 +33,8 @@ export interface IPropertyDocument extends Document<Types.ObjectId> {
   listingTier: ListingTier;
   address: {
     line1?: string;
+    street?: string;
+    landmark?: string;
     locality: string;
     city: string;
     state: string;
@@ -129,6 +131,8 @@ const propertySchema = new Schema<IPropertyDocument>(
     },
     address: {
       line1: { type: String, trim: true },
+      street: { type: String, trim: true },
+      landmark: { type: String, trim: true },
       locality: { type: String, required: true, trim: true, index: true },
       city: { type: String, required: true, trim: true, index: true },
       state: { type: String, required: true, trim: true },

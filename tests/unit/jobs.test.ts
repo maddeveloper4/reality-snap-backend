@@ -70,7 +70,7 @@ describe('Unit: Jobs – syncAuctionStatuses', () => {
     const endedAuctions = [{ _id: 'b1' }];
     (Auction.find as jest.Mock)
       .mockReturnValueOnce({ select: jest.fn().mockResolvedValue([]) })              // startingSoon — none
-      .mockReturnValueOnce({ select: jest.fn().mockResolvedValue(endedAuctions) });  // finished
+      .mockResolvedValueOnce(endedAuctions);                                         // finished
     (Auction.updateMany as jest.Mock).mockResolvedValue({ modifiedCount: 1 });
 
     await syncAuctionStatuses();
@@ -85,7 +85,7 @@ describe('Unit: Jobs – syncAuctionStatuses', () => {
   it('should not call updateMany when no auctions are found', async () => {
     (Auction.find as jest.Mock)
       .mockReturnValueOnce({ select: jest.fn().mockResolvedValue([]) })
-      .mockReturnValueOnce({ select: jest.fn().mockResolvedValue([]) });
+      .mockResolvedValueOnce([]);
 
     await syncAuctionStatuses();
 

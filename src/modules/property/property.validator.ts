@@ -28,6 +28,8 @@ export const createPropertySchema = z.object({
   propertySubType: z.string().optional(),
   address: z.object({
     line1: z.string().optional(),
+    street: z.string().optional(),
+    landmark: z.string().optional(),
     locality: z.string().min(1, 'Locality is required'),
     city: z.string().min(1, 'City is required'),
     state: z.string().min(1, 'State is required'),

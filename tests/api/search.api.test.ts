@@ -350,4 +350,19 @@ describe('API: Search, Autocomplete, Comparison & Saved Searches Endpoints', () 
       expect(res.status).toBe(401);
     });
   });
+
+  describe('GET /api/v1/search/frequent (Trending & Frequent Searches)', () => {
+    it('should return trending localities, popular projects, builders, and categories', async () => {
+      const res = await request(app).get('/api/v1/search/frequent');
+
+      expect(res.status).toBe(200);
+      expect(res.body.success).toBe(true);
+      expect(res.body.data).toBeDefined();
+      expect(Array.isArray(res.body.data.trendingLocalities)).toBe(true);
+      expect(Array.isArray(res.body.data.popularProjects)).toBe(true);
+      expect(Array.isArray(res.body.data.topBuilders)).toBe(true);
+      expect(Array.isArray(res.body.data.popularCategories)).toBe(true);
+      expect(res.body.data.popularCategories.length).toBeGreaterThan(0);
+    });
+  });
 });

@@ -14,6 +14,11 @@ export const autocompleteController = asyncHandler(async (req: Request, res: Res
   return sendSuccess(res, 200, 'Autocomplete suggestions retrieved', suggestions);
 });
 
+export const getFrequentSearchesController = asyncHandler(async (_req: Request, res: Response) => {
+  const data = await SearchService.getFrequentSearches();
+  return sendSuccess(res, 200, 'Frequent searches retrieved', data);
+});
+
 export const comparePropertiesController = asyncHandler(async (req: Request, res: Response) => {
   const { propertyIds } = req.body;
   const comparison = await SearchService.compareProperties(propertyIds);

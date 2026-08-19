@@ -322,4 +322,35 @@ describe('Unit: SearchService', () => {
       ).rejects.toThrow(AppError);
     });
   });
+
+  describe('getFrequentSearches', () => {
+    it('should aggregate trending localities, projects, builders, and categories', async () => {
+      const mockTrending = [{ locality: 'Gachibowli', city: 'Hyderabad', count: 12, avgPrice: 15000000 }];
+      const mockProjects = [{ name: 'Prestige Heights', slug: 'prestige-heights' }];
+      const mockBuilders = [{ name: 'Prestige Group', rating: 4.9 }];
+
+      (Property.aggregate as jest.Mock).mockResolvedValue(mockTrending);
+      (Project.find as jest.Mock).mockReturnValue({
+        select: jest.fn().mockReturnValue({
+          sort: jest.fn().mockReturnValue({
+            limit: jest.fn().mockResolvedValue(mockProjects),
+          }),
+        }),
+      });
+      (Builder.find as jest.Mock).mockReturnValue({
+        select: jest.fn().mockReturnValue({
+          sort: jest.fn().mockReturnValue({
+            limit: jest.fn().mockResolvedValue(mockBuilders),
+          }),
+        }),
+      });
+
+      const result = await SearchService.getFrequentSearches();
+
+      expect(result.trendingLocalities).toEqual(mockTrending);
+      expect(result.popularProjects).toEqual(mockProjects);
+      expect(result.topBuilders).toEqual(mockBuilders);
+      expect(result.popularCategories.length).toBeGreaterThan(0);
+    });
+  });
 });

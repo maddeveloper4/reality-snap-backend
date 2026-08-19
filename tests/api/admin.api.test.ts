@@ -126,4 +126,14 @@ describe('API: Admin Operations Supertest with Real MongoDB Container', () => {
     expect(response.status).toBe(200);
     expect(Array.isArray(response.body.data)).toBe(true);
   });
+
+  it('GET /api/v1/admin/subscriptions - fetch all platform subscriptions', async () => {
+    const response = await request(app)
+      .get('/api/v1/admin/subscriptions')
+      .set('Authorization', `Bearer ${adminToken}`);
+
+    expect(response.status).toBe(200);
+    expect(response.body.success).toBe(true);
+    expect(Array.isArray(response.body.data)).toBe(true);
+  });
 });

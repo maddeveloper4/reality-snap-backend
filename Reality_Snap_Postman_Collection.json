@@ -7,7 +7,7 @@
   "variable": [
     {
       "key": "baseUrl",
-      "value": "http://localhost:5000/api/v1",
+      "value": "https://reality-snap-backend-dkvb.onrender.com/api/v1",
       "type": "string"
     },
     {
@@ -2753,7 +2753,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"title\": \"Luxurious 3BHK Apartment in Gachibowli\",\n  \"description\": \"Spacious 3 BHK apartment with high-end amenities, club house, and 24/7 security.\",\n  \"price\": 12500000,\n  \"listingType\": \"sale\",\n  \"propertyType\": \"apartment\",\n  \"propertySubType\": \"penthouse\",\n  \"address\": {\n    \"line1\": \"Flat 501, Oak Tower\",\n    \"locality\": \"Gachibowli\",\n    \"city\": \"Hyderabad\",\n    \"state\": \"Telangana\",\n    \"pincode\": \"500032\",\n    \"country\": \"India\"\n  },\n  \"location\": {\n    \"type\": \"Point\",\n    \"coordinates\": [\n      78.3489,\n      17.4401\n    ]\n  },\n  \"features\": {\n    \"bedrooms\": 3,\n    \"bathrooms\": 3,\n    \"balconies\": 2,\n    \"areaSqFt\": 1850,\n    \"furnishing\": \"semi-furnished\",\n    \"parking\": 2,\n    \"floor\": 5,\n    \"floorNumber\": 5,\n    \"totalFloors\": 15,\n    \"facing\": \"north_east\",\n    \"age\": \"1_to_3\",\n    \"possessionStatus\": \"ready_to_move\"\n  },\n  \"amenities\": [\n    \"Swimming Pool\",\n    \"Gym\",\n    \"Clubhouse\",\n    \"24x7 Power Backup\",\n    \"Security\"\n  ],\n  \"media\": [\n    {\n      \"url\": \"https://images.unsplash.com/photo-1545324418-cc1a3fa10c00\",\n      \"thumbnailUrl\": \"https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?w=200\",\n      \"caption\": \"Living Room View\",\n      \"order\": 1\n    }\n  ],\n  \"videoUrl\": \"https://www.youtube.com/watch?v=sample\",\n  \"builder\": \"{{builderId}}\",\n  \"project\": \"{{projectId}}\"\n}",
+              "raw": "{\n  \"title\": \"Luxurious 3BHK Apartment in Gachibowli\",\n  \"description\": \"Spacious 3 BHK apartment with high-end amenities, club house, and 24/7 security.\",\n  \"price\": 12500000,\n  \"listingType\": \"sale\",\n  \"propertyType\": \"apartment\",\n  \"propertySubType\": \"penthouse\",\n  \"address\": {\n    \"line1\": \"Flat 501, Oak Tower\",\n    \"locality\": \"Gachibowli\",\n    \"city\": \"Hyderabad\",\n    \"state\": \"Telangana\",\n    \"pincode\": \"500032\",\n    \"country\": \"India\",\n    \"street\": \"ISB Road\",\n    \"landmark\": \"Near DLF Cybercity\"\n  },\n  \"location\": {\n    \"type\": \"Point\",\n    \"coordinates\": [\n      78.3489,\n      17.4401\n    ]\n  },\n  \"features\": {\n    \"bedrooms\": 3,\n    \"bathrooms\": 3,\n    \"balconies\": 2,\n    \"areaSqFt\": 1850,\n    \"furnishing\": \"semi-furnished\",\n    \"parking\": 2,\n    \"floor\": 5,\n    \"floorNumber\": 5,\n    \"totalFloors\": 15,\n    \"facing\": \"north_east\",\n    \"age\": \"1_to_3\",\n    \"possessionStatus\": \"ready_to_move\"\n  },\n  \"amenities\": [\n    \"Swimming Pool\",\n    \"Gym\",\n    \"Clubhouse\",\n    \"24x7 Power Backup\",\n    \"Security\"\n  ],\n  \"media\": [\n    {\n      \"url\": \"https://images.unsplash.com/photo-1545324418-cc1a3fa10c00\",\n      \"thumbnailUrl\": \"https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?w=200\",\n      \"caption\": \"Living Room View\",\n      \"order\": 1\n    }\n  ],\n  \"videoUrl\": \"https://www.youtube.com/watch?v=sample\",\n  \"builder\": \"{{builderId}}\",\n  \"project\": \"{{projectId}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -6614,7 +6614,23 @@
               ]
             }
           },
-          "response": []
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Subscriptions retrieved successfully', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    var res = pm.response.json();",
+                  "    pm.expect(res.success).to.be.true;",
+                  "    pm.expect(res.data).to.be.an('array');",
+                  "});"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Manage Promotional Banners",
@@ -7184,6 +7200,52 @@
             },
             "description": "Direct property search alias endpoint"
           },
+          "response": []
+        },
+        {
+          "name": "Get Frequent / Trending Searches",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/search/frequent",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "search",
+                "frequent"
+              ]
+            },
+            "description": "Returns dynamically aggregated trending localities, popular projects, top builders, and search categories.",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Frequent searches returned successfully', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    var res = pm.response.json();",
+                  "    pm.expect(res.success).to.be.true;",
+                  "    pm.expect(res.data.trendingLocalities).to.be.an('array');",
+                  "    pm.expect(res.data.popularProjects).to.be.an('array');",
+                  "    pm.expect(res.data.topBuilders).to.be.an('array');",
+                  "});"
+                ]
+              }
+            }
+          ],
           "response": []
         }
       ]

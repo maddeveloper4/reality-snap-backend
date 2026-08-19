@@ -118,6 +118,8 @@ Creates a new property listing. Open to any authenticated user (buyers, owners, 
   "propertySubType": "apartment",
   "address": {
     "line1": "Flat 501, Oak Tower",
+    "street": "ISB Road",
+    "landmark": "Near DLF Cybercity",
     "locality": "Gachibowli",
     "city": "Hyderabad",
     "state": "Telangana",

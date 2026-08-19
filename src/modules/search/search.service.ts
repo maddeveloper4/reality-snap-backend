@@ -133,6 +133,55 @@ export class SearchService {
   }
 
 
+  static async getFrequentSearches() {
+    const [trendingLocalities, popularProjects, topBuilders] = await Promise.all([
+      Property.aggregate([
+        { $match: { status: 'available' } },
+        {
+          $group: {
+            _id: { locality: '$address.locality', city: '$address.city' },
+            count: { $sum: 1 },
+            avgPrice: { $avg: '$price' },
+          },
+        },
+        { $sort: { count: -1 } },
+        { $limit: 5 },
+        {
+          $project: {
+            _id: 0,
+            locality: '$_id.locality',
+            city: '$_id.city',
+            count: 1,
+            avgPrice: { $round: ['$avgPrice', 0] },
+          },
+        },
+      ]),
+      Project.find({ status: { $in: ['upcoming', 'under_construction', 'ready_to_move'] } })
+        .select('name slug address.city address.locality projectType unitConfigurations isFeatured status')
+        .sort({ isFeatured: -1, createdAt: -1 })
+        .limit(5),
+      Builder.find({ isVerified: true })
+        .select('name slug logo city rating totalProjects')
+        .sort({ rating: -1, totalProjects: -1 })
+        .limit(5),
+    ]);
+
+    const popularCategories = [
+      { label: 'Apartments in Hyderabad', query: 'Apartment', type: 'propertyType' },
+      { label: 'Luxury Villas', query: 'Villa', type: 'propertyType' },
+      { label: 'Residential Plots & Lands', query: 'Plot', type: 'propertyType' },
+      { label: 'Commercial Spaces & Offices', query: 'Commercial', type: 'propertyType' },
+      { label: 'Gated Community Projects', query: 'Gated Community', type: 'project' },
+    ];
+
+    return {
+      trendingLocalities,
+      popularProjects,
+      topBuilders,
+      popularCategories,
+    };
+  }
+
   static async compareProperties(propertyIds: string[]) {
     if (!Array.isArray(propertyIds) || propertyIds.length < 2 || propertyIds.length > 4) {
       throw new AppError('Minimum 2 and maximum 4 valid properties required for comparison', 400);

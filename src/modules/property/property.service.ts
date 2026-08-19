@@ -1,5 +1,7 @@
 import { Property, IPropertyDocument } from './property.model';
 import { User } from '../user/user.model';
+import { SavedSearch } from '../search/saved-search.model';
+import { NotificationService } from '../notification/notification.service';
 import {
   CreatePropertyInput,
   UpdatePropertyInput,
@@ -23,6 +25,57 @@ export class PropertyService {
     return `${cleanTitle}-${randomSuffix}`;
   }
 
+  private static async triggerSavedSearchAlerts(property: IPropertyDocument): Promise<void> {
+    try {
+      const savedSearches = await SavedSearch.find({
+        user: { $ne: property.owner },
+      });
+
+      for (const search of savedSearches) {
+        const filters = search.filters || {};
+        let matches = true;
+
+        if (filters.city && filters.city.trim() && property.address?.city) {
+          if (!property.address.city.toLowerCase().includes(filters.city.trim().toLowerCase())) {
+            matches = false;
+          }
+        }
+
+        if (matches && filters.locality && filters.locality.trim() && property.address?.locality) {
+          if (!property.address.locality.toLowerCase().includes(filters.locality.trim().toLowerCase())) {
+            matches = false;
+          }
+        }
+
+        if (matches && filters.listingType && filters.listingType !== property.listingType) {
+          matches = false;
+        }
+
+        if (matches && filters.propertyType && filters.propertyType !== property.propertyType) {
+          matches = false;
+        }
+
+        if (matches && filters.minPrice !== undefined && property.price < Number(filters.minPrice)) {
+          matches = false;
+        }
+
+        if (matches && filters.maxPrice !== undefined && property.price > Number(filters.maxPrice)) {
+          matches = false;
+        }
+
+        if (matches) {
+          NotificationService.createNotification(search.user.toString(), {
+            title: 'New Matching Property!',
+            message: `A new property matching your saved search "${search.title}" was just listed: ${property.title} in ${property.address.locality}, ${property.address.city} (₹${property.price.toLocaleString('en-IN')})`,
+            type: 'system',
+          }).catch(() => {});
+        }
+      }
+    } catch {
+      // Background alerting failure should not disrupt property creation
+    }
+  }
+
   static async createProperty(ownerId: string, input: CreatePropertyInput) {
     const slug = this.generateSlug(input.title);
 
@@ -39,6 +92,9 @@ export class PropertyService {
       builder: input.builder ? new Types.ObjectId(input.builder) : undefined,
       project: input.project ? new Types.ObjectId(input.project) : undefined,
     });
+
+    // Trigger asynchronous saved search match alerts
+    this.triggerSavedSearchAlerts(property).catch(() => {});
 
     return property;
   }
@@ -269,6 +325,22 @@ export class PropertyService {
 
     property.status = input.status as any;
     await property.save();
+
+    if (input.status === 'sold' || input.status === 'rented') {
+      User.find({ savedProperties: property._id })
+        .select('_id')
+        .then((savedUsers) => {
+          for (const u of savedUsers) {
+            NotificationService.createNotification(u._id.toString(), {
+              title: 'Saved Property Status Update',
+              message: `A property in your saved list "${property.title}" has been marked as ${input.status}.`,
+              type: 'system',
+            }).catch(() => {});
+          }
+        })
+        .catch(() => {});
+    }
+
     return property;
   }
 
