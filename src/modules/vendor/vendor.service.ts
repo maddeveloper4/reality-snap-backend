@@ -136,5 +136,125 @@ export class VendorService {
 
     return vendor;
   }
+
+  static async getAvailableSlots(vendorId: string, date?: string) {
+    const vendor = await Vendor.findById(vendorId);
+    if (!vendor) {
+      throw new AppError('Vendor profile not found', 404);
+    }
+
+    let slots = vendor.bookingSlots || [];
+
+    if (date) {
+      slots = slots.filter((s) => s.date === date);
+    }
+
+    return {
+      vendorId,
+      vendorName: vendor.name,
+      workingHours: vendor.workingHours,
+      workingDays: vendor.workingDays,
+      slots,
+    };
+  }
+
+  static async addBookingSlots(vendorId: string, userId: string, userRole: string, newSlots: Array<{ date: string; timeSlot: string }>) {
+    const vendor = await Vendor.findById(vendorId);
+    if (!vendor) {
+      throw new AppError('Vendor profile not found', 404);
+    }
+
+    if (vendor.owner?.toString() !== userId && userRole !== 'admin') {
+      throw new AppError('Unauthorized to manage slots for this vendor', 403);
+    }
+
+    const currentSlots = vendor.bookingSlots ? [...vendor.bookingSlots] : [];
+
+    const createdSlots = newSlots.map((s) => ({
+      _id: new Types.ObjectId(),
+      date: s.date,
+      timeSlot: s.timeSlot,
+      status: 'available' as const,
+      createdAt: new Date(),
+    }));
+
+    currentSlots.push(...createdSlots);
+    vendor.bookingSlots = currentSlots as any;
+    await vendor.save();
+
+    return {
+      message: `${createdSlots.length} booking slots added successfully`,
+      slots: createdSlots,
+    };
+  }
+
+  static async bookSlot(vendorId: string, userId: string, input: { slotId: string; clientName: string; clientPhone: string; clientEmail?: string; userNotes?: string }) {
+    const vendor = await Vendor.findById(vendorId);
+    if (!vendor) {
+      throw new AppError('Vendor profile not found', 404);
+    }
+
+    const slots = vendor.bookingSlots ? [...vendor.bookingSlots] : [];
+    const slotIndex = slots.findIndex((s) => s._id?.toString() === input.slotId);
+
+    if (slotIndex === -1) {
+      throw new AppError('Booking slot not found', 404);
+    }
+
+    if (slots[slotIndex].status !== 'available') {
+      throw new AppError(`Slot is not available for booking (status: ${slots[slotIndex].status})`, 400);
+    }
+
+    slots[slotIndex].status = 'booked';
+    slots[slotIndex].bookedBy = new Types.ObjectId(userId);
+    slots[slotIndex].clientName = input.clientName;
+    slots[slotIndex].clientPhone = input.clientPhone;
+    slots[slotIndex].clientEmail = input.clientEmail;
+    slots[slotIndex].userNotes = input.userNotes;
+
+    vendor.bookingSlots = slots as any;
+    await vendor.save();
+
+    return {
+      message: 'Consultation slot booked successfully',
+      vendor: { id: vendor._id, name: vendor.name, category: vendor.category, phone: vendor.phone },
+      bookedSlot: slots[slotIndex],
+    };
+  }
+
+  static async updateSlotStatus(vendorId: string, slotId: string, userId: string, userRole: string, status: 'available' | 'booked' | 'blocked') {
+    const vendor = await Vendor.findById(vendorId);
+    if (!vendor) {
+      throw new AppError('Vendor profile not found', 404);
+    }
+
+    if (vendor.owner?.toString() !== userId && userRole !== 'admin') {
+      throw new AppError('Unauthorized to update slots for this vendor', 403);
+    }
+
+    const slots = vendor.bookingSlots ? [...vendor.bookingSlots] : [];
+    const slot = slots.find((s) => s._id?.toString() === slotId);
+
+    if (!slot) {
+      throw new AppError('Booking slot not found', 404);
+    }
+
+    slot.status = status;
+    if (status === 'available') {
+      slot.bookedBy = undefined;
+      slot.clientName = undefined;
+      slot.clientPhone = undefined;
+      slot.clientEmail = undefined;
+      slot.userNotes = undefined;
+    }
+
+    vendor.bookingSlots = slots as any;
+    await vendor.save();
+
+    return {
+      message: `Slot status updated to ${status}`,
+      slot,
+    };
+  }
 }
 

@@ -59,7 +59,31 @@ export const vendorQuerySchema = z.object({
   limit: z.coerce.number().min(1).max(100).default(10),
 });
 
+export const addBookingSlotsSchema = z.object({
+  slots: z.array(
+    z.object({
+      date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Date must be formatted as YYYY-MM-DD'),
+      timeSlot: z.string().min(3, 'Time slot must be specified (e.g. 10:00 AM - 11:00 AM)'),
+    })
+  ).min(1, 'At least one slot must be provided'),
+});
+
+export const bookVendorSlotSchema = z.object({
+  slotId: z.string().min(1, 'Slot ID is required'),
+  clientName: z.string().min(2, 'Name is required'),
+  clientPhone: z.string().min(5, 'Phone number is required'),
+  clientEmail: z.string().email().optional(),
+  userNotes: z.string().max(1000).optional(),
+});
+
+export const updateVendorSlotStatusSchema = z.object({
+  status: z.enum(['available', 'booked', 'blocked']),
+});
+
 export type CreateVendorInput = z.infer<typeof createVendorSchema>;
 export type UpdateVendorInput = z.infer<typeof updateVendorSchema>;
 export type VerifyVendorInput = z.infer<typeof verifyVendorSchema>;
 export type VendorQueryInput = z.infer<typeof vendorQuerySchema>;
+export type AddBookingSlotsInput = z.infer<typeof addBookingSlotsSchema>;
+export type BookVendorSlotInput = z.infer<typeof bookVendorSlotSchema>;
+export type UpdateVendorSlotStatusInput = z.infer<typeof updateVendorSlotStatusSchema>;
