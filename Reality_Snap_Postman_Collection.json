@@ -2503,6 +2503,57 @@
           }
         },
         {
+          "name": "Get Consolidated Explore Bundle",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/properties/explore-bundle?city=Hyderabad",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "properties",
+                "explore-bundle"
+              ],
+              "query": [
+                {
+                  "key": "city",
+                  "value": "Hyderabad",
+                  "description": "Optional city filter (e.g. Hyderabad)",
+                  "disabled": false
+                }
+              ],
+              "variable": []
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Explore bundle returned successfully', function () {",
+                  "    pm.expect(pm.response.code).to.eql(200);",
+                  "    var json = pm.response.json();",
+                  "    pm.expect(json.success).to.be.true;",
+                  "    pm.expect(json.data).to.have.property('featuredProperties');",
+                  "    pm.expect(json.data).to.have.property('featuredProjects');",
+                  "    pm.expect(json.data).to.have.property('topBuilders');",
+                  "    pm.expect(json.data).to.have.property('liveAuctions');",
+                  "    pm.expect(json.data).to.have.property('hotLocations');",
+                  "    pm.expect(json.data).to.have.property('heroBanners');",
+                  "    pm.expect(json.data).to.have.property('stats');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
           "name": "Get Featured Properties",
           "request": {
             "method": "GET",

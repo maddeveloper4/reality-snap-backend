@@ -245,3 +245,101 @@ Deletes a property listing.
 - `GET /api/v1/properties/map`: Geospatial boundary query (`swLat`, `swLng`, `neLat`, `neLng`).
 - `GET /api/v1/properties/compare`: Compare multiple properties by comma-separated IDs (`?ids=id1,id2,id3`).
 - `GET /api/v1/properties/locality-stats`: Aggregated price & volume metrics for locality.
+
+---
+
+### 7. Consolidated Explore Bundle Aggregation
+Retrieves a consolidated high-performance bundle of featured properties, top development projects, verified builders, live auctions, hot localities, hero banner ads, and platform statistics in a single call.
+
+- **Method**: `GET`
+- **Path**: `/api/v1/properties/explore-bundle`
+- **Authentication**: None (Public)
+- **Caching**: 180s TTL (`property:explore`)
+
+#### Query Parameters
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `city` | string | - | Optional city filter (e.g. `Hyderabad`) |
+
+#### Response `200 OK`
+```json
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Explore bundle retrieved successfully",
+  "data": {
+    "featuredProperties": [
+      {
+        "_id": "650000000000000000000002",
+        "title": "Luxury 3BHK Penthouse in Financial District",
+        "slug": "luxury-3bhk-penthouse-in-financial-district-abc12",
+        "price": 18500000,
+        "propertyType": "apartment",
+        "listingType": "sale",
+        "listingTier": "premium",
+        "address": {
+          "locality": "Financial District",
+          "city": "Hyderabad"
+        },
+        "owner": {
+          "name": "John Doe",
+          "email": "john@example.com"
+        }
+      }
+    ],
+    "featuredProjects": [
+      {
+        "_id": "650000000000000000000003",
+        "name": "Skyline Heights",
+        "slug": "skyline-heights-xyz78",
+        "builder": {
+          "name": "Prestige Group",
+          "slug": "prestige-group"
+        }
+      }
+    ],
+    "topBuilders": [
+      {
+        "_id": "650000000000000000000004",
+        "name": "Prestige Group",
+        "rating": 4.8,
+        "totalProjects": 24,
+        "isVerified": true
+      }
+    ],
+    "liveAuctions": [
+      {
+        "_id": "650000000000000000000005",
+        "status": "active",
+        "currentBid": 12500000,
+        "property": {
+          "title": "Prime Villa in Jubilee Hills",
+          "price": 12000000
+        }
+      }
+    ],
+    "hotLocations": [
+      {
+        "locality": "Gachibowli",
+        "city": "Hyderabad",
+        "count": 48,
+        "avgPrice": 14200000
+      }
+    ],
+    "heroBanners": [
+      {
+        "title": "Mega Monsoon Property Fest",
+        "imageUrl": "https://cdn.realitysnap.com/banners/fest.jpg",
+        "targetUrl": "/explore?discount=true"
+      }
+    ],
+    "stats": {
+      "totalProperties": 450,
+      "totalProjects": 85,
+      "verifiedBuilders": 34,
+      "activeAuctions": 6
+    }
+  }
+}
+```
+

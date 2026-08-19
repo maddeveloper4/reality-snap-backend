@@ -19,6 +19,12 @@ export const getFeaturedPropertiesController = asyncHandler(async (req: Request,
   return sendSuccess(res, 200, 'Featured properties retrieved', properties);
 });
 
+export const getExploreBundleController = asyncHandler(async (req: Request, res: Response) => {
+  const city = req.query.city as string | undefined;
+  const bundle = await PropertyService.getExploreBundle(city);
+  return sendSuccess(res, 200, 'Explore bundle retrieved successfully', bundle);
+});
+
 export const getNearbyPropertiesController = asyncHandler(async (req: Request, res: Response) => {
   const properties = await PropertyService.getNearbyProperties(req.query as any);
   return sendSuccess(res, 200, 'Nearby properties retrieved', properties);

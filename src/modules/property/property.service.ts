@@ -1,5 +1,9 @@
 import { Property, IPropertyDocument } from './property.model';
 import { User } from '../user/user.model';
+import { Project } from '../project/project.model';
+import { Builder } from '../builder/builder.model';
+import { Auction } from '../auction/auction.model';
+import { Advertisement } from '../ad/ad.model';
 import { SavedSearch } from '../search/saved-search.model';
 import { NotificationService } from '../notification/notification.service';
 import {
@@ -189,6 +193,110 @@ export class PropertyService {
         total,
         totalPages,
       },
+    };
+  }
+
+  static async getExploreBundle(city?: string) {
+    const propertyMatch: Record<string, any> = {
+      status: 'available',
+      $or: [{ listingTier: { $in: ['featured', 'premium'] } }, { isFeatured: true }],
+    };
+    const projectMatch: Record<string, any> = {
+      status: { $in: ['upcoming', 'under_construction', 'ready_to_move'] },
+      isFeatured: true,
+    };
+    const locationMatch: Record<string, any> = { status: 'available' };
+
+    if (city && city.trim()) {
+      const safeCityRegex = createSafeSearchRegExp(city.trim());
+      propertyMatch['address.city'] = safeCityRegex;
+      projectMatch['address.city'] = safeCityRegex;
+      locationMatch['address.city'] = safeCityRegex;
+    }
+
+    const [
+      featuredProperties,
+      featuredProjects,
+      topBuilders,
+      liveAuctions,
+      hotLocations,
+      heroBanners,
+      stats,
+    ] = await Promise.all([
+      Property.find(propertyMatch)
+        .populate('owner', 'name email phone avatar')
+        .populate('builder', 'name slug logo')
+        .populate('project', 'name slug')
+        .sort({ createdAt: -1 })
+        .limit(6),
+      Project.find(projectMatch)
+        .populate('builder', 'name slug logo')
+        .sort({ createdAt: -1 })
+        .limit(4),
+      Builder.find({ isVerified: true })
+        .sort({ rating: -1, totalProjects: -1 })
+        .select('name slug logo city rating totalProjects completedProjects isVerified')
+        .limit(4),
+      Auction.find({ status: { $in: ['active', 'upcoming'] } })
+        .populate({
+          path: 'property',
+          select: 'title slug price address media propertyType listingType features',
+        })
+        .sort({ status: 1, startTime: 1 })
+        .limit(4),
+      Property.aggregate([
+        { $match: locationMatch },
+        {
+          $group: {
+            _id: { locality: '$address.locality', city: '$address.city' },
+            count: { $sum: 1 },
+            avgPrice: { $avg: '$price' },
+            minPrice: { $min: '$price' },
+            maxPrice: { $max: '$price' },
+          },
+        },
+        { $sort: { count: -1 } },
+        { $limit: 6 },
+        {
+          $project: {
+            _id: 0,
+            locality: '$_id.locality',
+            city: '$_id.city',
+            count: 1,
+            avgPrice: { $round: ['$avgPrice', 0] },
+            minPrice: 1,
+            maxPrice: 1,
+          },
+        },
+      ]),
+      Advertisement.find({
+        placement: 'hero_banner',
+        status: 'active',
+        endDate: { $gte: new Date() },
+      })
+        .select('title imageUrl targetUrl placement tier')
+        .limit(3),
+      Promise.all([
+        Property.countDocuments({ status: 'available' }),
+        Project.countDocuments(),
+        Builder.countDocuments({ isVerified: true }),
+        Auction.countDocuments({ status: 'active' }),
+      ]).then(([totalProperties, totalProjects, verifiedBuilders, activeAuctions]) => ({
+        totalProperties,
+        totalProjects,
+        verifiedBuilders,
+        activeAuctions,
+      })),
+    ]);
+
+    return {
+      featuredProperties,
+      featuredProjects,
+      topBuilders,
+      liveAuctions,
+      hotLocations,
+      heroBanners,
+      stats,
     };
   }
 

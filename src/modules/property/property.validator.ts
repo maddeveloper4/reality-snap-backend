@@ -126,6 +126,10 @@ export const reportPropertySchema = z.object({
   description: z.string().optional(),
 });
 
+export const exploreBundleQuerySchema = z.object({
+  city: z.string().optional(),
+});
+
 export type CreatePropertyInput = z.infer<typeof createPropertySchema>;
 export type UpdatePropertyInput = z.infer<typeof updatePropertySchema>;
 export type PropertyQueryInput = z.infer<typeof propertyQuerySchema>;
@@ -135,3 +139,4 @@ export type CompareQueryInput = z.infer<typeof compareQuerySchema>;
 export type UpdateStatusInput = z.infer<typeof updateStatusSchema>;
 export type UpgradeTierInput = z.infer<typeof upgradeTierSchema>;
 export type ReportPropertyInput = z.infer<typeof reportPropertySchema>;
+export type ExploreBundleQueryInput = z.infer<typeof exploreBundleQuerySchema>;

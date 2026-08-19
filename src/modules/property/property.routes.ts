@@ -3,6 +3,7 @@ import {
   createPropertyController,
   getPropertiesController,
   getFeaturedPropertiesController,
+  getExploreBundleController,
   getNearbyPropertiesController,
   getMapPropertiesController,
   comparePropertiesController,
@@ -22,6 +23,7 @@ import {
   createPropertySchema,
   updatePropertySchema,
   propertyQuerySchema,
+  exploreBundleQuerySchema,
   nearbyQuerySchema,
   mapQuerySchema,
   compareQuerySchema,
@@ -34,6 +36,7 @@ const router = Router();
 
 // --- Public Catalogue Endpoints ---
 router.get('/', cacheResponse('property:list', 120), validateRequest({ query: propertyQuerySchema }), getPropertiesController);
+router.get('/explore-bundle', cacheResponse('property:explore', 180), validateRequest({ query: exploreBundleQuerySchema }), getExploreBundleController);
 router.get('/featured', cacheResponse('property:list', 120), getFeaturedPropertiesController);
 router.get('/nearby', cacheResponse('property:list', 120), validateRequest({ query: nearbyQuerySchema }), getNearbyPropertiesController);
 router.get('/map', cacheResponse('property:list', 120), validateRequest({ query: mapQuerySchema }), getMapPropertiesController);

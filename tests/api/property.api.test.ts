@@ -105,6 +105,22 @@ describe('API: Property Endpoints Supertest with Real MongoDB Container', () => 
     expect(Array.isArray(response.body.data)).toBe(true);
   });
 
+  it('GET /api/v1/properties/explore-bundle - retrieve consolidated explore bundle', async () => {
+    const response = await request(app).get('/api/v1/properties/explore-bundle?city=Hyderabad');
+    expect(response.status).toBe(200);
+    expect(response.body.data).toHaveProperty('featuredProperties');
+    expect(response.body.data).toHaveProperty('featuredProjects');
+    expect(response.body.data).toHaveProperty('topBuilders');
+    expect(response.body.data).toHaveProperty('liveAuctions');
+    expect(response.body.data).toHaveProperty('hotLocations');
+    expect(response.body.data).toHaveProperty('heroBanners');
+    expect(response.body.data).toHaveProperty('stats');
+    expect(response.body.data.stats).toHaveProperty('totalProperties');
+    expect(response.body.data.stats).toHaveProperty('totalProjects');
+    expect(response.body.data.stats).toHaveProperty('verifiedBuilders');
+    expect(response.body.data.stats).toHaveProperty('activeAuctions');
+  });
+
   it('PUT /api/v1/properties/:id/status - update listing status', async () => {
     const response = await request(app)
       .put(`/api/v1/properties/${propertyId1}/status`)
