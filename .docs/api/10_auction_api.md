@@ -62,3 +62,68 @@ The Auction API manages property bidding events, participant registrations with 
 ### 5. Get Auction Details (`GET /api/v1/auctions/:id`)
 - **Authentication**: None (Public)
 - **Caching**: 30s TTL (`auction:detail`)
+
+---
+
+### 6. EMD Escrow & Verified Bidder Management
+
+Enables buyers to lock Earnest Money Deposit (EMD) collateral in escrow to obtain approved bidding status, and allows auction owners/admins to manage registrations and settle post-auction refunds.
+
+#### 6.1. Lock EMD Escrow Deposit (`POST /api/v1/auctions/:id/emd/lock`)
+- **Authentication**: `Bearer <token>` (Authenticated)
+- **Request Body**:
+  ```json
+  {
+    "depositAmount": 3000000,
+    "depositTransactionId": "TXN_EMD_LOCK_101"
+  }
+  ```
+- **Response `200 OK`**:
+  ```json
+  {
+    "success": true,
+    "statusCode": 200,
+    "message": "EMD escrow deposit locked successfully. Bidder eligibility verified.",
+    "data": {
+      "auction": "650000000000000000000008",
+      "user": "650000000000000000000001",
+      "depositPaid": true,
+      "depositAmount": 3000000,
+      "depositTransactionId": "TXN_EMD_LOCK_101",
+      "escrowStatus": "held",
+      "status": "approved"
+    }
+  }
+  ```
+
+#### 6.2. Get My Registration & Bidder Badge (`GET /api/v1/auctions/:id/my-registration`)
+- **Authentication**: `Bearer <token>` (Authenticated)
+- **Response `200 OK`**:
+  ```json
+  {
+    "success": true,
+    "statusCode": 200,
+    "data": {
+      "isRegistered": true,
+      "isApprovedBidder": true,
+      "registration": {
+        "depositPaid": true,
+        "escrowStatus": "held",
+        "status": "approved"
+      }
+    }
+  }
+  ```
+
+#### 6.3. List Auction Registrations (`GET /api/v1/auctions/:id/registrations`)
+- **Authentication**: `Bearer <token>` (Property Owner or Admin only)
+
+#### 6.4. Settle Escrow Refund / Release (`POST /api/v1/auctions/:id/emd/settle/:registrationId`)
+- **Authentication**: `Bearer <token>` (Property Owner or Admin only)
+- **Request Body**:
+  ```json
+  {
+    "decision": "refund",
+    "refundTransactionId": "REFUND_TXN_888"
+  }
+  ```

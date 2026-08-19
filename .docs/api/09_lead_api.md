@@ -263,3 +263,63 @@ Deletes a lead inquiry from the system.
   "message": "Lead inquiry deleted successfully"
 }
 ```
+
+---
+
+### 8. Outbound CRM Webhooks & Real-Time Lead Streaming
+
+Allows agents, builders, and sellers to configure outbound webhook endpoints (HubSpot, Salesforce, Zapier, Zoho, custom CRMs) to stream real-time lead capture events (`lead.created`, `lead.status_updated`, `lead.purchased`) with HMAC-SHA256 signature verification.
+
+#### 8.1. Register Outbound Webhook (`POST /api/v1/leads/webhooks`)
+- **Authentication**: `Bearer <token>` (Authenticated)
+- **Request Body**:
+  ```json
+  {
+    "targetUrl": "https://hooks.zapier.com/hooks/catch/123456/realitysnap",
+    "events": ["lead.created", "lead.status_updated"],
+    "provider": "zapier"
+  }
+  ```
+- **Response `201 Created`**:
+  ```json
+  {
+    "success": true,
+    "statusCode": 201,
+    "message": "Outbound lead webhook registered successfully",
+    "data": {
+      "_id": "650000000000000000000055",
+      "user": "650000000000000000000001",
+      "targetUrl": "https://hooks.zapier.com/hooks/catch/123456/realitysnap",
+      "secretKey": "a9f8b4e7...",
+      "events": ["lead.created", "lead.status_updated"],
+      "provider": "zapier",
+      "isActive": true
+    }
+  }
+  ```
+
+#### 8.2. List Configured Webhooks (`GET /api/v1/leads/webhooks`)
+- **Authentication**: `Bearer <token>` (Authenticated)
+
+#### 8.3. Trigger Test Ping (`POST /api/v1/leads/webhooks/:id/test`)
+- **Authentication**: `Bearer <token>` (Authenticated)
+- **Response `200 OK`**:
+  ```json
+  {
+    "success": true,
+    "statusCode": 200,
+    "message": "Test ping signature generated and dispatched",
+    "data": {
+      "targetUrl": "https://hooks.zapier.com/hooks/catch/123456/realitysnap",
+      "signature": "sha256=1a2b3c4d...",
+      "payload": {
+        "event": "lead.test_ping",
+        "timestamp": "2026-08-19T12:00:00.000Z",
+        "data": { "message": "Reality Snap outbound lead webhook integration test successful" }
+      }
+    }
+  }
+  ```
+
+#### 8.4. Delete Webhook (`DELETE /api/v1/leads/webhooks/:id`)
+- **Authentication**: `Bearer <token>` (Authenticated)

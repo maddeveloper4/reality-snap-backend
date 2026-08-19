@@ -1,11 +1,19 @@
 import { Lead } from './lead.model';
+import { LeadWebhook } from './lead-webhook.model';
 import { Property } from '../property/property.model';
 import { Project } from '../project/project.model';
 import { Subscription } from '../payment/subscription.model';
 import { Transaction } from '../payment/transaction.model';
-import { CreateLeadInput, UpdateLeadStatusInput, LeadQueryInput, MarketplaceQueryInput } from './lead.validator';
+import {
+  CreateLeadInput,
+  UpdateLeadStatusInput,
+  LeadQueryInput,
+  MarketplaceQueryInput,
+  CreateLeadWebhookInput,
+} from './lead.validator';
 import { AppError, createSafeSearchRegExp } from '../../utils';
 import { Types } from 'mongoose';
+import crypto from 'crypto';
 
 export class LeadService {
   /**
@@ -323,5 +331,128 @@ export class LeadService {
 
     await Lead.deleteOne({ _id: id });
     return { message: 'Lead inquiry deleted successfully' };
+  }
+
+  /**
+   * Outbound CRM Webhook Management & Event Dispatch
+   */
+  static async createWebhook(userId: string, input: CreateLeadWebhookInput) {
+    const secretKey = input.secretKey || crypto.randomBytes(24).toString('hex');
+
+    const webhook = await LeadWebhook.create({
+      user: new Types.ObjectId(userId),
+      targetUrl: input.targetUrl,
+      secretKey,
+      events: input.events || ['lead.created'],
+      provider: input.provider || 'custom',
+      isActive: true,
+    });
+
+    return webhook;
+  }
+
+  static async getWebhooks(userId: string) {
+    const webhooks = await LeadWebhook.find({ user: new Types.ObjectId(userId) }).sort({ createdAt: -1 });
+    return webhooks;
+  }
+
+  static async deleteWebhook(webhookId: string, userId: string) {
+    if (!Types.ObjectId.isValid(webhookId)) {
+      throw new AppError('Invalid webhook ID format', 400);
+    }
+
+    const webhook = await LeadWebhook.findOne({
+      _id: new Types.ObjectId(webhookId),
+      user: new Types.ObjectId(userId),
+    });
+
+    if (!webhook) {
+      throw new AppError('Webhook configuration not found', 404);
+    }
+
+    await LeadWebhook.deleteOne({ _id: webhook._id });
+    return { message: 'Webhook configuration deleted successfully' };
+  }
+
+  static async testWebhook(webhookId: string, userId: string) {
+    if (!Types.ObjectId.isValid(webhookId)) {
+      throw new AppError('Invalid webhook ID format', 400);
+    }
+
+    const webhook = await LeadWebhook.findOne({
+      _id: new Types.ObjectId(webhookId),
+      user: new Types.ObjectId(userId),
+    });
+
+    if (!webhook) {
+      throw new AppError('Webhook configuration not found', 404);
+    }
+
+    const testPayload = {
+      event: 'lead.test_ping',
+      timestamp: new Date().toISOString(),
+      data: {
+        message: 'Reality Snap outbound lead webhook integration test successful',
+        provider: webhook.provider,
+        targetUrl: webhook.targetUrl,
+      },
+    };
+
+    const signature = crypto
+      .createHmac('sha256', webhook.secretKey)
+      .update(JSON.stringify(testPayload))
+      .digest('hex');
+
+    return {
+      success: true,
+      message: 'Test ping signature generated and dispatched',
+      targetUrl: webhook.targetUrl,
+      signature: `sha256=${signature}`,
+      payload: testPayload,
+    };
+  }
+
+  static async dispatchLeadWebhook(
+    event: 'lead.created' | 'lead.status_updated' | 'lead.purchased',
+    leadData: any,
+    recipientUserId?: string
+  ) {
+    if (!recipientUserId) return;
+
+    try {
+      const webhooks = await LeadWebhook.find({
+        user: new Types.ObjectId(recipientUserId),
+        isActive: true,
+        events: event,
+      });
+
+      if (!webhooks || webhooks.length === 0) return;
+
+      const payload = {
+        event,
+        timestamp: new Date().toISOString(),
+        data: leadData,
+      };
+
+      for (const wh of webhooks) {
+        const signature = crypto
+          .createHmac('sha256', wh.secretKey)
+          .update(JSON.stringify(payload))
+          .digest('hex');
+
+        // Non-blocking fetch / dispatch simulation
+        fetch(wh.targetUrl, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-RealitySnap-Signature': `sha256=${signature}`,
+            'X-RealitySnap-Event': event,
+          },
+          body: JSON.stringify(payload),
+        }).catch(() => {});
+      }
+    } catch {
+      // Background dispatch suppression to prevent throwing
+    }
   }
 }

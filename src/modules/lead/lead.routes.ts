@@ -8,6 +8,10 @@ import {
   purchaseLeadController,
   deleteLeadController,
   exportLeadsController,
+  createLeadWebhookController,
+  getLeadWebhooksController,
+  deleteLeadWebhookController,
+  testLeadWebhookController,
 } from './lead.controller';
 import { authenticate, authorizeRoles, validateRequest, leadRateLimiter } from '../../middlewares';
 import {
@@ -15,6 +19,7 @@ import {
   updateLeadStatusSchema,
   leadQuerySchema,
   marketplaceQuerySchema,
+  createLeadWebhookSchema,
 } from './lead.validator';
 
 const router = Router();
@@ -43,6 +48,17 @@ router.get(
 );
 
 router.get('/export', authenticate, exportLeadsController);
+
+// Outbound CRM Webhooks Management
+router.get('/webhooks', authenticate, getLeadWebhooksController);
+router.post(
+  '/webhooks',
+  authenticate,
+  validateRequest({ body: createLeadWebhookSchema }),
+  createLeadWebhookController
+);
+router.delete('/webhooks/:id', authenticate, deleteLeadWebhookController);
+router.post('/webhooks/:id/test', authenticate, testLeadWebhookController);
 
 // Lead Marketplace Endpoints
 router.get(

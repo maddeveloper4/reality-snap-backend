@@ -69,3 +69,23 @@ export const exportLeadsController = asyncHandler(async (req: Request, res: Resp
   return sendSuccess(res, 200, 'Leads export generated', leads);
 });
 
+export const createLeadWebhookController = asyncHandler(async (req: Request, res: Response) => {
+  const webhook = await LeadService.createWebhook(req.user!.id, req.body);
+  return sendSuccess(res, 201, 'Outbound lead webhook registered successfully', webhook);
+});
+
+export const getLeadWebhooksController = asyncHandler(async (req: Request, res: Response) => {
+  const webhooks = await LeadService.getWebhooks(req.user!.id);
+  return sendSuccess(res, 200, 'Configured webhooks retrieved', webhooks);
+});
+
+export const deleteLeadWebhookController = asyncHandler(async (req: Request, res: Response) => {
+  const result = await LeadService.deleteWebhook(req.params.id, req.user!.id);
+  return sendSuccess(res, 200, result.message);
+});
+
+export const testLeadWebhookController = asyncHandler(async (req: Request, res: Response) => {
+  const result = await LeadService.testWebhook(req.params.id, req.user!.id);
+  return sendSuccess(res, 200, result.message, result);
+});
+
