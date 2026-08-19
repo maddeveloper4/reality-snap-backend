@@ -163,4 +163,42 @@ export const manageSEOController = asyncHandler(async (req: Request, res: Respon
   return sendSuccess(res, 200, 'SEO settings updated successfully', req.body);
 });
 
+// Role Management Controllers
+
+export const listRolesController = asyncHandler(async (_req: Request, res: Response) => {
+  const roles = await AdminService.listRoles();
+  return sendSuccess(res, 200, 'Admin roles retrieved successfully', roles);
+});
+
+export const getRoleByIdController = asyncHandler(async (req: Request, res: Response) => {
+  const role = await AdminService.getRoleById(req.params.id);
+  return sendSuccess(res, 200, 'Admin role retrieved successfully', role);
+});
+
+export const createRoleController = asyncHandler(async (req: Request, res: Response) => {
+  const { createAdminRoleSchema } = await import('./admin.validator');
+  const validated = createAdminRoleSchema.parse(req.body);
+  const role = await AdminService.createRole(validated, req.user!.id);
+  return sendSuccess(res, 201, 'Admin role created successfully', role);
+});
+
+export const updateRoleController = asyncHandler(async (req: Request, res: Response) => {
+  const { updateAdminRoleSchema } = await import('./admin.validator');
+  const validated = updateAdminRoleSchema.parse(req.body);
+  const role = await AdminService.updateRole(req.params.id, validated, req.user!.id);
+  return sendSuccess(res, 200, 'Admin role updated successfully', role);
+});
+
+export const deleteRoleController = asyncHandler(async (req: Request, res: Response) => {
+  const result = await AdminService.deleteRole(req.params.id, req.user!.id);
+  return sendSuccess(res, 200, result.message);
+});
+
+export const assignRoleController = asyncHandler(async (req: Request, res: Response) => {
+  const { assignRoleSchema } = await import('./admin.validator');
+  const validated = assignRoleSchema.parse(req.body);
+  const result = await AdminService.assignRoleToUser(req.params.userId, validated.roleId, req.user!.id);
+  return sendSuccess(res, 200, result.message, result);
+});
+
 

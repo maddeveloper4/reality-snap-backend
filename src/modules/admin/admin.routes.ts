@@ -18,6 +18,12 @@ import {
   getEntityController,
   updateEntityController,
   deleteEntityController,
+  listRolesController,
+  getRoleByIdController,
+  createRoleController,
+  updateRoleController,
+  deleteRoleController,
+  assignRoleController,
 } from './admin.controller';
 import { authenticate, authorizeRoles } from '../../middlewares';
 
@@ -39,6 +45,14 @@ router.patch('/kyc/:id/reject', rejectKYCController);
 router.get('/subscriptions', getSubscriptionsController);
 router.post('/banners', manageBannersController);
 router.post('/seo', manageSEOController);
+
+// Granular RBAC Role Management Routes
+router.get('/roles', listRolesController);
+router.post('/roles', createRoleController);
+router.get('/roles/:id', getRoleByIdController);
+router.put('/roles/:id', updateRoleController);
+router.delete('/roles/:id', deleteRoleController);
+router.post('/users/:userId/assign-role', assignRoleController);
 
 // Entity Management Routes
 router.get('/entities/:type', listEntitiesController);

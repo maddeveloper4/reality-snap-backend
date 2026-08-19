@@ -7,6 +7,7 @@ import { Vendor } from '../vendor/vendor.model';
 import { Subscription } from '../payment/subscription.model';
 import { Transaction } from '../payment/transaction.model';
 import { AuditLog } from './audit-log.model';
+import { AdminRole } from './admin-role.model';
 import { AppError, createSafeSearchRegExp } from '../../utils';
 import { Types, Model } from 'mongoose';
 
@@ -324,5 +325,138 @@ export class AdminService {
     });
 
     return { message: `${type.slice(0, -1)} deleted successfully` };
+  }
+
+  // --- Granular Admin Role & Permission Matrix Management ---
+
+  static async listRoles() {
+    return AdminRole.find().sort({ createdAt: -1 }).lean();
+  }
+
+  static async getRoleById(roleId: string) {
+    const role = await AdminRole.findById(roleId).lean();
+    if (!role) {
+      throw new AppError('Admin role not found', 404);
+    }
+    return role;
+  }
+
+  static async createRole(data: { name: string; description?: string; permissions?: any }, adminUserId: string) {
+    const slug = data.name.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-');
+    const existing = await AdminRole.findOne({ slug });
+    if (existing) {
+      throw new AppError(`Admin role with slug '${slug}' already exists`, 409);
+    }
+
+    const role = await AdminRole.create({
+      name: data.name.trim(),
+      slug,
+      description: data.description,
+      permissions: data.permissions || {},
+      isSystem: false,
+      createdBy: new Types.ObjectId(adminUserId),
+    });
+
+    await AuditLog.create({
+      user: new Types.ObjectId(adminUserId),
+      action: 'CREATE_ADMIN_ROLE',
+      details: { roleId: role._id, roleName: role.name, slug },
+    });
+
+    return role;
+  }
+
+  static async updateRole(
+    roleId: string,
+    data: { name?: string; description?: string; permissions?: any },
+    adminUserId: string
+  ) {
+    const role = await AdminRole.findById(roleId);
+    if (!role) {
+      throw new AppError('Admin role not found', 404);
+    }
+
+    if (data.name) {
+      role.name = data.name.trim();
+      if (!role.isSystem) {
+        role.slug = data.name.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-');
+      }
+    }
+    if (data.description !== undefined) {
+      role.description = data.description;
+    }
+    if (data.permissions) {
+      role.permissions = { ...role.permissions, ...data.permissions };
+    }
+
+    await role.save();
+
+    await AuditLog.create({
+      user: new Types.ObjectId(adminUserId),
+      action: 'UPDATE_ADMIN_ROLE',
+      details: { roleId: role._id, updates: Object.keys(data) },
+    });
+
+    return role;
+  }
+
+  static async deleteRole(roleId: string, adminUserId: string) {
+    const role = await AdminRole.findById(roleId);
+    if (!role) {
+      throw new AppError('Admin role not found', 404);
+    }
+    if (role.isSystem) {
+      throw new AppError('System admin roles cannot be deleted', 400);
+    }
+
+    await AdminRole.deleteOne({ _id: roleId });
+
+    await AuditLog.create({
+      user: new Types.ObjectId(adminUserId),
+      action: 'DELETE_ADMIN_ROLE',
+      details: { roleId, roleName: role.name },
+    });
+
+    return { message: 'Admin role deleted successfully' };
+  }
+
+  static async assignRoleToUser(targetUserId: string, roleId: string, adminUserId: string) {
+    const role = await AdminRole.findById(roleId);
+    if (!role) {
+      throw new AppError('Admin role not found', 404);
+    }
+
+    const targetUser = await User.findById(targetUserId);
+    if (!targetUser) {
+      throw new AppError('Target user not found', 404);
+    }
+
+    // Elevate user role to admin if regular user
+    if (targetUser.role !== 'admin') {
+      targetUser.role = 'admin';
+    }
+    await targetUser.save();
+
+    await AuditLog.create({
+      user: new Types.ObjectId(adminUserId),
+      action: 'ASSIGN_ADMIN_ROLE',
+      details: { targetUserId, roleId, roleName: role.name, userRole: targetUser.role },
+    });
+
+    return {
+      message: `Assigned role '${role.name}' to user '${targetUser.name}'`,
+      user: {
+        id: targetUser._id,
+        name: targetUser.name,
+        email: targetUser.email,
+        role: targetUser.role,
+      },
+      assignedRole: {
+        id: role._id,
+        name: role.name,
+        slug: role.slug,
+        permissions: role.permissions,
+      },
+    };
   }
 }
