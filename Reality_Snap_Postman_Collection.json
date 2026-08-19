@@ -5084,6 +5084,149 @@
               }
             }
           }
+        },
+        {
+          "name": "Get Agent Team Roster",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/agents/:id/team",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "agents",
+                ":id",
+                "team"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{agentId}}",
+                  "description": "Agent ID"
+                }
+              ]
+            },
+            "description": "Retrieves the agent team roster and sub-agent hierarchy",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Add Agent Team Member",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/agents/:id/team",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "agents",
+                ":id",
+                "team"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{agentId}}",
+                  "description": "Agent ID"
+                }
+              ]
+            },
+            "description": "Adds a new sub-agent or associate to the agent's team roster",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Rohan Sharma\",\n  \"role\": \"junior_agent\",\n  \"email\": \"rohan@apexrealty.com\",\n  \"phone\": \"+919876543210\",\n  \"designation\": \"Commercial Property Associate\",\n  \"dealsClosed\": 6\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{authToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update Team Member",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/agents/:id/team/:memberId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "agents",
+                ":id",
+                "team",
+                ":memberId"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{agentId}}",
+                  "description": "Agent ID"
+                },
+                {
+                  "key": "memberId",
+                  "value": "650000000000000000000002",
+                  "description": "Team member ID"
+                }
+              ]
+            },
+            "description": "Updates team member designation and closed deals",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"designation\": \"Senior Commercial Lead\",\n  \"dealsClosed\": 12\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{authToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
         }
       ]
     },

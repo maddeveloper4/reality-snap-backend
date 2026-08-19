@@ -118,6 +118,136 @@ export class AgentService {
 
     return agent;
   }
+
+  // --- Agent Team & Agency Hierarchy Methods ---
+
+  static async getTeamMembers(agentId: string) {
+    const agent = await Agent.findById(agentId).populate('parentAgent', 'agencyName teamName user');
+    if (!agent) {
+      throw new AppError('Agent profile not found', 404);
+    }
+
+    return {
+      agentId: agent._id,
+      agencyName: agent.agencyName,
+      teamName: agent.teamName || `${agent.agencyName || 'Agency'} Team`,
+      isAgencyLead: agent.isAgencyLead,
+      parentAgent: agent.parentAgent,
+      teamSize: agent.teamMembers?.length || 0,
+      teamMembers: agent.teamMembers || [],
+    };
+  }
+
+  static async addTeamMember(
+    agentId: string,
+    userId: string,
+    userRole: string,
+    input: {
+      name: string;
+      role?: 'associate' | 'specialist' | 'junior_agent' | 'team_lead' | 'coordinator';
+      phone?: string;
+      email?: string;
+      designation?: string;
+      dealsClosed?: number;
+    }
+  ) {
+    const agent = await Agent.findById(agentId);
+    if (!agent) {
+      throw new AppError('Agent profile not found', 404);
+    }
+
+    if (agent.user.toString() !== userId && userRole !== 'admin') {
+      throw new AppError('Unauthorized to modify this agent team roster', 403);
+    }
+
+    const member = {
+      name: input.name.trim(),
+      role: input.role || 'associate',
+      phone: input.phone?.trim(),
+      email: input.email?.trim().toLowerCase(),
+      designation: input.designation?.trim(),
+      dealsClosed: input.dealsClosed || 0,
+      joinedAt: new Date(),
+    };
+
+    agent.teamMembers.push(member as any);
+    if (!agent.isAgencyLead) {
+      agent.isAgencyLead = true;
+    }
+    await agent.save();
+
+    return {
+      message: 'Team member added successfully',
+      teamSize: agent.teamMembers.length,
+      member: agent.teamMembers[agent.teamMembers.length - 1],
+    };
+  }
+
+  static async updateTeamMember(
+    agentId: string,
+    memberId: string,
+    userId: string,
+    userRole: string,
+    input: Partial<{
+      name: string;
+      role: 'associate' | 'specialist' | 'junior_agent' | 'team_lead' | 'coordinator';
+      phone: string;
+      email: string;
+      designation: string;
+      dealsClosed: number;
+    }>
+  ) {
+    const agent = await Agent.findById(agentId);
+    if (!agent) {
+      throw new AppError('Agent profile not found', 404);
+    }
+
+    if (agent.user.toString() !== userId && userRole !== 'admin') {
+      throw new AppError('Unauthorized to modify this agent team roster', 403);
+    }
+
+    const member = agent.teamMembers.find((m: any) => m._id.toString() === memberId);
+    if (!member) {
+      throw new AppError('Team member not found', 404);
+    }
+
+    Object.assign(member, input);
+    await agent.save();
+
+    return {
+      message: 'Team member updated successfully',
+      member,
+    };
+  }
+
+  static async removeTeamMember(agentId: string, memberId: string, userId: string, userRole: string) {
+    const agent = await Agent.findById(agentId);
+    if (!agent) {
+      throw new AppError('Agent profile not found', 404);
+    }
+
+    if (agent.user.toString() !== userId && userRole !== 'admin') {
+      throw new AppError('Unauthorized to modify this agent team roster', 403);
+    }
+
+    const initialLength = agent.teamMembers.length;
+    agent.teamMembers = agent.teamMembers.filter((m: any) => m._id.toString() !== memberId);
+
+    if (agent.teamMembers.length === initialLength) {
+      throw new AppError('Team member not found', 404);
+    }
+
+    if (agent.teamMembers.length === 0) {
+      agent.isAgencyLead = false;
+    }
+
+    await agent.save();
+
+    return {
+      message: 'Team member removed successfully',
+      teamSize: agent.teamMembers.length,
+    };
+  }
 }
 
 

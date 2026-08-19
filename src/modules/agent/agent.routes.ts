@@ -7,6 +7,10 @@ import {
   updateAgentController,
   deleteAgentController,
   verifyAgentController,
+  getTeamMembersController,
+  addTeamMemberController,
+  updateTeamMemberController,
+  removeTeamMemberController,
 } from './agent.controller';
 import { authenticate, authorizeRoles, validateRequest, cacheResponse } from '../../middlewares';
 import {
@@ -14,6 +18,8 @@ import {
   updateAgentSchema,
   verifyAgentSchema,
   agentQuerySchema,
+  addTeamMemberSchema,
+  updateTeamMemberSchema,
 } from './agent.validator';
 
 const router = Router();
@@ -21,6 +27,7 @@ const router = Router();
 router.get('/', cacheResponse('agent:list', 300), validateRequest({ query: agentQuerySchema }), getAgentsController);
 router.get('/:id', cacheResponse('agent:detail', 300), getAgentByIdController);
 router.get('/:id/stats', cacheResponse('agent:stats', 300), getAgentStatsController);
+router.get('/:id/team', cacheResponse('agent:detail', 300), getTeamMembersController);
 
 router.post(
   '/',
@@ -28,6 +35,29 @@ router.post(
   authorizeRoles('agent', 'admin'),
   validateRequest({ body: createAgentSchema }),
   createAgentController
+);
+
+router.post(
+  '/:id/team',
+  authenticate,
+  authorizeRoles('agent', 'admin'),
+  validateRequest({ body: addTeamMemberSchema }),
+  addTeamMemberController
+);
+
+router.patch(
+  '/:id/team/:memberId',
+  authenticate,
+  authorizeRoles('agent', 'admin'),
+  validateRequest({ body: updateTeamMemberSchema }),
+  updateTeamMemberController
+);
+
+router.delete(
+  '/:id/team/:memberId',
+  authenticate,
+  authorizeRoles('agent', 'admin'),
+  removeTeamMemberController
 );
 
 router.patch(
