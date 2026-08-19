@@ -2889,6 +2889,39 @@
           ]
         },
         {
+          "name": "Create Property with Parcel Polygon (Aerial Outline)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/properties",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "properties"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Commercial Plot in Kokapet Financial District\",\n  \"description\": \"Prime 2.5 acre commercial plot with satellite parcel boundary outline, clear title, and RERA approval.\",\n  \"price\": 85000000,\n  \"listingType\": \"sale\",\n  \"propertyType\": \"commercial_plot\",\n  \"address\": {\n    \"line1\": \"Plot 42, Sector 2\",\n    \"locality\": \"Kokapet\",\n    \"city\": \"Hyderabad\",\n    \"state\": \"Telangana\",\n    \"pincode\": \"500075\",\n    \"country\": \"India\"\n  },\n  \"location\": {\n    \"type\": \"Point\",\n    \"coordinates\": [\n      78.3305,\n      17.4005\n    ]\n  },\n  \"parcelPolygon\": {\n    \"type\": \"Polygon\",\n    \"coordinates\": [\n      [\n        [78.3300, 17.4000],\n        [78.33094, 17.4000],\n        [78.33094, 17.4009],\n        [78.3300, 17.4009],\n        [78.3300, 17.4000]\n      ]\n    ]\n  },\n  \"features\": {\n    \"areaSqFt\": 108000,\n    \"facing\": \"north_east\",\n    \"possessionStatus\": \"ready_to_construct\"\n  },\n  \"amenities\": [\n    \"60ft Main Road Access\",\n    \"Underground Electricity\",\n    \"Clear Title\",\n    \"RERA Approved\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
           "name": "Update Property Listing (Full - PUT)",
           "request": {
             "method": "PUT",

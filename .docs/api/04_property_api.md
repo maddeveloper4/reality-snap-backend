@@ -130,6 +130,18 @@ Creates a new property listing. Open to any authenticated user (buyers, owners, 
     "type": "Point",
     "coordinates": [78.3489, 17.4401]
   },
+  "parcelPolygon": {
+    "type": "Polygon",
+    "coordinates": [
+      [
+        [78.3300, 17.4000],
+        [78.33094, 17.4000],
+        [78.33094, 17.4009],
+        [78.3300, 17.4009],
+        [78.3300, 17.4000]
+      ]
+    ]
+  },
   "features": {
     "bedrooms": 3,
     "bathrooms": 3,
@@ -167,7 +179,21 @@ Creates a new property listing. Open to any authenticated user (buyers, owners, 
     "slug": "spacious-3-bhk-apartment-in-gachibowli-abc12",
     "title": "Spacious 3 BHK Apartment in Gachibowli",
     "status": "available",
-    "price": 12500000
+    "price": 12500000,
+    "parcelPolygon": {
+      "type": "Polygon",
+      "coordinates": [
+        [
+          [78.3300, 17.4000],
+          [78.33094, 17.4000],
+          [78.33094, 17.4009],
+          [78.3300, 17.4009],
+          [78.3300, 17.4000]
+        ]
+      ]
+    },
+    "parcelAreaSqm": 10034.52,
+    "parcelAreaSqFt": 108010.63
   }
 }
 ```

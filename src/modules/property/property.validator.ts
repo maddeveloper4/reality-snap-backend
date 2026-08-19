@@ -42,6 +42,18 @@ export const createPropertySchema = z.object({
       coordinates: z.tuple([z.number(), z.number()]), // [lng, lat]
     })
     .optional(),
+  parcelPolygon: z
+    .object({
+      type: z.literal('Polygon').default('Polygon'),
+      coordinates: z
+        .array(
+          z.array(z.tuple([z.number(), z.number()])).min(4, 'Polygon linear ring must have at least 4 coordinate points')
+        )
+        .min(1, 'Polygon must have at least one outer ring'),
+    })
+    .optional(),
+  parcelAreaSqm: z.number().nonnegative().optional(),
+  parcelAreaSqFt: z.number().nonnegative().optional(),
   features: z.object({
     bedrooms: z.number().min(0).optional(),
     bathrooms: z.number().min(0).optional(),

@@ -16,7 +16,12 @@ import {
   UpgradeTierInput,
   ReportPropertyInput,
 } from './property.validator';
-import { AppError, createSafeSearchRegExp } from '../../utils';
+import {
+  AppError,
+  createSafeSearchRegExp,
+  validateClosedPolygonRing,
+  calculateParcelMetrics,
+} from '../../utils';
 import { Types } from 'mongoose';
 
 export class PropertyService {
@@ -89,8 +94,24 @@ export class PropertyService {
       }
     }
 
+    let parcelAreaSqm = input.parcelAreaSqm;
+    let parcelAreaSqFt = input.parcelAreaSqFt;
+
+    if (input.parcelPolygon && input.parcelPolygon.coordinates && input.parcelPolygon.coordinates.length > 0) {
+      const ring = input.parcelPolygon.coordinates[0];
+      const validation = validateClosedPolygonRing(ring);
+      if (!validation.isValid) {
+        throw new AppError(validation.error || 'Invalid parcel polygon coordinates', 400);
+      }
+      const metrics = calculateParcelMetrics(input.parcelPolygon.coordinates);
+      parcelAreaSqm = metrics.sqm;
+      parcelAreaSqFt = metrics.sqft;
+    }
+
     const property = await Property.create({
       ...input,
+      parcelAreaSqm,
+      parcelAreaSqFt,
       slug,
       owner: new Types.ObjectId(ownerId),
       builder: input.builder ? new Types.ObjectId(input.builder) : undefined,
@@ -507,6 +528,17 @@ export class PropertyService {
       if (input.features.floorNumber === undefined && input.features.floor !== undefined) {
         input.features.floorNumber = input.features.floor;
       }
+    }
+
+    if (input.parcelPolygon && input.parcelPolygon.coordinates && input.parcelPolygon.coordinates.length > 0) {
+      const ring = input.parcelPolygon.coordinates[0];
+      const validation = validateClosedPolygonRing(ring);
+      if (!validation.isValid) {
+        throw new AppError(validation.error || 'Invalid parcel polygon coordinates', 400);
+      }
+      const metrics = calculateParcelMetrics(input.parcelPolygon.coordinates);
+      input.parcelAreaSqm = metrics.sqm;
+      input.parcelAreaSqFt = metrics.sqft;
     }
 
     Object.assign(property, input);

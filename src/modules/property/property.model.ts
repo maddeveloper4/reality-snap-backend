@@ -45,6 +45,12 @@ export interface IPropertyDocument extends Document<Types.ObjectId> {
     type: 'Point';
     coordinates: [number, number]; // [longitude, latitude]
   };
+  parcelPolygon?: {
+    type: 'Polygon';
+    coordinates: number[][][]; // GeoJSON Polygon: [[[lng, lat], ...]]
+  };
+  parcelAreaSqm?: number;
+  parcelAreaSqFt?: number;
   features: {
     bedrooms?: number;
     bathrooms?: number;
@@ -140,9 +146,15 @@ const propertySchema = new Schema<IPropertyDocument>(
       country: { type: String, default: 'India', trim: true },
     },
     location: {
-      type: { type: String, enum: ['Point'], default: 'Point' },
+      type: { type: String, enum: ['Point'] },
       coordinates: { type: [Number] }, // [lng, lat]
     },
+    parcelPolygon: {
+      type: { type: String, enum: ['Polygon'] },
+      coordinates: { type: [[[Number]]] }, // [[[lng, lat], ...]]
+    },
+    parcelAreaSqm: { type: Number, min: 0 },
+    parcelAreaSqFt: { type: Number, min: 0 },
     features: {
       bedrooms: { type: Number, min: 0 },
       bathrooms: { type: Number, min: 0 },
@@ -181,7 +193,8 @@ const propertySchema = new Schema<IPropertyDocument>(
   { timestamps: true }
 );
 
-propertySchema.index({ location: '2dsphere' });
+propertySchema.index({ location: '2dsphere' }, { sparse: true });
+propertySchema.index({ parcelPolygon: '2dsphere' }, { sparse: true });
 propertySchema.index({
   title: 'text',
   description: 'text',
