@@ -1,16 +1,29 @@
 import { Property, IPropertyDocument } from './property.model';
 import { User } from '../user/user.model';
+import { Project } from '../project/project.model';
+import { Builder } from '../builder/builder.model';
+import { Auction } from '../auction/auction.model';
+import { Advertisement } from '../ad/ad.model';
+import { SavedSearch } from '../search/saved-search.model';
+import { NotificationService } from '../notification/notification.service';
 import {
   CreatePropertyInput,
   UpdatePropertyInput,
   PropertyQueryInput,
+  PolygonSearchInput,
   NearbyQueryInput,
   MapQueryInput,
   UpdateStatusInput,
   UpgradeTierInput,
   ReportPropertyInput,
 } from './property.validator';
-import { AppError, createSafeSearchRegExp } from '../../utils';
+import {
+  AppError,
+  createSafeSearchRegExp,
+  validateClosedPolygonRing,
+  calculateParcelMetrics,
+  normalizePolygonCoordinates,
+} from '../../utils';
 import { Types } from 'mongoose';
 
 export class PropertyService {
@@ -23,6 +36,57 @@ export class PropertyService {
     return `${cleanTitle}-${randomSuffix}`;
   }
 
+  private static async triggerSavedSearchAlerts(property: IPropertyDocument): Promise<void> {
+    try {
+      const savedSearches = await SavedSearch.find({
+        user: { $ne: property.owner },
+      });
+
+      for (const search of savedSearches) {
+        const filters = search.filters || {};
+        let matches = true;
+
+        if (filters.city && filters.city.trim() && property.address?.city) {
+          if (!property.address.city.toLowerCase().includes(filters.city.trim().toLowerCase())) {
+            matches = false;
+          }
+        }
+
+        if (matches && filters.locality && filters.locality.trim() && property.address?.locality) {
+          if (!property.address.locality.toLowerCase().includes(filters.locality.trim().toLowerCase())) {
+            matches = false;
+          }
+        }
+
+        if (matches && filters.listingType && filters.listingType !== property.listingType) {
+          matches = false;
+        }
+
+        if (matches && filters.propertyType && filters.propertyType !== property.propertyType) {
+          matches = false;
+        }
+
+        if (matches && filters.minPrice !== undefined && property.price < Number(filters.minPrice)) {
+          matches = false;
+        }
+
+        if (matches && filters.maxPrice !== undefined && property.price > Number(filters.maxPrice)) {
+          matches = false;
+        }
+
+        if (matches) {
+          NotificationService.createNotification(search.user.toString(), {
+            title: 'New Matching Property!',
+            message: `A new property matching your saved search "${search.title}" was just listed: ${property.title} in ${property.address.locality}, ${property.address.city} (₹${property.price.toLocaleString('en-IN')})`,
+            type: 'system',
+          }).catch(() => {});
+        }
+      }
+    } catch {
+      // Background alerting failure should not disrupt property creation
+    }
+  }
+
   static async createProperty(ownerId: string, input: CreatePropertyInput) {
     const slug = this.generateSlug(input.title);
 
@@ -32,13 +96,32 @@ export class PropertyService {
       }
     }
 
+    let parcelAreaSqm = input.parcelAreaSqm;
+    let parcelAreaSqFt = input.parcelAreaSqFt;
+
+    if (input.parcelPolygon && input.parcelPolygon.coordinates && input.parcelPolygon.coordinates.length > 0) {
+      const ring = input.parcelPolygon.coordinates[0];
+      const validation = validateClosedPolygonRing(ring);
+      if (!validation.isValid) {
+        throw new AppError(validation.error || 'Invalid parcel polygon coordinates', 400);
+      }
+      const metrics = calculateParcelMetrics(input.parcelPolygon.coordinates);
+      parcelAreaSqm = metrics.sqm;
+      parcelAreaSqFt = metrics.sqft;
+    }
+
     const property = await Property.create({
       ...input,
+      parcelAreaSqm,
+      parcelAreaSqFt,
       slug,
       owner: new Types.ObjectId(ownerId),
       builder: input.builder ? new Types.ObjectId(input.builder) : undefined,
       project: input.project ? new Types.ObjectId(input.project) : undefined,
     });
+
+    // Trigger asynchronous saved search match alerts
+    this.triggerSavedSearchAlerts(property).catch(() => {});
 
     return property;
   }
@@ -94,6 +177,34 @@ export class PropertyService {
       ];
     }
 
+    if (query.polygon) {
+      const polyResult = normalizePolygonCoordinates(query.polygon);
+      if (polyResult.isValid && polyResult.coordinates) {
+        filter.$or = [
+          {
+            location: {
+              $geoWithin: {
+                $geometry: {
+                  type: 'Polygon',
+                  coordinates: polyResult.coordinates,
+                },
+              },
+            },
+          },
+          {
+            parcelPolygon: {
+              $geoIntersects: {
+                $geometry: {
+                  type: 'Polygon',
+                  coordinates: polyResult.coordinates,
+                },
+              },
+            },
+          },
+        ];
+      }
+    }
+
     if (query.nearLat !== undefined && query.nearLng !== undefined) {
       const radiusInMeters = (query.radiusKm || 10) * 1000;
       filter.location = {
@@ -133,6 +244,187 @@ export class PropertyService {
         total,
         totalPages,
       },
+    };
+  }
+
+  static async searchPropertiesByPolygon(input: PolygonSearchInput) {
+    const polyResult = normalizePolygonCoordinates(input.polygon);
+    if (!polyResult.isValid || !polyResult.coordinates) {
+      throw new AppError(polyResult.error || 'Invalid polygon boundary coordinates', 400);
+    }
+
+    const filter: Record<string, any> = {
+      status: 'available',
+      $or: [
+        {
+          location: {
+            $geoWithin: {
+              $geometry: {
+                type: 'Polygon',
+                coordinates: polyResult.coordinates,
+              },
+            },
+          },
+        },
+        {
+          parcelPolygon: {
+            $geoIntersects: {
+              $geometry: {
+                type: 'Polygon',
+                coordinates: polyResult.coordinates,
+              },
+            },
+          },
+        },
+      ],
+    };
+
+    if (input.city && input.city.trim()) {
+      filter['address.city'] = createSafeSearchRegExp(input.city.trim());
+    }
+
+    if (input.locality && input.locality.trim()) {
+      filter['address.locality'] = createSafeSearchRegExp(input.locality.trim());
+    }
+
+    if (input.listingType) {
+      filter.listingType = input.listingType;
+    }
+
+    if (input.propertyType) {
+      filter.propertyType = input.propertyType;
+    }
+
+    if (input.bedrooms !== undefined) {
+      filter['features.bedrooms'] = input.bedrooms;
+    }
+
+    if (input.minPrice !== undefined || input.maxPrice !== undefined) {
+      filter.price = {};
+      if (input.minPrice !== undefined) filter.price.$gte = input.minPrice;
+      if (input.maxPrice !== undefined) filter.price.$lte = input.maxPrice;
+    }
+
+    const limit = input.limit || 50;
+
+    const properties = await Property.find(filter)
+      .populate('owner', 'name email phone avatar')
+      .populate('builder', 'name slug logo')
+      .populate('project', 'name slug')
+      .sort({ createdAt: -1 })
+      .limit(limit);
+
+    return {
+      total: properties.length,
+      polygon: {
+        type: 'Polygon',
+        coordinates: polyResult.coordinates,
+      },
+      properties,
+    };
+  }
+
+  static async getExploreBundle(city?: string) {
+    const propertyMatch: Record<string, any> = {
+      status: 'available',
+      $or: [{ listingTier: { $in: ['featured', 'premium'] } }, { isFeatured: true }],
+    };
+    const projectMatch: Record<string, any> = {
+      status: { $in: ['upcoming', 'under_construction', 'ready_to_move'] },
+      isFeatured: true,
+    };
+    const locationMatch: Record<string, any> = { status: 'available' };
+
+    if (city && city.trim()) {
+      const safeCityRegex = createSafeSearchRegExp(city.trim());
+      propertyMatch['address.city'] = safeCityRegex;
+      projectMatch['address.city'] = safeCityRegex;
+      locationMatch['address.city'] = safeCityRegex;
+    }
+
+    const [
+      featuredProperties,
+      featuredProjects,
+      topBuilders,
+      liveAuctions,
+      hotLocations,
+      heroBanners,
+      stats,
+    ] = await Promise.all([
+      Property.find(propertyMatch)
+        .populate('owner', 'name email phone avatar')
+        .populate('builder', 'name slug logo')
+        .populate('project', 'name slug')
+        .sort({ createdAt: -1 })
+        .limit(6),
+      Project.find(projectMatch)
+        .populate('builder', 'name slug logo')
+        .sort({ createdAt: -1 })
+        .limit(4),
+      Builder.find({ isVerified: true })
+        .sort({ rating: -1, totalProjects: -1 })
+        .select('name slug logo city rating totalProjects completedProjects isVerified')
+        .limit(4),
+      Auction.find({ status: { $in: ['active', 'upcoming'] } })
+        .populate({
+          path: 'property',
+          select: 'title slug price address media propertyType listingType features',
+        })
+        .sort({ status: 1, startTime: 1 })
+        .limit(4),
+      Property.aggregate([
+        { $match: locationMatch },
+        {
+          $group: {
+            _id: { locality: '$address.locality', city: '$address.city' },
+            count: { $sum: 1 },
+            avgPrice: { $avg: '$price' },
+            minPrice: { $min: '$price' },
+            maxPrice: { $max: '$price' },
+          },
+        },
+        { $sort: { count: -1 } },
+        { $limit: 6 },
+        {
+          $project: {
+            _id: 0,
+            locality: '$_id.locality',
+            city: '$_id.city',
+            count: 1,
+            avgPrice: { $round: ['$avgPrice', 0] },
+            minPrice: 1,
+            maxPrice: 1,
+          },
+        },
+      ]),
+      Advertisement.find({
+        placement: 'hero_banner',
+        status: 'active',
+        endDate: { $gte: new Date() },
+      })
+        .select('title imageUrl targetUrl placement tier')
+        .limit(3),
+      Promise.all([
+        Property.countDocuments({ status: 'available' }),
+        Project.countDocuments(),
+        Builder.countDocuments({ isVerified: true }),
+        Auction.countDocuments({ status: 'active' }),
+      ]).then(([totalProperties, totalProjects, verifiedBuilders, activeAuctions]) => ({
+        totalProperties,
+        totalProjects,
+        verifiedBuilders,
+        activeAuctions,
+      })),
+    ]);
+
+    return {
+      featuredProperties,
+      featuredProjects,
+      topBuilders,
+      liveAuctions,
+      hotLocations,
+      heroBanners,
+      stats,
     };
   }
 
@@ -269,6 +561,22 @@ export class PropertyService {
 
     property.status = input.status as any;
     await property.save();
+
+    if (input.status === 'sold' || input.status === 'rented') {
+      User.find({ savedProperties: property._id })
+        .select('_id')
+        .then((savedUsers) => {
+          for (const u of savedUsers) {
+            NotificationService.createNotification(u._id.toString(), {
+              title: 'Saved Property Status Update',
+              message: `A property in your saved list "${property.title}" has been marked as ${input.status}.`,
+              type: 'system',
+            }).catch(() => {});
+          }
+        })
+        .catch(() => {});
+    }
+
     return property;
   }
 
@@ -327,6 +635,17 @@ export class PropertyService {
       if (input.features.floorNumber === undefined && input.features.floor !== undefined) {
         input.features.floorNumber = input.features.floor;
       }
+    }
+
+    if (input.parcelPolygon && input.parcelPolygon.coordinates && input.parcelPolygon.coordinates.length > 0) {
+      const ring = input.parcelPolygon.coordinates[0];
+      const validation = validateClosedPolygonRing(ring);
+      if (!validation.isValid) {
+        throw new AppError(validation.error || 'Invalid parcel polygon coordinates', 400);
+      }
+      const metrics = calculateParcelMetrics(input.parcelPolygon.coordinates);
+      input.parcelAreaSqm = metrics.sqm;
+      input.parcelAreaSqFt = metrics.sqft;
     }
 
     Object.assign(property, input);

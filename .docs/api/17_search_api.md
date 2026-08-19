@@ -130,7 +130,69 @@ The Search API provides high-speed full-text search, multi-entity global search 
 
 ---
 
-### 3. Property Comparisons (`POST /api/v1/comparisons`)
+### 3. Frequent & Trending Searches (`GET /api/v1/search/frequent`)
+Returns dynamically aggregated trending localities, popular development projects, top-rated verified builders, and trending search categories.
+
+- **Method**: `GET`
+- **Path**: `/api/v1/search/frequent`
+- **Cache**: 300 seconds Redis cache (`search:frequent`)
+
+#### Response `200 OK`
+```json
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Frequent searches retrieved",
+  "data": {
+    "trendingLocalities": [
+      {
+        "locality": "Gachibowli",
+        "city": "Hyderabad",
+        "count": 48,
+        "avgPrice": 16500000
+      },
+      {
+        "locality": "Hitec City",
+        "city": "Hyderabad",
+        "count": 36,
+        "avgPrice": 19200000
+      }
+    ],
+    "popularProjects": [
+      {
+        "_id": "650000000000000000000004",
+        "name": "Aparna Zenith",
+        "slug": "aparna-zenith-4a9f",
+        "projectType": "residential",
+        "address": { "locality": "Nallagandla", "city": "Hyderabad" },
+        "isFeatured": true,
+        "status": "under_construction"
+      }
+    ],
+    "topBuilders": [
+      {
+        "_id": "650000000000000000000003",
+        "name": "Aparna Constructions",
+        "slug": "aparna-constructions",
+        "city": "Hyderabad",
+        "rating": 4.9,
+        "totalProjects": 14
+      }
+    ],
+    "popularCategories": [
+      { "label": "Apartments in Hyderabad", "query": "Apartment", "type": "propertyType" },
+      { "label": "Luxury Villas", "query": "Villa", "type": "propertyType" },
+      { "label": "Residential Plots & Lands", "query": "Plot", "type": "propertyType" },
+      { "label": "Commercial Spaces & Offices", "query": "Commercial", "type": "propertyType" },
+      { "label": "Gated Community Projects", "query": "Gated Community", "type": "project" }
+    ]
+  }
+}
+```
+
+---
+
+### 4. Property Comparisons (`POST /api/v1/comparisons`)
 - **Request Body**:
 ```json
 {

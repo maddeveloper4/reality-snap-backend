@@ -3,8 +3,10 @@ import {
   createPropertyController,
   getPropertiesController,
   getFeaturedPropertiesController,
+  getExploreBundleController,
   getNearbyPropertiesController,
   getMapPropertiesController,
+  searchPropertiesByPolygonController,
   comparePropertiesController,
   getLocalityStatsController,
   getMyListingsController,
@@ -17,11 +19,14 @@ import {
   updatePropertyController,
   deletePropertyController,
 } from './property.controller';
+import { getLocalityHotspotsController } from '../analytics/analytics.controller';
 import { authenticate, authorizeRoles, validateRequest, cacheResponse, writeRateLimiter } from '../../middlewares';
 import {
   createPropertySchema,
   updatePropertySchema,
   propertyQuerySchema,
+  polygonSearchSchema,
+  exploreBundleQuerySchema,
   nearbyQuerySchema,
   mapQuerySchema,
   compareQuerySchema,
@@ -34,9 +39,13 @@ const router = Router();
 
 // --- Public Catalogue Endpoints ---
 router.get('/', cacheResponse('property:list', 120), validateRequest({ query: propertyQuerySchema }), getPropertiesController);
+router.get('/explore-bundle', cacheResponse('property:explore', 180), validateRequest({ query: exploreBundleQuerySchema }), getExploreBundleController);
 router.get('/featured', cacheResponse('property:list', 120), getFeaturedPropertiesController);
 router.get('/nearby', cacheResponse('property:list', 120), validateRequest({ query: nearbyQuerySchema }), getNearbyPropertiesController);
 router.get('/map', cacheResponse('property:list', 120), validateRequest({ query: mapQuerySchema }), getMapPropertiesController);
+router.get('/hotspots', cacheResponse('property:list', 120), getLocalityHotspotsController);
+router.post('/search-polygon', validateRequest({ body: polygonSearchSchema }), searchPropertiesByPolygonController);
+router.get('/search-polygon', validateRequest({ query: polygonSearchSchema }), searchPropertiesByPolygonController);
 router.get('/compare', validateRequest({ query: compareQuerySchema }), comparePropertiesController);
 router.get('/locality-stats', cacheResponse('property:list', 300), getLocalityStatsController);
 

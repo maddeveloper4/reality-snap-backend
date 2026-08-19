@@ -2,6 +2,7 @@ import { Router } from 'express';
 import {
   registerController,
   loginController,
+  googleAuthController,
   forgotPasswordController,
   resetPasswordController,
   changePasswordController,
@@ -14,6 +15,9 @@ import {
   refreshTokenController,
   logoutController,
   getMeController,
+  enableBiometricController,
+  biometricLoginController,
+  disableBiometricController,
 } from './auth.controller';
 import { updateProfileController } from '../user/user.controller';
 import { updateProfileSchema } from '../user/user.validator';
@@ -21,6 +25,7 @@ import { validateRequest, authRateLimiter, otpRateLimiter, authenticate } from '
 import {
   registerSchema,
   loginSchema,
+  googleAuthSchema,
   forgotPasswordSchema,
   resetPasswordSchema,
   changePasswordSchema,
@@ -28,6 +33,9 @@ import {
   verifyOtpSchema,
   verifyEmailSchema,
   refreshTokenSchema,
+  enableBiometricSchema,
+  biometricLoginSchema,
+  disableBiometricSchema,
 } from './auth.validator';
 
 const router = Router();
@@ -45,6 +53,20 @@ router.post(
   authRateLimiter,
   validateRequest({ body: loginSchema }),
   loginController
+);
+
+router.post(
+  '/biometric/login',
+  authRateLimiter,
+  validateRequest({ body: biometricLoginSchema }),
+  biometricLoginController
+);
+
+router.post(
+  '/google',
+  authRateLimiter,
+  validateRequest({ body: googleAuthSchema }),
+  googleAuthController
 );
 
 router.post(
@@ -166,6 +188,18 @@ router.patch(
 router.get('/sessions', listSessionsController);
 router.delete('/sessions/:sessionId', revokeSessionController);
 router.post('/logout-all', logoutEverywhereController);
+
+// Biometric Device Management (Authenticated)
+router.post(
+  '/biometric/enable',
+  validateRequest({ body: enableBiometricSchema }),
+  enableBiometricController
+);
+router.post(
+  '/biometric/disable',
+  validateRequest({ body: disableBiometricSchema }),
+  disableBiometricController
+);
 
 export const authRoutes = router;
 

@@ -64,6 +64,16 @@ export const handleFileUploadController = asyncHandler(async (req: Request, res:
           originalname: file.originalname,
           size: file.size,
           mimetype: file.mimetype,
+          ...(file.imageMetadata
+            ? {
+                dimensions: {
+                  width: file.imageMetadata.width,
+                  height: file.imageMetadata.height,
+                },
+                aspectRatio: file.imageMetadata.aspectRatio,
+                qualityScore: file.imageMetadata.qualityScore,
+              }
+            : {}),
         };
       }
 
@@ -81,6 +91,16 @@ export const handleFileUploadController = asyncHandler(async (req: Request, res:
         originalname: file.originalname,
         size: file.size,
         mimetype: file.mimetype,
+        ...(file.imageMetadata
+          ? {
+              dimensions: {
+                width: file.imageMetadata.width,
+                height: file.imageMetadata.height,
+              },
+              aspectRatio: file.imageMetadata.aspectRatio,
+              qualityScore: file.imageMetadata.qualityScore,
+            }
+          : {}),
       };
     })
   );

@@ -95,7 +95,46 @@ Authenticates credentials, returns JWT tokens in JSON and sets `refreshToken` in
 
 ---
 
-### 3. Refresh Token
+### 3. Google OAuth 2.0 Social Login
+Authenticates an existing user or automatically provisions a new buyer account via Google ID Token (`credential`), issuing dual JWT tokens.
+
+- **Method**: `POST`
+- **Path**: `/api/v1/auth/google`
+- **Authentication**: None Required (Public)
+- **Rate Limit**: Auth Rate Limiter (10 req/15min)
+
+#### Request Body
+```json
+{
+  "credential": "eyJhbGciOiJSUzI1NiIsImtpZCI6...",
+  "role": "buyer"
+}
+```
+
+#### Response `200 OK`
+```json
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Google authentication successful",
+  "data": {
+    "user": {
+      "_id": "650000000000000000000001",
+      "name": "Jane Doe",
+      "email": "jane.doe@gmail.com",
+      "avatar": "https://lh3.googleusercontent.com/a/...",
+      "role": "buyer",
+      "isEmailVerified": true
+    },
+    "accessToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6...",
+    "refreshToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6..."
+  }
+}
+```
+
+---
+
+### 4. Refresh Token
 Exchanges a valid Refresh Cookie or header for a new JWT Access & Refresh Token pair.
 
 - **Method**: `POST`
@@ -211,4 +250,77 @@ Changes password for authenticated user.
 - `GET /api/v1/auth/sessions`: List active login sessions for authenticated user (`authenticate`).
 - `DELETE /api/v1/auth/sessions/:sessionId`: Revoke specific session ID (`authenticate`).
 - `POST /api/v1/auth/logout-all`: Invalidate all active sessions for current user (`authenticate`).
+
+---
+
+### 11. Biometric Authentication & Session Refresh (Mobile Apps)
+
+Enables mobile users (iOS FaceID / Android Biometrics) to pair their device, sign in cryptographically, and refresh sessions with single-use rotating tokens.
+
+#### 11.1. Enable Biometric on Device
+- **Method**: `POST`
+- **Path**: `/api/v1/auth/biometric/enable`
+- **Authentication**: Bearer Token (`authenticate`)
+- **Request Body**:
+  ```json
+  {
+    "deviceId": "iphone-15-pro-device-id",
+    "deviceName": "My iPhone 15 Pro",
+    "publicKey": "optional-device-public-key"
+  }
+  ```
+- **Response `200 OK`**:
+  ```json
+  {
+    "success": true,
+    "statusCode": 200,
+    "message": "Biometric authentication enabled successfully on this device",
+    "data": {
+      "deviceId": "iphone-15-pro-device-id",
+      "biometricToken": "7f8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b"
+    }
+  }
+  ```
+
+#### 11.2. Biometric Login & Token Rotation
+- **Method**: `POST`
+- **Path**: `/api/v1/auth/biometric/login`
+- **Authentication**: None (Public / Rate Limited)
+- **Request Body**:
+  ```json
+  {
+    "deviceId": "iphone-15-pro-device-id",
+    "biometricToken": "7f8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b"
+  }
+  ```
+- **Response `200 OK`**:
+  ```json
+  {
+    "success": true,
+    "statusCode": 200,
+    "message": "Biometric login successful",
+    "data": {
+      "user": {
+        "id": "650000000000000000000001",
+        "name": "Jane Doe",
+        "email": "jane.doe@example.com",
+        "role": "buyer"
+      },
+      "accessToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6...",
+      "refreshToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6...",
+      "biometricToken": "9a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b7f8b9c0d1e2f3a4b5c6d7e8f"
+    }
+  }
+  ```
+
+#### 11.3. Disable Biometric on Device
+- **Method**: `POST`
+- **Path**: `/api/v1/auth/biometric/disable`
+- **Authentication**: Bearer Token (`authenticate`)
+- **Request Body**:
+  ```json
+  {
+    "deviceId": "iphone-15-pro-device-id"
+  }
+  ```
 

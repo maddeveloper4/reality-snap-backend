@@ -38,3 +38,35 @@ export const getAuctionByIdController = asyncHandler(async (req: Request, res: R
   const auction = await AuctionService.getAuctionById(req.params.id);
   return sendSuccess(res, 200, 'Auction details retrieved', auction);
 });
+
+export const lockEmdController = asyncHandler(async (req: Request, res: Response) => {
+  const result = await AuctionService.lockEmdDeposit(req.params.id, req.user!.id, req.body);
+  await cacheInvalidateNamespace(CACHE_KEYS.auctionDetail);
+  return sendSuccess(res, 200, result.message, result.registration);
+});
+
+export const getMyAuctionRegistrationController = asyncHandler(async (req: Request, res: Response) => {
+  const result = await AuctionService.getMyAuctionRegistration(req.params.id, req.user!.id);
+  return sendSuccess(res, 200, 'Registration details retrieved', result);
+});
+
+export const getAuctionRegistrationsController = asyncHandler(async (req: Request, res: Response) => {
+  const result = await AuctionService.getAuctionRegistrations(
+    req.params.id,
+    req.user!.id,
+    req.user!.role
+  );
+  return sendSuccess(res, 200, 'Auction registrations retrieved', result);
+});
+
+export const settleEscrowController = asyncHandler(async (req: Request, res: Response) => {
+  const result = await AuctionService.settleEscrow(
+    req.params.id,
+    req.params.registrationId,
+    req.user!.id,
+    req.user!.role,
+    req.body
+  );
+  await cacheInvalidateNamespace(CACHE_KEYS.auctionDetail);
+  return sendSuccess(res, 200, result.message, result.registration);
+});

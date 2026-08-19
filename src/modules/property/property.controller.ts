@@ -19,6 +19,12 @@ export const getFeaturedPropertiesController = asyncHandler(async (req: Request,
   return sendSuccess(res, 200, 'Featured properties retrieved', properties);
 });
 
+export const getExploreBundleController = asyncHandler(async (req: Request, res: Response) => {
+  const city = req.query.city as string | undefined;
+  const bundle = await PropertyService.getExploreBundle(city);
+  return sendSuccess(res, 200, 'Explore bundle retrieved successfully', bundle);
+});
+
 export const getNearbyPropertiesController = asyncHandler(async (req: Request, res: Response) => {
   const properties = await PropertyService.getNearbyProperties(req.query as any);
   return sendSuccess(res, 200, 'Nearby properties retrieved', properties);
@@ -27,6 +33,12 @@ export const getNearbyPropertiesController = asyncHandler(async (req: Request, r
 export const getMapPropertiesController = asyncHandler(async (req: Request, res: Response) => {
   const properties = await PropertyService.getMapProperties(req.query as any);
   return sendSuccess(res, 200, 'Map boundary properties retrieved', properties);
+});
+
+export const searchPropertiesByPolygonController = asyncHandler(async (req: Request, res: Response) => {
+  const input = req.method === 'POST' ? req.body : { ...req.query, polygon: req.query.polygon };
+  const result = await PropertyService.searchPropertiesByPolygon(input);
+  return sendSuccess(res, 200, 'Properties within custom polygon boundary retrieved successfully', result);
 });
 
 export const comparePropertiesController = asyncHandler(async (req: Request, res: Response) => {

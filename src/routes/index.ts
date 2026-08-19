@@ -50,6 +50,7 @@ apiRouter.use('/saved-searches', savedSearchRoutes);
 apiRouter.use('/comparisons', comparisonRoutes);
 apiRouter.use('/analytics', analyticsRoutes);
 apiRouter.use('/uploads', uploadRoutes);
+apiRouter.use('/upload', uploadRoutes);
 apiRouter.use('/newsletter', newsletterRoutes);
 apiRouter.use('/support', supportRoutes);
 apiRouter.use('/chat', chatRoutes);

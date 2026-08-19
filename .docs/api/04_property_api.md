@@ -99,6 +99,70 @@ Retrieves listings based on location, price, property type, sub-types, amenities
 
 ---
 
+### 1.1. Custom Drawn Map Polygon Spatial Search
+Filters properties located within or intersecting a custom hand-drawn boundary polygon on the interactive map using MongoDB `$geoWithin` and `$geoIntersects`.
+
+- **Method**: `POST` or `GET`
+- **Path**: `/api/v1/properties/search-polygon`
+- **Authentication**: None (Public)
+
+#### Request Body (`POST /api/v1/properties/search-polygon`)
+```json
+{
+  "polygon": [
+    [78.3200, 17.3900],
+    [78.3600, 17.3900],
+    [78.3600, 17.4300],
+    [78.3200, 17.4300],
+    [78.3200, 17.3900]
+  ],
+  "city": "Hyderabad",
+  "listingType": "sale",
+  "propertyType": "apartment",
+  "bedrooms": 3,
+  "minPrice": 10000000,
+  "maxPrice": 30000000,
+  "limit": 50
+}
+```
+
+#### Response `200 OK`
+```json
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Properties within custom polygon boundary retrieved successfully",
+  "data": {
+    "total": 2,
+    "polygon": {
+      "type": "Polygon",
+      "coordinates": [
+        [
+          [78.3200, 17.3900],
+          [78.3600, 17.3900],
+          [78.3600, 17.4300],
+          [78.3200, 17.4300],
+          [78.3200, 17.3900]
+        ]
+      ]
+    },
+    "properties": [
+      {
+        "_id": "650000000000000000000002",
+        "title": "Kokapet Villa Inside Boundary",
+        "price": 35000000,
+        "location": {
+          "type": "Point",
+          "coordinates": [78.3350, 17.4050]
+        }
+      }
+    ]
+  }
+}
+```
+
+---
+
 ### 2. Create Property Listing
 Creates a new property listing. Open to any authenticated user (buyers, owners, agents, builders).
 
@@ -118,6 +182,8 @@ Creates a new property listing. Open to any authenticated user (buyers, owners, 
   "propertySubType": "apartment",
   "address": {
     "line1": "Flat 501, Oak Tower",
+    "street": "ISB Road",
+    "landmark": "Near DLF Cybercity",
     "locality": "Gachibowli",
     "city": "Hyderabad",
     "state": "Telangana",
@@ -127,6 +193,18 @@ Creates a new property listing. Open to any authenticated user (buyers, owners, 
   "location": {
     "type": "Point",
     "coordinates": [78.3489, 17.4401]
+  },
+  "parcelPolygon": {
+    "type": "Polygon",
+    "coordinates": [
+      [
+        [78.3300, 17.4000],
+        [78.33094, 17.4000],
+        [78.33094, 17.4009],
+        [78.3300, 17.4009],
+        [78.3300, 17.4000]
+      ]
+    ]
   },
   "features": {
     "bedrooms": 3,
@@ -165,7 +243,21 @@ Creates a new property listing. Open to any authenticated user (buyers, owners, 
     "slug": "spacious-3-bhk-apartment-in-gachibowli-abc12",
     "title": "Spacious 3 BHK Apartment in Gachibowli",
     "status": "available",
-    "price": 12500000
+    "price": 12500000,
+    "parcelPolygon": {
+      "type": "Polygon",
+      "coordinates": [
+        [
+          [78.3300, 17.4000],
+          [78.33094, 17.4000],
+          [78.33094, 17.4009],
+          [78.3300, 17.4009],
+          [78.3300, 17.4000]
+        ]
+      ]
+    },
+    "parcelAreaSqm": 10034.52,
+    "parcelAreaSqFt": 108010.63
   }
 }
 ```
@@ -243,3 +335,101 @@ Deletes a property listing.
 - `GET /api/v1/properties/map`: Geospatial boundary query (`swLat`, `swLng`, `neLat`, `neLng`).
 - `GET /api/v1/properties/compare`: Compare multiple properties by comma-separated IDs (`?ids=id1,id2,id3`).
 - `GET /api/v1/properties/locality-stats`: Aggregated price & volume metrics for locality.
+
+---
+
+### 7. Consolidated Explore Bundle Aggregation
+Retrieves a consolidated high-performance bundle of featured properties, top development projects, verified builders, live auctions, hot localities, hero banner ads, and platform statistics in a single call.
+
+- **Method**: `GET`
+- **Path**: `/api/v1/properties/explore-bundle`
+- **Authentication**: None (Public)
+- **Caching**: 180s TTL (`property:explore`)
+
+#### Query Parameters
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `city` | string | - | Optional city filter (e.g. `Hyderabad`) |
+
+#### Response `200 OK`
+```json
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Explore bundle retrieved successfully",
+  "data": {
+    "featuredProperties": [
+      {
+        "_id": "650000000000000000000002",
+        "title": "Luxury 3BHK Penthouse in Financial District",
+        "slug": "luxury-3bhk-penthouse-in-financial-district-abc12",
+        "price": 18500000,
+        "propertyType": "apartment",
+        "listingType": "sale",
+        "listingTier": "premium",
+        "address": {
+          "locality": "Financial District",
+          "city": "Hyderabad"
+        },
+        "owner": {
+          "name": "John Doe",
+          "email": "john@example.com"
+        }
+      }
+    ],
+    "featuredProjects": [
+      {
+        "_id": "650000000000000000000003",
+        "name": "Skyline Heights",
+        "slug": "skyline-heights-xyz78",
+        "builder": {
+          "name": "Prestige Group",
+          "slug": "prestige-group"
+        }
+      }
+    ],
+    "topBuilders": [
+      {
+        "_id": "650000000000000000000004",
+        "name": "Prestige Group",
+        "rating": 4.8,
+        "totalProjects": 24,
+        "isVerified": true
+      }
+    ],
+    "liveAuctions": [
+      {
+        "_id": "650000000000000000000005",
+        "status": "active",
+        "currentBid": 12500000,
+        "property": {
+          "title": "Prime Villa in Jubilee Hills",
+          "price": 12000000
+        }
+      }
+    ],
+    "hotLocations": [
+      {
+        "locality": "Gachibowli",
+        "city": "Hyderabad",
+        "count": 48,
+        "avgPrice": 14200000
+      }
+    ],
+    "heroBanners": [
+      {
+        "title": "Mega Monsoon Property Fest",
+        "imageUrl": "https://cdn.realitysnap.com/banners/fest.jpg",
+        "targetUrl": "/explore?discount=true"
+      }
+    ],
+    "stats": {
+      "totalProperties": 450,
+      "totalProjects": 85,
+      "verifiedBuilders": 34,
+      "activeAuctions": 6
+    }
+  }
+}
+```
+

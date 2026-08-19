@@ -25,7 +25,23 @@ export const builderQuerySchema = z.object({
   limit: z.coerce.number().min(1).max(100).default(10),
 });
 
+export const addBuilderAwardSchema = z.object({
+  title: z.string().min(2, 'Award title must be at least 2 characters'),
+  issuedBy: z.string().min(2, 'Issuing authority must be at least 2 characters'),
+  year: z.number().min(1950).max(2100),
+  category: z
+    .enum(['architecture', 'sustainability', 'delivery_excellence', 'luxury', 'affordable_housing', 'other'])
+    .default('other'),
+  certificateUrl: z.string().url().optional(),
+});
+
+export const verifyBuilderAwardSchema = z.object({
+  isVerified: z.boolean().default(true),
+});
+
 export type CreateBuilderInput = z.infer<typeof createBuilderSchema>;
 export type UpdateBuilderInput = z.infer<typeof updateBuilderSchema>;
 export type VerifyBuilderInput = z.infer<typeof verifyBuilderSchema>;
 export type BuilderQueryInput = z.infer<typeof builderQuerySchema>;
+export type AddBuilderAwardInput = z.infer<typeof addBuilderAwardSchema>;
+export type VerifyBuilderAwardInput = z.infer<typeof verifyBuilderAwardSchema>;

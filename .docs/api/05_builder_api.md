@@ -108,3 +108,54 @@ The Builder API provides developer directory listings, builder verification cred
 - **Authentication**: `Bearer <token>` (Builder Owner or Admin only)
 - **Behavior**: Permanently deletes builder entity and automatically invalidates list/detail caches.
 
+---
+
+### 9. Builder Awards & Accreditations Management
+
+Enables developers to showcase verified industry awards (CREDAI, IGBC, LEED, NAREDCO) with admin verification badges.
+
+#### 9.1. Add Builder Award (`POST /api/v1/builders/:id/awards`)
+- **Authentication**: `Bearer <token>` (Builder Owner or Admin)
+- **Request Body**:
+  ```json
+  {
+    "title": "CREDAI National Real Estate Excellence Award 2025",
+    "issuedBy": "CREDAI National Conclave",
+    "year": 2025,
+    "category": "architecture",
+    "certificateUrl": "https://example.com/certificates/credai-2025.pdf"
+  }
+  ```
+- **Response `201 Created`**:
+  ```json
+  {
+    "success": true,
+    "statusCode": 201,
+    "message": "Builder award added successfully",
+    "data": {
+      "builderId": "650000000000000000000003",
+      "award": {
+        "_id": "650000000000000000000099",
+        "title": "CREDAI National Real Estate Excellence Award 2025",
+        "issuedBy": "CREDAI National Conclave",
+        "year": 2025,
+        "category": "architecture",
+        "certificateUrl": "https://example.com/certificates/credai-2025.pdf",
+        "isVerified": false
+      }
+    }
+  }
+  ```
+
+#### 9.2. Verify Builder Award (`PATCH /api/v1/builders/:id/awards/:awardId/verify`)
+- **Authentication**: `Bearer <token>` (`admin` only)
+- **Request Body**:
+  ```json
+  {
+    "isVerified": true
+  }
+  ```
+
+#### 9.3. Remove Builder Award (`DELETE /api/v1/builders/:id/awards/:awardId`)
+- **Authentication**: `Bearer <token>` (Builder Owner or Admin)
+

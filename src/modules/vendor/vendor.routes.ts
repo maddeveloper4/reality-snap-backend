@@ -11,6 +11,10 @@ import {
   updateVendorController,
   deleteVendorController,
   verifyVendorController,
+  getVendorSlotsController,
+  addVendorSlotsController,
+  bookVendorSlotController,
+  updateVendorSlotStatusController,
 } from './vendor.controller';
 import { createLeadController, getLeadsController } from '../lead/lead.controller';
 import { submitKYCController } from '../user/user.controller';
@@ -22,6 +26,9 @@ import {
   updateVendorSchema,
   verifyVendorSchema,
   vendorQuerySchema,
+  addBookingSlotsSchema,
+  bookVendorSlotSchema,
+  updateVendorSlotStatusSchema,
 } from './vendor.validator';
 import { registerSchema } from '../auth/auth.validator';
 
@@ -140,6 +147,32 @@ router.patch(
   authorizeRoles('admin'),
   validateRequest({ body: verifyVendorSchema }),
   verifyVendorController
+);
+
+// --- Vendor Consultation Booking Slots Management ---
+router.get('/:id/slots', getVendorSlotsController);
+
+router.post(
+  '/:id/slots',
+  authenticate,
+  authorizeRoles('vendor', 'admin'),
+  validateRequest({ body: addBookingSlotsSchema }),
+  addVendorSlotsController
+);
+
+router.post(
+  '/:id/book-slot',
+  authenticate,
+  validateRequest({ body: bookVendorSlotSchema }),
+  bookVendorSlotController
+);
+
+router.patch(
+  '/:id/slots/:slotId',
+  authenticate,
+  authorizeRoles('vendor', 'admin'),
+  validateRequest({ body: updateVendorSlotStatusSchema }),
+  updateVendorSlotStatusController
 );
 
 export const vendorRoutes = router;

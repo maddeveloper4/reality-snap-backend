@@ -184,9 +184,11 @@ describe('Unit: ReviewService', () => {
 
       (Review.find as jest.Mock).mockReturnValue({
         populate: jest.fn().mockReturnValue({
-          sort: jest.fn().mockReturnValue({
-            skip: jest.fn().mockReturnValue({
-              limit: jest.fn().mockResolvedValue(mockReviews),
+          populate: jest.fn().mockReturnValue({
+            sort: jest.fn().mockReturnValue({
+              skip: jest.fn().mockReturnValue({
+                limit: jest.fn().mockResolvedValue(mockReviews),
+              }),
             }),
           }),
         }),

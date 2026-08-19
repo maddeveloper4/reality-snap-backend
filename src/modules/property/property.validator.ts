@@ -28,6 +28,8 @@ export const createPropertySchema = z.object({
   propertySubType: z.string().optional(),
   address: z.object({
     line1: z.string().optional(),
+    street: z.string().optional(),
+    landmark: z.string().optional(),
     locality: z.string().min(1, 'Locality is required'),
     city: z.string().min(1, 'City is required'),
     state: z.string().min(1, 'State is required'),
@@ -40,6 +42,18 @@ export const createPropertySchema = z.object({
       coordinates: z.tuple([z.number(), z.number()]), // [lng, lat]
     })
     .optional(),
+  parcelPolygon: z
+    .object({
+      type: z.literal('Polygon').default('Polygon'),
+      coordinates: z
+        .array(
+          z.array(z.tuple([z.number(), z.number()])).min(4, 'Polygon linear ring must have at least 4 coordinate points')
+        )
+        .min(1, 'Polygon must have at least one outer ring'),
+    })
+    .optional(),
+  parcelAreaSqm: z.number().nonnegative().optional(),
+  parcelAreaSqFt: z.number().nonnegative().optional(),
   features: z.object({
     bedrooms: z.number().min(0).optional(),
     bathrooms: z.number().min(0).optional(),
@@ -86,12 +100,25 @@ export const propertyQuerySchema = z.object({
   maxPrice: z.coerce.number().optional(),
   bedrooms: z.coerce.number().optional(),
   search: z.string().optional(),
+  polygon: z.any().optional(),
   nearLat: z.coerce.number().optional(),
   nearLng: z.coerce.number().optional(),
   radiusKm: z.coerce.number().default(10),
   page: z.coerce.number().min(1).default(1),
   limit: z.coerce.number().min(1).max(100).default(10),
   sort: z.enum(['price_asc', 'price_desc', 'newest', 'views']).default('newest'),
+});
+
+export const polygonSearchSchema = z.object({
+  polygon: z.any({ required_error: 'Polygon coordinates or GeoJSON geometry object is required' }),
+  city: z.string().optional(),
+  locality: z.string().optional(),
+  listingType: z.enum(['sale', 'rent', 'lease']).optional(),
+  propertyType: z.enum(PROPERTY_TYPES).optional(),
+  minPrice: z.coerce.number().optional(),
+  maxPrice: z.coerce.number().optional(),
+  bedrooms: z.coerce.number().optional(),
+  limit: z.coerce.number().min(1).max(100).default(50),
 });
 
 export const nearbyQuerySchema = z.object({
@@ -124,12 +151,18 @@ export const reportPropertySchema = z.object({
   description: z.string().optional(),
 });
 
+export const exploreBundleQuerySchema = z.object({
+  city: z.string().optional(),
+});
+
 export type CreatePropertyInput = z.infer<typeof createPropertySchema>;
 export type UpdatePropertyInput = z.infer<typeof updatePropertySchema>;
 export type PropertyQueryInput = z.infer<typeof propertyQuerySchema>;
+export type PolygonSearchInput = z.infer<typeof polygonSearchSchema>;
 export type NearbyQueryInput = z.infer<typeof nearbyQuerySchema>;
 export type MapQueryInput = z.infer<typeof mapQuerySchema>;
 export type CompareQueryInput = z.infer<typeof compareQuerySchema>;
 export type UpdateStatusInput = z.infer<typeof updateStatusSchema>;
 export type UpgradeTierInput = z.infer<typeof upgradeTierSchema>;
 export type ReportPropertyInput = z.infer<typeof reportPropertySchema>;
+export type ExploreBundleQueryInput = z.infer<typeof exploreBundleQuerySchema>;

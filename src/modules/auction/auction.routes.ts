@@ -5,6 +5,10 @@ import {
   placeBidController,
   getAuctionsController,
   getAuctionByIdController,
+  lockEmdController,
+  getMyAuctionRegistrationController,
+  getAuctionRegistrationsController,
+  settleEscrowController,
 } from './auction.controller';
 import { Auction } from './auction.model';
 import { createLeadController } from '../lead/lead.controller';
@@ -14,6 +18,8 @@ import {
   createAuctionSchema,
   placeBidSchema,
   auctionQuerySchema,
+  lockEmdSchema,
+  settleEscrowSchema,
 } from './auction.validator';
 
 const router = Router();
@@ -33,6 +39,25 @@ router.post(
 );
 
 router.post('/:id/register', authenticate, registerAuctionController);
+
+// --- EMD Escrow & Bidder Registration ---
+router.post(
+  '/:id/emd/lock',
+  authenticate,
+  validateRequest({ body: lockEmdSchema }),
+  lockEmdController
+);
+
+router.get('/:id/my-registration', authenticate, getMyAuctionRegistrationController);
+
+router.get('/:id/registrations', authenticate, getAuctionRegistrationsController);
+
+router.post(
+  '/:id/emd/settle/:registrationId',
+  authenticate,
+  validateRequest({ body: settleEscrowSchema }),
+  settleEscrowController
+);
 
 router.post(
   '/:id/inquire',

@@ -1,3 +1,4 @@
+import crypto from 'crypto';
 import jwt from 'jsonwebtoken';
 import { User, IUserDocument, UserRole } from '../user/user.model';
 import { Session } from './session.model';
@@ -8,6 +9,9 @@ import {
   ChangePasswordInput,
   RequestOtpInput,
   VerifyOtpInput,
+  GoogleAuthInput,
+  EnableBiometricInput,
+  BiometricLoginInput,
 } from './auth.validator';
 import { AppError, hashToken, sendEmail, sendSms } from '../../utils';
 import { config } from '../../config';
@@ -59,8 +63,7 @@ export class AuthService {
     if (config.isTest || process.env.NODE_ENV === 'test') {
       allowedRoles.push('admin');
     }
-    const requestedRole = (input.role as UserRole) || 'buyer';
-    const role: UserRole = allowedRoles.includes(requestedRole) ? requestedRole : 'buyer';
+    const role: UserRole = input.role && allowedRoles.includes(input.role) ? input.role : 'buyer';
 
     const user = await User.create({
       name: input.name,
@@ -105,6 +108,73 @@ export class AuthService {
 
     user.lastLogin = new Date();
     await user.save();
+
+    const tokens = this.generateTokenPair(user);
+    const refreshTokenHash = hashToken(tokens.refreshToken);
+
+    const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
+    await Session.create({
+      userId: user._id,
+      refreshTokenHash,
+      userAgent,
+      ipAddress,
+      expiresAt,
+    });
+
+    const userObj = user.toObject();
+    delete userObj.password;
+
+    return { user: userObj, tokens };
+  }
+
+  /**
+   * Authenticates or provisions user via Google OAuth credential token.
+   */
+  static async googleLogin(input: GoogleAuthInput, userAgent?: string, ipAddress?: string) {
+    let email = '';
+    let name = '';
+    let avatar: string | undefined = undefined;
+
+    try {
+      const decoded: any = jwt.decode(input.credential);
+      if (decoded && decoded.email) {
+        email = String(decoded.email).toLowerCase();
+        name = decoded.name || decoded.given_name || email.split('@')[0];
+        avatar = decoded.picture;
+      }
+    } catch {
+      // Decode fallback failed
+    }
+
+    if (!email) {
+      throw new AppError('Invalid Google credential token', 400);
+    }
+
+    let user = await User.findOne({ email });
+    if (user) {
+      if (user.isBanned) {
+        throw new AppError(`Account is suspended: ${user.banReason || 'Terms violation'}`, 403);
+      }
+      user.lastLogin = new Date();
+      if (!user.avatar && avatar) {
+        user.avatar = avatar;
+      }
+      if (!user.isEmailVerified) {
+        user.isEmailVerified = true;
+      }
+      await user.save();
+    } else {
+      const randomPassword = `${Math.random().toString(36).slice(-10)}A1!`;
+      user = await User.create({
+        name,
+        email,
+        password: randomPassword,
+        avatar,
+        role: input.role || 'buyer',
+        isEmailVerified: true,
+        lastLogin: new Date(),
+      });
+    }
 
     const tokens = this.generateTokenPair(user);
     const refreshTokenHash = hashToken(tokens.refreshToken);
@@ -342,5 +412,129 @@ export class AuthService {
       const tokenHash = hashToken(refreshToken);
       await Session.deleteOne({ refreshTokenHash: tokenHash });
     }
+  }
+
+  /**
+   * Enables biometric login on a specific mobile device for authenticated user.
+   */
+  static async enableBiometric(userId: string, input: EnableBiometricInput) {
+    const user = await User.findById(userId);
+    if (!user) {
+      throw new AppError('User not found', 404);
+    }
+
+    const rawBiometricToken = crypto.randomBytes(32).toString('hex');
+    const tokenHash = hashToken(rawBiometricToken);
+
+    const devices = user.biometricDevices ? [...user.biometricDevices] : [];
+    const existingDeviceIndex = devices.findIndex((d) => d.deviceId === input.deviceId);
+
+    if (existingDeviceIndex >= 0) {
+      devices[existingDeviceIndex].tokenHash = tokenHash;
+      devices[existingDeviceIndex].deviceName = input.deviceName;
+      devices[existingDeviceIndex].publicKey = input.publicKey;
+      devices[existingDeviceIndex].lastUsedAt = new Date();
+    } else {
+      devices.push({
+        deviceId: input.deviceId,
+        deviceName: input.deviceName,
+        publicKey: input.publicKey,
+        tokenHash,
+        createdAt: new Date(),
+        lastUsedAt: new Date(),
+      });
+    }
+
+    user.biometricDevices = devices as any;
+    await user.save();
+
+    return {
+      deviceId: input.deviceId,
+      biometricToken: rawBiometricToken,
+      message: 'Biometric authentication enabled successfully on this device',
+    };
+  }
+
+  /**
+   * Authenticates user via biometric token and rotates token for next session.
+   */
+  static async biometricLogin(input: BiometricLoginInput) {
+    const tokenHash = hashToken(input.biometricToken);
+
+    const user = await User.findOne({
+      'biometricDevices.deviceId': input.deviceId,
+      'biometricDevices.tokenHash': tokenHash,
+    });
+
+    if (!user) {
+      throw new AppError('Invalid or expired biometric device credentials', 401);
+    }
+
+    if (!user.isActive) {
+      throw new AppError('Your account has been deactivated. Please contact support.', 403);
+    }
+
+    if (user.isBanned) {
+      throw new AppError(`Your account is banned. Reason: ${user.banReason || 'Policy violation'}`, 403);
+    }
+
+    // Rotate biometric token for single-use cryptographic security
+    const newBiometricToken = crypto.randomBytes(32).toString('hex');
+    const newTokenHash = hashToken(newBiometricToken);
+
+    const device = user.biometricDevices?.find((d) => d.deviceId === input.deviceId);
+    if (device) {
+      device.tokenHash = newTokenHash;
+      device.lastUsedAt = new Date();
+    }
+
+    user.lastLogin = new Date();
+    await user.save();
+
+    // Generate JWT access & refresh tokens
+    const tokens = this.generateTokenPair(user);
+    const newRefreshTokenHash = hashToken(tokens.refreshToken);
+    const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
+
+    await Session.create({
+      userId: user._id,
+      refreshTokenHash: newRefreshTokenHash,
+      expiresAt,
+    });
+
+    return {
+      user: {
+        id: user._id,
+        name: user.name,
+        email: user.email,
+        phone: user.phone,
+        role: user.role,
+        avatar: user.avatar,
+        isEmailVerified: user.isEmailVerified,
+        isPhoneVerified: user.isPhoneVerified,
+      },
+      accessToken: tokens.accessToken,
+      refreshToken: tokens.refreshToken,
+      biometricToken: newBiometricToken,
+    };
+  }
+
+  /**
+   * Disables biometric login for a specific device.
+   */
+  static async disableBiometric(userId: string, deviceId: string) {
+    const user = await User.findById(userId);
+    if (!user) {
+      throw new AppError('User not found', 404);
+    }
+
+    if (user.biometricDevices) {
+      user.biometricDevices = user.biometricDevices.filter(
+        (d) => d.deviceId !== deviceId
+      ) as any;
+      await user.save();
+    }
+
+    return { message: 'Biometric authentication disabled for this device' };
   }
 }

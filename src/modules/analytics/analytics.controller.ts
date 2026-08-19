@@ -2,6 +2,7 @@ import { Request, Response } from 'express';
 import mongoose from 'mongoose';
 import { Property } from '../property/property.model';
 import { Lead } from '../lead/lead.model';
+import { HotspotsService } from './hotspots.service';
 import { sendSuccess, asyncHandler } from '../../utils';
 
 export const getDashboardAnalyticsController = asyncHandler(async (req: Request, res: Response) => {
@@ -47,4 +48,12 @@ export const getDashboardAnalyticsController = asyncHandler(async (req: Request,
     leadsByStatus,
     viewsTrend,
   });
+});
+
+export const getLocalityHotspotsController = asyncHandler(async (req: Request, res: Response) => {
+  const city = typeof req.query.city === 'string' ? req.query.city : undefined;
+  const limit = req.query.limit ? Number(req.query.limit) : 20;
+
+  const data = await HotspotsService.getLocalityHotspots(city, limit);
+  return sendSuccess(res, 200, 'Locality hotspots and heatmap data retrieved successfully', data);
 });

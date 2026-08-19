@@ -7,7 +7,7 @@
   "variable": [
     {
       "key": "baseUrl",
-      "value": "http://localhost:5000/api/v1",
+      "value": "https://reality-snap-backend-dkvb.onrender.com/api/v1",
       "type": "string"
     },
     {
@@ -595,6 +595,64 @@
                       "    }",
                       "    if (jsonData.data && jsonData.data.user && jsonData.data.user._id) {",
                       "        pm.collectionVariables.set('userId', jsonData.data.user._id);",
+                      "    }",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Google OAuth 2.0 Login / Sign-up",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/auth/google",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "google"
+                  ],
+                  "query": [],
+                  "variable": []
+                },
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"credential\": \"eyJhbGciOiJSUzI1NiIsImtpZCI6...\",\n  \"role\": \"buyer\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Google login successful and tokens persisted', function () {",
+                      "    pm.expect(pm.response.code).to.eql(200);",
+                      "    var jsonData = pm.response.json();",
+                      "    pm.expect(jsonData.success).to.be.true;",
+                      "    if (jsonData.data && jsonData.data.accessToken) {",
+                      "        pm.collectionVariables.set('authToken', jsonData.data.accessToken);",
+                      "    }",
+                      "    if (jsonData.data && jsonData.data.refreshToken) {",
+                      "        pm.collectionVariables.set('refreshToken', jsonData.data.refreshToken);",
                       "    }",
                       "});"
                     ]
@@ -1825,6 +1883,120 @@
               }
             }
           ]
+        },
+        {
+          "name": "06. Biometric Authentication",
+          "description": "Hardware-backed Mobile Biometric Authentication (FaceID / Fingerprint) & Session Refresh Flow",
+          "item": [
+            {
+              "name": "Enable Biometric Authentication (Authenticated)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/auth/biometric/enable",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "biometric",
+                    "enable"
+                  ],
+                  "query": [],
+                  "variable": []
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"deviceId\": \"iphone-15-pro-device-uid\",\n  \"deviceName\": \"My iPhone 15 Pro\",\n  \"publicKey\": \"optional-device-public-key\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "Biometric Login & Session Refresh (Public)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/auth/biometric/login",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "biometric",
+                    "login"
+                  ],
+                  "query": [],
+                  "variable": []
+                },
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"deviceId\": \"iphone-15-pro-device-uid\",\n  \"biometricToken\": \"7f8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "Disable Biometric Authentication (Authenticated)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/auth/biometric/disable",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "biometric",
+                    "disable"
+                  ],
+                  "query": [],
+                  "variable": []
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"deviceId\": \"iphone-15-pro-device-uid\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            }
+          ]
         }
       ]
     },
@@ -2397,6 +2569,40 @@
       "description": "Property Catalogues, Spatial & Geospatial Search, Listings Management & Analytics",
       "item": [
         {
+          "name": "Search Properties by Custom Drawn Polygon (POST)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/properties/search-polygon",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "properties",
+                "search-polygon"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"polygon\": [\n    [78.3200, 17.3900],\n    [78.3600, 17.3900],\n    [78.3600, 17.4300],\n    [78.3200, 17.4300],\n    [78.3200, 17.3900]\n  ],\n  \"city\": \"Hyderabad\",\n  \"listingType\": \"sale\",\n  \"propertyType\": \"apartment\",\n  \"bedrooms\": 3,\n  \"limit\": 50\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
           "name": "Get Properties List (Catalogue with Filters)",
           "request": {
             "method": "GET",
@@ -2501,6 +2707,57 @@
               "type": "noauth"
             }
           }
+        },
+        {
+          "name": "Get Consolidated Explore Bundle",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/properties/explore-bundle?city=Hyderabad",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "properties",
+                "explore-bundle"
+              ],
+              "query": [
+                {
+                  "key": "city",
+                  "value": "Hyderabad",
+                  "description": "Optional city filter (e.g. Hyderabad)",
+                  "disabled": false
+                }
+              ],
+              "variable": []
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Explore bundle returned successfully', function () {",
+                  "    pm.expect(pm.response.code).to.eql(200);",
+                  "    var json = pm.response.json();",
+                  "    pm.expect(json.success).to.be.true;",
+                  "    pm.expect(json.data).to.have.property('featuredProperties');",
+                  "    pm.expect(json.data).to.have.property('featuredProjects');",
+                  "    pm.expect(json.data).to.have.property('topBuilders');",
+                  "    pm.expect(json.data).to.have.property('liveAuctions');",
+                  "    pm.expect(json.data).to.have.property('hotLocations');",
+                  "    pm.expect(json.data).to.have.property('heroBanners');",
+                  "    pm.expect(json.data).to.have.property('stats');",
+                  "});"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Get Featured Properties",
@@ -2753,7 +3010,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"title\": \"Luxurious 3BHK Apartment in Gachibowli\",\n  \"description\": \"Spacious 3 BHK apartment with high-end amenities, club house, and 24/7 security.\",\n  \"price\": 12500000,\n  \"listingType\": \"sale\",\n  \"propertyType\": \"apartment\",\n  \"propertySubType\": \"penthouse\",\n  \"address\": {\n    \"line1\": \"Flat 501, Oak Tower\",\n    \"locality\": \"Gachibowli\",\n    \"city\": \"Hyderabad\",\n    \"state\": \"Telangana\",\n    \"pincode\": \"500032\",\n    \"country\": \"India\"\n  },\n  \"location\": {\n    \"type\": \"Point\",\n    \"coordinates\": [\n      78.3489,\n      17.4401\n    ]\n  },\n  \"features\": {\n    \"bedrooms\": 3,\n    \"bathrooms\": 3,\n    \"balconies\": 2,\n    \"areaSqFt\": 1850,\n    \"furnishing\": \"semi-furnished\",\n    \"parking\": 2,\n    \"floor\": 5,\n    \"floorNumber\": 5,\n    \"totalFloors\": 15,\n    \"facing\": \"north_east\",\n    \"age\": \"1_to_3\",\n    \"possessionStatus\": \"ready_to_move\"\n  },\n  \"amenities\": [\n    \"Swimming Pool\",\n    \"Gym\",\n    \"Clubhouse\",\n    \"24x7 Power Backup\",\n    \"Security\"\n  ],\n  \"media\": [\n    {\n      \"url\": \"https://images.unsplash.com/photo-1545324418-cc1a3fa10c00\",\n      \"thumbnailUrl\": \"https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?w=200\",\n      \"caption\": \"Living Room View\",\n      \"order\": 1\n    }\n  ],\n  \"videoUrl\": \"https://www.youtube.com/watch?v=sample\",\n  \"builder\": \"{{builderId}}\",\n  \"project\": \"{{projectId}}\"\n}",
+              "raw": "{\n  \"title\": \"Luxurious 3BHK Apartment in Gachibowli\",\n  \"description\": \"Spacious 3 BHK apartment with high-end amenities, club house, and 24/7 security.\",\n  \"price\": 12500000,\n  \"listingType\": \"sale\",\n  \"propertyType\": \"apartment\",\n  \"propertySubType\": \"penthouse\",\n  \"address\": {\n    \"line1\": \"Flat 501, Oak Tower\",\n    \"locality\": \"Gachibowli\",\n    \"city\": \"Hyderabad\",\n    \"state\": \"Telangana\",\n    \"pincode\": \"500032\",\n    \"country\": \"India\",\n    \"street\": \"ISB Road\",\n    \"landmark\": \"Near DLF Cybercity\"\n  },\n  \"location\": {\n    \"type\": \"Point\",\n    \"coordinates\": [\n      78.3489,\n      17.4401\n    ]\n  },\n  \"features\": {\n    \"bedrooms\": 3,\n    \"bathrooms\": 3,\n    \"balconies\": 2,\n    \"areaSqFt\": 1850,\n    \"furnishing\": \"semi-furnished\",\n    \"parking\": 2,\n    \"floor\": 5,\n    \"floorNumber\": 5,\n    \"totalFloors\": 15,\n    \"facing\": \"north_east\",\n    \"age\": \"1_to_3\",\n    \"possessionStatus\": \"ready_to_move\"\n  },\n  \"amenities\": [\n    \"Swimming Pool\",\n    \"Gym\",\n    \"Clubhouse\",\n    \"24x7 Power Backup\",\n    \"Security\"\n  ],\n  \"media\": [\n    {\n      \"url\": \"https://images.unsplash.com/photo-1545324418-cc1a3fa10c00\",\n      \"thumbnailUrl\": \"https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?w=200\",\n      \"caption\": \"Living Room View\",\n      \"order\": 1\n    }\n  ],\n  \"videoUrl\": \"https://www.youtube.com/watch?v=sample\",\n  \"builder\": \"{{builderId}}\",\n  \"project\": \"{{projectId}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -2778,6 +3035,39 @@
               }
             }
           ]
+        },
+        {
+          "name": "Create Property with Parcel Polygon (Aerial Outline)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/properties",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "properties"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Commercial Plot in Kokapet Financial District\",\n  \"description\": \"Prime 2.5 acre commercial plot with satellite parcel boundary outline, clear title, and RERA approval.\",\n  \"price\": 85000000,\n  \"listingType\": \"sale\",\n  \"propertyType\": \"commercial_plot\",\n  \"address\": {\n    \"line1\": \"Plot 42, Sector 2\",\n    \"locality\": \"Kokapet\",\n    \"city\": \"Hyderabad\",\n    \"state\": \"Telangana\",\n    \"pincode\": \"500075\",\n    \"country\": \"India\"\n  },\n  \"location\": {\n    \"type\": \"Point\",\n    \"coordinates\": [\n      78.3305,\n      17.4005\n    ]\n  },\n  \"parcelPolygon\": {\n    \"type\": \"Polygon\",\n    \"coordinates\": [\n      [\n        [78.3300, 17.4000],\n        [78.33094, 17.4000],\n        [78.33094, 17.4009],\n        [78.3300, 17.4009],\n        [78.3300, 17.4000]\n      ]\n    ]\n  },\n  \"features\": {\n    \"areaSqFt\": 108000,\n    \"facing\": \"north_east\",\n    \"possessionStatus\": \"ready_to_construct\"\n  },\n  \"amenities\": [\n    \"60ft Main Road Access\",\n    \"Underground Electricity\",\n    \"Clear Title\",\n    \"RERA Approved\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
         },
         {
           "name": "Update Property Listing (Full - PUT)",
@@ -3379,6 +3669,99 @@
             }
           },
           "response": []
+        },
+        {
+          "name": "Add Builder Award",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/builders/{{builderId}}/awards",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "builders",
+                "{{builderId}}",
+                "awards"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"CREDAI National Real Estate Excellence Award 2025\",\n  \"issuedBy\": \"CREDAI National Conclave\",\n  \"year\": 2025,\n  \"category\": \"architecture\",\n  \"certificateUrl\": \"https://example.com/certificates/credai-2025.pdf\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Verify Builder Award (Admin)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/builders/{{builderId}}/awards/650000000000000000000099/verify",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "builders",
+                "{{builderId}}",
+                "awards",
+                "650000000000000000000099",
+                "verify"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"isVerified\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Delete Builder Award",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/builders/{{builderId}}/awards/650000000000000000000099",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "builders",
+                "{{builderId}}",
+                "awards",
+                "650000000000000000000099"
+              ],
+              "query": [],
+              "variable": []
+            }
+          }
         }
       ]
     },
@@ -4320,6 +4703,141 @@
             }
           },
           "response": []
+        },
+        {
+          "name": "Get Available Booking Slots",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/vendors/{{vendorId}}/slots?date=2026-09-15",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "vendors",
+                "{{vendorId}}",
+                "slots"
+              ],
+              "query": [
+                {
+                  "key": "date",
+                  "value": "2026-09-15",
+                  "description": "Filter slots by date"
+                }
+              ],
+              "variable": []
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "Add Vendor Booking Slots",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/vendors/{{vendorId}}/slots",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "vendors",
+                "{{vendorId}}",
+                "slots"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"slots\": [\n    {\n      \"date\": \"2026-09-15\",\n      \"timeSlot\": \"10:00 AM - 11:00 AM\"\n    },\n    {\n      \"date\": \"2026-09-15\",\n      \"timeSlot\": \"02:00 PM - 03:00 PM\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Book Vendor Consultation Slot",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/vendors/{{vendorId}}/book-slot",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "vendors",
+                "{{vendorId}}",
+                "book-slot"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"slotId\": \"650000000000000000000099\",\n  \"clientName\": \"Jane Doe\",\n  \"clientPhone\": \"+919876543210\",\n  \"clientEmail\": \"jane@example.com\",\n  \"userNotes\": \"Looking for living room interior design consultation\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update Slot Status",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/vendors/{{vendorId}}/slots/650000000000000000000099",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "vendors",
+                "{{vendorId}}",
+                "slots",
+                "650000000000000000000099"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"available\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
         }
       ]
     },
@@ -6614,7 +7132,23 @@
               ]
             }
           },
-          "response": []
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Subscriptions retrieved successfully', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    var res = pm.response.json();",
+                  "    pm.expect(res.success).to.be.true;",
+                  "    pm.expect(res.data).to.be.an('array');",
+                  "});"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Manage Promotional Banners",
@@ -7185,6 +7719,52 @@
             "description": "Direct property search alias endpoint"
           },
           "response": []
+        },
+        {
+          "name": "Get Frequent / Trending Searches",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/search/frequent",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "search",
+                "frequent"
+              ]
+            },
+            "description": "Returns dynamically aggregated trending localities, popular projects, top builders, and search categories.",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Frequent searches returned successfully', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    var res = pm.response.json();",
+                  "    pm.expect(res.success).to.be.true;",
+                  "    pm.expect(res.data.trendingLocalities).to.be.an('array');",
+                  "    pm.expect(res.data.popularProjects).to.be.an('array');",
+                  "    pm.expect(res.data.topBuilders).to.be.an('array');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
         }
       ]
     },
@@ -7417,6 +7997,41 @@
       "name": "20. Analytics",
       "description": "User Dashboard Analytics & Listing Performance Summary",
       "item": [
+        {
+          "name": "Get Locality Hotspots & Heatmap Data (Public)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/analytics/hotspots?city=Hyderabad&limit=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "analytics",
+                "hotspots"
+              ],
+              "query": [
+                {
+                  "key": "city",
+                  "value": "Hyderabad",
+                  "description": "City filter (e.g. Hyderabad, Bangalore)",
+                  "disabled": false
+                },
+                {
+                  "key": "limit",
+                  "value": "20",
+                  "description": "Max locality clusters",
+                  "disabled": false
+                }
+              ],
+              "variable": []
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
         {
           "name": "Get User Dashboard Analytics",
           "request": {

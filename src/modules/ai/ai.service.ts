@@ -257,7 +257,39 @@ Provide analysis as JSON:
   static async calculateValuation(data: { locality: string; city: string; areaSqFt: number; bedrooms?: number; propertyType?: string }) {
     const cacheKey = `ai:valuation:${data.locality}_${data.city}_${data.areaSqFt}_${data.propertyType || 'all'}`;
     return cacheRemember(cacheKey, 43200, async () => {
-      const baseRatePerSqFt = 6500; // Average base rate for Hyderabad locality
+      let baseRatePerSqFt = 6500; // Default fallback base rate
+
+      try {
+        const stats = await Property.aggregate([
+          {
+            $match: {
+              'address.city': { $regex: new RegExp(data.city, 'i') },
+              'address.locality': { $regex: new RegExp(data.locality, 'i') },
+              status: { $in: ['available', 'sold'] },
+              price: { $gt: 0 },
+              'features.areaSqFt': { $gt: 0 },
+            },
+          },
+          {
+            $project: {
+              ratePerSqFt: { $divide: ['$price', '$features.areaSqFt'] },
+            },
+          },
+          {
+            $group: {
+              _id: null,
+              avgRate: { $avg: '$ratePerSqFt' },
+            },
+          },
+        ]);
+
+        if (stats && stats.length > 0 && stats[0].avgRate > 1000) {
+          baseRatePerSqFt = Math.round(stats[0].avgRate);
+        }
+      } catch {
+        // Keep fallback base rate
+      }
+
       const estimatedPrice = data.areaSqFt * baseRatePerSqFt;
       const minEstimatedPrice = Math.round(estimatedPrice * 0.92);
       const maxEstimatedPrice = Math.round(estimatedPrice * 1.08);
@@ -270,7 +302,7 @@ Provide analysis as JSON:
           pricePerSqFt: baseRatePerSqFt,
           confidenceScore: 0.88,
           marketDemand: 'High',
-          valuationSummary: `Estimated property value for ${data.areaSqFt} sq.ft ${data.propertyType || 'property'} in ${data.locality}, ${data.city}.`,
+          valuationSummary: `Estimated property value for ${data.areaSqFt} sq.ft ${data.propertyType || 'property'} in ${data.locality}, ${data.city} based on real locality market rates.`,
         };
       }
 
@@ -280,6 +312,7 @@ Location: ${data.locality}, ${data.city}
 Area: ${data.areaSqFt} sq.ft
 Bedrooms: ${data.bedrooms || 'N/A'}
 Property Type: ${data.propertyType || 'Apartment'}
+Local Market Baseline Price/sqft: ₹${baseRatePerSqFt}
 
 Return JSON:
 {

@@ -37,6 +37,15 @@ export interface IDeviceToken {
   createdAt?: Date;
 }
 
+export interface IBiometricDevice {
+  deviceId: string;
+  deviceName?: string;
+  tokenHash: string;
+  publicKey?: string;
+  createdAt: Date;
+  lastUsedAt?: Date;
+}
+
 export interface IUserDocument extends Document<Types.ObjectId> {
   name: string;
   email: string;
@@ -65,6 +74,7 @@ export interface IUserDocument extends Document<Types.ObjectId> {
   }>;
   searchHistory: ISearchHistoryItem[];
   deviceTokens?: IDeviceToken[];
+  biometricDevices?: IBiometricDevice[];
   createdAt: Date;
   updatedAt: Date;
   comparePassword(candidatePassword: string): Promise<boolean>;
@@ -83,6 +93,15 @@ const savedAddressSchema = new Schema<ISavedAddress>({
     type: { type: String, enum: ['Point'], default: 'Point' },
     coordinates: { type: [Number] },
   },
+});
+
+const biometricDeviceSchema = new Schema<IBiometricDevice>({
+  deviceId: { type: String, required: true },
+  deviceName: { type: String },
+  tokenHash: { type: String, required: true },
+  publicKey: { type: String },
+  createdAt: { type: Date, default: Date.now },
+  lastUsedAt: { type: Date, default: Date.now },
 });
 
 const userSchema = new Schema<IUserDocument>(
@@ -146,6 +165,7 @@ const userSchema = new Schema<IUserDocument>(
         createdAt: { type: Date, default: Date.now },
       },
     ],
+    biometricDevices: [biometricDeviceSchema],
   },
   { timestamps: true }
 );

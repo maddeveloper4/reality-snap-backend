@@ -9,6 +9,19 @@ export type VendorCategory =
   | 'packers_movers'
   | 'general_maintenance';
 
+export interface IVendorBookingSlot {
+  _id?: Types.ObjectId;
+  date: string; // YYYY-MM-DD
+  timeSlot: string; // e.g. "10:00 AM - 11:00 AM"
+  status: 'available' | 'booked' | 'blocked';
+  bookedBy?: Types.ObjectId;
+  clientName?: string;
+  clientPhone?: string;
+  clientEmail?: string;
+  userNotes?: string;
+  createdAt?: Date;
+}
+
 export interface IVendorDocument extends Document<Types.ObjectId> {
   name: string;
   slug: string;
@@ -40,10 +53,34 @@ export interface IVendorDocument extends Document<Types.ObjectId> {
     images?: string[];
     videoUrls?: string[];
   }>;
+  workingDays?: string[];
+  workingHours?: {
+    start: string;
+    end: string;
+    slotDurationMinutes: number;
+  };
+  bookingSlots?: IVendorBookingSlot[];
   owner?: Types.ObjectId;
   createdAt: Date;
   updatedAt: Date;
 }
+
+const vendorBookingSlotSchema = new Schema<IVendorBookingSlot>({
+  date: { type: String, required: true, trim: true, index: true }, // Format: YYYY-MM-DD
+  timeSlot: { type: String, required: true, trim: true },
+  status: {
+    type: String,
+    enum: ['available', 'booked', 'blocked'],
+    default: 'available',
+    index: true,
+  },
+  bookedBy: { type: Schema.Types.ObjectId, ref: 'User' },
+  clientName: { type: String, trim: true },
+  clientPhone: { type: String, trim: true },
+  clientEmail: { type: String, trim: true, lowercase: true },
+  userNotes: { type: String, trim: true, maxlength: 1000 },
+  createdAt: { type: Date, default: Date.now },
+});
 
 const vendorSchema = new Schema<IVendorDocument>(
   {
@@ -92,6 +129,13 @@ const vendorSchema = new Schema<IVendorDocument>(
         videoUrls: [{ type: String }],
       },
     ],
+    workingDays: [{ type: String }],
+    workingHours: {
+      start: { type: String, default: '09:00' },
+      end: { type: String, default: '18:00' },
+      slotDurationMinutes: { type: Number, default: 60 },
+    },
+    bookingSlots: [vendorBookingSlotSchema],
     owner: { type: Schema.Types.ObjectId, ref: 'User', sparse: true },
   },
   { timestamps: true }

@@ -214,3 +214,49 @@ Approves an array of property IDs in a single batch:
 - `GET /api/v1/admin/revenue`: Monthly aggregated revenue metrics.
 - `GET /api/v1/admin/export?type=users|properties|leads`: Export dataset objects.
 - `GET /api/v1/admin/audit-logs`: Paginated audit records of administrative actions.
+
+---
+
+## 6. Subscriptions & Platform Management
+
+### List All Platform Subscriptions (`GET /api/v1/admin/subscriptions`)
+Retrieves all subscription records with populated user profile details.
+
+- **Method**: `GET`
+- **Path**: `/api/v1/admin/subscriptions`
+- **Authentication**: Bearer Token (`admin` role required)
+
+#### Response `200 OK`
+```json
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Subscriptions retrieved successfully",
+  "data": [
+    {
+      "_id": "650000000000000000000099",
+      "user": {
+        "_id": "650000000000000000000001",
+        "name": "John Doe",
+        "email": "john@example.com",
+        "role": "owner",
+        "phone": "+919876543210"
+      },
+      "plan": "platinum",
+      "status": "active",
+      "startDate": "2026-08-01T00:00:00.000Z",
+      "endDate": "2026-09-01T00:00:00.000Z",
+      "razorpaySubscriptionId": "sub_Nx12345678",
+      "createdAt": "2026-08-01T00:00:00.000Z"
+    }
+  ]
+}
+```
+
+---
+
+## 7. Banners & SEO Management
+
+- `POST /api/v1/admin/banners`: Manage promotional platform banners.
+- `POST /api/v1/admin/seo`: Update meta tags and global SEO configuration.
+

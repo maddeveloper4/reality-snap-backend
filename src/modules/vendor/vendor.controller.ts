@@ -100,3 +100,38 @@ export const verifyVendorController = asyncHandler(async (req: Request, res: Res
   return sendSuccess(res, 200, `Vendor verification status set to ${isVerified}`, vendor);
 });
 
+export const getVendorSlotsController = asyncHandler(async (req: Request, res: Response) => {
+  const result = await VendorService.getAvailableSlots(req.params.id, req.query.date as string);
+  return sendSuccess(res, 200, 'Vendor booking slots retrieved', result);
+});
+
+export const addVendorSlotsController = asyncHandler(async (req: Request, res: Response) => {
+  const result = await VendorService.addBookingSlots(
+    req.params.id,
+    req.user!.id,
+    req.user!.role,
+    req.body.slots
+  );
+  await cacheInvalidateNamespace(CACHE_KEYS.vendorDetail);
+  return sendSuccess(res, 201, result.message, result);
+});
+
+export const bookVendorSlotController = asyncHandler(async (req: Request, res: Response) => {
+  const result = await VendorService.bookSlot(req.params.id, req.user!.id, req.body);
+  await cacheInvalidateNamespace(CACHE_KEYS.vendorDetail);
+  return sendSuccess(res, 200, result.message, result);
+});
+
+export const updateVendorSlotStatusController = asyncHandler(async (req: Request, res: Response) => {
+  const { status } = req.body;
+  const result = await VendorService.updateSlotStatus(
+    req.params.id,
+    req.params.slotId,
+    req.user!.id,
+    req.user!.role,
+    status
+  );
+  await cacheInvalidateNamespace(CACHE_KEYS.vendorDetail);
+  return sendSuccess(res, 200, result.message, result);
+});
+

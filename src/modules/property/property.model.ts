@@ -33,6 +33,8 @@ export interface IPropertyDocument extends Document<Types.ObjectId> {
   listingTier: ListingTier;
   address: {
     line1?: string;
+    street?: string;
+    landmark?: string;
     locality: string;
     city: string;
     state: string;
@@ -43,6 +45,12 @@ export interface IPropertyDocument extends Document<Types.ObjectId> {
     type: 'Point';
     coordinates: [number, number]; // [longitude, latitude]
   };
+  parcelPolygon?: {
+    type: 'Polygon';
+    coordinates: number[][][]; // GeoJSON Polygon: [[[lng, lat], ...]]
+  };
+  parcelAreaSqm?: number;
+  parcelAreaSqFt?: number;
   features: {
     bedrooms?: number;
     bathrooms?: number;
@@ -129,6 +137,8 @@ const propertySchema = new Schema<IPropertyDocument>(
     },
     address: {
       line1: { type: String, trim: true },
+      street: { type: String, trim: true },
+      landmark: { type: String, trim: true },
       locality: { type: String, required: true, trim: true, index: true },
       city: { type: String, required: true, trim: true, index: true },
       state: { type: String, required: true, trim: true },
@@ -136,9 +146,15 @@ const propertySchema = new Schema<IPropertyDocument>(
       country: { type: String, default: 'India', trim: true },
     },
     location: {
-      type: { type: String, enum: ['Point'], default: 'Point' },
+      type: { type: String, enum: ['Point'] },
       coordinates: { type: [Number] }, // [lng, lat]
     },
+    parcelPolygon: {
+      type: { type: String, enum: ['Polygon'] },
+      coordinates: { type: [[[Number]]] }, // [[[lng, lat], ...]]
+    },
+    parcelAreaSqm: { type: Number, min: 0 },
+    parcelAreaSqFt: { type: Number, min: 0 },
     features: {
       bedrooms: { type: Number, min: 0 },
       bathrooms: { type: Number, min: 0 },
@@ -177,7 +193,8 @@ const propertySchema = new Schema<IPropertyDocument>(
   { timestamps: true }
 );
 
-propertySchema.index({ location: '2dsphere' });
+propertySchema.index({ location: '2dsphere' }, { sparse: true });
+propertySchema.index({ parcelPolygon: '2dsphere' }, { sparse: true });
 propertySchema.index({
   title: 'text',
   description: 'text',

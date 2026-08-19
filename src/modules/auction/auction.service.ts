@@ -1,9 +1,10 @@
 import { Auction } from './auction.model';
 import { AuctionRegistration } from './auction-registration.model';
 import { Property } from '../property/property.model';
+import { User } from '../user/user.model';
 import { Transaction } from '../payment/transaction.model';
 import { CreateAuctionInput, PlaceBidInput, AuctionQueryInput } from './auction.validator';
-import { AppError } from '../../utils';
+import { AppError, sendEmail } from '../../utils';
 import { Types } from 'mongoose';
 import { emitAuctionBid } from '../../socket';
 
@@ -138,6 +139,19 @@ export class AuctionService {
       updatedAt: updatedAuction.updatedAt,
     });
 
+    // Notify previous highest bidder if outbid
+    if (auction.highestBidder && auction.highestBidder.toString() !== userId) {
+      User.findById(auction.highestBidder).then((prevBidder) => {
+        if (prevBidder && prevBidder.email) {
+          sendEmail({
+            to: prevBidder.email,
+            subject: 'You have been outbid on Reality Snap Live Auction',
+            text: `Hello ${prevBidder.name},\n\nA new higher bid of ₹${input.bidAmount.toLocaleString('en-IN')} has been placed on the live auction.\n\nVisit the live auction page to place a new bid before time runs out.`,
+          }).catch(() => {});
+        }
+      }).catch(() => {});
+    }
+
     return updatedAuction;
   }
 
@@ -185,5 +199,125 @@ export class AuctionService {
       throw new AppError('Auction not found', 404);
     }
     return auction;
+  }
+
+  static async lockEmdDeposit(auctionId: string, userId: string, input: { depositAmount: number; depositTransactionId?: string }) {
+    const auction = await Auction.findById(auctionId);
+    if (!auction) {
+      throw new AppError('Auction listing not found', 404);
+    }
+
+    let registration = await AuctionRegistration.findOne({
+      auction: new Types.ObjectId(auctionId),
+      user: new Types.ObjectId(userId),
+    });
+
+    if (registration && registration.depositPaid && registration.escrowStatus === 'held') {
+      throw new AppError('EMD deposit is already locked and approved for this auction', 400);
+    }
+
+    if (!registration) {
+      registration = new AuctionRegistration({
+        auction: new Types.ObjectId(auctionId),
+        user: new Types.ObjectId(userId),
+      });
+    }
+
+    registration.depositPaid = true;
+    registration.depositAmount = input.depositAmount;
+    registration.depositTransactionId = input.depositTransactionId || `EMD_${Date.now()}`;
+    registration.status = 'approved';
+    registration.escrowStatus = 'held';
+    registration.escrowLockedAt = new Date();
+
+    await registration.save();
+
+    return {
+      message: 'EMD escrow deposit locked successfully. Bidder eligibility verified.',
+      registration,
+    };
+  }
+
+  static async getMyAuctionRegistration(auctionId: string, userId: string) {
+    const registration = await AuctionRegistration.findOne({
+      auction: new Types.ObjectId(auctionId),
+      user: new Types.ObjectId(userId),
+    });
+
+    return {
+      isRegistered: !!registration,
+      isApprovedBidder: registration?.status === 'approved' && registration?.depositPaid === true,
+      registration: registration || null,
+    };
+  }
+
+  static async getAuctionRegistrations(auctionId: string, userId: string, userRole: string) {
+    const auction = await Auction.findById(auctionId).populate('property');
+    if (!auction) {
+      throw new AppError('Auction not found', 404);
+    }
+
+    const propertyOwner = (auction.property as any)?.owner?.toString();
+    if (propertyOwner !== userId && userRole !== 'admin') {
+      throw new AppError('Unauthorized to view registrations for this auction', 403);
+    }
+
+    const registrations = await AuctionRegistration.find({
+      auction: new Types.ObjectId(auctionId),
+    })
+      .populate('user', 'name email phone avatar')
+      .sort({ createdAt: -1 });
+
+    return {
+      auctionId,
+      totalRegistrations: registrations.length,
+      registrations,
+    };
+  }
+
+  static async settleEscrow(
+    auctionId: string,
+    registrationId: string,
+    userId: string,
+    userRole: string,
+    input: { decision: 'refund' | 'release' | 'forfeit'; refundTransactionId?: string }
+  ) {
+    const auction = await Auction.findById(auctionId).populate('property');
+    if (!auction) {
+      throw new AppError('Auction not found', 404);
+    }
+
+    const propertyOwner = (auction.property as any)?.owner?.toString();
+    if (propertyOwner !== userId && userRole !== 'admin') {
+      throw new AppError('Unauthorized to settle escrow for this auction', 403);
+    }
+
+    const registration = await AuctionRegistration.findById(registrationId);
+    if (!registration) {
+      throw new AppError('Auction registration not found', 404);
+    }
+
+    if (registration.escrowStatus !== 'held') {
+      throw new AppError(`Escrow cannot be settled. Current status is '${registration.escrowStatus}'`, 400);
+    }
+
+    const statusMap: Record<'refund' | 'release' | 'forfeit', 'refunded' | 'released' | 'forfeited'> = {
+      refund: 'refunded',
+      release: 'released',
+      forfeit: 'forfeited',
+    };
+
+    registration.escrowStatus = statusMap[input.decision];
+    registration.escrowReleasedAt = new Date();
+    if (input.refundTransactionId) {
+      registration.refundTransactionId = input.refundTransactionId;
+    }
+
+    await registration.save();
+
+    return {
+      message: `EMD escrow settlement completed with status: ${registration.escrowStatus}`,
+      registration,
+    };
   }
 }
