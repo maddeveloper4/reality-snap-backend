@@ -603,6 +603,64 @@
               ]
             },
             {
+              "name": "Google OAuth 2.0 Login / Sign-up",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/auth/google",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "google"
+                  ],
+                  "query": [],
+                  "variable": []
+                },
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"credential\": \"eyJhbGciOiJSUzI1NiIsImtpZCI6...\",\n  \"role\": \"buyer\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Google login successful and tokens persisted', function () {",
+                      "    pm.expect(pm.response.code).to.eql(200);",
+                      "    var jsonData = pm.response.json();",
+                      "    pm.expect(jsonData.success).to.be.true;",
+                      "    if (jsonData.data && jsonData.data.accessToken) {",
+                      "        pm.collectionVariables.set('authToken', jsonData.data.accessToken);",
+                      "    }",
+                      "    if (jsonData.data && jsonData.data.refreshToken) {",
+                      "        pm.collectionVariables.set('refreshToken', jsonData.data.refreshToken);",
+                      "    }",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
               "name": "Login User (Generic / Custom)",
               "request": {
                 "method": "POST",

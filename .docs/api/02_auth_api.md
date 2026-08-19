@@ -95,7 +95,46 @@ Authenticates credentials, returns JWT tokens in JSON and sets `refreshToken` in
 
 ---
 
-### 3. Refresh Token
+### 3. Google OAuth 2.0 Social Login
+Authenticates an existing user or automatically provisions a new buyer account via Google ID Token (`credential`), issuing dual JWT tokens.
+
+- **Method**: `POST`
+- **Path**: `/api/v1/auth/google`
+- **Authentication**: None Required (Public)
+- **Rate Limit**: Auth Rate Limiter (10 req/15min)
+
+#### Request Body
+```json
+{
+  "credential": "eyJhbGciOiJSUzI1NiIsImtpZCI6...",
+  "role": "buyer"
+}
+```
+
+#### Response `200 OK`
+```json
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Google authentication successful",
+  "data": {
+    "user": {
+      "_id": "650000000000000000000001",
+      "name": "Jane Doe",
+      "email": "jane.doe@gmail.com",
+      "avatar": "https://lh3.googleusercontent.com/a/...",
+      "role": "buyer",
+      "isEmailVerified": true
+    },
+    "accessToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6...",
+    "refreshToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6..."
+  }
+}
+```
+
+---
+
+### 4. Refresh Token
 Exchanges a valid Refresh Cookie or header for a new JWT Access & Refresh Token pair.
 
 - **Method**: `POST`
