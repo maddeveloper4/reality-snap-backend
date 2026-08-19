@@ -31,3 +31,13 @@ export const markAsReadController = asyncHandler(async (req: Request, res: Respo
   const result = await ChatService.markAsRead(req.user!.id, req.params.id);
   return sendSuccess(res, 200, 'Conversation marked as read', result);
 });
+
+export const sendAttachmentMessageController = asyncHandler(async (req: Request, res: Response) => {
+  const message = await ChatService.sendAttachmentMessage(
+    req.user!.id,
+    req.params.id,
+    req.file,
+    req.body.caption
+  );
+  return sendSuccess(res, 201, 'Attachment sent successfully', message);
+});

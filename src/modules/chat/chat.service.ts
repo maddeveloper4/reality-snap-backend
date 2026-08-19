@@ -46,7 +46,7 @@ export class ChatService {
 
       conversation.lastMessage = message._id as Types.ObjectId;
       conversation.lastMessageAt = new Date();
-      
+
       if (!conversation.unreadCounts) {
         conversation.unreadCounts = new Map<string, number>();
       }
@@ -232,6 +232,73 @@ export class ChatService {
     );
 
     return { success: true };
+  }
+
+  static async sendAttachmentMessage(
+    userId: string,
+    conversationId: string,
+    file?: Express.Multer.File,
+    caption?: string
+  ) {
+    if (!file) {
+      throw new AppError('Attachment file is required', 400);
+    }
+
+    const conversation = await this.getConversationById(userId, conversationId);
+    const senderObjId = new Types.ObjectId(userId);
+
+    const fileExt = file.originalname ? file.originalname.split('.').pop() : 'dat';
+    const attachmentUrl = `/uploads/chat/${Date.now()}-${file.originalname || `attachment.${fileExt}`}`;
+
+    const message = await Message.create({
+      conversation: conversation._id,
+      sender: senderObjId,
+      content:
+        caption && caption.trim().length > 0
+          ? caption.trim()
+          : `Sent an attachment: ${file.originalname || 'file'}`,
+      attachments: [
+        {
+          url: attachmentUrl,
+          fileType: file.mimetype,
+          fileName: file.originalname,
+        },
+      ],
+      readBy: [senderObjId],
+    });
+
+    conversation.lastMessage = message._id as Types.ObjectId;
+    conversation.lastMessageAt = new Date();
+
+    if (!conversation.unreadCounts) {
+      conversation.unreadCounts = new Map<string, number>();
+    }
+
+    conversation.participants.forEach((p: any) => {
+      const pId = p._id ? p._id.toString() : p.toString();
+      if (pId !== userId) {
+        const currentUnread =
+          typeof conversation.unreadCounts.get === 'function'
+            ? conversation.unreadCounts.get(pId) || 0
+            : (conversation.unreadCounts as any)[pId] || 0;
+
+        if (typeof conversation.unreadCounts.set === 'function') {
+          conversation.unreadCounts.set(pId, currentUnread + 1);
+        } else {
+          (conversation.unreadCounts as any)[pId] = currentUnread + 1;
+        }
+      }
+    });
+
+    if (typeof conversation.save === 'function') {
+      await conversation.save();
+    }
+
+    if (typeof message.populate === 'function') {
+      return message.populate('sender', 'name avatar');
+    }
+
+    return message;
   }
 }
 
