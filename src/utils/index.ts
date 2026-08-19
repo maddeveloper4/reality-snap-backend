@@ -7,4 +7,5 @@ export * from './file-type.utils';
 export * from './cache.service';
 export * from './sms.service';
 export * from './email.service';
+export * from './image-quality.util';
 
