@@ -121,7 +121,7 @@ describe('API: Property Endpoints Supertest with Real MongoDB Container', () => 
     expect(response.body.data.stats).toHaveProperty('activeAuctions');
   });
 
-  it('PUT /api/v1/properties/:id/status - update listing status', async () => {
+  it('PUT /api/v1/properties/:id/status - update listing status to sold', async () => {
     const response = await request(app)
       .put(`/api/v1/properties/${propertyId1}/status`)
       .set('Authorization', `Bearer ${token}`)
@@ -129,6 +129,30 @@ describe('API: Property Endpoints Supertest with Real MongoDB Container', () => 
 
     expect(response.status).toBe(200);
     expect(response.body.data.status).toBe('sold');
+  });
+
+  it('GET /api/v1/properties?status=sold - fetch sold properties via query filter', async () => {
+    const response = await request(app).get('/api/v1/properties?status=sold');
+    expect(response.status).toBe(200);
+    expect(response.body.data.length).toBeGreaterThanOrEqual(1);
+    expect(response.body.data.some((p: any) => p._id === propertyId1 && p.status === 'sold')).toBe(true);
+  });
+
+  it('GET /api/v1/properties/sold - fetch sold properties via dedicated convenience route', async () => {
+    const response = await request(app).get('/api/v1/properties/sold');
+    expect(response.status).toBe(200);
+    expect(response.body.data.length).toBeGreaterThanOrEqual(1);
+    expect(response.body.data.some((p: any) => p._id === propertyId1 && p.status === 'sold')).toBe(true);
+  });
+
+  it('PUT /api/v1/properties/:id/status - owner toggles status back to available', async () => {
+    const response = await request(app)
+      .put(`/api/v1/properties/${propertyId1}/status`)
+      .set('Authorization', `Bearer ${token}`)
+      .send({ status: 'available' });
+
+    expect(response.status).toBe(200);
+    expect(response.body.data.status).toBe('available');
   });
 
   it('POST /api/v1/properties/:id/report - report property', async () => {

@@ -11,6 +11,9 @@ import {
   getMyAuctionRegistrationController,
   getAuctionRegistrationsController,
   settleEscrowController,
+  downloadAuctionBrochureController,
+  addAuctionDocumentController,
+  deleteAuctionDocumentController,
 } from './auction.controller';
 import { Auction } from './auction.model';
 import { createLeadController } from '../lead/lead.controller';
@@ -23,6 +26,7 @@ import {
   auctionQuerySchema,
   lockEmdSchema,
   settleEscrowSchema,
+  addAuctionDocumentSchema,
 } from './auction.validator';
 
 const router = Router();
@@ -34,6 +38,7 @@ router.get('/upcoming', cacheResponse('auction:list', 60), (req, res, next) => {
 router.get('/my-auctions', authenticate, getMyAuctionsController);
 router.get('/', cacheResponse('auction:list', 60), validateRequest({ query: auctionQuerySchema }), getAuctionsController);
 router.get('/:id', cacheResponse('auction:detail', 30), getAuctionByIdController);
+router.get('/:id/brochure', downloadAuctionBrochureController);
 
 router.post(
   '/',
@@ -48,6 +53,16 @@ router.put(
   validateRequest({ body: updateAuctionSchema }),
   updateAuctionController
 );
+
+// --- Auction Document Management ---
+router.post(
+  '/:id/documents',
+  authenticate,
+  validateRequest({ body: addAuctionDocumentSchema }),
+  addAuctionDocumentController
+);
+
+router.delete('/:id/documents/:docId', authenticate, deleteAuctionDocumentController);
 
 router.post('/:id/register', authenticate, registerAuctionController);
 

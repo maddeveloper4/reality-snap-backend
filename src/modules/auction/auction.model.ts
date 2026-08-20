@@ -2,6 +2,22 @@ import { Schema, model, Document, Types } from 'mongoose';
 
 export type AuctionStatus = 'upcoming' | 'active' | 'completed' | 'cancelled';
 
+export type AuctionDocumentCategory =
+  | 'auction_notice'
+  | 'property_details'
+  | 'sale_terms'
+  | 'emd_details'
+  | 'title_report'
+  | 'other';
+
+export interface IAuctionDocumentAttachment {
+  _id?: Types.ObjectId;
+  name: string;
+  url: string;
+  category?: AuctionDocumentCategory;
+  uploadedAt?: Date;
+}
+
 export interface IAuctionDocument extends Document<Types.ObjectId> {
   property: Types.ObjectId;
   title: string;
@@ -16,7 +32,7 @@ export interface IAuctionDocument extends Document<Types.ObjectId> {
   terms?: string;
   brochureUrl?: string;
   images?: string[];
-  documents?: Array<{ name: string; url: string }>;
+  documents?: IAuctionDocumentAttachment[];
   createdAt: Date;
   updatedAt: Date;
 }
@@ -45,6 +61,12 @@ const auctionSchema = new Schema<IAuctionDocument>(
       {
         name: { type: String, required: true },
         url: { type: String, required: true },
+        category: {
+          type: String,
+          enum: ['auction_notice', 'property_details', 'sale_terms', 'emd_details', 'title_report', 'other'],
+          default: 'other',
+        },
+        uploadedAt: { type: Date, default: Date.now },
       },
     ],
   },

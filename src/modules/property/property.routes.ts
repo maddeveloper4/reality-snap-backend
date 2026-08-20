@@ -53,6 +53,20 @@ router.get('/locality-stats', cacheResponse('property:list', 300), getLocalitySt
 router.get('/my-listings', authenticate, getMyListingsController);
 router.get('/saved', authenticate, getSavedPropertiesController);
 
+// --- Dedicated Status Filter Convenience Endpoints ---
+router.get('/sold', cacheResponse('property:list', 120), (req, res, next) => {
+  req.query.status = 'sold';
+  return getPropertiesController(req, res, next);
+});
+router.get('/rented', cacheResponse('property:list', 120), (req, res, next) => {
+  req.query.status = 'rented';
+  return getPropertiesController(req, res, next);
+});
+router.get('/in-auction', cacheResponse('property:list', 120), (req, res, next) => {
+  req.query.status = 'in-auction';
+  return getPropertiesController(req, res, next);
+});
+
 // Literal routes must be declared before `/:id`
 router.get('/:id', cacheResponse('property:detail', 120), getPropertyByIdController);
 

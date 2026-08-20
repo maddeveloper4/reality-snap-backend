@@ -18,7 +18,7 @@ export type PropertyType =
   | 'commercial_plot'
   | 'agricultural_land'
   | 'residential';
-export type PropertyStatus = 'available' | 'sold' | 'rented' | 'pending';
+export type PropertyStatus = 'available' | 'sold' | 'rented' | 'pending' | 'in-auction';
 export type ListingTier = 'basic' | 'featured' | 'premium';
 
 export interface IPropertyDocument extends Document<Types.ObjectId> {
@@ -125,7 +125,7 @@ const propertySchema = new Schema<IPropertyDocument>(
     propertySubType: { type: String, trim: true },
     status: {
       type: String,
-      enum: ['available', 'sold', 'rented', 'pending'],
+      enum: ['available', 'sold', 'rented', 'pending', 'in-auction'],
       default: 'available',
       index: true,
     },

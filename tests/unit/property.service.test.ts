@@ -142,4 +142,92 @@ describe('Unit: PropertyService', () => {
       });
     });
   });
+
+  describe('getProperties with status filters', () => {
+    it('should default to status available when status is not specified', async () => {
+      const mockProps = [{ _id: 'prop1', title: 'Available Apartment', status: 'available' }];
+      const propChain = {
+        populate: jest.fn().mockReturnThis(),
+        sort: jest.fn().mockReturnThis(),
+        skip: jest.fn().mockReturnThis(),
+        limit: jest.fn().mockResolvedValue(mockProps),
+      };
+      (Property.find as jest.Mock).mockReturnValue(propChain);
+      (Property.countDocuments as jest.Mock).mockResolvedValue(1);
+
+      const result = await PropertyService.getProperties({ page: 1, limit: 10, sort: 'newest', radiusKm: 10 });
+      expect(Property.find).toHaveBeenCalledWith(
+        expect.objectContaining({ status: 'available' })
+      );
+      expect(result.properties).toHaveLength(1);
+    });
+
+    it('should query sold properties when status=sold is provided', async () => {
+      const mockProps = [{ _id: 'prop2', title: 'Sold Apartment', status: 'sold' }];
+      const propChain = {
+        populate: jest.fn().mockReturnThis(),
+        sort: jest.fn().mockReturnThis(),
+        skip: jest.fn().mockReturnThis(),
+        limit: jest.fn().mockResolvedValue(mockProps),
+      };
+      (Property.find as jest.Mock).mockReturnValue(propChain);
+      (Property.countDocuments as jest.Mock).mockResolvedValue(1);
+
+      const result = await PropertyService.getProperties({ status: 'sold', page: 1, limit: 10, sort: 'newest', radiusKm: 10 });
+      expect(Property.find).toHaveBeenCalledWith(
+        expect.objectContaining({ status: 'sold' })
+      );
+      expect(result.properties).toEqual(mockProps);
+    });
+
+    it('should query all properties regardless of status when status=all is specified', async () => {
+      const mockProps = [{ _id: 'prop3', title: 'Any Status Apartment' }];
+      const propChain = {
+        populate: jest.fn().mockReturnThis(),
+        sort: jest.fn().mockReturnThis(),
+        skip: jest.fn().mockReturnThis(),
+        limit: jest.fn().mockResolvedValue(mockProps),
+      };
+      (Property.find as jest.Mock).mockReturnValue(propChain);
+      (Property.countDocuments as jest.Mock).mockResolvedValue(1);
+
+      const result = await PropertyService.getProperties({ status: 'all', page: 1, limit: 10, sort: 'newest', radiusKm: 10 });
+      expect(Property.find).toHaveBeenCalledWith({});
+      expect(result.properties).toEqual(mockProps);
+    });
+  });
+
+  describe('updateListingStatus with auction lifecycle', () => {
+    it('should block status change to rented or available when an active auction exists', async () => {
+      const userId = '507f1f77bcf86cd799439011';
+      const fakeProp = {
+        _id: '507f1f77bcf86cd799439012',
+        owner: userId,
+        status: 'in-auction',
+        save: jest.fn().mockResolvedValue(true),
+      };
+      (Property.findById as jest.Mock).mockResolvedValue(fakeProp);
+      (Auction.findOne as jest.Mock).mockResolvedValue({ _id: 'a1', status: 'active' });
+
+      await expect(
+        PropertyService.updateListingStatus(fakeProp._id, userId, 'user', { status: 'available' })
+      ).rejects.toThrow(/active live auction in progress/);
+    });
+
+    it('should allow owner to update status to sold or rented', async () => {
+      const userId = '507f1f77bcf86cd799439011';
+      const fakeProp = {
+        _id: '507f1f77bcf86cd799439012',
+        owner: userId,
+        status: 'available',
+        save: jest.fn().mockResolvedValue(true),
+      };
+      (Property.findById as jest.Mock).mockResolvedValue(fakeProp);
+
+      const updated = await PropertyService.updateListingStatus(fakeProp._id, userId, 'user', { status: 'sold' });
+      expect(fakeProp.status).toBe('sold');
+      expect(fakeProp.save).toHaveBeenCalled();
+      expect(updated.status).toBe('sold');
+    });
+  });
 });

@@ -3,7 +3,13 @@ import { AuctionRegistration } from './auction-registration.model';
 import { Property } from '../property/property.model';
 import { User } from '../user/user.model';
 import { Transaction } from '../payment/transaction.model';
-import { CreateAuctionInput, UpdateAuctionInput, PlaceBidInput, AuctionQueryInput } from './auction.validator';
+import {
+  CreateAuctionInput,
+  UpdateAuctionInput,
+  PlaceBidInput,
+  AuctionQueryInput,
+  AddAuctionDocumentInput,
+} from './auction.validator';
 import { AppError, sendEmail } from '../../utils';
 import { Types } from 'mongoose';
 import { emitAuctionBid } from '../../socket';
@@ -19,6 +25,20 @@ export class AuctionService {
       throw new AppError('Unauthorized: You can only create auctions for your own properties', 403);
     }
 
+    if (property.status === 'sold' || property.status === 'rented') {
+      throw new AppError(`Cannot create an auction for a property that is already marked as ${property.status}`, 400);
+    }
+
+    // Check for existing active or upcoming auctions on the same property
+    const existingActive = await Auction.findOne({
+      property: property._id,
+      status: { $in: ['active', 'upcoming'] },
+    });
+
+    if (existingActive) {
+      throw new AppError('An active or upcoming auction already exists for this property', 400);
+    }
+
     if (input.endTime <= input.startTime) {
       throw new AppError('Auction end time must be after start time', 400);
     }
@@ -32,6 +52,10 @@ export class AuctionService {
       currentHighestBid: input.startingBid,
       status: (input as any).status || derivedStatus,
     });
+
+    // Automatically transition property status to in-auction
+    property.status = 'in-auction';
+    await property.save();
 
     return auction;
   }
@@ -269,6 +293,17 @@ export class AuctionService {
     if (input.documents !== undefined) auction.documents = input.documents;
     if (input.status !== undefined) {
       auction.status = input.status;
+      if (input.status === 'cancelled') {
+        const propertyId = (auction.property as any)?._id || auction.property;
+        const otherActive = await Auction.findOne({
+          property: propertyId,
+          _id: { $ne: auction._id },
+          status: { $in: ['active', 'upcoming'] },
+        });
+        if (!otherActive) {
+          await Property.updateOne({ _id: propertyId, status: 'in-auction' }, { $set: { status: 'available' } });
+        }
+      }
     } else if (auction.status === 'upcoming') {
       const now = new Date();
       if (auction.startTime <= now && auction.endTime >= now) {
@@ -278,6 +313,199 @@ export class AuctionService {
 
     await auction.save();
     return auction;
+  }
+
+  static async addDocument(
+    auctionId: string,
+    userId: string,
+    userRole: string,
+    input: AddAuctionDocumentInput
+  ) {
+    const auction = await Auction.findById(auctionId).populate('property');
+    if (!auction) {
+      throw new AppError('Auction not found', 404);
+    }
+
+    const propertyOwner = (auction.property as any)?.owner?.toString();
+    if (propertyOwner !== userId && userRole !== 'admin') {
+      throw new AppError('Unauthorized: You can only add documents to your own auctions', 403);
+    }
+
+    const doc = {
+      _id: new Types.ObjectId(),
+      name: input.name,
+      url: input.url,
+      category: input.category || 'other',
+      uploadedAt: new Date(),
+    };
+
+    if (!auction.documents) {
+      auction.documents = [];
+    }
+    auction.documents.push(doc as any);
+    await auction.save();
+
+    return doc;
+  }
+
+  static async deleteDocument(
+    auctionId: string,
+    docId: string,
+    userId: string,
+    userRole: string
+  ) {
+    const auction = await Auction.findById(auctionId).populate('property');
+    if (!auction) {
+      throw new AppError('Auction not found', 404);
+    }
+
+    const propertyOwner = (auction.property as any)?.owner?.toString();
+    if (propertyOwner !== userId && userRole !== 'admin') {
+      throw new AppError('Unauthorized: You can only delete documents from your own auctions', 403);
+    }
+
+    if (!auction.documents || auction.documents.length === 0) {
+      throw new AppError('Document attachment not found', 404);
+    }
+
+    const docExists = auction.documents.some((d) => d._id?.toString() === docId);
+    if (!docExists) {
+      throw new AppError('Document attachment not found', 404);
+    }
+
+    auction.documents = auction.documents.filter((d) => d._id?.toString() !== docId);
+    await auction.save();
+
+    return { message: 'Auction document removed successfully' };
+  }
+
+  static async generateBrochure(auctionId: string): Promise<{ buffer: Buffer; filename: string }> {
+    const auction = await Auction.findById(auctionId)
+      .populate('property')
+      .populate('highestBidder', 'name email avatar');
+
+    if (!auction) {
+      throw new AppError('Auction listing not found for brochure generation', 404);
+    }
+
+    const prop = auction.property as any;
+    const propertyTitle = prop?.title || auction.title;
+    const cleanTitle = propertyTitle.replace(/[^a-zA-Z0-9 ]/g, '').trim() || 'auction';
+    const filename = `${cleanTitle.toLowerCase().replace(/\s+/g, '_')}_auction_brochure.pdf`;
+
+    const owner = prop?.owner ? await User.findById(prop.owner).select('name email phone') : null;
+    const ownerName = owner?.name || 'Verified Property Owner';
+
+    const lines: string[] = [
+      `============================================================`,
+      `REALITY SNAP -- OFFICIAL AUCTION BROCHURE & CATALOGUE`,
+      `============================================================`,
+      ``,
+      `AUCTION: ${auction.title.toUpperCase()}`,
+      `AUCTION ID: ${auction._id.toString()}`,
+      `STATUS: ${auction.status.toUpperCase()}`,
+      `START TIME: ${new Date(auction.startTime).toUTCString()}`,
+      `END TIME: ${new Date(auction.endTime).toUTCString()}`,
+      ``,
+      `------------------------------------------------------------`,
+      `BIDDING PARAMETERS`,
+      `------------------------------------------------------------`,
+      `STARTING BID: INR ${auction.startingBid.toLocaleString('en-IN')}`,
+      `MINIMUM BID INCREMENT: INR ${auction.minBidIncrement.toLocaleString('en-IN')}`,
+      `RESERVE PRICE: ${auction.reservePrice ? `INR ${auction.reservePrice.toLocaleString('en-IN')}` : 'Undisclosed / None'}`,
+      `CURRENT HIGHEST BID: INR ${auction.currentHighestBid.toLocaleString('en-IN')}`,
+      ``,
+      `------------------------------------------------------------`,
+      `PROPERTY DETAILS & SPECIFICATIONS`,
+      `------------------------------------------------------------`,
+      `PROPERTY NAME: ${prop?.title || 'N/A'}`,
+      `TYPE: ${(prop?.propertyType || 'Residential').toUpperCase()} | LISTING: ${(prop?.listingType || 'Sale').toUpperCase()}`,
+      `LOCATION: ${prop?.address?.locality || 'N/A'}, ${prop?.address?.city || 'N/A'}, ${prop?.address?.state || 'N/A'} (${prop?.address?.pincode || 'N/A'})`,
+      `AREA: ${prop?.features?.areaSqFt || 'N/A'} sq.ft | BEDROOMS: ${prop?.features?.bedrooms ?? 'N/A'} | BATHROOMS: ${prop?.features?.bathrooms ?? 'N/A'}`,
+      `FURNISHING: ${(prop?.features?.furnishing || 'Unfurnished').toUpperCase()}`,
+      `LISTED BY OWNER: ${ownerName}`,
+      ``,
+      `------------------------------------------------------------`,
+      `AMENITIES & HIGHLIGHTS`,
+      `------------------------------------------------------------`,
+      prop?.amenities && prop.amenities.length > 0 ? prop.amenities.join(', ') : 'Gated Security, Power Backup, Water Supply, Parking',
+      ``,
+      `------------------------------------------------------------`,
+      `AUCTION TERMS & CONDITIONS`,
+      `------------------------------------------------------------`,
+      auction.terms || 'Standard Reality Snap auction terms apply. Earnest Money Deposit (EMD) required to unlock live bidding. All bids are final and binding.',
+      ``,
+      `------------------------------------------------------------`,
+      `ATTACHED VERIFIED DOCUMENTS`,
+      `------------------------------------------------------------`,
+    ];
+
+    if (auction.documents && auction.documents.length > 0) {
+      for (const doc of auction.documents) {
+        lines.push(`* [${(doc.category || 'other').toUpperCase().replace('_', ' ')}] ${doc.name}`);
+      }
+    } else {
+      lines.push(`* Title Deed, EMD Terms, and Property Notice available upon registration.`);
+    }
+
+    lines.push(``);
+    lines.push(`------------------------------------------------------------`);
+    lines.push(`EMD ESCROW & BIDDING INSTRUCTIONS`);
+    lines.push(`------------------------------------------------------------`);
+    lines.push(`1. Register for auction and lock mandatory Earnest Money Deposit (EMD).`);
+    lines.push(`2. Real-time live bidding updates occur via WebSocket protocol.`);
+    lines.push(`3. Winning bidder is declared at auction endTime.`);
+    lines.push(`4. Unsuccessful bidders receive full EMD escrow refunds.`);
+    lines.push(``);
+    lines.push(`------------------------------------------------------------`);
+    lines.push(`DISCLAIMER`);
+    lines.push(`------------------------------------------------------------`);
+    lines.push(`Official digital brochure issued by Reality Snap Auction Engine. All bids legally governed by platform terms.`);
+
+    const streamContent =
+      `BT\n/F1 10 Tf\n40 750 Td\n14 TL\n` +
+      lines.map((l) => `(${l.replace(/[\(\)\\]/g, '')}) '`).join('\n') +
+      `\nET`;
+
+    const streamLength = Buffer.byteLength(streamContent);
+
+    const pdfData = `%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>
+endobj
+4 0 obj
+<< /Length ${streamLength} >>
+stream
+${streamContent}
+endstream
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000234 00000 n 
+0000000${(300 + streamLength).toString().padStart(5, '0')} 00000 n 
+trailer
+<< /Size 6 /Root 1 0 R >>
+startxref
+${400 + streamLength}
+%%EOF`;
+
+    return {
+      buffer: Buffer.from(pdfData, 'utf-8'),
+      filename,
+    };
   }
 
   static async lockEmdDeposit(auctionId: string, userId: string, input: { depositAmount: number; depositTransactionId?: string }) {

@@ -1,13 +1,13 @@
 # 🏡 Property API Specification
 
-The Property API forms the core real estate marketplace engine, handling property listings, advanced query filtering, geospatial radius searches, GIS map listings, property comparisons, and listing management for buyers, owners, agents, builders, and administrators.
+The Property API forms the core real estate marketplace engine, handling property listings, advanced query filtering, geospatial radius searches, GIS map listings, property comparisons, and listing lifecycle management (`available`, `sold`, `rented`, `pending`, `in-auction`) for buyers, owners, agents, builders, and administrators.
 
 ---
 
 ## 📌 Base Endpoint: `/api/v1/properties`
 
 ### 1. Search & Filter Properties
-Retrieves listings based on location, price, property type, sub-types, amenities, and pagination.
+Retrieves listings based on status, location, price, property type, sub-types, amenities, and pagination.
 
 - **Method**: `GET`
 - **Path**: `/api/v1/properties`
@@ -17,6 +17,7 @@ Retrieves listings based on location, price, property type, sub-types, amenities
 #### Query Parameters
 | Parameter | Type | Default | Description |
 |---|---|---|---|
+| `status` | string | `available` | `available`, `sold`, `rented`, `pending`, `in-auction`, `all` |
 | `page` | number | 1 | Page number |
 | `limit` | number | 10 | Items per page (max 100) |
 | `search` | string | - | Text search matching title, description, city, locality |
@@ -99,7 +100,16 @@ Retrieves listings based on location, price, property type, sub-types, amenities
 
 ---
 
-### 1.1. Custom Drawn Map Polygon Spatial Search
+### 1.1. Dedicated Status Filter Convenience Endpoints
+Quick shortcuts to retrieve properties filtered by specific statuses for portfolio, historical, and auction catalog displays.
+
+- **`GET /api/v1/properties/sold`**: Returns properties marked as `sold`.
+- **`GET /api/v1/properties/rented`**: Returns properties marked as `rented`.
+- **`GET /api/v1/properties/in-auction`**: Returns properties currently listed under an active auction event (`in-auction`).
+
+---
+
+### 1.2. Custom Drawn Map Polygon Spatial Search
 Filters properties located within or intersecting a custom hand-drawn boundary polygon on the interactive map using MongoDB `$geoWithin` and `$geoIntersects`.
 
 - **Method**: `POST` or `GET`
@@ -126,41 +136,6 @@ Filters properties located within or intersecting a custom hand-drawn boundary p
 }
 ```
 
-#### Response `200 OK`
-```json
-{
-  "success": true,
-  "statusCode": 200,
-  "message": "Properties within custom polygon boundary retrieved successfully",
-  "data": {
-    "total": 2,
-    "polygon": {
-      "type": "Polygon",
-      "coordinates": [
-        [
-          [78.3200, 17.3900],
-          [78.3600, 17.3900],
-          [78.3600, 17.4300],
-          [78.3200, 17.4300],
-          [78.3200, 17.3900]
-        ]
-      ]
-    },
-    "properties": [
-      {
-        "_id": "650000000000000000000002",
-        "title": "Kokapet Villa Inside Boundary",
-        "price": 35000000,
-        "location": {
-          "type": "Point",
-          "coordinates": [78.3350, 17.4050]
-        }
-      }
-    ]
-  }
-}
-```
-
 ---
 
 ### 2. Create Property Listing
@@ -170,97 +145,6 @@ Creates a new property listing. Open to any authenticated user (buyers, owners, 
 - **Path**: `/api/v1/properties`
 - **Authentication**: Bearer Token (`authenticate`)
 - **Rate Limit**: Write Limiter (30 req/min)
-
-#### Request Body
-```json
-{
-  "title": "Spacious 3 BHK Apartment in Gachibowli",
-  "description": "Luxurious 3 BHK apartment with modern amenities, prime location, and club access.",
-  "price": 12500000,
-  "listingType": "sale",
-  "propertyType": "apartment",
-  "propertySubType": "apartment",
-  "address": {
-    "line1": "Flat 501, Oak Tower",
-    "street": "ISB Road",
-    "landmark": "Near DLF Cybercity",
-    "locality": "Gachibowli",
-    "city": "Hyderabad",
-    "state": "Telangana",
-    "pincode": "500032",
-    "country": "India"
-  },
-  "location": {
-    "type": "Point",
-    "coordinates": [78.3489, 17.4401]
-  },
-  "parcelPolygon": {
-    "type": "Polygon",
-    "coordinates": [
-      [
-        [78.3300, 17.4000],
-        [78.33094, 17.4000],
-        [78.33094, 17.4009],
-        [78.3300, 17.4009],
-        [78.3300, 17.4000]
-      ]
-    ]
-  },
-  "features": {
-    "bedrooms": 3,
-    "bathrooms": 3,
-    "balconies": 2,
-    "areaSqFt": 1850,
-    "furnishing": "semi-furnished",
-    "parking": 2,
-    "floor": 5,
-    "floorNumber": 5,
-    "totalFloors": 15,
-    "facing": "north_east",
-    "age": "1_to_3",
-    "possessionStatus": "ready_to_move"
-  },
-  "amenities": ["Swimming Pool", "Gym", "Clubhouse", "Power Backup", "Security"],
-  "media": [
-    {
-      "url": "https://cdn.realitysnap.com/properties/sample.jpg",
-      "thumbnailUrl": "https://cdn.realitysnap.com/properties/sample-thumb.jpg",
-      "caption": "Living Room View",
-      "order": 1
-    }
-  ]
-}
-```
-
-#### Response `201 Created`
-```json
-{
-  "success": true,
-  "statusCode": 201,
-  "message": "Property listing created successfully",
-  "data": {
-    "_id": "650000000000000000000002",
-    "slug": "spacious-3-bhk-apartment-in-gachibowli-abc12",
-    "title": "Spacious 3 BHK Apartment in Gachibowli",
-    "status": "available",
-    "price": 12500000,
-    "parcelPolygon": {
-      "type": "Polygon",
-      "coordinates": [
-        [
-          [78.3300, 17.4000],
-          [78.33094, 17.4000],
-          [78.33094, 17.4009],
-          [78.3300, 17.4009],
-          [78.3300, 17.4000]
-        ]
-      ]
-    },
-    "parcelAreaSqm": 10034.52,
-    "parcelAreaSqFt": 108010.63
-  }
-}
-```
 
 ---
 
@@ -272,33 +156,6 @@ Allows property owner (or admin) to perform full or partial updates to a propert
 - **Authentication**: Bearer Token (Listing Owner or Admin)
 - **Rate Limit**: Write Limiter (30 req/min)
 
-#### Request Body (Partial or Full)
-```json
-{
-  "title": "Updated 3 BHK Apartment in Gachibowli",
-  "price": 13000000,
-  "features": {
-    "areaSqFt": 1850,
-    "furnishing": "fully-furnished",
-    "floorNumber": 5
-  }
-}
-```
-
-#### Response `200 OK`
-```json
-{
-  "success": true,
-  "statusCode": 200,
-  "message": "Property listing updated successfully",
-  "data": {
-    "_id": "650000000000000000000002",
-    "title": "Updated 3 BHK Apartment in Gachibowli",
-    "price": 13000000
-  }
-}
-```
-
 ---
 
 ### 4. Delete Property Listing
@@ -308,21 +165,14 @@ Deletes a property listing.
 - **Path**: `/api/v1/properties/:id`
 - **Authentication**: Bearer Token (Listing Owner or Admin)
 
-#### Response `200 OK`
-```json
-{
-  "success": true,
-  "statusCode": 200,
-  "message": "Property listing deleted successfully"
-}
-```
-
 ---
 
 ### 5. Listing Status & Upgrades
-- `PUT /api/v1/properties/:id/status`: Update status (`status: 'available' | 'sold' | 'rented' | 'pending'`).
+- `PUT /api/v1/properties/:id/status`: Update status (`status: 'available' | 'sold' | 'rented' | 'pending' | 'in-auction'`).
+  - **Auction Protection**: If a property is under an active live auction (`status: 'in-auction'`), standard modifications to `rented` or direct status overrides are blocked until the auction concludes or is cancelled.
+  - **Ownership Control**: Only the listing owner or an admin has the authority to toggle statuses.
 - `PUT /api/v1/properties/:id/upgrade`: Upgrade listing tier (`listingTier: 'basic' | 'featured' | 'premium'`).
-- `GET /api/v1/properties/:id/analytics`: View listing analytics (views, leads count).
+- `GET /api/v1/properties/:id/analytics`: View listing analytics (views, reports count, status).
 - `POST /api/v1/properties/:id/report`: Report a misleading or fraudulent listing.
 
 ---
@@ -345,91 +195,3 @@ Retrieves a consolidated high-performance bundle of featured properties, top dev
 - **Path**: `/api/v1/properties/explore-bundle`
 - **Authentication**: None (Public)
 - **Caching**: 180s TTL (`property:explore`)
-
-#### Query Parameters
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `city` | string | - | Optional city filter (e.g. `Hyderabad`) |
-
-#### Response `200 OK`
-```json
-{
-  "success": true,
-  "statusCode": 200,
-  "message": "Explore bundle retrieved successfully",
-  "data": {
-    "featuredProperties": [
-      {
-        "_id": "650000000000000000000002",
-        "title": "Luxury 3BHK Penthouse in Financial District",
-        "slug": "luxury-3bhk-penthouse-in-financial-district-abc12",
-        "price": 18500000,
-        "propertyType": "apartment",
-        "listingType": "sale",
-        "listingTier": "premium",
-        "address": {
-          "locality": "Financial District",
-          "city": "Hyderabad"
-        },
-        "owner": {
-          "name": "John Doe",
-          "email": "john@example.com"
-        }
-      }
-    ],
-    "featuredProjects": [
-      {
-        "_id": "650000000000000000000003",
-        "name": "Skyline Heights",
-        "slug": "skyline-heights-xyz78",
-        "builder": {
-          "name": "Prestige Group",
-          "slug": "prestige-group"
-        }
-      }
-    ],
-    "topBuilders": [
-      {
-        "_id": "650000000000000000000004",
-        "name": "Prestige Group",
-        "rating": 4.8,
-        "totalProjects": 24,
-        "isVerified": true
-      }
-    ],
-    "liveAuctions": [
-      {
-        "_id": "650000000000000000000005",
-        "status": "active",
-        "currentBid": 12500000,
-        "property": {
-          "title": "Prime Villa in Jubilee Hills",
-          "price": 12000000
-        }
-      }
-    ],
-    "hotLocations": [
-      {
-        "locality": "Gachibowli",
-        "city": "Hyderabad",
-        "count": 48,
-        "avgPrice": 14200000
-      }
-    ],
-    "heroBanners": [
-      {
-        "title": "Mega Monsoon Property Fest",
-        "imageUrl": "https://cdn.realitysnap.com/banners/fest.jpg",
-        "targetUrl": "/explore?discount=true"
-      }
-    ],
-    "stats": {
-      "totalProperties": 450,
-      "totalProjects": 85,
-      "verifiedBuilders": 34,
-      "activeAuctions": 6
-    }
-  }
-}
-```
-

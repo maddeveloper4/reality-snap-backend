@@ -89,6 +89,7 @@ export const createPropertySchema = z.object({
 export const updatePropertySchema = createPropertySchema.partial();
 
 export const propertyQuerySchema = z.object({
+  status: z.enum(['available', 'sold', 'rented', 'pending', 'in-auction', 'all']).optional(),
   city: z.string().optional(),
   locality: z.string().optional(),
   listingType: z.enum(['sale', 'rent', 'lease']).optional(),
@@ -139,7 +140,7 @@ export const compareQuerySchema = z.object({
 });
 
 export const updateStatusSchema = z.object({
-  status: z.enum(['available', 'sold', 'rented', 'pending']),
+  status: z.enum(['available', 'sold', 'rented', 'pending', 'in-auction']),
 });
 
 export const upgradeTierSchema = z.object({

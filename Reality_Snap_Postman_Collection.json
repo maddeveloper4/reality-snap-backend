@@ -2608,7 +2608,7 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/properties?city=Hyderabad&locality=Gachibowli&listingType=sale&propertyType=apartment&minPrice=5000000&maxPrice=25000000&bedrooms=3&search=luxury&nearLat=17.4401&nearLng=78.3489&radiusKm=10&page=1&limit=10&sort=newest",
+              "raw": "{{baseUrl}}/properties?status=available&city=Hyderabad&locality=Gachibowli&listingType=sale&propertyType=apartment&minPrice=5000000&maxPrice=25000000&bedrooms=3&search=luxury&nearLat=17.4401&nearLng=78.3489&radiusKm=10&page=1&limit=10&sort=newest",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -2616,6 +2616,12 @@
                 "properties"
               ],
               "query": [
+                {
+                  "key": "status",
+                  "value": "available",
+                  "description": "available | sold | rented | in-auction | all",
+                  "disabled": false
+                },
                 {
                   "key": "city",
                   "value": "Hyderabad",
@@ -3322,6 +3328,78 @@
               }
             }
           }
+        },
+        {
+          "name": "Get Sold Properties (/properties/sold)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/properties/sold",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "properties",
+                "sold"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "description": "Convenience endpoint to fetch all properties marked as sold",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Rented Properties (/properties/rented)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/properties/rented",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "properties",
+                "rented"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "description": "Convenience endpoint to fetch all properties marked as rented",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get In-Auction Properties (/properties/in-auction)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/properties/in-auction",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "properties",
+                "in-auction"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "description": "Convenience endpoint to fetch all properties currently in auction",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
         }
       ]
     },
@@ -6234,7 +6312,13 @@
           "name": "Get My Auctions",
           "request": {
             "method": "GET",
-            "header": [],
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}",
+                "type": "text"
+              }
+            ],
             "url": {
               "raw": "{{baseUrl}}/auctions/my-auctions",
               "host": [
@@ -6590,6 +6674,125 @@
               }
             }
           }
+        },
+        {
+          "name": "Download Auction Brochure PDF (GET /auctions/:id/brochure)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/auctions/:id/brochure",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auctions",
+                ":id",
+                "brochure"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{auctionId}}",
+                  "description": "Auction ID"
+                }
+              ]
+            },
+            "description": "Dynamically generates and downloads the official PDF auction brochure and terms document",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Attach Document to Auction (POST /auctions/:id/documents)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auctions/:id/documents",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auctions",
+                ":id",
+                "documents"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{auctionId}}",
+                  "description": "Auction ID"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Official Auction Notice & Guidelines\",\n  \"url\": \"https://example.com/auction-notice-2026.pdf\",\n  \"category\": \"auction_notice\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Attach official categorized document (auction_notice, property_details, sale_terms, emd_details, title_report, other) to auction listing"
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Auction Document (DELETE /auctions/:id/documents/:docId)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auctions/:id/documents/:docId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auctions",
+                ":id",
+                "documents",
+                ":docId"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{auctionId}}",
+                  "description": "Auction ID"
+                },
+                {
+                  "key": "docId",
+                  "value": "650000000000000000000099",
+                  "description": "Document Attachment ID"
+                }
+              ]
+            },
+            "description": "Removes an attached document from an auction listing (owner or admin only)"
+          },
+          "response": []
         }
       ]
     },
