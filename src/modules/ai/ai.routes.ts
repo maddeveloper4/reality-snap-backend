@@ -3,6 +3,10 @@ import {
   getInvestmentScoreController,
   getGrowthPredictionController,
   getLegalAnalysisController,
+  getVastuAnalysisController,
+  getRentalForecastController,
+  getNegotiationInsightsController,
+  getNeighborhoodScoreController,
   generateStagingController,
   getEMICalculatorController,
   getAffordabilityController,
@@ -23,15 +27,43 @@ import {
   generateDescriptionSchema,
   chatAssistantSchema,
   recommendationsSchema,
+  negotiationInsightsSchema,
+  neighborhoodScoreSchema,
 } from './ai.validator';
 
 const router = Router();
 
+// Property-specific AI analysis
 router.get('/investment-score/:propertyId', getInvestmentScoreController);
 router.get('/growth-prediction/:propertyId', getGrowthPredictionController);
 router.get('/legal-analysis/:propertyId', getLegalAnalysisController);
+router.get('/vastu-analysis/:propertyId', getVastuAnalysisController);
+router.get('/rental-forecast/:propertyId', getRentalForecastController);
+router.get('/neighborhood-score/:propertyId', getNeighborhoodScoreController);
+
+// Locality / Micro-Market Analysis
+router.get(
+  '/neighborhood-score',
+  validateRequest({ query: neighborhoodScoreSchema }),
+  getNeighborhoodScoreController
+);
+router.post(
+  '/neighborhood-score',
+  validateRequest({ body: neighborhoodScoreSchema }),
+  getNeighborhoodScoreController
+);
+
+// Smart Negotiation & Deal Valuation
+router.post(
+  '/negotiation-insights',
+  validateRequest({ body: negotiationInsightsSchema }),
+  getNegotiationInsightsController
+);
+
+// Project Level AI Report
 router.get('/project-report/:id', getProjectReportController);
 
+// Valuation & Market Dynamics
 router.post(
   '/valuation',
   validateRequest({ body: valuationSchema }),
@@ -44,29 +76,29 @@ router.get(
   getMarketTrendsController
 );
 
+// Content & Copywriting
 router.post(
   '/generate-description',
   validateRequest({ body: generateDescriptionSchema }),
   generateDescriptionController
 );
 
+// Conversational AI Assistant
 router.post(
   '/chat',
   validateRequest({ body: chatAssistantSchema }),
   chatAssistantController
 );
 
-router.get(
-  '/recommendations',
-  getRecommendationsController
-);
-
+// Smart Recommendations
+router.get('/recommendations', getRecommendationsController);
 router.post(
   '/recommendations',
   validateRequest({ body: recommendationsSchema }),
   getRecommendationsController
 );
 
+// Virtual Staging with AI
 router.post(
   '/staging/:propertyId?',
   authenticate,
@@ -74,6 +106,7 @@ router.post(
   generateStagingController
 );
 
+// Financial / Loan Calculations
 router.get(
   '/emi-calculator',
   validateRequest({ query: emiCalculationSchema }),
@@ -87,4 +120,3 @@ router.get(
 );
 
 export const aiRoutes = router;
-

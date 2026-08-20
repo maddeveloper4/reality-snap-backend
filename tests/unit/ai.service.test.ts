@@ -1,17 +1,20 @@
 import { AIService } from '../../src/modules/ai/ai.service';
 import { Property } from '../../src/modules/property/property.model';
+import { Project } from '../../src/modules/project/project.model';
 
 jest.mock('../../src/modules/property/property.model');
+jest.mock('../../src/modules/project/project.model');
 jest.mock('../../src/utils/cache.service', () => ({
   cacheRemember: jest.fn((key: string, ttl: number, loader: () => Promise<any>) => loader()),
 }));
 
-describe('Unit: AIService', () => {
+describe('Unit: AIService Comprehensive Test Suite', () => {
   const dummyProperty = {
     _id: '507f1f77bcf86cd799439011',
     title: 'Luxury 3 BHK Flat in Gachibowli',
     propertyType: 'apartment',
     propertySubType: 'residential',
+    facing: 'East',
     address: {
       locality: 'Gachibowli',
       city: 'Hyderabad',
@@ -24,6 +27,11 @@ describe('Unit: AIService', () => {
     age: 2,
     possessionStatus: 'ready',
     reraNumber: 'P02400001234',
+    features: {
+      bedrooms: 3,
+      bathrooms: 3,
+      facing: 'East',
+    },
   };
 
   beforeEach(() => {
@@ -54,6 +62,74 @@ describe('Unit: AIService', () => {
       expect(legal).toBeDefined();
       expect(legal.reraCompliant).toBe(true);
       expect(legal.titleRisk).toBe('low');
+    });
+  });
+
+  describe('generateStagingImage', () => {
+    it('should generate rich staging result with color palettes and furniture estimates', async () => {
+      const staging = await AIService.generateStagingImage({
+        roomDescription: 'Contemporary living room with floor to ceiling glass windows',
+        roomType: 'living_room',
+        style: 'contemporary_indian',
+        furnishingLevel: 'fully_furnished',
+      });
+
+      expect(staging.url).toBeDefined();
+      expect(staging.colorPalette.colors.length).toBeGreaterThan(0);
+      expect(staging.suggestedFurniture.length).toBeGreaterThan(0);
+      expect(staging.estimatedBudgetRange.min).toBeGreaterThan(0);
+    });
+  });
+
+  describe('analyzeVastuCompliance', () => {
+    it('should compute directional scores, quadrant analysis, and remedies', async () => {
+      const vastu = await AIService.analyzeVastuCompliance(dummyProperty);
+
+      expect(vastu.vastuScore).toBeGreaterThanOrEqual(80);
+      expect(vastu.primaryFacing).toBe('East');
+      expect(vastu.directionalScores.entrance).toBeDefined();
+      expect(vastu.quadrantAnalysis.northEast).toBeDefined();
+      expect(vastu.remedies.length).toBeGreaterThan(0);
+    });
+  });
+
+  describe('forecastRentalYield', () => {
+    it('should project gross/net rental yield and 3-year cashflow projections', async () => {
+      const forecast = await AIService.forecastRentalYield(dummyProperty);
+
+      expect(forecast.grossRentalYieldPercentage).toBeGreaterThan(0);
+      expect(forecast.netRentalYieldPercentage).toBeGreaterThan(0);
+      expect(forecast.estimatedMonthlyRent).toBeGreaterThan(0);
+      expect(forecast.threeYearCashflowForecast.length).toBe(3);
+      expect(forecast.targetTenantProfile).toBeDefined();
+    });
+  });
+
+  describe('analyzeNegotiationInsights', () => {
+    it('should compute initial target offer, potential savings, and leverage tactics', async () => {
+      const insights = await AIService.analyzeNegotiationInsights({
+        listingPrice: 15000000,
+        locality: 'Gachibowli',
+        city: 'Hyderabad',
+        daysOnMarket: 75,
+        conditionRating: 4,
+      });
+
+      expect(insights.recommendedInitialOffer).toBeLessThan(15000000);
+      expect(insights.potentialSavings).toBeGreaterThan(0);
+      expect(insights.sellerMotivationIndex).toBe('Moderate');
+      expect(insights.negotiationTactics.length).toBeGreaterThan(0);
+    });
+  });
+
+  describe('getNeighborhoodScore', () => {
+    it('should retrieve lifestyle, transit, and safety scores for locality', async () => {
+      const score = await AIService.getNeighborhoodScore('Gachibowli', 'Hyderabad');
+
+      expect(score.overallLifestyleScore).toBeGreaterThan(0);
+      expect(score.safetyScore).toBeGreaterThan(0);
+      expect(score.transitConnectivity).toBeGreaterThan(0);
+      expect(score.keyHighlights.length).toBeGreaterThan(0);
     });
   });
 
@@ -100,28 +176,27 @@ describe('Unit: AIService', () => {
       const trends = await AIService.getMarketTrends('Gachibowli', 'Hyderabad');
       expect(trends.locality).toBe('Gachibowli');
       expect(trends.averagePricePerSqFt).toBeGreaterThan(0);
-      expect(trends.historicalTrends.length).toBeGreaterThan(0);
+      expect(trends.priceChangeYoY).toBeGreaterThan(0);
     });
   });
 
-  describe('generateDescription', () => {
+  describe('generatePropertyDescription', () => {
     it('should generate property copy and highlights', async () => {
-      const copy = await AIService.generateDescription({
+      const copy = await AIService.generatePropertyDescription({
         title: '3BHK Gachibowli Flat',
         propertyType: 'apartment',
         locality: 'Gachibowli',
         city: 'Hyderabad',
         bedrooms: 3,
       });
-      expect(copy.title).toBe('3BHK Gachibowli Flat');
       expect(copy.description).toBeDefined();
       expect(copy.highlights.length).toBeGreaterThan(0);
     });
   });
 
-  describe('chatWithAssistant', () => {
+  describe('chatAssistant', () => {
     it('should provide real estate assistant reply and suggestions', async () => {
-      const res = await AIService.chatWithAssistant('What are the best investment areas in Hyderabad?');
+      const res = await AIService.chatAssistant('What are the best investment areas in Hyderabad?');
       expect(res.reply).toBeDefined();
       expect(res.suggestions.length).toBeGreaterThan(0);
     });
@@ -144,6 +219,26 @@ describe('Unit: AIService', () => {
       expect(res.totalMatchCount).toBe(1);
       expect(res.recommendations[0].suitabilityScore).toBeGreaterThan(0);
       expect(res.recommendations[0].aiReasoning).toBeDefined();
+    });
+  });
+
+  describe('getProjectReport', () => {
+    it('should generate comprehensive project report', async () => {
+      (Project.findById as jest.Mock).mockReturnValue({
+        populate: jest.fn().mockResolvedValue({
+          _id: '607f1f77bcf86cd799439099',
+          name: 'Prestige High Fields',
+          projectType: 'residential',
+          address: { locality: 'Financial District', city: 'Hyderabad' },
+          reraNumber: 'P02400005678',
+          builder: { name: 'Prestige Group', rating: 4.8, experienceYears: 25 },
+        }),
+      });
+
+      const report = await AIService.getProjectReport('607f1f77bcf86cd799439099');
+      expect(report.projectName).toBe('Prestige High Fields');
+      expect(report.overallScore).toBeGreaterThan(8);
+      expect(report.highlights.length).toBeGreaterThan(0);
     });
   });
 });

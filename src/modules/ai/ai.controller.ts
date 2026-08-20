@@ -2,7 +2,6 @@ import { Request, Response } from 'express';
 import { Types } from 'mongoose';
 import { AIService } from './ai.service';
 import { Property } from '../property/property.model';
-import { Project } from '../project/project.model';
 import { sendSuccess, asyncHandler, AppError } from '../../utils';
 
 export const getInvestmentScoreController = asyncHandler(async (req: Request, res: Response) => {
@@ -44,26 +43,85 @@ export const getLegalAnalysisController = asyncHandler(async (req: Request, res:
   return sendSuccess(res, 200, 'Legal analysis completed', analysis);
 });
 
-export const generateStagingController = asyncHandler(async (req: Request, res: Response) => {
-  if (req.params.propertyId && !Types.ObjectId.isValid(req.params.propertyId)) {
+export const getVastuAnalysisController = asyncHandler(async (req: Request, res: Response) => {
+  if (!Types.ObjectId.isValid(req.params.propertyId)) {
     throw new AppError('Invalid property ID format', 400);
   }
+  const property = await Property.findById(req.params.propertyId);
+  if (!property) {
+    throw new AppError('Property not found', 404);
+  }
 
-  const { roomDescription, style } = req.body;
-  const imageUrl = await AIService.generateStagingImage(roomDescription, style);
+  const vastu = await AIService.analyzeVastuCompliance(property);
+  return sendSuccess(res, 200, 'Vastu compliance analysis completed', vastu);
+});
+
+export const getRentalForecastController = asyncHandler(async (req: Request, res: Response) => {
+  if (!Types.ObjectId.isValid(req.params.propertyId)) {
+    throw new AppError('Invalid property ID format', 400);
+  }
+  const property = await Property.findById(req.params.propertyId);
+  if (!property) {
+    throw new AppError('Property not found', 404);
+  }
+
+  const forecast = await AIService.forecastRentalYield(property);
+  return sendSuccess(res, 200, 'Rental yield and cashflow forecast generated', forecast);
+});
+
+export const getNegotiationInsightsController = asyncHandler(async (req: Request, res: Response) => {
+  const result = await AIService.analyzeNegotiationInsights(req.body);
+  return sendSuccess(res, 200, 'Smart negotiation insights generated', result);
+});
+
+export const getNeighborhoodScoreController = asyncHandler(async (req: Request, res: Response) => {
+  let locality = 'Gachibowli';
+  let city = 'Hyderabad';
 
   if (req.params.propertyId) {
+    if (!Types.ObjectId.isValid(req.params.propertyId)) {
+      throw new AppError('Invalid property ID format', 400);
+    }
+    const property = await Property.findById(req.params.propertyId);
+    if (!property) {
+      throw new AppError('Property not found', 404);
+    }
+    locality = property.address?.locality || locality;
+    city = property.address?.city || city;
+  } else {
+    locality = String(req.query.locality || req.body.locality || locality);
+    city = String(req.query.city || req.body.city || city);
+  }
+
+  const score = await AIService.getNeighborhoodScore(locality, city);
+  return sendSuccess(res, 200, 'Neighborhood lifestyle and safety score retrieved', score);
+});
+
+export const generateStagingController = asyncHandler(async (req: Request, res: Response) => {
+  let property = null;
+  if (req.params.propertyId) {
+    if (!Types.ObjectId.isValid(req.params.propertyId)) {
+      throw new AppError('Invalid property ID format', 400);
+    }
+    property = await Property.findById(req.params.propertyId);
+  }
+
+  const result = await AIService.generateStagingImage(req.body, property);
+
+  if (property && result.url) {
     await Property.findByIdAndUpdate(req.params.propertyId, {
-      $push: { stagingImages: { url: imageUrl, roomType: roomDescription, style, isAiGenerated: true } },
+      $push: {
+        stagingImages: {
+          url: result.url,
+          roomType: result.roomType,
+          style: result.style,
+          isAiGenerated: true,
+        },
+      },
     });
   }
 
-  return sendSuccess(res, 200, 'Staging image generated', {
-    url: imageUrl,
-    roomType: roomDescription,
-    style,
-    isAiGenerated: true,
-  });
+  return sendSuccess(res, 200, 'Staging image generated successfully', result);
 });
 
 export const getEMICalculatorController = asyncHandler(async (req: Request, res: Response) => {
@@ -99,7 +157,7 @@ export const getMarketTrendsController = asyncHandler(async (req: Request, res: 
 });
 
 export const generateDescriptionController = asyncHandler(async (req: Request, res: Response) => {
-  const result = await AIService.generateDescription(req.body);
+  const result = await AIService.generatePropertyDescription(req.body);
   return sendSuccess(res, 200, 'Property description generated successfully', result);
 });
 
@@ -108,19 +166,22 @@ export const chatAssistantController = asyncHandler(async (req: Request, res: Re
   if (propertyId && !Types.ObjectId.isValid(propertyId)) {
     throw new AppError('Invalid property ID format', 400);
   }
-  const result = await AIService.chatWithAssistant(message, history, propertyId);
+  const result = await AIService.chatAssistant(message, history, propertyId);
   return sendSuccess(res, 200, 'AI Assistant response generated', result);
 });
 
 export const getRecommendationsController = asyncHandler(async (req: Request, res: Response) => {
-  const input = req.method === 'GET' ? {
-    budget: req.query.budget ? Number(req.query.budget) : undefined,
-    locality: req.query.locality ? String(req.query.locality) : undefined,
-    city: req.query.city ? String(req.query.city) : undefined,
-    propertyType: req.query.propertyType ? String(req.query.propertyType) : undefined,
-    bedrooms: req.query.bedrooms ? Number(req.query.bedrooms) : undefined,
-    limit: req.query.limit ? Number(req.query.limit) : undefined,
-  } : req.body;
+  const input =
+    req.method === 'GET'
+      ? {
+          budget: req.query.budget ? Number(req.query.budget) : undefined,
+          locality: req.query.locality ? String(req.query.locality) : undefined,
+          city: req.query.city ? String(req.query.city) : undefined,
+          propertyType: req.query.propertyType ? String(req.query.propertyType) : undefined,
+          bedrooms: req.query.bedrooms ? Number(req.query.bedrooms) : undefined,
+          limit: req.query.limit ? Number(req.query.limit) : undefined,
+        }
+      : req.body;
   const result = await AIService.getRecommendations(input);
   return sendSuccess(res, 200, 'AI property recommendations generated', result);
 });
@@ -129,5 +190,3 @@ export const getProjectReportController = asyncHandler(async (req: Request, res:
   const result = await AIService.getProjectReport(req.params.id);
   return sendSuccess(res, 200, 'AI project investment report generated', result);
 });
-
-

@@ -10978,6 +10978,482 @@
           ]
         }
       ]
+    },
+    {
+      "name": "18. AI & Smart Insights",
+      "description": "AI-powered real estate tools: valuations, investment scoring, growth projections, legal analysis, Vastu compliance, rental yield forecasting, deal negotiation insights, neighborhood lifestyle scoring, virtual room staging, and interactive assistant.",
+      "item": [
+        {
+          "name": "Get Property Investment Score",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/ai/investment-score/:propertyId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "ai",
+                "investment-score",
+                ":propertyId"
+              ],
+              "variable": [
+                {
+                  "key": "propertyId",
+                  "value": "{{samplePropertyId}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Growth Prediction",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/ai/growth-prediction/:propertyId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "ai",
+                "growth-prediction",
+                ":propertyId"
+              ],
+              "variable": [
+                {
+                  "key": "propertyId",
+                  "value": "{{samplePropertyId}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Legal Risk Analysis",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/ai/legal-analysis/:propertyId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "ai",
+                "legal-analysis",
+                ":propertyId"
+              ],
+              "variable": [
+                {
+                  "key": "propertyId",
+                  "value": "{{samplePropertyId}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Vastu Shastra Compliance Analysis",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/ai/vastu-analysis/:propertyId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "ai",
+                "vastu-analysis",
+                ":propertyId"
+              ],
+              "variable": [
+                {
+                  "key": "propertyId",
+                  "value": "{{samplePropertyId}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Rental Yield & Cashflow Forecast",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/ai/rental-forecast/:propertyId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "ai",
+                "rental-forecast",
+                ":propertyId"
+              ],
+              "variable": [
+                {
+                  "key": "propertyId",
+                  "value": "{{samplePropertyId}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Property Neighborhood Score",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/ai/neighborhood-score/:propertyId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "ai",
+                "neighborhood-score",
+                ":propertyId"
+              ],
+              "variable": [
+                {
+                  "key": "propertyId",
+                  "value": "{{samplePropertyId}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Locality Neighborhood Score",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/ai/neighborhood-score?locality=Gachibowli&city=Hyderabad",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "ai",
+                "neighborhood-score"
+              ],
+              "query": [
+                {
+                  "key": "locality",
+                  "value": "Gachibowli"
+                },
+                {
+                  "key": "city",
+                  "value": "Hyderabad"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Analyze Deal Negotiation Insights",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"listingPrice\": 25000000,\n  \"locality\": \"Gachibowli\",\n  \"city\": \"Hyderabad\",\n  \"daysOnMarket\": 60,\n  \"conditionRating\": 4\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/ai/negotiation-insights",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "ai",
+                "negotiation-insights"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Predict Property Valuation",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"locality\": \"Gachibowli\",\n  \"city\": \"Hyderabad\",\n  \"areaSqFt\": 1500,\n  \"bedrooms\": 3,\n  \"propertyType\": \"apartment\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/ai/valuation",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "ai",
+                "valuation"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Locality Market Trends",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/ai/market-trends?locality=Gachibowli&city=Hyderabad",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "ai",
+                "market-trends"
+              ],
+              "query": [
+                {
+                  "key": "locality",
+                  "value": "Gachibowli"
+                },
+                {
+                  "key": "city",
+                  "value": "Hyderabad"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Generate Property Description",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Luxury 3BHK Apartment in HITEC City\",\n  \"propertyType\": \"apartment\",\n  \"locality\": \"HITEC City\",\n  \"city\": \"Hyderabad\",\n  \"bedrooms\": 3\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/ai/generate-description",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "ai",
+                "generate-description"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Chat with Real Estate AI Assistant",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"What should I verify before purchasing an apartment in Gachibowli?\",\n  \"propertyId\": \"{{samplePropertyId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/ai/chat",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "ai",
+                "chat"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get AI Property Recommendations",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"city\": \"Hyderabad\",\n  \"locality\": \"Gachibowli\",\n  \"budget\": 30000000,\n  \"limit\": 5\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/ai/recommendations",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "ai",
+                "recommendations"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Generate Virtual Room Staging",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"roomDescription\": \"Spacious master bedroom with hardwood flooring and natural sunlight\",\n  \"roomType\": \"master_bedroom\",\n  \"style\": \"contemporary_indian\",\n  \"furnishingLevel\": \"fully_furnished\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/ai/staging/:propertyId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "ai",
+                "staging",
+                ":propertyId"
+              ],
+              "variable": [
+                {
+                  "key": "propertyId",
+                  "value": "{{samplePropertyId}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get AI Project Investment Report",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/ai/project-report/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "ai",
+                "project-report",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{sampleProjectId}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Calculate Home Loan EMI",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/ai/emi-calculator?principal=6000000&rateOfInterest=8.5&tenureYears=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "ai",
+                "emi-calculator"
+              ],
+              "query": [
+                {
+                  "key": "principal",
+                  "value": "6000000"
+                },
+                {
+                  "key": "rateOfInterest",
+                  "value": "8.5"
+                },
+                {
+                  "key": "tenureYears",
+                  "value": "20"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Calculate Maximum Loan Affordability",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/ai/affordability?monthlyIncome=150000&existingEmi=10000&downPayment=1500000",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "ai",
+                "affordability"
+              ],
+              "query": [
+                {
+                  "key": "monthlyIncome",
+                  "value": "150000"
+                },
+                {
+                  "key": "existingEmi",
+                  "value": "10000"
+                },
+                {
+                  "key": "downPayment",
+                  "value": "1500000"
+                }
+              ]
+            }
+          }
+        }
+      ]
     }
   ]
 }
