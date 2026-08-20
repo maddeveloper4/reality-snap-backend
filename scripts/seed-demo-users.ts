@@ -13,7 +13,7 @@ const MONGODB_URI = process.env.MONGODB_URI || 'mongodb://localhost:27017/real_e
 const demoUsers = [
   {
     name: 'Demo Buyer',
-    email: 'buyer@demo.com',
+    email: 'buyer@mailinator.com',
     password: 'Demo@123',
     role: 'buyer',
     isEmailVerified: true,
@@ -22,7 +22,7 @@ const demoUsers = [
   },
   {
     name: 'Demo Agent',
-    email: 'agent@demo.com',
+    email: 'agent@mailinator.com',
     password: 'Demo@123',
     role: 'agent',
     isEmailVerified: true,
@@ -31,7 +31,7 @@ const demoUsers = [
   },
   {
     name: 'Demo Admin',
-    email: 'admin@demo.com',
+    email: 'admin@mailinator.com',
     password: 'Admin@123',
     role: 'admin',
     isEmailVerified: true,
@@ -40,7 +40,7 @@ const demoUsers = [
   },
   {
     name: 'Demo Vendor',
-    email: 'vendor@demo.com',
+    email: 'vendor@mailinator.com',
     password: 'Demo@123',
     role: 'vendor',
     isEmailVerified: true,
@@ -49,7 +49,7 @@ const demoUsers = [
   },
   {
     name: 'Demo Builder',
-    email: 'builder@demo.com',
+    email: 'builder@mailinator.com',
     password: 'Demo@123',
     role: 'builder',
     isEmailVerified: true,
@@ -58,7 +58,7 @@ const demoUsers = [
   },
   {
     name: 'Demo Owner',
-    email: 'owner@demo.com',
+    email: 'owner@mailinator.com',
     password: 'Demo@123',
     role: 'owner',
     isEmailVerified: true,

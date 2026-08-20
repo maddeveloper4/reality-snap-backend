@@ -77,8 +77,8 @@ export const VENDORS_DATA: IVendorData[] = [
     category: 'interior_design',
     description:
       'Premier turnkey interior design firm specializing in Italian bespoke modular kitchens, smart lighting integration, European veneer carpentry, and 3D architectural visualization.',
-    phone: '+919876543210',
-    email: 'vendor@demo.com',
+    phone: '+919999900008',
+    email: 'vendor@mailinator.com',
     website: 'https://apexinteriors.example.com',
     city: 'Hyderabad',
     address: 'Plot 120, Film Nagar Main Road, Jubilee Hills, Hyderabad',
@@ -89,7 +89,7 @@ export const VENDORS_DATA: IVendorData[] = [
     teamSize: 34,
     cities: ['Hyderabad', 'Bengaluru', 'Mumbai'],
     availability: true,
-    whatsappNumber: '+919876543210',
+    whatsappNumber: '+919999900008',
     pricing: {
       type: 'per_sqft',
       startingPrice: 1650,
@@ -115,7 +115,7 @@ export const VENDORS_DATA: IVendorData[] = [
       end: '18:30',
       slotDurationMinutes: 60,
     },
-    ownerEmail: 'vendor@demo.com',
+    ownerEmail: 'vendor@mailinator.com',
   },
 
   // 2. Legal Advisory: LexJuris Property Lawyers
@@ -125,8 +125,8 @@ export const VENDORS_DATA: IVendorData[] = [
     category: 'legal_advisory',
     description:
       'Senior High Court property advocates providing end-to-end 30-year title verification, RERA dispute representation, encumbrance verification, and agreement drafting.',
-    phone: '+919811223344',
-    email: 'legal@lexjuris.in',
+    phone: '+919999900009',
+    email: 'legal@mailinator.com',
     website: 'https://lexjuris.in',
     city: 'Hyderabad',
     address: 'Chamber 402, High Court Commercial Complex, Hyderabad',
@@ -137,7 +137,7 @@ export const VENDORS_DATA: IVendorData[] = [
     teamSize: 12,
     cities: ['Hyderabad', 'Bengaluru', 'Mumbai', 'Delhi'],
     availability: true,
-    whatsappNumber: '+919811223344',
+    whatsappNumber: '+919999900009',
     pricing: {
       type: 'fixed_consultation',
       startingPrice: 15000,
@@ -158,7 +158,7 @@ export const VENDORS_DATA: IVendorData[] = [
       end: '18:00',
       slotDurationMinutes: 60,
     },
-    ownerEmail: 'legal@lexjuris.in',
+    ownerEmail: 'legal@mailinator.com',
   },
 
   // 3. Architecture: Studio Metaphor Architects
@@ -168,8 +168,8 @@ export const VENDORS_DATA: IVendorData[] = [
     category: 'architecture',
     description:
       'Boutique architectural practice crafting climate-responsive luxury private residences, biophilic villas, and sustainable master plans with IGBC Gold certifications.',
-    phone: '+919840998877',
-    email: 'contact@metaphorarch.com',
+    phone: '+919999900010',
+    email: 'contact.metaphor@mailinator.com',
     website: 'https://metaphorarch.com',
     city: 'Bengaluru',
     address: 'Indiranagar 100ft Road, Bengaluru',
@@ -180,7 +180,7 @@ export const VENDORS_DATA: IVendorData[] = [
     teamSize: 18,
     cities: ['Bengaluru', 'Hyderabad', 'Chennai'],
     availability: true,
-    whatsappNumber: '+919840998877',
+    whatsappNumber: '+919999900010',
     pricing: {
       type: 'per_sqft',
       startingPrice: 180,
@@ -201,7 +201,7 @@ export const VENDORS_DATA: IVendorData[] = [
       end: '19:00',
       slotDurationMinutes: 60,
     },
-    ownerEmail: 'contact@metaphorarch.com',
+    ownerEmail: 'contact.metaphor@mailinator.com',
   },
 
   // 4. Home Loans & Financial Advisory: HDFC Reach Advisory
@@ -211,8 +211,8 @@ export const VENDORS_DATA: IVendorData[] = [
     category: 'home_loans',
     description:
       'Certified mortgage specialists providing doorstep document pickup, instant digital pre-approvals in 48 hours, balance transfer advisory, and special corporate interest rate discounts.',
-    phone: '+918022114455',
-    email: 'advisory@hdfcreach.com',
+    phone: '+919999900024',
+    email: 'homeloans@mailinator.com',
     website: 'https://hdfcbank.com',
     city: 'Hyderabad',
     address: 'Financial District Branch, Gachibowli, Hyderabad',
@@ -223,7 +223,7 @@ export const VENDORS_DATA: IVendorData[] = [
     teamSize: 45,
     cities: ['Hyderabad', 'Bengaluru', 'Mumbai', 'Pune', 'Delhi NCR'],
     availability: true,
-    whatsappNumber: '+918022114455',
+    whatsappNumber: '+919999900024',
     pricing: {
       type: 'free_service',
       startingPrice: 0,
@@ -238,7 +238,7 @@ export const VENDORS_DATA: IVendorData[] = [
       end: '18:00',
       slotDurationMinutes: 45,
     },
-    ownerEmail: 'vendor@demo.com',
+    ownerEmail: 'vendor@mailinator.com',
   },
 
   // 5. Packers & Movers: Agarwal Express Logistics
@@ -248,8 +248,8 @@ export const VENDORS_DATA: IVendorData[] = [
     category: 'packers_movers',
     description:
       'India’s trusted relocation partner with multi-layer bubble wrap protection, GPS-tracked container trucks, transit insurance coverage, and zero-breakage guarantee.',
-    phone: '+919988776655',
-    email: 'relocations@agarwalexpress.com',
+    phone: '+919999900025',
+    email: 'packers@mailinator.com',
     website: 'https://agarwalexpress.com',
     city: 'Hyderabad',
     address: 'Kukatpally Industrial Area, Hyderabad',
@@ -260,7 +260,7 @@ export const VENDORS_DATA: IVendorData[] = [
     teamSize: 120,
     cities: ['Hyderabad', 'Bengaluru', 'Mumbai', 'Delhi NCR', 'Pune', 'Chennai'],
     availability: true,
-    whatsappNumber: '+919988776655',
+    whatsappNumber: '+919999900025',
     pricing: {
       type: 'starting_rate',
       startingPrice: 6500,
@@ -275,7 +275,7 @@ export const VENDORS_DATA: IVendorData[] = [
       end: '20:00',
       slotDurationMinutes: 60,
     },
-    ownerEmail: 'vendor@demo.com',
+    ownerEmail: 'vendor@mailinator.com',
   },
 
   // 6. Deep Cleaning & Facility Care: UrbanShield
@@ -285,8 +285,8 @@ export const VENDORS_DATA: IVendorData[] = [
     category: 'cleaning',
     description:
       'Industrial-grade move-in deep cleaning, Italian diamond marble polishing, anti-viral sanitization, and upholstery steam extraction using German Kärcher equipment.',
-    phone: '+919833445566',
-    email: 'care@urbanshield.in',
+    phone: '+919999900026',
+    email: 'cleaning@mailinator.com',
     website: 'https://urbanshield.in',
     city: 'Bengaluru',
     address: 'Koramangala 4th Block, Bengaluru',
@@ -297,7 +297,7 @@ export const VENDORS_DATA: IVendorData[] = [
     teamSize: 28,
     cities: ['Bengaluru', 'Hyderabad', 'Mumbai'],
     availability: true,
-    whatsappNumber: '+919833445566',
+    whatsappNumber: '+919999900026',
     pricing: {
       type: 'per_bhk',
       startingPrice: 3500,
@@ -312,6 +312,6 @@ export const VENDORS_DATA: IVendorData[] = [
       end: '19:30',
       slotDurationMinutes: 60,
     },
-    ownerEmail: 'vendor@demo.com',
+    ownerEmail: 'vendor@mailinator.com',
   },
 ];

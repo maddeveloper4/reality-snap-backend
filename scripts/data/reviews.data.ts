@@ -18,7 +18,7 @@ export interface IReviewData {
 export const REVIEWS_DATA: IReviewData[] = [
   // 1. Review on Prestige High Fields (Project)
   {
-    userEmail: 'buyer@demo.com',
+    userEmail: 'buyer@mailinator.com',
     targetType: 'project',
     targetSlug: 'prestige-high-fields',
     rating: 5,
@@ -29,11 +29,11 @@ export const REVIEWS_DATA: IReviewData[] = [
     helpfulCount: 24,
     reply: {
       message: 'Thank you Mr. Sen for your wonderful review! We are delighted that your family is enjoying the lifestyle at Prestige High Fields.',
-      repliedByEmail: 'builder@demo.com',
+      repliedByEmail: 'builder@mailinator.com',
     },
   },
   {
-    userEmail: 'ananya.rao@gmail.com',
+    userEmail: 'ananya.rao@mailinator.com',
     targetType: 'project',
     targetSlug: 'prestige-high-fields',
     rating: 4,
@@ -45,7 +45,7 @@ export const REVIEWS_DATA: IReviewData[] = [
 
   // 2. Review on The Camellias (Project)
   {
-    userEmail: 'rohan.chawla@venturecapital.com',
+    userEmail: 'rohan.chawla@mailinator.com',
     targetType: 'project',
     targetSlug: 'dlf-the-camellias',
     rating: 5,
@@ -58,9 +58,9 @@ export const REVIEWS_DATA: IReviewData[] = [
 
   // 3. Review on Rajesh Malhotra (Agent)
   {
-    userEmail: 'sneha.kapoor@techcorp.in',
+    userEmail: 'sneha.kapoor@mailinator.com',
     targetType: 'agent',
-    targetSlug: 'agent@demo.com',
+    targetSlug: 'agent@mailinator.com',
     rating: 5,
     comment:
       'Rajesh Malhotra and his team made our home search in Hyderabad seamless. He provided honest valuation insights, coordinated title searches, and negotiated the best price for our 3BHK flat.',
@@ -68,15 +68,15 @@ export const REVIEWS_DATA: IReviewData[] = [
     helpfulCount: 18,
     reply: {
       message: 'It was a pleasure assisting you Sneha! Wishing you and your family a wonderful time in your new home.',
-      repliedByEmail: 'agent@demo.com',
+      repliedByEmail: 'agent@mailinator.com',
     },
   },
 
   // 4. Review on Natasha Mehta (Agent)
   {
-    userEmail: 'rohan.chawla@venturecapital.com',
+    userEmail: 'rohan.chawla@mailinator.com',
     targetType: 'agent',
-    targetSlug: 'natasha.mehta@sothebysrealty.in',
+    targetSlug: 'natasha.mehta@mailinator.com',
     rating: 5,
     comment:
       'Natasha is the gold standard for luxury property advisory in South Mumbai. Her market knowledge of Worli and Bandra West sea-facing condominiums is unmatched.',
@@ -86,7 +86,7 @@ export const REVIEWS_DATA: IReviewData[] = [
 
   // 5. Review on Apex Luxury Interiors (Vendor)
   {
-    userEmail: 'buyer@demo.com',
+    userEmail: 'buyer@mailinator.com',
     targetType: 'vendor',
     targetSlug: 'apex-luxury-interiors-decor',
     rating: 5,
@@ -97,13 +97,13 @@ export const REVIEWS_DATA: IReviewData[] = [
     helpfulCount: 29,
     reply: {
       message: 'Thank you Rahul! It was our pleasure bringing your vision to reality.',
-      repliedByEmail: 'vendor@demo.com',
+      repliedByEmail: 'vendor@mailinator.com',
     },
   },
 
   // 6. Review on LexJuris Property Advocates (Vendor)
   {
-    userEmail: 'sneha.kapoor@techcorp.in',
+    userEmail: 'sneha.kapoor@mailinator.com',
     targetType: 'vendor',
     targetSlug: 'lexjuris-property-legal-advocates',
     rating: 5,
@@ -115,7 +115,7 @@ export const REVIEWS_DATA: IReviewData[] = [
 
   // 7. Review on Property (Prestige High Fields 3BHK Condo)
   {
-    userEmail: 'ananya.rao@gmail.com',
+    userEmail: 'ananya.rao@mailinator.com',
     targetType: 'property',
     targetSlug: 'ultra-luxury-3bhk-high-floor-condo-prestige-high-fields',
     rating: 5,

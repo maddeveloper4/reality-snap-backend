@@ -133,7 +133,7 @@ async function seedAll() {
   // ============================================================================
   console.log('\n[2/10] Seeding Top Builders & Developers...');
   for (const b of BUILDERS_DATA) {
-    const ownerId = userMap.get(b.userEmail) || userMap.get('builder@demo.com');
+    const ownerId = userMap.get(b.userEmail) || userMap.get('builder@mailinator.com');
     const existing = await BuilderColl.findOne({ slug: b.slug });
     let builderId: mongoose.Types.ObjectId;
 
@@ -236,7 +236,7 @@ async function seedAll() {
   // ============================================================================
   console.log('\n[4/10] Seeding Properties & Real Estate Listings...');
   for (const pr of PROPERTIES_DATA) {
-    const ownerId = userMap.get(pr.ownerEmail) || userMap.get('agent@demo.com');
+    const ownerId = userMap.get(pr.ownerEmail) || userMap.get('agent@mailinator.com');
     const projId = pr.projectSlug ? projectMap.get(pr.projectSlug) : undefined;
     const existing = await PropertyColl.findOne({ slug: pr.slug });
     let propertyId: mongoose.Types.ObjectId;
@@ -285,7 +285,7 @@ async function seedAll() {
   console.log(`✓ Seeded ${PROPERTIES_DATA.length} verified properties.`);
 
   // Link property IDs into buyer's savedProperties
-  const buyerId = userMap.get('buyer@demo.com');
+  const buyerId = userMap.get('buyer@mailinator.com');
   if (buyerId) {
     const samplePropertyIds = Array.from(propertyMap.values()).slice(0, 3);
     await UserColl.updateOne(
@@ -309,7 +309,7 @@ async function seedAll() {
       reservePrice: a.reservePrice,
       minBidIncrement: a.minBidIncrement,
       currentHighestBid: a.startingBid + a.minBidIncrement,
-      highestBidder: userMap.get('buyer@demo.com'),
+      highestBidder: userMap.get('buyer@mailinator.com'),
       status: a.status,
       startTime: a.startTime,
       endTime: a.endTime,
@@ -373,7 +373,7 @@ async function seedAll() {
   // ============================================================================
   console.log('\n[7/10] Seeding Verified Service Vendors & Booking Slots...');
   for (const v of VENDORS_DATA) {
-    const ownerId = userMap.get(v.ownerEmail) || userMap.get('vendor@demo.com');
+    const ownerId = userMap.get(v.ownerEmail) || userMap.get('vendor@mailinator.com');
     const existing = await VendorColl.findOne({ slug: v.slug });
     let vendorId: mongoose.Types.ObjectId;
 
@@ -426,7 +426,7 @@ async function seedAll() {
   // ============================================================================
   console.log('\n[8/10] Seeding Editorial Articles & Buying Guides...');
   for (const art of ARTICLES_DATA) {
-    const authorId = userMap.get(art.authorEmail) || userMap.get('admin@demo.com');
+    const authorId = userMap.get(art.authorEmail) || userMap.get('admin@mailinator.com');
     const existing = await ArticleColl.findOne({ slug: art.slug });
 
     const payload = {
@@ -507,7 +507,7 @@ async function seedAll() {
   // ============================================================================
   console.log('\n[10/10] Seeding Sponsored Ads & Buyer Inquiries...');
   for (const ad of ADS_DATA) {
-    const advertiserId = userMap.get(ad.advertiserEmail) || userMap.get('admin@demo.com');
+    const advertiserId = userMap.get(ad.advertiserEmail) || userMap.get('admin@mailinator.com');
     const projId = ad.projectSlug ? projectMap.get(ad.projectSlug) : undefined;
     const existing = await AdColl.findOne({ title: ad.title });
 
