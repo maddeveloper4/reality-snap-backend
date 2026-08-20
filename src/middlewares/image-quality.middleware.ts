@@ -8,6 +8,8 @@ export interface ImageFileMetadata {
   aspectRatio: string;
   qualityScore: number;
   format: 'jpeg' | 'png' | 'webp';
+  isWatermarked?: boolean;
+  detectedOverlay?: string;
 }
 
 declare global {
@@ -50,6 +52,7 @@ export const validateImageQualityMiddleware = (
       requireHighRes: customOptions.requireHighRes ?? (customOptions.targetType === 'property'),
       maxAspectRatio: customOptions.maxAspectRatio ?? 3.5,
       minAspectRatio: customOptions.minAspectRatio ?? 0.28,
+      rejectWatermarks: customOptions.rejectWatermarks ?? (customOptions.targetType === 'property'),
       ...customOptions,
     };
 
@@ -77,6 +80,8 @@ export const validateImageQualityMiddleware = (
         aspectRatio: qualityResult.aspectRatio,
         qualityScore: qualityResult.qualityScore,
         format: qualityResult.format,
+        isWatermarked: qualityResult.isWatermarked,
+        detectedOverlay: qualityResult.detectedOverlay,
       };
     }
 

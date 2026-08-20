@@ -12,17 +12,44 @@ export const verifyPaymentController = asyncHandler(async (req: Request, res: Re
   return sendSuccess(res, 200, 'Payment verified and subscription activated', result);
 });
 
+export const verifyStripePaymentController = asyncHandler(async (req: Request, res: Response) => {
+  const result = await PaymentService.verifyStripePayment(req.user!.id, req.body);
+  return sendSuccess(res, 200, 'Stripe payment verified and subscription activated', result);
+});
+
+export const applyCouponController = asyncHandler(async (req: Request, res: Response) => {
+  const result = PaymentService.validateAndApplyCoupon(req.body);
+  return sendSuccess(res, 200, 'Coupon applied successfully', result);
+});
+
+export const getActiveCouponsController = asyncHandler(async (_req: Request, res: Response) => {
+  const coupons = PaymentService.getActiveCoupons();
+  return sendSuccess(res, 200, 'Active promo coupons retrieved successfully', coupons);
+});
+
+export const getTaxInvoiceController = asyncHandler(async (req: Request, res: Response) => {
+  const invoice = await PaymentService.generateTaxInvoice(req.params.transactionId, req.user!.id);
+  return sendSuccess(res, 200, 'GST tax invoice retrieved successfully', invoice);
+});
+
+export const renewSubscriptionController = asyncHandler(async (req: Request, res: Response) => {
+  const subscriptionId = req.params.id || req.body.subscriptionId;
+  const result = await PaymentService.renewSubscription(req.user!.id, subscriptionId);
+  return sendSuccess(res, 200, result.message, result.subscription);
+});
+
+export const requestRefundController = asyncHandler(async (req: Request, res: Response) => {
+  const result = await PaymentService.requestRefund(req.params.id, req.user!.id, req.body.reason);
+  return sendSuccess(res, 200, result.message, result);
+});
+
 export const upgradeListingTierController = asyncHandler(async (req: Request, res: Response) => {
-  const property = await PaymentService.upgradeListingTier(
-    req.user!.id,
-    req.user!.role,
-    req.body
-  );
+  const property = await PaymentService.upgradeListingTier(req.user!.id, req.body);
   return sendSuccess(res, 200, 'Listing tier upgraded successfully', property);
 });
 
 export const getMySubscriptionController = asyncHandler(async (req: Request, res: Response) => {
-  const subscription = await PaymentService.getUserSubscription(req.user!.id);
+  const subscription = await PaymentService.getMySubscription(req.user!.id);
   return sendSuccess(res, 200, 'Subscription status retrieved', subscription);
 });
 
@@ -37,9 +64,8 @@ export const cancelSubscriptionController = asyncHandler(async (req: Request, re
 });
 
 export const handleWebhookController = asyncHandler(async (req: Request, res: Response) => {
-  const signature = req.headers['x-razorpay-signature'] as string | undefined;
-  const rawBody = (req as any).rawBody;
-  const result = await PaymentService.handleWebhook(signature, req.body, rawBody);
+  const event = req.body.event || 'payment.captured';
+  const payload = req.body.payload || req.body;
+  const result = await PaymentService.handleWebhook(event, payload);
   return sendSuccess(res, 200, 'Webhook processed successfully', result);
 });
-

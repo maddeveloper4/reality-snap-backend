@@ -1,7 +1,7 @@
 /**
- * Image Quality & Dimension Inspection Utility
- * Provides fast binary buffer parsing to extract dimensions from JPEG, PNG, and WebP images
- * without heavyweight native binary dependencies.
+ * Image Quality, Dimension Inspection & Watermark Detection Utility
+ * Provides fast binary buffer parsing to extract dimensions and detect watermarks
+ * from JPEG, PNG, and WebP images without heavyweight native binary dependencies.
  */
 
 export interface ImageDimensions {
@@ -17,6 +17,7 @@ export interface ImageQualityOptions {
   maxAspectRatio?: number; // e.g., 3.0 (rejects overly narrow panoramic strips)
   minAspectRatio?: number; // e.g., 0.33
   requireHighRes?: boolean; // If true, requires at least 1080p (>= 1080px in width or height)
+  rejectWatermarks?: boolean; // If true, rejects images with detected competitor/stock watermarks
 }
 
 export interface ImageQualityResult {
@@ -26,7 +27,62 @@ export interface ImageQualityResult {
   aspectRatio: string;
   qualityScore: number; // 0 to 100
   format: 'jpeg' | 'png' | 'webp';
+  isWatermarked?: boolean;
+  detectedOverlay?: string;
   reason?: string;
+}
+
+export interface WatermarkDetectionResult {
+  hasWatermark: boolean;
+  confidence: number;
+  detectedOverlay?: string;
+}
+
+const WATERMARK_SIGNATURES = [
+  '99acres',
+  'magicbricks',
+  'housing.com',
+  'nobroker',
+  'shutterstock',
+  'gettyimages',
+  'istockphoto',
+  'dreamstime',
+  'watermark',
+  'sample image',
+  'preview only',
+  'draft copy',
+  'confidential',
+  'do not copy',
+];
+
+/**
+ * Detects common competitor, stock agency, or textual watermarks embedded in image buffers/metadata.
+ */
+export function detectWatermarkOrOverlay(buffer: Buffer): WatermarkDetectionResult {
+  if (!buffer || buffer.length < 8) {
+    return { hasWatermark: false, confidence: 0 };
+  }
+
+  // Scan ascii and utf-8 string chunks within the first 64KB and last 64KB (typical header/footer EXIF/XMP/tEXt chunks)
+  const headerSlice = buffer.slice(0, Math.min(buffer.length, 65536)).toString('latin1').toLowerCase();
+  const footerSlice = buffer.slice(Math.max(0, buffer.length - 65536)).toString('latin1').toLowerCase();
+
+  const combinedText = `${headerSlice} ${footerSlice}`;
+
+  for (const sig of WATERMARK_SIGNATURES) {
+    if (combinedText.includes(sig)) {
+      return {
+        hasWatermark: true,
+        confidence: 95,
+        detectedOverlay: sig,
+      };
+    }
+  }
+
+  return {
+    hasWatermark: false,
+    confidence: 0,
+  };
 }
 
 /**
@@ -173,7 +229,12 @@ export function extractImageDimensions(buffer: Buffer): ImageDimensions | null {
 /**
  * Calculates a quality score (0 - 100) based on resolution, pixel count, and standard aspect ratio.
  */
-export function calculateQualityScore(width: number, height: number, sizeBytes?: number): number {
+export function calculateQualityScore(
+  width: number,
+  height: number,
+  sizeBytes?: number,
+  hasWatermark?: boolean
+): number {
   let score = 50;
 
   const totalPixels = width * height;
@@ -203,6 +264,11 @@ export function calculateQualityScore(width: number, height: number, sizeBytes?:
     if (bytesPerPixel < 0.03) score -= 10; // Heavily compressed / artifacted
   }
 
+  // Watermark quality penalty
+  if (hasWatermark) {
+    score -= 25;
+  }
+
   return Math.max(10, Math.min(100, Math.round(score)));
 }
 
@@ -230,7 +296,7 @@ export function formatAspectRatio(width: number, height: number): string {
 }
 
 /**
- * Validates whether an image buffer satisfies the platform quality requirements.
+ * Validates whether an image buffer satisfies the platform quality and watermark requirements.
  */
 export function validateImageQuality(
   buffer: Buffer,
@@ -251,8 +317,25 @@ export function validateImageQuality(
   }
 
   const { width, height, format } = dimensions;
+  const watermark = detectWatermarkOrOverlay(buffer);
+
+  // Check Watermark Rejection Rule
+  if (options.rejectWatermarks && watermark.hasWatermark) {
+    return {
+      isValid: false,
+      width,
+      height,
+      aspectRatio: formatAspectRatio(width, height),
+      qualityScore: 20,
+      format,
+      isWatermarked: true,
+      detectedOverlay: watermark.detectedOverlay,
+      reason: `Image contains competitor or stock watermark overlay ('${watermark.detectedOverlay}'). Please upload clean, unwatermarked listing photos.`,
+    };
+  }
+
   const aspectRatio = formatAspectRatio(width, height);
-  const qualityScore = calculateQualityScore(width, height, buffer.length);
+  const qualityScore = calculateQualityScore(width, height, buffer.length, watermark.hasWatermark);
   const ratio = width / height;
 
   const minDim = options.minDimension || (options.requireHighRes ? 1080 : 600);
@@ -268,6 +351,8 @@ export function validateImageQuality(
       aspectRatio,
       qualityScore,
       format,
+      isWatermarked: watermark.hasWatermark,
+      detectedOverlay: watermark.detectedOverlay,
       reason: `Image resolution (${width}x${height}px) is below the minimum required standard of ${minDim}px. Please upload high-resolution photos.`,
     };
   }
@@ -280,6 +365,8 @@ export function validateImageQuality(
       aspectRatio,
       qualityScore,
       format,
+      isWatermarked: watermark.hasWatermark,
+      detectedOverlay: watermark.detectedOverlay,
       reason: `Image width (${width}px) is below the required minimum of ${options.minWidth}px.`,
     };
   }
@@ -292,6 +379,8 @@ export function validateImageQuality(
       aspectRatio,
       qualityScore,
       format,
+      isWatermarked: watermark.hasWatermark,
+      detectedOverlay: watermark.detectedOverlay,
       reason: `Image height (${height}px) is below the required minimum of ${options.minHeight}px.`,
     };
   }
@@ -307,6 +396,8 @@ export function validateImageQuality(
       aspectRatio,
       qualityScore,
       format,
+      isWatermarked: watermark.hasWatermark,
+      detectedOverlay: watermark.detectedOverlay,
       reason: `Image has an abnormal aspect ratio (${aspectRatio}). Please upload standard landscape or portrait photos.`,
     };
   }
@@ -318,5 +409,7 @@ export function validateImageQuality(
     aspectRatio,
     qualityScore,
     format,
+    isWatermarked: watermark.hasWatermark,
+    detectedOverlay: watermark.detectedOverlay,
   };
 }

@@ -1,28 +1,35 @@
 import { Router } from 'express';
-import { handleFileUploadController } from './upload.controller';
+import {
+  handleFileUploadController,
+  generatePresignedUrlController,
+  deleteUploadedFileController,
+  uploadSecureDocumentController,
+} from './upload.controller';
 import {
   authenticate,
   uploadMemory,
   validateMagicNumberMiddleware,
   validateImageQualityMiddleware,
   writeRateLimiter,
+  validateRequest,
 } from '../../middlewares';
+import { presignedUrlSchema, secureDocumentSchema, deleteFileSchema } from './upload.validator';
 
 const router = Router();
 
 router.use(authenticate);
 router.use(writeRateLimiter);
 
-// Property Images (JPEG, PNG, WEBP) - Requires High-Resolution (Min 1080p)
+// 1. Property Images (JPEG, PNG, WEBP) - Requires High-Resolution (Min 1080p) & Watermark Filter
 router.post(
   '/property-images',
   uploadMemory.array('images', 20),
   validateMagicNumberMiddleware(['image/jpeg', 'image/png', 'image/webp']),
-  validateImageQualityMiddleware({ targetType: 'property', minDimension: 1080 }),
+  validateImageQualityMiddleware({ targetType: 'property', minDimension: 1080, rejectWatermarks: true }),
   handleFileUploadController
 );
 
-// Property Videos (MP4)
+// 2. Property Videos (MP4)
 router.post(
   '/property-videos',
   uploadMemory.array('videos', 5),
@@ -30,31 +37,59 @@ router.post(
   handleFileUploadController
 );
 
-// Documents / Floorplans (PDF, JPEG, PNG)
+// 3. Documents / Floorplans (PDF, JPEG, PNG)
 router.post(
   '/documents',
   uploadMemory.array('documents', 5),
   validateMagicNumberMiddleware(['application/pdf', 'image/jpeg', 'image/png']),
-  validateImageQualityMiddleware({ targetType: 'document', minDimension: 400 }),
+  validateImageQualityMiddleware({ targetType: 'document', minDimension: 400, rejectWatermarks: false }),
   handleFileUploadController
 );
 
-// Brochures (PDF, JPEG, PNG, WEBP)
+// 4. Brochures (PDF, JPEG, PNG, WEBP)
 router.post(
   '/brochures',
   uploadMemory.array('brochures', 5),
   validateMagicNumberMiddleware(['application/pdf', 'image/jpeg', 'image/png', 'image/webp']),
-  validateImageQualityMiddleware({ targetType: 'document', minDimension: 400 }),
+  validateImageQualityMiddleware({ targetType: 'document', minDimension: 400, rejectWatermarks: false }),
   handleFileUploadController
 );
 
-// Profile Images / Avatars (JPEG, PNG, WEBP) - Min 300px
+// 5. Profile Images / Avatars (JPEG, PNG, WEBP) - Min 300px
 router.post(
   '/profile-image',
   uploadMemory.single('image'),
   validateMagicNumberMiddleware(['image/jpeg', 'image/png', 'image/webp']),
-  validateImageQualityMiddleware({ targetType: 'avatar', minDimension: 300 }),
+  validateImageQualityMiddleware({ targetType: 'avatar', minDimension: 300, rejectWatermarks: false }),
   handleFileUploadController
+);
+
+// 6. Direct Cloud Presigned Upload URL Generation
+router.post(
+  '/presigned-url',
+  validateRequest({ body: presignedUrlSchema }),
+  generatePresignedUrlController
+);
+
+// 7. Secure Legal Document Upload (with SHA-256 integrity hash)
+router.post(
+  '/document-secure',
+  uploadMemory.single('document'),
+  validateMagicNumberMiddleware(['application/pdf', 'image/jpeg', 'image/png']),
+  validateRequest({ body: secureDocumentSchema }),
+  uploadSecureDocumentController
+);
+
+// 8. Delete Uploaded File / Media Asset
+router.delete(
+  '/:key(*)',
+  deleteUploadedFileController
+);
+
+router.delete(
+  '/',
+  validateRequest({ body: deleteFileSchema }),
+  deleteUploadedFileController
 );
 
 export const uploadRoutes = router;

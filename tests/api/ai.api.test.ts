@@ -2,10 +2,12 @@ import request from 'supertest';
 import app from '../../src/app';
 import { TestMongoContainer } from '../helpers/mongoContainer';
 import { Property } from '../../src/modules/property/property.model';
-import { User } from '../../src/modules/user/user.model';
+import { Project } from '../../src/modules/project/project.model';
+import { Builder } from '../../src/modules/builder/builder.model';
 
 describe('API: AI Endpoints Supertest with Real MongoDB Container', () => {
   let samplePropertyId: string;
+  let sampleProjectId: string;
   let authToken: string;
 
   beforeAll(async () => {
@@ -21,17 +23,19 @@ describe('API: AI Endpoints Supertest with Real MongoDB Container', () => {
     const userId = regRes.body.data.user.id || regRes.body.data.user._id;
 
     const property = await Property.create({
-      title: 'AI Test Villa',
+      title: 'AI Test Villa in Gachibowli',
       slug: 'ai-test-villa-gachibowli',
       description: 'Spacious villa for testing AI endpoints',
       propertyType: 'villa',
       listingType: 'sale',
       status: 'available',
       price: 25000000,
+      facing: 'East',
       features: {
         bedrooms: 4,
         bathrooms: 4,
         areaSqFt: 3200,
+        facing: 'East',
       },
       address: {
         locality: 'Gachibowli',
@@ -42,16 +46,123 @@ describe('API: AI Endpoints Supertest with Real MongoDB Container', () => {
       },
       owner: userId,
       isVerified: true,
+      reraNumber: 'P02400009999',
     });
     samplePropertyId = property._id.toString();
+
+    const builder = await Builder.create({
+      name: 'Prestige Test Builder',
+      slug: 'prestige-test-builder',
+      city: 'Hyderabad',
+      email: 'builder.ai@example.com',
+      phone: '+919876543210',
+      rating: 4.8,
+      experienceYears: 20,
+    });
+
+    const project = await Project.create({
+      name: 'Prestige AI Towers',
+      slug: 'prestige-ai-towers',
+      description: 'Ultra luxury project in financial district',
+      projectType: 'residential',
+      status: 'under_construction',
+      builder: builder._id,
+      address: {
+        locality: 'Financial District',
+        city: 'Hyderabad',
+        state: 'Telangana',
+        pincode: '500032',
+      },
+      reraNumber: 'P02400008888',
+      priceRange: { min: 15000000, max: 40000000 },
+    });
+    sampleProjectId = project._id.toString();
   }, 120000);
 
   afterAll(async () => {
     await TestMongoContainer.disconnect();
   });
 
+  it('GET /api/v1/ai/investment-score/:propertyId - investment score', async () => {
+    const res = await request(app).get(`/api/v1/ai/investment-score/${samplePropertyId}`);
+
+    expect(res.status).toBe(200);
+    expect(res.body.success).toBe(true);
+    expect(res.body.data.overall).toBeDefined();
+  });
+
+  it('GET /api/v1/ai/growth-prediction/:propertyId - growth prediction', async () => {
+    const res = await request(app).get(`/api/v1/ai/growth-prediction/${samplePropertyId}`);
+
+    expect(res.status).toBe(200);
+    expect(res.body.success).toBe(true);
+    expect(res.body.data.oneYear).toBeDefined();
+  });
+
+  it('GET /api/v1/ai/legal-analysis/:propertyId - legal analysis', async () => {
+    const res = await request(app).get(`/api/v1/ai/legal-analysis/${samplePropertyId}`);
+
+    expect(res.status).toBe(200);
+    expect(res.body.success).toBe(true);
+    expect(res.body.data.titleRisk).toBeDefined();
+  });
+
+  it('GET /api/v1/ai/vastu-analysis/:propertyId - Vastu compliance analysis', async () => {
+    const res = await request(app).get(`/api/v1/ai/vastu-analysis/${samplePropertyId}`);
+
+    expect(res.status).toBe(200);
+    expect(res.body.success).toBe(true);
+    expect(res.body.data.vastuScore).toBeGreaterThanOrEqual(80);
+    expect(res.body.data.primaryFacing).toBe('East');
+    expect(res.body.data.remedies.length).toBeGreaterThan(0);
+  });
+
+  it('GET /api/v1/ai/rental-forecast/:propertyId - rental yield & cashflow forecast', async () => {
+    const res = await request(app).get(`/api/v1/ai/rental-forecast/${samplePropertyId}`);
+
+    expect(res.status).toBe(200);
+    expect(res.body.success).toBe(true);
+    expect(res.body.data.grossRentalYieldPercentage).toBeGreaterThan(0);
+    expect(res.body.data.threeYearCashflowForecast.length).toBe(3);
+  });
+
+  it('GET /api/v1/ai/neighborhood-score/:propertyId - property neighborhood score', async () => {
+    const res = await request(app).get(`/api/v1/ai/neighborhood-score/${samplePropertyId}`);
+
+    expect(res.status).toBe(200);
+    expect(res.body.success).toBe(true);
+    expect(res.body.data.overallLifestyleScore).toBeGreaterThan(0);
+    expect(res.body.data.safetyScore).toBeGreaterThan(0);
+  });
+
+  it('GET /api/v1/ai/neighborhood-score - query locality neighborhood score', async () => {
+    const res = await request(app)
+      .get('/api/v1/ai/neighborhood-score')
+      .query({ locality: 'Gachibowli', city: 'Hyderabad' });
+
+    expect(res.status).toBe(200);
+    expect(res.body.success).toBe(true);
+    expect(res.body.data.transitConnectivity).toBeGreaterThan(0);
+  });
+
+  it('POST /api/v1/ai/negotiation-insights - deal negotiation insights', async () => {
+    const res = await request(app).post('/api/v1/ai/negotiation-insights').send({
+      listingPrice: 25000000,
+      locality: 'Gachibowli',
+      city: 'Hyderabad',
+      daysOnMarket: 60,
+      conditionRating: 4,
+    });
+
+    expect(res.status).toBe(200);
+    expect(res.body.success).toBe(true);
+    expect(res.body.data.recommendedInitialOffer).toBeLessThan(25000000);
+    expect(res.body.data.potentialSavings).toBeGreaterThan(0);
+    expect(res.body.data.negotiationTactics.length).toBeGreaterThan(0);
+  });
+
   it('POST /api/v1/ai/valuation - property valuation', async () => {
-    const response = await request(app).post('/api/v1/ai/valuation').send({
+    const res = await request(app).post('/api/v1/ai/valuation').send({
       locality: 'Gachibowli',
       city: 'Hyderabad',
       areaSqFt: 1500,
@@ -59,23 +170,23 @@ describe('API: AI Endpoints Supertest with Real MongoDB Container', () => {
       propertyType: 'apartment',
     });
 
-    expect(response.status).toBe(200);
-    expect(response.body.success).toBe(true);
-    expect(response.body.data.estimatedPrice).toBeGreaterThan(0);
+    expect(res.status).toBe(200);
+    expect(res.body.success).toBe(true);
+    expect(res.body.data.estimatedPrice).toBeGreaterThan(0);
   });
 
   it('GET /api/v1/ai/market-trends - market trends for locality', async () => {
-    const response = await request(app)
+    const res = await request(app)
       .get('/api/v1/ai/market-trends')
       .query({ locality: 'Gachibowli', city: 'Hyderabad' });
 
-    expect(response.status).toBe(200);
-    expect(response.body.success).toBe(true);
-    expect(response.body.data.averagePricePerSqFt).toBeGreaterThan(0);
+    expect(res.status).toBe(200);
+    expect(res.body.success).toBe(true);
+    expect(res.body.data.averagePricePerSqFt).toBeGreaterThan(0);
   });
 
   it('POST /api/v1/ai/generate-description - property copy generator', async () => {
-    const response = await request(app).post('/api/v1/ai/generate-description').send({
+    const res = await request(app).post('/api/v1/ai/generate-description').send({
       title: 'Luxury 3BHK Apartment in HITEC City',
       propertyType: 'apartment',
       locality: 'HITEC City',
@@ -83,98 +194,87 @@ describe('API: AI Endpoints Supertest with Real MongoDB Container', () => {
       bedrooms: 3,
     });
 
-    expect(response.status).toBe(200);
-    expect(response.body.success).toBe(true);
-    expect(response.body.data.description).toBeDefined();
-  });
-
-  it('GET /api/v1/ai/investment-score/:propertyId - investment score', async () => {
-    const response = await request(app).get(`/api/v1/ai/investment-score/${samplePropertyId}`);
-
-    expect(response.status).toBe(200);
-    expect(response.body.success).toBe(true);
-    expect(response.body.data.overall).toBeDefined();
-  });
-
-  it('GET /api/v1/ai/growth-prediction/:propertyId - growth prediction', async () => {
-    const response = await request(app).get(`/api/v1/ai/growth-prediction/${samplePropertyId}`);
-
-    expect(response.status).toBe(200);
-    expect(response.body.success).toBe(true);
-    expect(response.body.data.oneYear).toBeDefined();
-  });
-
-  it('GET /api/v1/ai/legal-analysis/:propertyId - legal analysis', async () => {
-    const response = await request(app).get(`/api/v1/ai/legal-analysis/${samplePropertyId}`);
-
-    expect(response.status).toBe(200);
-    expect(response.body.success).toBe(true);
-    expect(response.body.data.titleRisk).toBeDefined();
-  });
-
-  it('GET /api/v1/ai/investment-score/invalid_id - returns 400 for bad object id', async () => {
-    const response = await request(app).get('/api/v1/ai/investment-score/invalid_id');
-
-    expect(response.status).toBe(400);
-    expect(response.body.success).toBe(false);
-  });
-
-  it('GET /api/v1/ai/emi-calculator - EMI calculation', async () => {
-    const response = await request(app)
-      .get('/api/v1/ai/emi-calculator')
-      .query({ principal: 6000000, rateOfInterest: 8.5, tenureYears: 20 });
-
-    expect(response.status).toBe(200);
-    expect(response.body.success).toBe(true);
-    expect(response.body.data.monthlyEmi).toBeGreaterThan(0);
-  });
-
-  it('GET /api/v1/ai/affordability - loan affordability calculation', async () => {
-    const response = await request(app)
-      .get('/api/v1/ai/affordability')
-      .query({ monthlyIncome: 150000, existingEmi: 10000, downPayment: 1500000 });
-
-    expect(response.status).toBe(200);
-    expect(response.body.success).toBe(true);
-    expect(response.body.data.maxPropertyPrice).toBeGreaterThan(0);
+    expect(res.status).toBe(200);
+    expect(res.body.success).toBe(true);
+    expect(res.body.data.description).toBeDefined();
   });
 
   it('POST /api/v1/ai/chat - interactive AI real estate assistant', async () => {
-    const response = await request(app).post('/api/v1/ai/chat').send({
+    const res = await request(app).post('/api/v1/ai/chat').send({
       message: 'What should I verify before purchasing an apartment in Gachibowli?',
       propertyId: samplePropertyId,
     });
 
-    expect(response.status).toBe(200);
-    expect(response.body.success).toBe(true);
-    expect(response.body.data.reply).toBeDefined();
-    expect(response.body.data.suggestions).toBeDefined();
+    expect(res.status).toBe(200);
+    expect(res.body.success).toBe(true);
+    expect(res.body.data.reply).toBeDefined();
+    expect(res.body.data.suggestions).toBeDefined();
   });
 
   it('POST /api/v1/ai/recommendations - smart AI property recommendations', async () => {
-    const response = await request(app).post('/api/v1/ai/recommendations').send({
+    const res = await request(app).post('/api/v1/ai/recommendations').send({
       city: 'Hyderabad',
       locality: 'Gachibowli',
       budget: 30000000,
       limit: 5,
     });
 
-    expect(response.status).toBe(200);
-    expect(response.body.success).toBe(true);
-    expect(response.body.data.recommendations).toBeDefined();
+    expect(res.status).toBe(200);
+    expect(res.body.success).toBe(true);
+    expect(res.body.data.recommendations).toBeDefined();
   });
 
-  it('POST /api/v1/ai/staging - virtual staging image generation (authenticated)', async () => {
-    const response = await request(app)
+  it('POST /api/v1/ai/staging/:propertyId - virtual staging image generation (authenticated)', async () => {
+    const res = await request(app)
       .post(`/api/v1/ai/staging/${samplePropertyId}`)
       .set('Authorization', `Bearer ${authToken}`)
       .send({
         roomDescription: 'Spacious master bedroom with hardwood flooring and natural sunlight',
-        style: 'modern_luxury',
+        roomType: 'master_bedroom',
+        style: 'contemporary_indian',
+        furnishingLevel: 'fully_furnished',
       });
 
-    expect(response.status).toBe(200);
-    expect(response.body.success).toBe(true);
-    expect(response.body.data.url).toBeDefined();
+    expect(res.status).toBe(200);
+    expect(res.body.success).toBe(true);
+    expect(res.body.data.url).toBeDefined();
+    expect(res.body.data.colorPalette).toBeDefined();
+    expect(res.body.data.suggestedFurniture.length).toBeGreaterThan(0);
+  });
+
+  it('GET /api/v1/ai/project-report/:id - AI project report', async () => {
+    const res = await request(app).get(`/api/v1/ai/project-report/${sampleProjectId}`);
+
+    expect(res.status).toBe(200);
+    expect(res.body.success).toBe(true);
+    expect(res.body.data.projectName).toBe('Prestige AI Towers');
+    expect(res.body.data.overallScore).toBeGreaterThan(8);
+  });
+
+  it('GET /api/v1/ai/emi-calculator - EMI calculation', async () => {
+    const res = await request(app)
+      .get('/api/v1/ai/emi-calculator')
+      .query({ principal: 6000000, rateOfInterest: 8.5, tenureYears: 20 });
+
+    expect(res.status).toBe(200);
+    expect(res.body.success).toBe(true);
+    expect(res.body.data.monthlyEmi).toBeGreaterThan(0);
+  });
+
+  it('GET /api/v1/ai/affordability - loan affordability calculation', async () => {
+    const res = await request(app)
+      .get('/api/v1/ai/affordability')
+      .query({ monthlyIncome: 150000, existingEmi: 10000, downPayment: 1500000 });
+
+    expect(res.status).toBe(200);
+    expect(res.body.success).toBe(true);
+    expect(res.body.data.maxPropertyPrice).toBeGreaterThan(0);
+  });
+
+  it('GET /api/v1/ai/investment-score/invalid_id - returns 400 for bad object id', async () => {
+    const res = await request(app).get('/api/v1/ai/investment-score/invalid_id');
+
+    expect(res.status).toBe(400);
+    expect(res.body.success).toBe(false);
   });
 });

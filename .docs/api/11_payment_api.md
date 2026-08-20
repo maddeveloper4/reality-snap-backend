@@ -1,59 +1,71 @@
 # 💳 Payment & Subscription API Specification
 
-The Payment API handles billing operations, Razorpay order generation, signature verification, server-to-server webhook ingestion with HMAC-SHA256 signature verification, listing tier promotions, subscription packages, billing histories, and cancellations.
+The **Payment & Billing API** handles checkout order generation, multi-gateway fallback (**Razorpay** & **Stripe International**), cryptographic HMAC-SHA256 signature verification, server-to-server webhook ingestion, SAC `998314` **GST 18% Tax Invoice Generation**, **Promotional Discount Coupon Engine**, property listing promotion upgrades, subscription lifecycle management, auto-renewals, and refund requests.
 
 ---
 
 ## 📌 Base Endpoint: `/api/v1/payments`
 
-### Subscription Pricing Matrix
-| Plan Tier | Monthly (INR) | Yearly (INR) |
-| :--- | :---: | :---: |
-| **Silver** | ₹999 | ₹9,999 |
-| **Gold** | ₹2,499 | ₹24,999 |
-| **Platinum** | ₹4,999 | ₹49,999 |
+- **Authentication**: Bearer Token required (`Authorization: Bearer <token>`) for checkout & billing; Public for Razorpay webhooks and active promo coupons list.
+- **Rate Limit**: Standard Rate Limiter (60 requests/minute); Write Rate Limiter on checkout endpoints.
 
 ---
 
-## 📡 Endpoints
+## 💰 Subscription Pricing Matrix
 
-### 1. Server-to-Server Razorpay Webhook (`POST /api/v1/payments/webhook`)
-- **Authentication**: None (HMAC-SHA256 signature verified via `x-razorpay-signature` header).
-- **Supported Events**: `payment.captured`, `order.paid`, `payment.failed`.
-- **Behavior**: Idempotently activates subscriptions and updates transactions, protecting against client drops.
-
-#### Request Headers
-```http
-x-razorpay-signature: <hex_digest_hmac_sha256>
-Content-Type: application/json
-```
-
-#### Response `200 OK`
-```json
-{
-  "success": true,
-  "statusCode": 200,
-  "message": "Webhook processed successfully",
-  "data": {
-    "received": true,
-    "processed": true
-  }
-}
-```
+| Plan Tier | Monthly (INR) | Yearly (INR) | Key Features Included |
+| :--- | :---: | :---: | :--- |
+| **Silver** | ₹999 | ₹9,999 | 10 active listings, basic AI staging, email lead alerts |
+| **Gold** | ₹2,499 | ₹24,999 | 35 active listings, 3D floorplan tours, AI valuation reports, priority phone leads |
+| **Platinum** | ₹4,999 | ₹49,999 | Unlimited listings, sponsored ad slots, full CRM export, dedicated account manager |
 
 ---
 
-### 2. Create Razorpay Payment Order (`POST /api/v1/payments/create-order`)
+## 🎟️ Promotional Coupons
+
+| Coupon Code | Discount | Applicable Plans | Constraint |
+|:------------|:--------:|:-----------------|:-----------|
+| `REALITY50` | **50% OFF** (Max ₹1,000) | Silver, Gold, Platinum | Min Order ₹999 |
+| `DIWALI2026` | **Flat ₹500 OFF** | Silver, Gold, Platinum | Min Order ₹1,500 |
+| `PLATINUMYEAR` | **25% OFF** (Max ₹15,000) | Platinum | Valid on Yearly billing only |
+| `WELCOME10` | **10% OFF** | Silver, Gold, Platinum | Min Order ₹900 |
+
+---
+
+## 📡 Endpoints Summary
+
+| Method | Path | Description |
+|:-------|:-----|:------------|
+| `POST` | `/api/v1/payments/create-order` | Creates checkout order with Razorpay or Stripe, applying coupons & GST |
+| `POST` | `/api/v1/payments/verify` | Verifies Razorpay HMAC signature & idempotently activates subscription |
+| `POST` | `/api/v1/payments/verify-stripe` | Verifies Stripe PaymentIntent & activates subscription |
+| `POST` | `/api/v1/payments/apply-coupon` | Validates promo coupon code and returns discounted total breakdown |
+| `GET` | `/api/v1/payments/coupons/active` | Lists currently active public promo coupons |
+| `GET` | `/api/v1/payments/invoice/:transactionId` | Generates official Indian GST Tax Invoice (SAC 998314, 18% GST split) |
+| `POST` | `/api/v1/payments/upgrade-listing` | Promotes a property listing to Featured or Premium tier |
+| `GET` | `/api/v1/payments/subscription/my` | Retrieves user's active subscription status |
+| `GET` | `/api/v1/payments/subscription/history` | Fetches complete transaction & billing history |
+| `POST` | `/api/v1/payments/subscription/renew` | Renews subscription for another billing cycle |
+| `PUT` | `/api/v1/payments/subscription/:id/cancel` | Cancels auto-renewal of subscription |
+| `POST` | `/api/v1/payments/transactions/:id/refund` | Submits a refund request with reason |
+| `POST` | `/api/v1/payments/webhook` | Server-to-server Razorpay webhook listener |
+
+---
+
+## 📡 Detailed Request & Response Specifications
+
+### 1. Create Checkout Order with Coupon (`POST /api/v1/payments/create-order`)
+
 - **Authentication**: `Bearer <token>` (Required)
-- **Validation**:
-  - `plan` *(enum, required)*: `silver` | `gold` | `platinum`
-  - `billingCycle` *(enum, required)*: `monthly` | `yearly`
 
 #### Request Body
 ```json
 {
   "plan": "gold",
-  "billingCycle": "monthly"
+  "billingCycle": "monthly",
+  "gateway": "razorpay",
+  "couponCode": "REALITY50",
+  "state": "Telangana"
 }
 ```
 
@@ -64,41 +76,91 @@ Content-Type: application/json
   "statusCode": 201,
   "message": "Payment order created",
   "data": {
+    "gateway": "razorpay",
     "orderId": "order_1723980000000_abc12",
-    "amount": 2499,
+    "amount": 1499,
     "currency": "INR",
     "plan": "gold",
-    "billingCycle": "monthly"
+    "billingCycle": "monthly",
+    "discountAmount": 1000,
+    "appliedCoupon": "REALITY50",
+    "invoiceNumber": "INV-2026-980000-4321"
   }
 }
 ```
 
 ---
 
-### 3. Verify Payment & Activate Subscription (`POST /api/v1/payments/verify`)
-- **Authentication**: `Bearer <token>` (Required)
-- **Behavior**:
-  - Validates HMAC-SHA256 signature.
-  - Enforces price matching against server pricing table.
-  - Executes multi-document ACID transaction (`Transaction` status + `Subscription` document).
+### 2. Download / View GST Tax Invoice (`GET /api/v1/payments/invoice/:transactionId`)
 
-#### Request Body (Accepts both camelCase and snake_case directly from Razorpay SDK)
+- **Authentication**: `Bearer <token>` (Required)
+
+#### Response `200 OK`
 ```json
 {
-  "razorpayOrderId": "order_1723980000000_abc12",
-  "razorpayPaymentId": "pay_1723980000000_xyz89",
-  "razorpaySignature": "d5b128...",
-  "plan": "gold",
-  "billingCycle": "monthly"
+  "success": true,
+  "statusCode": 200,
+  "message": "GST tax invoice retrieved successfully",
+  "data": {
+    "invoiceNumber": "INV-2026-980000-4321",
+    "invoiceDate": "2026-08-20T12:00:00.000Z",
+    "paymentGateway": "razorpay",
+    "paymentReference": "pay_1723980000000_xyz89",
+    "status": "success",
+    "sellerDetails": {
+      "companyName": "Reality Snap Technologies Private Limited",
+      "gstin": "36AABCR1234F1Z5",
+      "sacCode": "998314",
+      "registeredAddress": "Plot 42, Hitech City IT Park, Madhapur, Hyderabad, Telangana - 500081, India",
+      "supportEmail": "billing@realitysnap.com"
+    },
+    "buyerDetails": {
+      "name": "Paying Subscriber",
+      "email": "subscriber@example.com",
+      "phone": "+919876543210",
+      "state": "Telangana"
+    },
+    "lineItems": [
+      {
+        "description": "Reality Snap Subscription Platform Access (subscription)",
+        "sacCode": "998314",
+        "quantity": 1,
+        "baseAmount": 1270.34,
+        "discount": 1000,
+        "cgst": 114.33,
+        "sgst": 114.33,
+        "igst": 0,
+        "totalAmount": 1499
+      }
+    ],
+    "financialSummary": {
+      "baseAmount": 1270.34,
+      "discountAmount": 1000,
+      "appliedCoupon": "REALITY50",
+      "cgst": 114.33,
+      "sgst": 114.33,
+      "igst": 0,
+      "totalTax": 228.66,
+      "grandTotal": 1499,
+      "currency": "INR"
+    },
+    "isTaxInvoiceVerified": true
+  }
 }
 ```
-*Or directly passing Razorpay SDK callback:*
+
+---
+
+### 3. Validate & Apply Promo Coupon (`POST /api/v1/payments/apply-coupon`)
+
+- **Authentication**: `Bearer <token>` (Required)
+
+#### Request Body
 ```json
 {
-  "razorpay_order_id": "order_1723980000000_abc12",
-  "razorpay_payment_id": "pay_1723980000000_xyz89",
-  "razorpay_signature": "d5b128...",
-  "plan": "gold"
+  "couponCode": "REALITY50",
+  "plan": "gold",
+  "billingCycle": "monthly"
 }
 ```
 
@@ -107,53 +169,41 @@ Content-Type: application/json
 {
   "success": true,
   "statusCode": 200,
-  "message": "Payment verified and subscription activated",
+  "message": "Coupon applied successfully",
   "data": {
-    "subscription": {
-      "_id": "650000000000000000000025",
-      "user": "650000000000000000000001",
-      "plan": "gold",
-      "billingCycle": "monthly",
-      "status": "active",
-      "startDate": "2026-08-18T10:00:00.000Z",
-      "endDate": "2026-09-18T10:00:00.000Z"
-    },
-    "transaction": {
-      "_id": "650000000000000000000024",
-      "amount": 2499,
-      "currency": "INR",
-      "status": "success",
-      "razorpayOrderId": "order_1723980000000_abc12",
-      "razorpayPaymentId": "pay_1723980000000_xyz89"
-    }
+    "valid": true,
+    "couponCode": "REALITY50",
+    "description": "50% discount up to ₹1,000 on monthly and yearly plans",
+    "originalPrice": 2499,
+    "discountAmount": 1000,
+    "finalAmount": 1499
   }
 }
 ```
 
 ---
 
-### 4. Upgrade Listing Promotion Tier (`POST /api/v1/payments/upgrade-listing`)
-- **Authentication**: `Bearer <token>` (Requires listing ownership and active Gold/Platinum subscription).
+### 4. Submit Refund Request (`POST /api/v1/payments/transactions/:id/refund`)
+
+- **Authentication**: `Bearer <token>` (Required)
 
 #### Request Body
 ```json
 {
-  "propertyId": "650000000000000000000002",
-  "tier": "featured"
+  "reason": "Accidental duplicate checkout charged to card"
 }
 ```
 
----
-
-### 5. Get My Active Subscription (`GET /api/v1/payments/subscription/my`)
-- **Authentication**: `Bearer <token>` (Required)
-
----
-
-### 6. Get Billing History (`GET /api/v1/payments/subscription/history`)
-- **Authentication**: `Bearer <token>` (Required)
-
----
-
-### 7. Cancel Subscription (`PUT /api/v1/payments/subscription/:id/cancel`)
-- **Authentication**: `Bearer <token>` (Required)
+#### Response `200 OK`
+```json
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Refund request submitted successfully for administrative review",
+  "data": {
+    "transactionId": "66c4598...01",
+    "refundStatus": "requested",
+    "reason": "Accidental duplicate checkout charged to card"
+  }
+}
+```

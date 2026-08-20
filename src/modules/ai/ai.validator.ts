@@ -2,7 +2,24 @@ import { z } from 'zod';
 
 export const generateStagingSchema = z.object({
   roomDescription: z.string().min(3, 'Room description is required'),
-  style: z.string().default('modern'),
+  roomType: z
+    .enum(['living_room', 'master_bedroom', 'modular_kitchen', 'balcony_terrace', 'home_office', 'dining_area'])
+    .default('living_room'),
+  style: z
+    .enum([
+      'modern_minimalist',
+      'contemporary_indian',
+      'scandinavian',
+      'luxury_classical',
+      'boho_chic',
+      'industrial_loft',
+      'modern',
+    ])
+    .default('modern_minimalist'),
+  furnishingLevel: z
+    .enum(['fully_furnished', 'semi_furnished', 'minimalist'])
+    .default('fully_furnished'),
+  inputImageUrl: z.string().url().optional(),
 });
 
 export const emiCalculationSchema = z.object({
@@ -63,3 +80,21 @@ export const recommendationsSchema = z.object({
   limit: z.coerce.number().int().positive().default(5),
 });
 
+export const negotiationInsightsSchema = z.object({
+  listingPrice: z.coerce.number().positive('Listing price must be greater than 0'),
+  locality: z.string().min(1, 'Locality is required'),
+  city: z.string().default('Hyderabad'),
+  daysOnMarket: z.coerce.number().min(0).default(30),
+  conditionRating: z.coerce.number().min(1).max(5).default(4),
+  propertyType: z.string().optional(),
+});
+
+export const neighborhoodScoreSchema = z.object({
+  locality: z.string().min(1, 'Locality is required'),
+  city: z.string().default('Hyderabad'),
+  propertyType: z.string().optional(),
+});
+
+export type GenerateStagingInput = z.infer<typeof generateStagingSchema>;
+export type NegotiationInsightsInput = z.infer<typeof negotiationInsightsSchema>;
+export type NeighborhoodScoreInput = z.infer<typeof neighborhoodScoreSchema>;

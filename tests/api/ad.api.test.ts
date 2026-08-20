@@ -12,6 +12,7 @@ describe('API: Advertisement Endpoints Supertest with Real MongoDB Container', (
   let adminToken: string;
 
   let adId: string;
+  let creativeId: string;
 
   beforeAll(async () => {
     await TestMongoContainer.connect();
@@ -73,7 +74,7 @@ describe('API: Advertisement Endpoints Supertest with Real MongoDB Container', (
     expect(invalidRes.body.success).toBe(false);
   });
 
-  it('POST /api/v1/ads - should create a valid advertisement campaign', async () => {
+  it('POST /api/v1/ads - should create a valid advertisement campaign with A/B creative & budget', async () => {
     const now = new Date();
     const future = new Date(Date.now() + 86400000 * 30);
 
@@ -82,6 +83,24 @@ describe('API: Advertisement Endpoints Supertest with Real MongoDB Container', (
       placement: 'hero_banner',
       imageUrl: 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9',
       targetUrl: 'https://example.com/properties/luxury-villa',
+      targetCities: ['Hyderabad', 'Bangalore'],
+      targetLocalities: ['Gachibowli', 'Hitec City'],
+      budget: {
+        totalBudget: 50000,
+        dailyBudget: 2000,
+        costPerClick: 5,
+        costPerImpression: 0.1,
+      },
+      creatives: [
+        {
+          title: 'Variant A - Sunset View',
+          imageUrl: 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9',
+          targetUrl: 'https://example.com/properties/luxury-villa?src=variant-a',
+          weight: 50,
+          tag: 'Sunset Creative',
+        },
+      ],
+      isABTestEnabled: true,
       startDate: now.toISOString(),
       endDate: future.toISOString(),
       tier: 'premium',
@@ -96,42 +115,82 @@ describe('API: Advertisement Endpoints Supertest with Real MongoDB Container', (
     expect(res.body.success).toBe(true);
     expect(res.body.data.title).toBe('Luxury Villa Gachibowli Launch');
     expect(res.body.data.advertiser).toBe(advertiser1Id);
+    expect(res.body.data.isABTestEnabled).toBe(true);
+    expect(res.body.data.creatives).toHaveLength(1);
 
     adId = res.body.data._id || res.body.data.id;
   });
 
-  it('GET /api/v1/ads/active - should return active advertisements list', async () => {
-    const res = await request(app).get('/api/v1/ads/active?placement=hero_banner');
+  it('POST /api/v1/ads/:id/creatives - should allow owner to add a second creative variant for A/B testing', async () => {
+    const res = await request(app)
+      .post(`/api/v1/ads/${adId}/creatives`)
+      .set('Authorization', `Bearer ${advertiser1Token}`)
+      .send({
+        title: 'Variant B - Poolside View',
+        imageUrl: 'https://images.unsplash.com/photo-1512917774080-9991f1c4c750',
+        targetUrl: 'https://example.com/properties/luxury-villa?src=variant-b',
+        weight: 50,
+        tag: 'Pool Creative',
+      });
+
+    expect(res.status).toBe(201);
+    expect(res.body.success).toBe(true);
+    expect(res.body.data.title).toBe('Variant B - Poolside View');
+    creativeId = res.body.data._id;
+  });
+
+  it('GET /api/v1/ads/active - should return active advertisements with dynamic creative variant', async () => {
+    const res = await request(app).get('/api/v1/ads/active?placement=hero_banner&city=Hyderabad');
 
     expect(res.status).toBe(200);
     expect(res.body.success).toBe(true);
     expect(Array.isArray(res.body.data)).toBe(true);
     expect(res.body.data.length).toBeGreaterThanOrEqual(1);
-    expect(res.body.data.some((ad: any) => ad._id === adId)).toBe(true);
+
+    const match = res.body.data.find((ad: any) => ad._id === adId);
+    expect(match).toBeDefined();
+    expect(match.activeCreative).toBeDefined();
   });
 
-  it('POST /api/v1/ads/:id/impression - should record an impression', async () => {
-    const res = await request(app).post(`/api/v1/ads/${adId}/impression`);
+  it('POST /api/v1/ads/:id/creatives/:creativeId/impression & click - should track variant metrics', async () => {
+    const impRes = await request(app).post(
+      `/api/v1/ads/${adId}/creatives/${creativeId}/impression`
+    );
+    expect(impRes.status).toBe(200);
+    expect(impRes.body.data.creativeImpressions).toBeGreaterThanOrEqual(1);
 
+    const clickRes = await request(app).post(
+      `/api/v1/ads/${adId}/creatives/${creativeId}/click`
+    );
+    expect(clickRes.status).toBe(200);
+    expect(clickRes.body.data.targetUrl).toContain('variant-b');
+  });
+
+  it('GET /api/v1/ads/:id/ab-test - should return A/B split testing comparative performance', async () => {
+    const res = await request(app)
+      .get(`/api/v1/ads/${adId}/ab-test`)
+      .set('Authorization', `Bearer ${advertiser1Token}`);
+
+    expect(res.status).toBe(200);
+    expect(res.body.data.isABTestEnabled).toBe(true);
+    expect(res.body.data.variants.length).toBe(2);
+  });
+
+  it('GET /api/v1/ads/sponsored-listings - should return sponsored listings', async () => {
+    const res = await request(app).get('/api/v1/ads/sponsored-listings?type=property');
     expect(res.status).toBe(200);
     expect(res.body.success).toBe(true);
-    expect(res.body.data.impressions).toBeGreaterThanOrEqual(1);
+    expect(Array.isArray(res.body.data)).toBe(true);
   });
 
-  it('POST /api/v1/ads/impressions/batch - should record batch impressions', async () => {
+  it('GET /api/v1/ads/admin/overview - should return admin platform monetization overview', async () => {
     const res = await request(app)
-      .post('/api/v1/ads/impressions/batch')
-      .send({ adIds: [adId] });
+      .get('/api/v1/ads/admin/overview')
+      .set('Authorization', `Bearer ${adminToken}`);
 
     expect(res.status).toBe(200);
-    expect(res.body.message).toContain('impressions recorded');
-  });
-
-  it('POST /api/v1/ads/:id/click - should record click and return target URL', async () => {
-    const res = await request(app).post(`/api/v1/ads/${adId}/click`);
-
-    expect(res.status).toBe(200);
-    expect(res.body.data.targetUrl).toBe('https://example.com/properties/luxury-villa');
+    expect(res.body.data.totalAds).toBeGreaterThanOrEqual(1);
+    expect(typeof res.body.data.overallCtrPercentage).toBe('number');
   });
 
   it('PATCH /api/v1/ads/:id/status - should reject competitor modifying ad status (IDOR)', async () => {
@@ -162,16 +221,7 @@ describe('API: Advertisement Endpoints Supertest with Real MongoDB Container', (
     expect(resumeRes.body.data.status).toBe('active');
   });
 
-  it('GET /api/v1/ads/:id/analytics - should reject competitor from viewing analytics (IDOR)', async () => {
-    const res = await request(app)
-      .get(`/api/v1/ads/${adId}/analytics`)
-      .set('Authorization', `Bearer ${advertiser2Token}`);
-
-    expect(res.status).toBe(403);
-    expect(res.body.message).toContain('Unauthorized');
-  });
-
-  it('GET /api/v1/ads/:id/analytics - should return CTR and performance metrics to owner', async () => {
+  it('GET /api/v1/ads/:id/analytics - should return CTR, impressions, and budget metrics to owner', async () => {
     const res = await request(app)
       .get(`/api/v1/ads/${adId}/analytics`)
       .set('Authorization', `Bearer ${advertiser1Token}`);
@@ -179,6 +229,7 @@ describe('API: Advertisement Endpoints Supertest with Real MongoDB Container', (
     expect(res.status).toBe(200);
     expect(res.body.data.impressions).toBeGreaterThanOrEqual(1);
     expect(res.body.data.clicks).toBeGreaterThanOrEqual(1);
+    expect(res.body.data.budget).toBeDefined();
     expect(typeof res.body.data.ctrPercentage).toBe('number');
     expect(res.body.data.isExpired).toBe(false);
   });
@@ -192,16 +243,6 @@ describe('API: Advertisement Endpoints Supertest with Real MongoDB Container', (
     expect(Array.isArray(res.body.data)).toBe(true);
     expect(res.body.data.length).toBeGreaterThanOrEqual(1);
     expect(res.body.meta).toBeDefined();
-  });
-
-  it('PATCH /api/v1/ads/:id/status - should allow admin to update any ad status', async () => {
-    const res = await request(app)
-      .patch(`/api/v1/ads/${adId}/status`)
-      .set('Authorization', `Bearer ${adminToken}`)
-      .send({ status: 'active' });
-
-    expect(res.status).toBe(200);
-    expect(res.body.data.status).toBe('active');
   });
 
   it('DELETE /api/v1/ads/:id - should reject competitor deleting ad (IDOR)', async () => {

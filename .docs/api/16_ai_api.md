@@ -1,318 +1,131 @@
 # 🤖 AI API Specification
 
-The AI API leverages OpenAI models (GPT-4o & DALL-E 3) alongside real estate analytical algorithms and Redis caching to generate smart property valuations, investment potential scores, 5-year growth predictions, legal analysis summaries, AI property descriptions, interactive real estate AI assistant chat, smart property recommendations, virtual room staging, and financial loan calculators.
+The **AI API** leverages OpenAI models (GPT-4o & DALL-E 3) alongside real estate analytical algorithms and Redis caching to generate smart property valuations, investment potential scores, 5-year growth predictions, legal compliance audits, Vastu Shastra directional alignment analysis, 3-year rental yield & cashflow forecasts, smart deal negotiation offer insights, neighborhood lifestyle & safety ratings, AI property copywriting, interactive conversational assistant, and multi-style virtual room staging with color palettes and itemized furniture budgets.
 
 ---
 
 ## 📌 Base Endpoint: `/api/v1/ai`
 
+- **Authentication**: Public for informational queries; Bearer Token required for virtual staging generation (`POST /api/v1/ai/staging/:propertyId?`).
+- **Rate Limit**: Write Rate Limiter (30 requests/minute) for heavy generation endpoints; Standard Rate Limiter for cached analytical endpoints.
+
 ---
 
-### 1. Get Property Investment Score
-Calculates an AI investment potential score (0-10) based on location trends, rental yield, capital appreciation, infrastructure development, and demand-supply dynamics. Results are cached in Redis for 24 hours.
+## 📡 Endpoints Summary
 
-- **Method**: `GET`
-- **Path**: `/api/v1/ai/investment-score/:propertyId`
-- **Authentication**: None Required
-- **Path Params**:
-  - `propertyId` (string, required): Valid MongoDB ObjectId of property listing
+| Method | Path | Description |
+|:-------|:-----|:------------|
+| `GET` | `/api/v1/ai/investment-score/:propertyId` | Investment score (0-10) with rental, capital, and infrastructure breakdown |
+| `GET` | `/api/v1/ai/growth-prediction/:propertyId` | 1-year, 3-year, 5-year projected capital appreciation with growth drivers |
+| `GET` | `/api/v1/ai/legal-analysis/:propertyId` | RERA compliance, title deed risk, encumbrance & environmental audit |
+| `GET` | `/api/v1/ai/vastu-analysis/:propertyId` | Vastu Shastra directional alignment score, quadrant analysis, and remedies |
+| `GET` | `/api/v1/ai/rental-forecast/:propertyId` | Gross/net rental yields, monthly rent range, and 3-year cashflow projections |
+| `GET` | `/api/v1/ai/neighborhood-score/:propertyId` | Property neighborhood lifestyle, transit, safety & school ratings |
+| `GET` | `/api/v1/ai/neighborhood-score` | Locality-level lifestyle, transit, safety & school ratings |
+| `POST` | `/api/v1/ai/negotiation-insights` | Target initial offer price, maximum walkaway price, and leverage tactics |
+| `POST` | `/api/v1/ai/valuation` | Fair market value estimate, price range, and confidence score |
+| `GET` | `/api/v1/ai/market-trends` | Average sq.ft rates, YoY appreciation, and inventory velocity |
+| `POST` | `/api/v1/ai/generate-description` | High-converting marketing copy and highlight bullets |
+| `POST` | `/api/v1/ai/chat` | Context-aware interactive real estate AI assistant |
+| `GET/POST` | `/api/v1/ai/recommendations` | Smart AI property matching recommendations with suitability scores |
+| `POST` | `/api/v1/ai/staging/:propertyId?` | Virtual staging photo generation with interior palettes and furniture estimates |
+| `GET` | `/api/v1/ai/project-report/:id` | Builder track record, project viability, and infrastructure connectivity |
+| `GET` | `/api/v1/ai/emi-calculator` | Monthly home loan EMI, total interest, and amortized repayment |
+| `GET` | `/api/v1/ai/affordability` | 50% FOIR maximum borrowing power and property price ceiling |
+
+---
+
+## 📡 Detailed Request & Response Specifications
+
+### 1. Get Vastu Shastra Compliance Analysis (`GET /api/v1/ai/vastu-analysis/:propertyId`)
+
+Analyzes property facing, entrance placement, and room quadrant alignments (Ishan, Agni, Nairutya, Vayu), providing practical non-structural remedies.
 
 #### Response `200 OK`
 ```json
 {
   "success": true,
   "statusCode": 200,
-  "message": "Investment score calculated",
+  "message": "Vastu compliance analysis completed",
   "data": {
-    "overall": 8.2,
-    "rentalYield": 7.5,
-    "capitalAppreciation": 8.8,
-    "proximityScore": 8.5,
-    "infrastructureScore": 8.0,
-    "demandSupplyScore": 8.2,
-    "details": "Heuristic score for Luxury 3 BHK Flat in Hyderabad. Strong rental yield potential and infrastructure growth."
+    "propertyId": "66c4598...01",
+    "vastuScore": 88,
+    "primaryFacing": "East",
+    "complianceStatus": "Highly Auspicious",
+    "directionalScores": {
+      "entrance": 90,
+      "kitchen": 85,
+      "masterBedroom": 88,
+      "livingArea": 89,
+      "prayerCorner": 92
+    },
+    "quadrantAnalysis": {
+      "northEast": "Ishan corner: Well-lit, open layout attracts positive energy and prosperity.",
+      "southEast": "Agni corner: Kitchen ideally positioned for healthy culinary environment.",
+      "southWest": "Nairutya corner: Master bedroom situated in optimal stability quadrant.",
+      "northWest": "Vayu corner: Excellent airflow and guest room/balcony ventilation."
+    },
+    "remedies": [
+      "Place indoor green plants in the North-East corner for enhanced vitality",
+      "Use warm brass or copper accent lighting in the South-East quadrant",
+      "Maintain uncluttered foyer entrance to optimize positive energy flow"
+    ],
+    "aiSummary": "This property exhibits excellent 88/100 Vastu compliance with favorable East-facing orientation."
   }
 }
 ```
 
 ---
 
-### 2. Get Price Growth Prediction
-Projects 1-year, 3-year, and 5-year capital appreciation rates and identifies top growth drivers for a property's locality. Results are cached in Redis for 24 hours.
+### 2. Get Rental Yield & 3-Year Cashflow Forecast (`GET /api/v1/ai/rental-forecast/:propertyId`)
 
-- **Method**: `GET`
-- **Path**: `/api/v1/ai/growth-prediction/:propertyId`
-- **Authentication**: None Required
-- **Path Params**:
-  - `propertyId` (string, required): Valid MongoDB ObjectId of property listing
+Calculates gross and net rental yields, expected monthly rent ranges, and 3-year cashflow projections.
 
 #### Response `200 OK`
 ```json
 {
   "success": true,
   "statusCode": 200,
-  "message": "Growth prediction generated",
+  "message": "Rental yield and cashflow forecast generated",
   "data": {
-    "oneYear": { "percentage": 7.5, "confidence": 0.85 },
-    "threeYear": { "percentage": 24.0, "confidence": 0.8 },
-    "fiveYear": { "percentage": 45.0, "confidence": 0.75 },
-    "drivers": [
-      "Upcoming metro connectivity extension",
-      "High demand for residential hubs nearby",
-      "Commercial tech-park expansion"
-    ]
-  }
-}
-```
-
----
-
-### 3. Get Legal Risk & Compliance Analysis
-Performs automated scan of legal documents, RERA compliance status, title deeds, encumbrances, and environmental clearances. Results are cached in Redis for 24 hours.
-
-- **Method**: `GET`
-- **Path**: `/api/v1/ai/legal-analysis/:propertyId`
-- **Authentication**: None Required
-- **Path Params**:
-  - `propertyId` (string, required): Valid MongoDB ObjectId of property listing
-
-#### Response `200 OK`
-```json
-{
-  "success": true,
-  "statusCode": 200,
-  "message": "Legal analysis completed",
-  "data": {
-    "reraCompliant": true,
-    "titleRisk": "low",
-    "encumbranceFlags": [],
-    "environmentalFlags": [],
-    "details": "Property has valid RERA registration. Low title risk indicated."
-  }
-}
-```
-
----
-
-### 4. Predict Property Valuation
-Estimates current fair market value, minimum/maximum valuation range, price per sq.ft., confidence score, and market demand for specified property parameters. Results are cached in Redis for 12 hours.
-
-- **Method**: `POST`
-- **Path**: `/api/v1/ai/valuation`
-- **Authentication**: None Required
-
-#### Request Body
-```json
-{
-  "locality": "Gachibowli",
-  "city": "Hyderabad",
-  "areaSqFt": 1850,
-  "bedrooms": 3,
-  "propertyType": "apartment"
-}
-```
-
-#### Response `200 OK`
-```json
-{
-  "success": true,
-  "statusCode": 200,
-  "message": "Property valuation calculated successfully",
-  "data": {
-    "estimatedPrice": 12025000,
-    "minEstimatedPrice": 11063000,
-    "maxEstimatedPrice": 12987000,
-    "pricePerSqFt": 6500,
-    "confidenceScore": 0.88,
-    "marketDemand": "High",
-    "valuationSummary": "Estimated property value for 1850 sq.ft apartment in Gachibowli, Hyderabad."
-  }
-}
-```
-
----
-
-### 5. Get Locality Market Trends
-Retrieves historical price trends per sq.ft., YoY/quarterly growth percentages, rental yield stats, and key market insights. Results are cached in Redis for 12 hours.
-
-- **Method**: `GET`
-- **Path**: `/api/v1/ai/market-trends`
-- **Authentication**: None Required
-- **Query Params**:
-  - `locality` (string, required): Locality name (e.g. `Gachibowli`)
-  - `city` (string, optional): City name (default: `Hyderabad`)
-
-#### Response `200 OK`
-```json
-{
-  "success": true,
-  "statusCode": 200,
-  "message": "Market trends retrieved successfully",
-  "data": {
+    "propertyId": "66c4598...01",
+    "price": 25000000,
     "locality": "Gachibowli",
     "city": "Hyderabad",
-    "averagePricePerSqFt": 7200,
-    "yoyGrowthPercentage": 12.4,
-    "quarterlyGrowthPercentage": 3.1,
-    "rentalYieldPercentage": 4.2,
-    "topDemandPropertyType": "3 BHK Apartment",
-    "historicalTrends": [
-      { "year": "2023", "pricePerSqFt": 5800 },
-      { "year": "2024", "pricePerSqFt": 6400 },
-      { "year": "2025", "pricePerSqFt": 6900 },
-      { "year": "2026", "pricePerSqFt": 7200 }
-    ],
-    "insights": [
-      "High buyer interest driven by IT corridor expansion",
-      "Rental rates increased by 8% over last 12 months"
-    ]
-  }
-}
-```
-
----
-
-### 6. Generate AI Property Description
-Generates polished, marketing copy and key feature highlights for property listings.
-
-- **Method**: `POST`
-- **Path**: `/api/v1/ai/generate-description`
-- **Authentication**: None Required
-
-#### Request Body
-```json
-{
-  "title": "3 BHK Flat in Gachibowli",
-  "propertyType": "apartment",
-  "locality": "Gachibowli",
-  "city": "Hyderabad",
-  "bedrooms": 3,
-  "amenities": ["Swimming Pool", "Gym", "Clubhouse"]
-}
-```
-
-#### Response `200 OK`
-```json
-{
-  "success": true,
-  "statusCode": 200,
-  "message": "Property description generated successfully",
-  "data": {
-    "title": "3 BHK Flat in Gachibowli",
-    "description": "Spacious 3 BHK apartment located in Gachibowli, Hyderabad. Features modern amenities, excellent connectivity, and high quality construction.",
-    "highlights": [
-      "Prime location in Gachibowli",
-      "Excellent natural lighting & ventilation",
-      "24/7 Security and Power Backup"
-    ]
-  }
-}
-```
-
----
-
-### 7. Interactive Real Estate AI Assistant Chat
-Provides context-aware conversational real estate advice, legal guidance, and market insights. Accepts conversation history and optional `propertyId` context.
-
-- **Method**: `POST`
-- **Path**: `/api/v1/ai/chat`
-- **Authentication**: None Required
-
-#### Request Body
-```json
-{
-  "message": "What legal documents should I check before buying a flat in Hyderabad?",
-  "history": [],
-  "propertyId": "650000000000000000000002"
-}
-```
-
-#### Response `200 OK`
-```json
-{
-  "success": true,
-  "statusCode": 200,
-  "message": "AI Assistant response generated",
-  "data": {
-    "reply": "Before purchasing, ensure you verify: 1. RERA registration certificate, 2. Encumbrance Certificate (EC), 3. Title deed continuity, 4. Approved building plan approval from GHMC/HMDA.",
-    "suggestions": [
-      "How do I check RERA verification online?",
-      "Calculate home loan EMI for this budget",
-      "What is the current price per sq.ft in Gachibowli?"
-    ]
-  }
-}
-```
-
----
-
-### 8. Get Smart AI Property Recommendations
-Ranks and recommends properties matching user criteria, budget, locality, and property specifications with AI suitability reasoning scores.
-
-- **Method**: `POST`
-- **Path**: `/api/v1/ai/recommendations`
-- **Authentication**: None Required
-
-#### Request Body
-```json
-{
-  "city": "Hyderabad",
-  "locality": "Gachibowli",
-  "budget": 15000000,
-  "propertyType": "apartment",
-  "bedrooms": 3,
-  "limit": 5
-}
-```
-
-#### Response `200 OK`
-```json
-{
-  "success": true,
-  "statusCode": 200,
-  "message": "AI property recommendations generated",
-  "data": {
-    "totalMatchCount": 1,
-    "criteria": {
-      "city": "Hyderabad",
-      "locality": "Gachibowli",
-      "budget": 15000000,
-      "propertyType": "apartment",
-      "bedrooms": 3,
-      "limit": 5
+    "grossAnnualRent": 1050000,
+    "grossRentalYieldPercentage": 4.2,
+    "netRentalYieldPercentage": 3.7,
+    "estimatedMonthlyRent": 87500,
+    "rentRange": {
+      "min": 80500,
+      "max": 94500
     },
-    "recommendations": [
-      {
-        "property": {
-          "_id": "650000000000000000000002",
-          "title": "Luxury 3 BHK Flat in Gachibowli",
-          "price": 12000000,
-          "propertyType": "apartment"
-        },
-        "suitabilityScore": 9.8,
-        "aiReasoning": "Matches target apartment profile in Gachibowli within specified budget range. High rental & growth potential."
-      }
-    ]
+    "threeYearCashflowForecast": [
+      { "year": 1, "projectedMonthlyRent": 93625, "annualGrossRent": 1123500, "expectedYield": 4.5 },
+      { "year": 2, "projectedMonthlyRent": 100647, "annualGrossRent": 1207764, "expectedYield": 4.8 },
+      { "year": 3, "projectedMonthlyRent": 108699, "annualGrossRent": 1304388, "expectedYield": 5.2 }
+    ],
+    "tenantDemandScore": 8.6,
+    "targetTenantProfile": "3 BHK high-demand demographic: IT/Tech executives, corporate families, and multinational professionals in Gachibowli.",
+    "vacancyRiskScore": "Low (estimated 15-20 days average turnover in this locality)"
   }
 }
 ```
 
 ---
 
-### 9. Generate AI Virtual Room Staging
-Generates photorealistic virtual staging images of empty interior spaces using DALL-E 3 models. Optionally attaches generated staging image to target property record.
+### 3. Smart Deal Negotiation & Target Offer Insights (`POST /api/v1/ai/negotiation-insights`)
 
-- **Method**: `POST`
-- **Path**: `/api/v1/ai/staging/:propertyId?`
-- **Authentication**: Bearer Token Required
-- **Path Params**:
-  - `propertyId` (string, optional): Property ID to attach staging image to
+Analyzes days on market, listing price vs micro-market comps, calculating target opening offers and negotiation leverage points.
 
 #### Request Body
 ```json
 {
-  "roomDescription": "Empty living room with large glass windows overlooking city skyline",
-  "style": "modern_luxury"
+  "listingPrice": 25000000,
+  "locality": "Gachibowli",
+  "city": "Hyderabad",
+  "daysOnMarket": 60,
+  "conditionRating": 4
 }
 ```
 
@@ -321,73 +134,72 @@ Generates photorealistic virtual staging images of empty interior spaces using D
 {
   "success": true,
   "statusCode": 200,
-  "message": "Staging image generated",
+  "message": "Smart negotiation insights generated",
   "data": {
-    "url": "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1000&q=80",
-    "roomType": "Empty living room with large glass windows overlooking city skyline",
-    "style": "modern_luxury",
-    "isAiGenerated": true
+    "listingPrice": 25000000,
+    "fairMarketValue": 24000000,
+    "recommendedInitialOffer": 23125000,
+    "maximumWalkawayPrice": 24500000,
+    "potentialSavings": 1875000,
+    "discountPercentage": 7.5,
+    "sellerMotivationIndex": "Moderate",
+    "negotiationTactics": [
+      "Leverage the 60 days on market to justify an initial opening offer at ₹2,31,25,000",
+      "Request seller to cover stamp duty or include furnished fixtures to close negotiation gap",
+      "Cite recent registered comparable transactions in the immediate locality micro-market",
+      "Condition offer on clean title verification and rapid 15-day closing readiness"
+    ],
+    "localityContext": "Properties in Gachibowli, Hyderabad typically negotiate within 3-7% of initial listing price."
   }
 }
 ```
 
 ---
 
-### 10. Calculate Home Loan EMI
-Calculates exact monthly EMI, principal amount, total interest payable, and total loan payment.
+### 4. Virtual Room Staging with Color Palettes & Furniture Breakdown (`POST /api/v1/ai/staging/:propertyId?`)
 
-- **Method**: `GET`
-- **Path**: `/api/v1/ai/emi-calculator`
-- **Authentication**: None Required
-- **Query Params**:
-  - `principal` (number, required): Loan amount in INR
-  - `rateOfInterest` (number, required): Annual interest rate %
-  - `tenureYears` (number, required): Loan tenure in years
+Generates a staged photograph with design palettes and itemized furniture budgets.
 
-#### Response `200 OK`
+- **Authentication**: Bearer Token required (`Authorization: Bearer <token>`)
+
+#### Request Body
 ```json
 {
-  "success": true,
-  "statusCode": 200,
-  "message": "EMI calculation completed",
-  "data": {
-    "monthlyEmi": 69426,
-    "principalAmount": 8000000,
-    "totalInterest": 8662234,
-    "totalPayment": 16662234,
-    "tenureMonths": 240
-  }
+  "roomDescription": "Spacious master bedroom with floor to ceiling glass windows",
+  "roomType": "master_bedroom",
+  "style": "contemporary_indian",
+  "furnishingLevel": "fully_furnished"
 }
 ```
 
----
-
-### 11. Calculate Home Affordability
-Calculates maximum eligible property purchase price, eligible loan amount, and monthly EMI based on monthly income, existing EMIs, and down payment.
-
-- **Method**: `GET`
-- **Path**: `/api/v1/ai/affordability`
-- **Authentication**: None Required
-- **Query Params**:
-  - `monthlyIncome` (number, required): Gross monthly income
-  - `existingEmi` (number, optional): Existing monthly EMI obligations
-  - `downPayment` (number, optional): Down payment capital
-  - `rateOfInterest` (number, optional): Interest rate % (default: 8.5)
-  - `tenureYears` (number, optional): Loan tenure (default: 20)
-
 #### Response `200 OK`
 ```json
 {
   "success": true,
   "statusCode": 200,
-  "message": "Affordability calculation completed",
+  "message": "Staging image generated successfully",
   "data": {
-    "maxPropertyPrice": 11221764,
-    "maxEligibleLoan": 9221764,
-    "maxMonthlyEmi": 80000,
-    "downPayment": 2000000,
-    "tenureYears": 20,
-    "rateOfInterest": 8.5
+    "url": "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1200&q=80",
+    "stagedImageUrl": "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1200&q=80",
+    "propertyId": "66c4598...01",
+    "roomType": "master_bedroom",
+    "style": "contemporary_indian",
+    "furnishingLevel": "fully_furnished",
+    "colorPalette": {
+      "name": "Royal Heritage Ochre",
+      "colors": ["#F5E6CA", "#8B4513", "#D4AF37", "#2D5A27"]
+    },
+    "suggestedFurniture": [
+      { "item": "King Size Upholstered Platform Bed", "category": "Bedding", "estimatedCost": 55000 },
+      { "item": "Orthopedic Memory Foam Mattress", "category": "Bedding", "estimatedCost": 32000 },
+      { "item": "Dual Floating Nightstands", "category": "Storage", "estimatedCost": 14000 },
+      { "item": "Blackout Velvet Drapes", "category": "Decor", "estimatedCost": 12000 }
+    ],
+    "estimatedBudgetRange": {
+      "min": 96050,
+      "max": 141250,
+      "currency": "INR"
+    }
   }
 }
 ```

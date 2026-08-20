@@ -2,6 +2,12 @@ import { Router } from 'express';
 import {
   createOrderController,
   verifyPaymentController,
+  verifyStripePaymentController,
+  applyCouponController,
+  getActiveCouponsController,
+  getTaxInvoiceController,
+  renewSubscriptionController,
+  requestRefundController,
   upgradeListingTierController,
   getMySubscriptionController,
   getBillingHistoryController,
@@ -12,7 +18,10 @@ import { authenticate, validateRequest } from '../../middlewares';
 import {
   createOrderSchema,
   verifyPaymentSchema,
+  verifyStripePaymentSchema,
   upgradeListingSchema,
+  applyCouponSchema,
+  refundRequestSchema,
 } from './payment.validator';
 
 const router = Router();
@@ -20,31 +29,63 @@ const router = Router();
 // Public Webhook Handler (Razorpay Server-to-Server HMAC Verified)
 router.post('/webhook', handleWebhookController);
 
+// Public Active Coupons List
+router.get('/coupons/active', getActiveCouponsController);
+
 // Authenticated User Payment & Subscription Routes
 router.use(authenticate);
 
-
+// 1. Create Checkout Order (Razorpay & Stripe)
 router.post(
   '/create-order',
   validateRequest({ body: createOrderSchema }),
   createOrderController
 );
 
+// 2. Verify Payment (Razorpay)
 router.post(
   '/verify',
   validateRequest({ body: verifyPaymentSchema }),
   verifyPaymentController
 );
 
+// 3. Verify Payment (Stripe Fallback)
+router.post(
+  '/verify-stripe',
+  validateRequest({ body: verifyStripePaymentSchema }),
+  verifyStripePaymentController
+);
+
+// 4. Validate & Apply Promo Discount Coupon
+router.post(
+  '/apply-coupon',
+  validateRequest({ body: applyCouponSchema }),
+  applyCouponController
+);
+
+// 5. Download / View GST Tax Invoice
+router.get('/invoice/:transactionId', getTaxInvoiceController);
+
+// 6. Promote / Upgrade Listing Tier
 router.post(
   '/upgrade-listing',
   validateRequest({ body: upgradeListingSchema }),
   upgradeListingTierController
 );
 
+// 7. Subscription Management
 router.get('/subscription', getMySubscriptionController);
 router.get('/subscription/my', getMySubscriptionController);
 router.get('/subscription/history', getBillingHistoryController);
+router.post('/subscription/renew', renewSubscriptionController);
+router.post('/subscription/:id/renew', renewSubscriptionController);
 router.put('/subscription/:id/cancel', cancelSubscriptionController);
+
+// 8. Refund Management
+router.post(
+  '/transactions/:id/refund',
+  validateRequest({ body: refundRequestSchema }),
+  requestRefundController
+);
 
 export const paymentRoutes = router;
