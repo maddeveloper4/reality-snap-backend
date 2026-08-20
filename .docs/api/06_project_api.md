@@ -1,19 +1,45 @@
 # 🏗️ Project API Specification
 
-The Project API manages master-planned construction developments, townships, gated communities, commercial complexes, floor plan configurations, and unit matrices.
+The **Project API** manages master-planned construction developments, townships, gated communities, commercial complexes, floor plan configurations, construction milestones, approved bank financing, dynamic PDF brochure generation, site visit scheduling, side-by-side comparison, and geospatial polygon discovery.
 
 ---
 
 ## 📌 Base Endpoint: `/api/v1/projects`
 
 ### 🔐 Authorization & Ownership Model (IDOR Protection)
-- **Public**: `GET /`, `GET /stats`, `GET /:id`, `GET /slug/:slug`, `GET /:id/properties`, `GET /:id/comparable`
-- **Builder / Admin**: `GET /my-projects`, `POST /`, `PATCH /:id`, `PUT /:id`, `DELETE /:id`
-- **Ownership & Flexible Schema**: For `POST`, `PATCH`, and `DELETE`, the authenticated user must own the associated `builder` profile (`builder.owner == userId`) or possess the `admin` role. If `builder` is omitted on `POST /`, it is automatically resolved from the caller's builder account. `propertyType` is accepted as an alias for `projectType`. Attempting to modify or delete another builder's project returns `403 Forbidden`.
+- **Public Endpoints**:
+  - `GET /` — List and filter projects
+  - `GET /stats` — Overall project counts and statistics
+  - `GET /:id` — Fetch project details by ID (increments views counter)
+  - `GET /slug/:slug` — Fetch project details by SEO slug
+  - `GET /:id/brochure` & `GET /slug/:slug/brochure` — Stream dynamically generated branded PDF brochure
+  - `GET /:id/properties` — List active properties/units linked to project
+  - `GET /:id/comparable` — Discover comparable projects in the locality
+  - `POST /compare` — Compare 2 to 4 projects side-by-side
+  - `POST /search-polygon` — Search projects within a custom drawn map polygon
+  - `POST /:id/visit` & `POST /:id/site-visit` — Schedule a site visit appointment (creates builder CRM lead)
+- **Builder / Admin Endpoints**:
+  - `GET /my-projects` — Fetch projects owned by authenticated builder
+  - `GET /:id/visits` & `GET /:id/site-visits` — List scheduled site visits with status filters
+  - `PATCH /:id/visits/:visitId` — Update site visit status (`scheduled`, `completed`, `cancelled`, `no_show`)
+  - `GET /:id/analytics` — Project traffic, lead conversions, and site visit breakdown
+  - `POST /` — Create a new project development
+  - `PATCH /:id` & `PUT /:id` — Update project metadata, polygon, specifications, etc.
+  - `DELETE /:id` — Soft/Hard delete project
+  - `POST /:id/milestones` — Add construction milestone
+  - `PATCH /:id/milestones/:milestoneId` — Update milestone progress / completion
+  - `DELETE /:id/milestones/:milestoneId` — Remove milestone
+  - `POST /:id/floor-plans` — Add floor plan configuration
+  - `DELETE /:id/floor-plans/:floorPlanId` — Remove floor plan
+  - `POST /:id/bank-partners` — Add approved bank financing partner
+  - `DELETE /:id/bank-partners/:partnerId` — Remove bank partner
+  - `POST /:id/documents` — Attach project brochure, RERA certificate, master plan, etc.
+  - `DELETE /:id/documents/:docId` — Delete attached document
+- **IDOR Protection**: For all builder actions (`POST`, `PATCH`, `PUT`, `DELETE`, sub-resources, analytics, visits), the authenticated user must own the project's associated `builder` profile (`builder.owner == userId`) or have the `admin` role. Cross-builder modifications return `403 Forbidden`.
 
 ---
 
-## 📡 Endpoints
+## 📡 Endpoints Specification
 
 ### 1. List Projects (`GET /api/v1/projects`)
 - **Caching**: 300s TTL (`project:list`)
@@ -40,46 +66,41 @@ The Project API manages master-planned construction developments, townships, gat
   "data": [
     {
       "_id": "650000000000000000000004",
-      "name": "Aparna Zenith",
-      "slug": "aparna-zenith-4a9f",
+      "name": "Prestige Lakeside Habitat",
+      "slug": "prestige-lakeside-habitat-4a9f",
       "builder": {
         "_id": "650000000000000000000003",
-        "name": "Aparna Constructions",
-        "slug": "aparna-constructions",
+        "name": "Prestige Group",
+        "slug": "prestige-group",
         "logo": "https://example.com/logo.png",
-        "city": "Hyderabad",
+        "city": "Bangalore",
         "rating": 4.8,
         "isVerified": true
       },
       "projectType": "residential",
       "status": "under_construction",
       "address": {
-        "locality": "Nallagandla",
-        "city": "Hyderabad",
-        "state": "Telangana",
-        "pincode": "500019"
+        "locality": "Varthur",
+        "city": "Bangalore",
+        "state": "Karnataka",
+        "pincode": "560087"
       },
       "unitConfigurations": [
         {
-          "name": "2 BHK Deluxe",
-          "minAreaSqFt": 1250,
-          "maxAreaSqFt": 1350,
+          "name": "2 BHK Luxury",
+          "minAreaSqFt": 1195,
+          "maxAreaSqFt": 1250,
           "minPrice": 8500000,
           "maxPrice": 9500000
-        },
-        {
-          "name": "3 BHK Premium",
-          "minAreaSqFt": 1850,
-          "maxAreaSqFt": 2150,
-          "minPrice": 13500000,
-          "maxPrice": 16000000
         }
       ],
+      "parcelAreaSqm": 40468.56,
+      "parcelAreaSqFt": 435600,
       "media": [
         {
           "url": "https://images.unsplash.com/photo-1545324418-cc1a3fa10c00",
           "caption": "Project Elevation Render",
-          "order": 1
+          "order": 0
         }
       ],
       "isFeatured": true,
@@ -109,53 +130,101 @@ The Project API manages master-planned construction developments, townships, gat
   "message": "Project details retrieved",
   "data": {
     "_id": "650000000000000000000004",
-    "name": "Aparna Zenith",
-    "slug": "aparna-zenith-4a9f",
+    "name": "Prestige Lakeside Habitat",
+    "slug": "prestige-lakeside-habitat-4a9f",
     "builder": {
       "_id": "650000000000000000000003",
-      "name": "Aparna Constructions",
-      "slug": "aparna-constructions",
+      "name": "Prestige Group",
+      "slug": "prestige-group",
       "logo": "https://example.com/logo.png",
-      "description": "Leading real estate builder in South India",
-      "totalProjects": 12,
-      "ongoingProjects": 4,
-      "completedProjects": 8,
+      "description": "Leading real estate developer",
+      "totalProjects": 24,
+      "ongoingProjects": 6,
+      "completedProjects": 18,
       "rating": 4.8,
-      "city": "Hyderabad",
+      "city": "Bangalore",
       "isVerified": true
     },
-    "description": "Ultra-luxury residential project located at Nallagandla.",
+    "description": "Sprawling luxury residential township overlooking scenic Varthur lake.",
     "projectType": "residential",
     "status": "under_construction",
     "possessionDate": "2027-12-31T00:00:00.000Z",
-    "reraNumber": "P02400001234",
+    "reraNumber": "PRM/KA/RERA/1251/310/PR/170915/000234",
+    "reraDetails": {
+      "reraNumber": "PRM/KA/RERA/1251/310/PR/170915/000234",
+      "reraState": "Karnataka",
+      "reraApproved": true
+    },
     "location": {
       "type": "Point",
-      "coordinates": [78.3123, 17.4721]
+      "coordinates": [77.7499, 12.9382]
     },
+    "parcelPolygon": {
+      "type": "Polygon",
+      "coordinates": [
+        [
+          [77.749, 12.937],
+          [77.751, 12.937],
+          [77.751, 12.939],
+          [77.749, 12.939],
+          [77.749, 12.937]
+        ]
+      ]
+    },
+    "parcelAreaSqm": 48250.45,
+    "parcelAreaSqFt": 519363.5,
     "address": {
-      "locality": "Nallagandla",
-      "city": "Hyderabad",
-      "state": "Telangana",
-      "pincode": "500019"
+      "locality": "Varthur",
+      "city": "Bangalore",
+      "state": "Karnataka",
+      "pincode": "560087"
     },
-    "amenities": ["Swimming Pool", "Tennis Court", "Supermarket", "Pharmacy", "Clubhouse"],
+    "amenities": ["Clubhouse", "Swimming Pool", "Tennis Court", "Gym", "Jogging Track"],
     "unitConfigurations": [
       {
-        "name": "2 BHK Deluxe",
-        "minAreaSqFt": 1250,
-        "maxAreaSqFt": 1350,
+        "name": "2 BHK Luxury",
+        "minAreaSqFt": 1195,
+        "maxAreaSqFt": 1250,
         "minPrice": 8500000,
         "maxPrice": 9500000
       }
     ],
-    "media": [
+    "floorPlans": [
       {
-        "url": "https://images.unsplash.com/photo-1545324418-cc1a3fa10c00",
-        "caption": "Project Elevation Render",
+        "_id": "650000000000000000000050",
+        "configurationName": "2 BHK Type A",
+        "superBuiltUpAreaSqFt": 1250,
+        "carpetAreaSqFt": 980,
+        "bedrooms": 2,
+        "bathrooms": 2,
+        "floorPlanImage": "https://images.unsplash.com/photo-1545324418-cc1a3fa10c00",
+        "startingPrice": 8500000
+      }
+    ],
+    "milestones": [
+      {
+        "_id": "650000000000000000000060",
+        "title": "Substructure & Basement",
+        "description": "Basement excavation and pillar footing complete.",
+        "targetDate": "2026-11-30T00:00:00.000Z",
+        "status": "completed",
         "order": 1
       }
     ],
+    "bankPartners": [
+      {
+        "_id": "650000000000000000000070",
+        "name": "HDFC Home Loans",
+        "maxLoanPercentage": 80,
+        "startingRoi": 8.5,
+        "preApproved": true
+      }
+    ],
+    "viewsCount": 240,
+    "inquiriesCount": 42,
+    "siteVisitsCount": 18,
+    "rating": 4.8,
+    "reviewCount": 15,
     "isFeatured": true
   }
 }
@@ -163,63 +232,101 @@ The Project API manages master-planned construction developments, townships, gat
 
 ---
 
-### 3. Get Project Details by Slug (`GET /api/v1/projects/slug/:slug`)
-- **Caching**: 300s TTL (`project:detail`)
-- **Path Variable**: `slug` (e.g. `aparna-zenith-4a9f`)
-- **Response**: Same payload as `GET /api/v1/projects/:id`.
+### 3. Download Project PDF Brochure (`GET /api/v1/projects/:id/brochure`)
+- **Authentication**: None (Public)
+- **Response**: Binary stream (`Content-Type: application/pdf`, `Content-Disposition: attachment; filename="prestige_lakeside_habitat_brochure.pdf"`) containing formatted project highlights, unit pricing table, bank loan partners, RERA verification, and developer details.
 
 ---
 
-### 4. Get Project Properties / Units (`GET /api/v1/projects/:id/properties`)
-- **Path Variable**: `id` (Project ID or Slug)
-- **Query Params**: `page` *(default: 1)*, `limit` *(default: 10)*
-- **Response**: List of available property units associated with this project.
-
----
-
-### 5. Create Project (`POST /api/v1/projects`)
-- **Authentication**: `Bearer <token>` (Role: `builder` or `admin`)
-- **Ownership**: The authenticated user must own the `builder` profile referenced in the body.
-- **Metric Sync**: Atomically increments the builder's `totalProjects: +1` and `ongoingProjects: +1` (or `completedProjects: +1` if `status === 'ready_to_move'`).
-
-#### Request Body
+### 4. Side-by-Side Project Comparison (`POST /api/v1/projects/compare`)
+- **Authentication**: None (Public)
+- **Request Body**:
 ```json
 {
-  "name": "Aparna Zenith",
-  "builder": "650000000000000000000003",
-  "description": "Ultra-luxury residential project located at Nallagandla.",
+  "projectIds": [
+    "650000000000000000000004",
+    "650000000000000000000005"
+  ]
+}
+```
+
+#### Response `200 OK`
+```json
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Project comparison details retrieved",
+  "data": {
+    "projects": [
+      {
+        "id": "650000000000000000000004",
+        "name": "Prestige Lakeside Habitat",
+        "slug": "prestige-lakeside-habitat-4a9f",
+        "builder": {
+          "name": "Prestige Group",
+          "rating": 4.8
+        },
+        "projectType": "residential",
+        "status": "under_construction",
+        "priceRange": {
+          "min": 8500000,
+          "max": 9500000
+        },
+        "areaRangeSqFt": {
+          "min": 1195,
+          "max": 1250
+        },
+        "amenities": ["Clubhouse", "Swimming Pool", "Gym"],
+        "bankPartners": [
+          { "name": "HDFC", "maxLoanPercentage": 80, "startingRoi": 8.5 }
+        ],
+        "completedMilestones": 1,
+        "milestonesCount": 3
+      }
+    ],
+    "comparisonMatrix": {
+      "totalCompared": 2,
+      "allAvailableAmenities": ["Clubhouse", "Swimming Pool", "Gym", "Badminton Court"]
+    }
+  }
+}
+```
+
+---
+
+### 5. Search Projects by Map Polygon (`POST /api/v1/projects/search-polygon`)
+- **Authentication**: None (Public)
+- **Request Body**:
+```json
+{
+  "polygon": [
+    [77.74, 12.93],
+    [77.76, 12.93],
+    [77.76, 12.95],
+    [77.74, 12.95],
+    [77.74, 12.93]
+  ],
   "projectType": "residential",
   "status": "under_construction",
-  "possessionDate": "2027-12-31",
-  "reraNumber": "P02400001234",
-  "location": {
-    "type": "Point",
-    "coordinates": [78.3123, 17.4721]
-  },
-  "address": {
-    "locality": "Nallagandla",
-    "city": "Hyderabad",
-    "state": "Telangana",
-    "pincode": "500019"
-  },
-  "amenities": ["Swimming Pool", "Tennis Court", "Clubhouse"],
-  "unitConfigurations": [
-    {
-      "name": "2 BHK Deluxe",
-      "minAreaSqFt": 1250,
-      "maxAreaSqFt": 1350,
-      "minPrice": 8500000,
-      "maxPrice": 9500000
-    }
-  ],
-  "media": [
-    {
-      "url": "https://images.unsplash.com/photo-1545324418-cc1a3fa10c00",
-      "caption": "Project Elevation Render",
-      "order": 1
-    }
-  ],
-  "isFeatured": true
+  "page": 1,
+  "limit": 20
+}
+```
+
+---
+
+### 6. Book Site Visit Appointment (`POST /api/v1/projects/:id/visit`)
+- **Authentication**: Optional (Auto-links authenticated buyer user)
+- **Request Body**:
+```json
+{
+  "name": "Rohan Sharma",
+  "email": "rohan@example.com",
+  "phone": "9876543210",
+  "preferredDate": "2026-09-15T00:00:00.000Z",
+  "preferredTimeSlot": "10:00 AM - 12:00 PM",
+  "attendeesCount": 2,
+  "notes": "Interested in 3 BHK lake-facing units."
 }
 ```
 
@@ -228,56 +335,93 @@ The Project API manages master-planned construction developments, townships, gat
 {
   "success": true,
   "statusCode": 201,
-  "message": "Project created successfully",
+  "message": "Site visit scheduled successfully",
   "data": {
-    "_id": "650000000000000000000004",
-    "name": "Aparna Zenith",
-    "slug": "aparna-zenith-4a9f",
-    "builder": "650000000000000000000003",
-    "status": "under_construction"
+    "_id": "650000000000000000000088",
+    "name": "Rohan Sharma",
+    "email": "rohan@example.com",
+    "phone": "9876543210",
+    "preferredDate": "2026-09-15T00:00:00.000Z",
+    "preferredTimeSlot": "10:00 AM - 12:00 PM",
+    "attendeesCount": 2,
+    "status": "scheduled",
+    "createdAt": "2026-08-20T11:00:00.000Z"
   }
 }
 ```
 
 ---
 
-### 6. Update Project (`PATCH /api/v1/projects/:id`)
-- **Authentication**: `Bearer <token>` (Role: `builder` [owner only] or `admin`)
-- **Metric Sync**: If status transitions between `under_construction`/`upcoming` and `ready_to_move`, builder `ongoingProjects` and `completedProjects` are automatically updated.
+### 7. Manage Scheduled Site Visits (`GET /api/v1/projects/:id/visits`)
+- **Authentication**: Required (`builder`, `admin`)
+- **Query Parameters**:
+  - `page` *(number, default: 1)*
+  - `limit` *(number, default: 20)*
+  - `status` *(enum, optional)*: `scheduled` | `completed` | `cancelled` | `no_show`
 
-#### Request Body
+---
+
+### 8. Update Site Visit Status (`PATCH /api/v1/projects/:id/visits/:visitId`)
+- **Authentication**: Required (`builder`, `admin`)
+- **Request Body**:
 ```json
 {
-  "status": "ready_to_move",
-  "description": "Ready to move with occupancy certificate received."
-}
-```
-
-#### Response `200 OK`
-```json
-{
-  "success": true,
-  "statusCode": 200,
-  "message": "Project updated successfully",
-  "data": {
-    "_id": "650000000000000000000004",
-    "name": "Aparna Zenith",
-    "status": "ready_to_move"
-  }
+  "status": "completed"
 }
 ```
 
 ---
 
-### 7. Delete Project (`DELETE /api/v1/projects/:id`)
-- **Authentication**: `Bearer <token>` (Role: `builder` [owner only] or `admin`)
-- **Metric Sync**: Decrements builder `totalProjects: -1` and either `ongoingProjects: -1` or `completedProjects: -1`.
+### 9. Sub-resource: Construction Milestones
+- **Add Milestone**: `POST /api/v1/projects/:id/milestones`
+- **Update Milestone**: `PATCH /api/v1/projects/:id/milestones/:milestoneId`
+- **Delete Milestone**: `DELETE /api/v1/projects/:id/milestones/:milestoneId`
 
-#### Response `200 OK`
+#### Add Milestone Request Body:
+```json
+{
+  "title": "Superstructure & Slab Laying",
+  "description": "Floor 1 to 14 RCC slab casting in progress.",
+  "targetDate": "2027-03-31T00:00:00.000Z",
+  "status": "in_progress",
+  "order": 2,
+  "mediaUrl": "https://images.unsplash.com/photo-1545324418-cc1a3fa10c00"
+}
+```
+
+---
+
+### 10. Sub-resource: Floor Plans & Bank Partners
+- **Add Floor Plan**: `POST /api/v1/projects/:id/floor-plans`
+- **Delete Floor Plan**: `DELETE /api/v1/projects/:id/floor-plans/:floorPlanId`
+- **Add Bank Partner**: `POST /api/v1/projects/:id/bank-partners`
+- **Delete Bank Partner**: `DELETE /api/v1/projects/:id/bank-partners/:partnerId`
+
+---
+
+### 11. Project Analytics & Traffic Insights (`GET /api/v1/projects/:id/analytics`)
+- **Authentication**: Required (`builder`, `admin`)
+- **Response**:
 ```json
 {
   "success": true,
   "statusCode": 200,
-  "message": "Project deleted successfully"
+  "message": "Project analytics retrieved",
+  "data": {
+    "projectId": "650000000000000000000004",
+    "name": "Prestige Lakeside Habitat",
+    "viewsCount": 240,
+    "inquiriesCount": 42,
+    "siteVisitsCount": 18,
+    "totalLeadsGenerated": 42,
+    "visitsByStatus": {
+      "scheduled": 12,
+      "completed": 5,
+      "cancelled": 1,
+      "no_show": 0
+    },
+    "rating": 4.8,
+    "reviewCount": 15
+  }
 }
 ```

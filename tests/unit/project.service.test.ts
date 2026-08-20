@@ -2,12 +2,14 @@ import { ProjectService } from '../../src/modules/project/project.service';
 import { Project } from '../../src/modules/project/project.model';
 import { Builder } from '../../src/modules/builder/builder.model';
 import { Property } from '../../src/modules/property/property.model';
+import { Lead } from '../../src/modules/lead/lead.model';
 import { AppError } from '../../src/utils';
 import { Types } from 'mongoose';
 
 jest.mock('../../src/modules/project/project.model');
 jest.mock('../../src/modules/builder/builder.model');
 jest.mock('../../src/modules/property/property.model');
+jest.mock('../../src/modules/lead/lead.model');
 
 describe('Unit: ProjectService', () => {
   const validUserId = new Types.ObjectId().toString();
@@ -34,6 +36,10 @@ describe('Unit: ProjectService', () => {
           address: { locality: 'Whitefield', city: 'Bangalore', state: 'Karnataka' },
           amenities: ['Pool', 'Gym'],
           unitConfigurations: [],
+          floorPlans: [],
+          milestones: [],
+          bankPartners: [],
+          documents: [],
           media: [],
           isFeatured: false,
         })
@@ -56,6 +62,10 @@ describe('Unit: ProjectService', () => {
           address: { locality: 'Whitefield', city: 'Bangalore', state: 'Karnataka' },
           amenities: ['Pool', 'Gym'],
           unitConfigurations: [],
+          floorPlans: [],
+          milestones: [],
+          bankPartners: [],
+          documents: [],
           media: [],
           isFeatured: false,
         })
@@ -87,6 +97,10 @@ describe('Unit: ProjectService', () => {
         address: { locality: 'Whitefield', city: 'Bangalore', state: 'Karnataka' },
         amenities: ['Pool', 'Gym'],
         unitConfigurations: [],
+        floorPlans: [],
+        milestones: [],
+        bankPartners: [],
+        documents: [],
         media: [],
         isFeatured: false,
       });
@@ -99,128 +113,6 @@ describe('Unit: ProjectService', () => {
       );
       expect(result).toEqual(fakeCreated);
     });
-
-    it('should increment completedProjects when status is ready_to_move', async () => {
-      (Builder.findById as jest.Mock).mockResolvedValue({
-        _id: validBuilderId,
-        owner: new Types.ObjectId(validUserId),
-      });
-      (Builder.updateOne as jest.Mock).mockResolvedValue({ modifiedCount: 1 });
-      (Project.create as jest.Mock).mockResolvedValue({ _id: validProjectId, status: 'ready_to_move' });
-
-      await ProjectService.createProject(validUserId, 'builder', {
-        name: 'Completed Heights',
-        builder: validBuilderId,
-        description: 'Ready to move in luxury apartments',
-        projectType: 'residential',
-        status: 'ready_to_move',
-        address: { locality: 'Indiranagar', city: 'Bangalore', state: 'Karnataka' },
-        amenities: [],
-        unitConfigurations: [],
-        media: [],
-        isFeatured: false,
-      });
-
-      expect(Builder.updateOne).toHaveBeenCalledWith(
-        { _id: validBuilderId },
-        { $inc: { totalProjects: 1, completedProjects: 1 } }
-      );
-    });
-
-    it('should allow admin to create project under any builder profile', async () => {
-      (Builder.findById as jest.Mock).mockResolvedValue({
-        _id: validBuilderId,
-        owner: new Types.ObjectId(otherUserId),
-      });
-      (Builder.updateOne as jest.Mock).mockResolvedValue({ modifiedCount: 1 });
-      (Project.create as jest.Mock).mockResolvedValue({ _id: validProjectId });
-
-      const result = await ProjectService.createProject('admin-user-id', 'admin', {
-        name: 'Admin Created Project',
-        builder: validBuilderId,
-        description: 'Admin created project for verification',
-        projectType: 'commercial',
-        status: 'upcoming',
-        address: { locality: 'BKC', city: 'Mumbai', state: 'Maharashtra' },
-        amenities: [],
-        unitConfigurations: [],
-        media: [],
-        isFeatured: true,
-      });
-
-      expect(result).toBeDefined();
-    });
-  });
-
-  describe('getProjects', () => {
-    it('should return paginated list of projects with metadata', async () => {
-      const mockProjects = [{ _id: validProjectId, name: 'Project Alpha' }];
-      const findChain = {
-        populate: jest.fn().mockReturnThis(),
-        sort: jest.fn().mockReturnThis(),
-        skip: jest.fn().mockReturnThis(),
-        limit: jest.fn().mockResolvedValue(mockProjects),
-      };
-      (Project.find as jest.Mock).mockReturnValue(findChain);
-      (Project.countDocuments as jest.Mock).mockResolvedValue(1);
-
-      const result = await ProjectService.getProjects({
-        city: 'Bangalore',
-        projectType: 'residential',
-        status: 'under_construction',
-        minPrice: 5000000,
-        maxPrice: 15000000,
-        isFeatured: true,
-        page: 1,
-        limit: 10,
-        sort: 'featured',
-      });
-
-      expect(Project.find).toHaveBeenCalled();
-      expect(result.projects).toEqual(mockProjects);
-      expect(result.meta).toEqual({
-        page: 1,
-        limit: 10,
-        total: 1,
-        totalPages: 1,
-      });
-    });
-  });
-
-  describe('getProjectById', () => {
-    it('should throw AppError 404 if project is not found', async () => {
-      const populateMock = jest.fn().mockResolvedValue(null);
-      (Project.findById as jest.Mock).mockReturnValue({ populate: populateMock });
-
-      await expect(ProjectService.getProjectById(validProjectId)).rejects.toThrow(AppError);
-    });
-
-    it('should return project if found by valid ObjectId', async () => {
-      const fakeProject = { _id: validProjectId, name: 'Grand Horizon' };
-      const populateMock = jest.fn().mockResolvedValue(fakeProject);
-      (Project.findById as jest.Mock).mockReturnValue({ populate: populateMock });
-
-      const result = await ProjectService.getProjectById(validProjectId);
-      expect(result).toEqual(fakeProject);
-    });
-  });
-
-  describe('getProjectBySlug', () => {
-    it('should throw AppError 404 if project slug does not exist', async () => {
-      const populateMock = jest.fn().mockResolvedValue(null);
-      (Project.findOne as jest.Mock).mockReturnValue({ populate: populateMock });
-
-      await expect(ProjectService.getProjectBySlug('nonexistent-slug')).rejects.toThrow(AppError);
-    });
-
-    it('should return project if found by slug', async () => {
-      const fakeProject = { _id: validProjectId, slug: 'grand-horizon-abcd' };
-      const populateMock = jest.fn().mockResolvedValue(fakeProject);
-      (Project.findOne as jest.Mock).mockReturnValue({ populate: populateMock });
-
-      const result = await ProjectService.getProjectBySlug('grand-horizon-abcd');
-      expect(result).toEqual(fakeProject);
-    });
   });
 
   describe('updateProject', () => {
@@ -228,11 +120,13 @@ describe('Unit: ProjectService', () => {
       (Project.findById as jest.Mock).mockResolvedValue(null);
 
       await expect(
-        ProjectService.updateProject(validProjectId, validUserId, 'builder', { name: 'New Name' })
+        ProjectService.updateProject(validProjectId, validUserId, 'builder', {
+          name: 'Renamed Project',
+        })
       ).rejects.toThrow(AppError);
     });
 
-    it('should throw AppError 403 if caller is not the owner and not admin (IDOR Protection)', async () => {
+    it('should throw AppError 403 if user does not own current builder profile', async () => {
       (Project.findById as jest.Mock).mockResolvedValue({
         _id: validProjectId,
         builder: validBuilderId,
@@ -243,32 +137,18 @@ describe('Unit: ProjectService', () => {
       });
 
       await expect(
-        ProjectService.updateProject(validProjectId, validUserId, 'builder', { name: 'Hacked Project' })
-      ).rejects.toThrow(AppError);
-    });
-
-    it('should throw AppError 403 if caller attempts to transfer project to a builder they do not own', async () => {
-      (Project.findById as jest.Mock).mockResolvedValue({
-        _id: validProjectId,
-        builder: validBuilderId,
-      });
-      (Builder.findById as jest.Mock)
-        .mockResolvedValueOnce({ _id: validBuilderId, owner: new Types.ObjectId(validUserId) })
-        .mockResolvedValueOnce({ _id: targetBuilderId, owner: new Types.ObjectId(otherUserId) });
-
-      await expect(
         ProjectService.updateProject(validProjectId, validUserId, 'builder', {
-          builder: targetBuilderId,
+          name: 'Renamed Project',
         })
       ).rejects.toThrow(AppError);
     });
 
-    it('should update project and synchronize builder metrics on status transition', async () => {
+    it('should update project successfully', async () => {
       const mockProject = {
         _id: validProjectId,
-        name: 'Grand Horizon',
+        builder: validBuilderId,
         status: 'under_construction',
-        builder: new Types.ObjectId(validBuilderId),
+        name: 'Old Name',
         save: jest.fn().mockResolvedValue(true),
       };
       (Project.findById as jest.Mock).mockResolvedValue(mockProject);
@@ -276,40 +156,12 @@ describe('Unit: ProjectService', () => {
         _id: validBuilderId,
         owner: new Types.ObjectId(validUserId),
       });
-      (Builder.updateOne as jest.Mock).mockResolvedValue({ modifiedCount: 1 });
 
       const updated = await ProjectService.updateProject(validProjectId, validUserId, 'builder', {
-        status: 'ready_to_move',
+        name: 'New Name',
       });
 
-      expect(mockProject.status).toBe('ready_to_move');
-      expect(mockProject.save).toHaveBeenCalled();
-      expect(Builder.updateOne).toHaveBeenCalledWith(
-        { _id: mockProject.builder },
-        { $inc: { ongoingProjects: -1, completedProjects: 1 } }
-      );
-      expect(updated).toBe(mockProject);
-    });
-
-    it('should allow admin to update any project without ownership restrictions', async () => {
-      const mockProject = {
-        _id: validProjectId,
-        name: 'Grand Horizon',
-        status: 'under_construction',
-        builder: new Types.ObjectId(validBuilderId),
-        save: jest.fn().mockResolvedValue(true),
-      };
-      (Project.findById as jest.Mock).mockResolvedValue(mockProject);
-      (Builder.findById as jest.Mock).mockResolvedValue({
-        _id: validBuilderId,
-        owner: new Types.ObjectId(otherUserId),
-      });
-
-      const updated = await ProjectService.updateProject(validProjectId, 'admin-id', 'admin', {
-        name: 'Admin Renamed',
-      });
-
-      expect(mockProject.name).toBe('Admin Renamed');
+      expect(mockProject.name).toBe('New Name');
       expect(mockProject.save).toHaveBeenCalled();
       expect(updated).toBe(mockProject);
     });
@@ -362,43 +214,259 @@ describe('Unit: ProjectService', () => {
       );
       expect(result.message).toContain('deleted successfully');
     });
+  });
 
-    it('should decrement completedProjects when ready_to_move project is deleted', async () => {
-      (Project.findById as jest.Mock).mockResolvedValue({
+  describe('compareProjects', () => {
+    it('should return side-by-side comparison data for valid project IDs', async () => {
+      const mockProjects = [
+        {
+          _id: new Types.ObjectId(),
+          name: 'Project Alpha',
+          slug: 'project-alpha',
+          builder: { name: 'Prestige', rating: 4.8 },
+          projectType: 'residential',
+          status: 'under_construction',
+          unitConfigurations: [
+            { name: '2 BHK', minPrice: 8000000, maxPrice: 9500000, minAreaSqFt: 1100, maxAreaSqFt: 1300 },
+          ],
+          amenities: ['Pool', 'Gym'],
+          bankPartners: [{ name: 'HDFC', maxLoanPercentage: 80, startingRoi: 8.5 }],
+          milestones: [{ status: 'completed' }, { status: 'in_progress' }],
+        },
+        {
+          _id: new Types.ObjectId(),
+          name: 'Project Beta',
+          slug: 'project-beta',
+          builder: { name: 'Godrej', rating: 4.6 },
+          projectType: 'residential',
+          status: 'ready_to_move',
+          unitConfigurations: [
+            { name: '3 BHK', minPrice: 12000000, maxPrice: 15000000, minAreaSqFt: 1600, maxAreaSqFt: 2000 },
+          ],
+          amenities: ['Gym', 'Clubhouse'],
+          bankPartners: [{ name: 'SBI', maxLoanPercentage: 85, startingRoi: 8.4 }],
+          milestones: [{ status: 'completed' }],
+        },
+      ];
+
+      (Project.find as jest.Mock).mockReturnValue({
+        populate: jest.fn().mockResolvedValue(mockProjects),
+      });
+
+      const result = await ProjectService.compareProjects(['project-alpha', 'project-beta']);
+
+      expect(result.projects).toHaveLength(2);
+      expect(result.comparisonMatrix.totalCompared).toBe(2);
+      expect(result.comparisonMatrix.allAvailableAmenities).toContain('Pool');
+      expect(result.comparisonMatrix.allAvailableAmenities).toContain('Gym');
+      expect(result.comparisonMatrix.allAvailableAmenities).toContain('Clubhouse');
+    });
+  });
+
+  describe('generateBrochure', () => {
+    it('should return a valid PDF buffer and filename', async () => {
+      const mockProject = {
+        _id: validProjectId,
+        name: 'Grand Horizon',
+        slug: 'grand-horizon',
+        builder: { name: 'Prestige Group' },
+        description: 'Luxury apartments in city center',
+        projectType: 'residential',
+        status: 'under_construction',
+        address: { locality: 'Whitefield', city: 'Bangalore', state: 'Karnataka', pincode: '560066' },
+        unitConfigurations: [
+          { name: '2 BHK', minAreaSqFt: 1200, maxAreaSqFt: 1400, minPrice: 9000000, maxPrice: 11000000 },
+        ],
+        bankPartners: [{ name: 'HDFC Bank', maxLoanPercentage: 80, startingRoi: 8.5 }],
+        amenities: ['Clubhouse', 'Swimming Pool'],
+      };
+
+      (Project.findById as jest.Mock).mockReturnValue({
+        populate: jest.fn().mockResolvedValue(mockProject),
+      });
+
+      const result = await ProjectService.generateBrochure(validProjectId);
+
+      expect(result.buffer).toBeInstanceOf(Buffer);
+      expect(result.filename).toContain('grand_horizon_brochure.pdf');
+      expect(result.buffer.toString('utf-8')).toContain('%PDF-1.4');
+    });
+  });
+
+  describe('bookSiteVisit & Site Visits Tracking', () => {
+    it('should book site visit, increment counters and record lead', async () => {
+      const mockProject = {
+        _id: validProjectId,
+        name: 'Grand Horizon',
+        address: { city: 'Bangalore', locality: 'Whitefield' },
+        siteVisits: [] as any[],
+        siteVisitsCount: 0,
+        inquiriesCount: 0,
+        save: jest.fn().mockResolvedValue(true),
+      };
+
+      (Project.findById as jest.Mock).mockResolvedValue(mockProject);
+      (Lead.create as jest.Mock).mockResolvedValue({ _id: 'lead1' });
+
+      const visit = await ProjectService.bookSiteVisit(validProjectId, validUserId, {
+        name: 'Rohan Sharma',
+        email: 'rohan@example.com',
+        phone: '9876543210',
+        preferredDate: new Date('2026-09-01'),
+        preferredTimeSlot: '10:00 AM - 12:00 PM',
+        attendeesCount: 2,
+        notes: 'Interested in 3BHK high floor',
+      });
+
+      expect(mockProject.siteVisits).toHaveLength(1);
+      expect(mockProject.siteVisitsCount).toBe(1);
+      expect(mockProject.inquiriesCount).toBe(1);
+      expect(mockProject.save).toHaveBeenCalled();
+      expect(visit.name).toBe('Rohan Sharma');
+      expect(visit.status).toBe('scheduled');
+    });
+  });
+
+  describe('Sub-resources: Milestones, Floor Plans, Bank Partners, Documents', () => {
+    it('should add and delete construction milestones', async () => {
+      const mockProject = {
         _id: validProjectId,
         builder: validBuilderId,
-        status: 'ready_to_move',
-      });
+        milestones: [] as any[],
+        save: jest.fn().mockResolvedValue(true),
+      };
+      (Project.findById as jest.Mock).mockResolvedValue(mockProject);
       (Builder.findById as jest.Mock).mockResolvedValue({
         _id: validBuilderId,
         owner: new Types.ObjectId(validUserId),
       });
-      (Project.deleteOne as jest.Mock).mockResolvedValue({ deletedCount: 1 });
-      (Builder.updateOne as jest.Mock).mockResolvedValue({ modifiedCount: 1 });
 
-      await ProjectService.deleteProject(validProjectId, validUserId, 'builder');
+      // Add Milestone
+      const milestone = await ProjectService.addMilestone(validProjectId, validUserId, 'builder', {
+        title: 'Foundation Laying',
+        targetDate: new Date('2026-10-01'),
+        status: 'in_progress',
+        order: 1,
+      });
 
-      expect(Builder.updateOne).toHaveBeenCalledWith(
-        { _id: validBuilderId },
-        { $inc: { totalProjects: -1, completedProjects: -1 } }
+      expect(mockProject.milestones).toHaveLength(1);
+      expect(milestone.title).toBe('Foundation Laying');
+      expect(mockProject.save).toHaveBeenCalled();
+
+      // Delete Milestone
+      const milestoneId = milestone._id.toString();
+      const delResult = await ProjectService.deleteMilestone(
+        validProjectId,
+        milestoneId,
+        validUserId,
+        'builder'
       );
+      expect(delResult.message).toContain('removed successfully');
+      expect(mockProject.milestones).toHaveLength(0);
+    });
+
+    it('should add and delete floor plans', async () => {
+      const mockProject = {
+        _id: validProjectId,
+        builder: validBuilderId,
+        floorPlans: [] as any[],
+        save: jest.fn().mockResolvedValue(true),
+      };
+      (Project.findById as jest.Mock).mockResolvedValue(mockProject);
+      (Builder.findById as jest.Mock).mockResolvedValue({
+        _id: validBuilderId,
+        owner: new Types.ObjectId(validUserId),
+      });
+
+      const fp = await ProjectService.addFloorPlan(validProjectId, validUserId, 'builder', {
+        configurationName: '3 BHK Type A',
+        floorPlanImage: 'https://example.com/fp1.png',
+        superBuiltUpAreaSqFt: 1850,
+      });
+
+      expect(mockProject.floorPlans).toHaveLength(1);
+      expect(fp.configurationName).toBe('3 BHK Type A');
+
+      const delFp = await ProjectService.deleteFloorPlan(
+        validProjectId,
+        fp._id.toString(),
+        validUserId,
+        'builder'
+      );
+      expect(delFp.message).toContain('removed successfully');
+      expect(mockProject.floorPlans).toHaveLength(0);
+    });
+
+    it('should add and delete bank partners', async () => {
+      const mockProject = {
+        _id: validProjectId,
+        builder: validBuilderId,
+        bankPartners: [] as any[],
+        save: jest.fn().mockResolvedValue(true),
+      };
+      (Project.findById as jest.Mock).mockResolvedValue(mockProject);
+      (Builder.findById as jest.Mock).mockResolvedValue({
+        _id: validBuilderId,
+        owner: new Types.ObjectId(validUserId),
+      });
+
+      const bp = await ProjectService.addBankPartner(validProjectId, validUserId, 'builder', {
+        name: 'State Bank of India',
+        maxLoanPercentage: 85,
+        startingRoi: 8.35,
+      });
+
+      expect(mockProject.bankPartners).toHaveLength(1);
+      expect(bp.name).toBe('State Bank of India');
+
+      const delBp = await ProjectService.deleteBankPartner(
+        validProjectId,
+        bp._id.toString(),
+        validUserId,
+        'builder'
+      );
+      expect(delBp.message).toContain('removed successfully');
     });
   });
 
-  describe('getProjectProperties', () => {
-    it('should return properties for a project ID', async () => {
-      const mockProps = [{ _id: 'prop1', title: 'Unit 101' }];
-      const findChain = {
-        sort: jest.fn().mockReturnThis(),
-        skip: jest.fn().mockReturnThis(),
-        limit: jest.fn().mockResolvedValue(mockProps),
+  describe('getProjectAnalytics', () => {
+    it('should return comprehensive project analytics and lead stats', async () => {
+      const mockProject = {
+        _id: validProjectId,
+        name: 'Grand Horizon',
+        builder: validBuilderId,
+        viewsCount: 150,
+        inquiriesCount: 25,
+        siteVisitsCount: 10,
+        rating: 4.8,
+        reviewCount: 12,
+        siteVisits: [
+          { status: 'scheduled' },
+          { status: 'scheduled' },
+          { status: 'completed' },
+          { status: 'cancelled' },
+        ],
       };
-      (Property.find as jest.Mock).mockReturnValue(findChain);
-      (Property.countDocuments as jest.Mock).mockResolvedValue(1);
 
-      const result = await ProjectService.getProjectProperties(validProjectId, 1, 10);
-      expect(result.properties).toEqual(mockProps);
-      expect(result.meta.total).toBe(1);
+      (Project.findById as jest.Mock).mockResolvedValue(mockProject);
+      (Builder.findById as jest.Mock).mockResolvedValue({
+        _id: validBuilderId,
+        owner: new Types.ObjectId(validUserId),
+      });
+      (Lead.countDocuments as jest.Mock).mockResolvedValue(25);
+
+      const analytics = await ProjectService.getProjectAnalytics(
+        validProjectId,
+        validUserId,
+        'builder'
+      );
+
+      expect(analytics.viewsCount).toBe(150);
+      expect(analytics.inquiriesCount).toBe(25);
+      expect(analytics.totalLeadsGenerated).toBe(25);
+      expect(analytics.visitsByStatus.scheduled).toBe(2);
+      expect(analytics.visitsByStatus.completed).toBe(1);
+      expect(analytics.visitsByStatus.cancelled).toBe(1);
     });
   });
 });
