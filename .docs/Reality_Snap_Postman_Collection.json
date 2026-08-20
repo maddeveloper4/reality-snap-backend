@@ -9377,13 +9377,28 @@
     },
     {
       "name": "21. File Uploads",
-      "description": "Media Uploads (Images, Videos, Documents, Brochures & Profile Avatars)",
+      "description": "Multipart file uploads, high-resolution 1080p quality inspection, watermark rejection filter, direct S3/CloudFront presigned upload URLs, secure document checksum hashing, and storage asset deletion.",
       "item": [
         {
-          "name": "Upload Property Images (Multipart)",
+          "name": "Upload Property Images (High-Res 1080p+)",
           "request": {
             "method": "POST",
-            "header": [],
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "images",
+                  "type": "file",
+                  "src": []
+                }
+              ]
+            },
             "url": {
               "raw": "{{baseUrl}}/uploads/property-images",
               "host": [
@@ -9392,122 +9407,30 @@
               "path": [
                 "uploads",
                 "property-images"
-              ],
-              "query": [],
-              "variable": []
-            },
-            "body": {
-              "mode": "formdata",
-              "formdata": [
-                {
-                  "key": "images",
-                  "type": "file",
-                  "src": "",
-                  "value": "",
-                  "description": "Select JPEG / PNG / WEBP property image files"
-                }
               ]
             }
           }
         },
         {
-          "name": "Upload Property Videos (MP4)",
+          "name": "Upload Profile Avatar (Min 300px)",
           "request": {
             "method": "POST",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/uploads/property-videos",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "uploads",
-                "property-videos"
-              ],
-              "query": [],
-              "variable": []
-            },
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              }
+            ],
             "body": {
               "mode": "formdata",
               "formdata": [
                 {
-                  "key": "videos",
+                  "key": "image",
                   "type": "file",
-                  "src": "",
-                  "value": "",
-                  "description": "Select MP4 property video files"
+                  "src": []
                 }
               ]
-            }
-          }
-        },
-        {
-          "name": "Upload Documents / Floorplans",
-          "request": {
-            "method": "POST",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/uploads/documents",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "uploads",
-                "documents"
-              ],
-              "query": [],
-              "variable": []
             },
-            "body": {
-              "mode": "formdata",
-              "formdata": [
-                {
-                  "key": "documents",
-                  "type": "file",
-                  "src": "",
-                  "value": "",
-                  "description": "Select PDF / JPEG floorplan document files"
-                }
-              ]
-            }
-          }
-        },
-        {
-          "name": "Upload Project Brochures",
-          "request": {
-            "method": "POST",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/uploads/brochures",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "uploads",
-                "brochures"
-              ],
-              "query": [],
-              "variable": []
-            },
-            "body": {
-              "mode": "formdata",
-              "formdata": [
-                {
-                  "key": "brochures",
-                  "type": "file",
-                  "src": "",
-                  "value": "",
-                  "description": "Select PDF / JPEG project brochure files"
-                }
-              ]
-            }
-          }
-        },
-        {
-          "name": "Upload User Profile Image",
-          "request": {
-            "method": "POST",
-            "header": [],
             "url": {
               "raw": "{{baseUrl}}/uploads/profile-image",
               "host": [
@@ -9516,19 +9439,227 @@
               "path": [
                 "uploads",
                 "profile-image"
-              ],
-              "query": [],
-              "variable": []
-            },
+              ]
+            }
+          }
+        },
+        {
+          "name": "Upload Documents & Floorplans",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              }
+            ],
             "body": {
               "mode": "formdata",
               "formdata": [
                 {
-                  "key": "image",
+                  "key": "documents",
                   "type": "file",
-                  "src": "",
-                  "value": "",
-                  "description": "Select avatar JPEG / PNG file"
+                  "src": []
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/uploads/documents",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "uploads",
+                "documents"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Upload Project Brochures",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "brochures",
+                  "type": "file",
+                  "src": []
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/uploads/brochures",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "uploads",
+                "brochures"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Upload Property Videos (MP4)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "videos",
+                  "type": "file",
+                  "src": []
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/uploads/property-videos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "uploads",
+                "property-videos"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Generate Direct Cloud Presigned Upload URL",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"filename\": \"drone-walkthrough-4k.mp4\",\n  \"contentType\": \"video/mp4\",\n  \"targetFolder\": \"property-videos\",\n  \"fileSize\": 104857600\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/uploads/presigned-url",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "uploads",
+                "presigned-url"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Presigned URL generated successfully', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    var json = pm.response.json();",
+                  "    pm.expect(json.data.uploadUrl).to.be.a('string');",
+                  "    pm.expect(json.data.key).to.be.a('string');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Upload Secure Legal Document (with SHA-256)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "document",
+                  "type": "file",
+                  "src": []
+                },
+                {
+                  "key": "category",
+                  "value": "rera_certificate",
+                  "type": "text"
+                },
+                {
+                  "key": "documentType",
+                  "value": "RERA Registration Certificate",
+                  "type": "text"
+                },
+                {
+                  "key": "notes",
+                  "value": "Verified official government registration certificate",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/uploads/document-secure",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "uploads",
+                "document-secure"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Delete Uploaded File Asset",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/uploads/:key",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "uploads",
+                ":key"
+              ],
+              "variable": [
+                {
+                  "key": "key",
+                  "value": "uploads/property-images/1724075100000-123456789.jpg"
                 }
               ]
             }

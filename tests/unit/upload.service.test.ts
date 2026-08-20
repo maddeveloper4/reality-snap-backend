@@ -1,0 +1,127 @@
+import { UploadService } from '../../src/modules/upload/upload.service';
+import { detectWatermarkOrOverlay, validateImageQuality } from '../../src/utils/image-quality.util';
+import { AppError } from '../../src/utils';
+import fs from 'fs';
+import path from 'path';
+
+// Helper to create valid mock PNG buffer
+function createMockPng(width: number, height: number, customMetadata?: string): Buffer {
+  const meta = customMetadata ? Buffer.from(customMetadata) : Buffer.alloc(0);
+  const buf = Buffer.alloc(24 + meta.length);
+  buf.set([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a], 0);
+  buf.writeUInt32BE(13, 8);
+  buf.set([0x49, 0x48, 0x44, 0x52], 12);
+  buf.writeUInt32BE(width, 16);
+  buf.writeUInt32BE(height, 20);
+  if (meta.length > 0) {
+    buf.set(meta, 24);
+  }
+  return buf;
+}
+
+describe('Unit: UploadService & Watermark Detection', () => {
+  describe('Watermark Detection', () => {
+    it('should detect competitor watermark in image buffer', () => {
+      const watermarkedBuffer = createMockPng(1920, 1080, 'Copyright (c) 99acres Portal Photo');
+      const result = detectWatermarkOrOverlay(watermarkedBuffer);
+
+      expect(result.hasWatermark).toBe(true);
+      expect(result.detectedOverlay).toBe('99acres');
+      expect(result.confidence).toBeGreaterThanOrEqual(90);
+    });
+
+    it('should return false for clean image without watermarks', () => {
+      const cleanBuffer = createMockPng(1920, 1080);
+      const result = detectWatermarkOrOverlay(cleanBuffer);
+
+      expect(result.hasWatermark).toBe(false);
+      expect(result.confidence).toBe(0);
+    });
+
+    it('should reject watermarked images when rejectWatermarks is true', () => {
+      const watermarkedBuffer = createMockPng(1920, 1080, 'shutterstock preview sample');
+      const validation = validateImageQuality(watermarkedBuffer, {
+        minDimension: 1080,
+        rejectWatermarks: true,
+      });
+
+      expect(validation.isValid).toBe(false);
+      expect(validation.isWatermarked).toBe(true);
+      expect(validation.reason).toContain('shutterstock');
+    });
+  });
+
+  describe('SHA-256 Checksums & Document Integrity', () => {
+    it('should accurately compute SHA-256 checksum for binary buffer', () => {
+      const buf = Buffer.from('REALITY_SNAP_LEGAL_DEED_2026');
+      const sha256 = UploadService.computeSha256(buf);
+
+      expect(typeof sha256).toBe('string');
+      expect(sha256).toHaveLength(64);
+    });
+  });
+
+  describe('Presigned URL Generation', () => {
+    it('should generate valid presigned upload URL structure', async () => {
+      const result = await UploadService.generatePresignedUploadUrl({
+        filename: 'drone-aerial-4k.mp4',
+        contentType: 'video/mp4',
+        targetFolder: 'property-videos',
+        fileSize: 104857600,
+      });
+
+      expect(result.uploadUrl).toBeDefined();
+      expect(result.key).toContain('property-videos');
+      expect(result.key).toContain('.mp4');
+      expect(result.expiresInSeconds).toBe(900);
+      expect(result.headers['Content-Type']).toBe('video/mp4');
+    });
+  });
+
+  describe('Secure Document Processing', () => {
+    it('should process secure legal document and attach SHA-256 integrity metadata', async () => {
+      const mockFile: Express.Multer.File = {
+        fieldname: 'document',
+        originalname: 'rera_approval_telangana.pdf',
+        encoding: '7bit',
+        mimetype: 'application/pdf',
+        size: 512000,
+        buffer: Buffer.from('%PDF-1.4\n1 0 obj\n<<>>\nendobj\ntrailer\n<<>>\n%%EOF'),
+        destination: '',
+        filename: '',
+        path: '',
+        stream: null as any,
+      };
+
+      const result = await UploadService.processSecureDocument(mockFile, {
+        category: 'rera_certificate',
+        documentType: 'RERA Master Plan',
+        notes: 'Approved RERA certificate for Tower A',
+      });
+
+      expect(result.category).toBe('rera_certificate');
+      expect(result.documentType).toBe('RERA Master Plan');
+      expect(result.sha256Checksum).toBeDefined();
+      expect(result.verifiedIntegrity).toBe(true);
+    });
+  });
+
+  describe('File Deletion & Path Traversal Protection', () => {
+    it('should reject invalid keys with path traversal attempts', async () => {
+      await expect(UploadService.deleteFile('../../../etc/passwd')).rejects.toThrow(AppError);
+      await expect(UploadService.deleteFile('/root/secret.key')).rejects.toThrow(AppError);
+    });
+
+    it('should safely delete existing local file', async () => {
+      const tempFilename = `test-del-${Date.now()}.txt`;
+      const uploadDir = path.join(process.cwd(), 'uploads');
+      if (!fs.existsSync(uploadDir)) {
+        fs.mkdirSync(uploadDir, { recursive: true });
+      }
+      fs.writeFileSync(path.join(uploadDir, tempFilename), 'dummy content');
+
+      const result = await UploadService.deleteFile(tempFilename);
+      expect(result.message).toContain('deleted successfully');
+    });
+  });
+});
