@@ -3,7 +3,7 @@ import { AuctionRegistration } from './auction-registration.model';
 import { Property } from '../property/property.model';
 import { User } from '../user/user.model';
 import { Transaction } from '../payment/transaction.model';
-import { CreateAuctionInput, PlaceBidInput, AuctionQueryInput } from './auction.validator';
+import { CreateAuctionInput, UpdateAuctionInput, PlaceBidInput, AuctionQueryInput } from './auction.validator';
 import { AppError, sendEmail } from '../../utils';
 import { Types } from 'mongoose';
 import { emitAuctionBid } from '../../socket';
@@ -198,6 +198,85 @@ export class AuctionService {
     if (!auction) {
       throw new AppError('Auction not found', 404);
     }
+    return auction;
+  }
+
+  static async getMyAuctions(userId: string) {
+    const userProperties = await Property.find({ owner: userId }).select('_id');
+    const propertyIds = userProperties.map((p) => p._id);
+
+    if (propertyIds.length === 0) {
+      return [];
+    }
+
+    const auctions = await Auction.find({ property: { $in: propertyIds } })
+      .populate('property', 'title price address media')
+      .populate('highestBidder', 'name avatar')
+      .sort({ createdAt: -1 });
+
+    return auctions;
+  }
+
+  static async updateAuction(
+    auctionId: string,
+    userId: string,
+    userRole: string,
+    input: UpdateAuctionInput
+  ) {
+    const auction = await Auction.findById(auctionId).populate('property');
+    if (!auction) {
+      throw new AppError('Auction not found', 404);
+    }
+
+    const propertyOwner = (auction.property as any)?.owner?.toString();
+    if (propertyOwner !== userId && userRole !== 'admin') {
+      throw new AppError('Unauthorized: You can only edit your own auctions', 403);
+    }
+
+    if (auction.status === 'completed' || auction.status === 'cancelled') {
+      throw new AppError(`Cannot edit an auction that is already ${auction.status}`, 400);
+    }
+
+    const startTime = input.startTime ? new Date(input.startTime) : auction.startTime;
+    const endTime = input.endTime ? new Date(input.endTime) : auction.endTime;
+
+    if (endTime <= startTime) {
+      throw new AppError('Auction end time must be after start time', 400);
+    }
+
+    const hasBids =
+      (auction.currentHighestBid && auction.currentHighestBid > auction.startingBid) ||
+      !!auction.highestBidder;
+
+    if (hasBids) {
+      if (input.startingBid !== undefined && input.startingBid !== auction.startingBid) {
+        throw new AppError('Cannot modify starting bid after bids have already been placed', 400);
+      }
+      if (input.reservePrice !== undefined && input.reservePrice < auction.currentHighestBid) {
+        throw new AppError('Reserve price cannot be set lower than the current highest bid', 400);
+      }
+    }
+
+    if (input.title !== undefined) auction.title = input.title;
+    if (input.startingBid !== undefined && !hasBids) auction.startingBid = input.startingBid;
+    if (input.reservePrice !== undefined) auction.reservePrice = input.reservePrice;
+    if (input.minBidIncrement !== undefined) auction.minBidIncrement = input.minBidIncrement;
+    if (input.startTime !== undefined) auction.startTime = startTime;
+    if (input.endTime !== undefined) auction.endTime = endTime;
+    if (input.terms !== undefined) auction.terms = input.terms;
+    if (input.brochureUrl !== undefined) auction.brochureUrl = input.brochureUrl;
+    if (input.images !== undefined) auction.images = input.images;
+    if (input.documents !== undefined) auction.documents = input.documents;
+    if (input.status !== undefined) {
+      auction.status = input.status;
+    } else if (auction.status === 'upcoming') {
+      const now = new Date();
+      if (auction.startTime <= now && auction.endTime >= now) {
+        auction.status = 'active';
+      }
+    }
+
+    await auction.save();
     return auction;
   }
 

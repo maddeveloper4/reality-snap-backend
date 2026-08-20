@@ -5,6 +5,8 @@ import {
   placeBidController,
   getAuctionsController,
   getAuctionByIdController,
+  getMyAuctionsController,
+  updateAuctionController,
   lockEmdController,
   getMyAuctionRegistrationController,
   getAuctionRegistrationsController,
@@ -16,6 +18,7 @@ import { authenticate, validateRequest, cacheResponse } from '../../middlewares'
 import { asyncHandler } from '../../utils';
 import {
   createAuctionSchema,
+  updateAuctionSchema,
   placeBidSchema,
   auctionQuerySchema,
   lockEmdSchema,
@@ -28,6 +31,7 @@ router.get('/upcoming', cacheResponse('auction:list', 60), (req, res, next) => {
   req.query.status = 'upcoming';
   return getAuctionsController(req, res, next);
 });
+router.get('/my-auctions', authenticate, getMyAuctionsController);
 router.get('/', cacheResponse('auction:list', 60), validateRequest({ query: auctionQuerySchema }), getAuctionsController);
 router.get('/:id', cacheResponse('auction:detail', 30), getAuctionByIdController);
 
@@ -36,6 +40,13 @@ router.post(
   authenticate,
   validateRequest({ body: createAuctionSchema }),
   createAuctionController
+);
+
+router.put(
+  '/:id',
+  authenticate,
+  validateRequest({ body: updateAuctionSchema }),
+  updateAuctionController
 );
 
 router.post('/:id/register', authenticate, registerAuctionController);

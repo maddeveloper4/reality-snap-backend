@@ -39,6 +39,23 @@ export const getAuctionByIdController = asyncHandler(async (req: Request, res: R
   return sendSuccess(res, 200, 'Auction details retrieved', auction);
 });
 
+export const getMyAuctionsController = asyncHandler(async (req: Request, res: Response) => {
+  const auctions = await AuctionService.getMyAuctions(req.user!.id);
+  return sendSuccess(res, 200, 'My auctions retrieved', auctions);
+});
+
+export const updateAuctionController = asyncHandler(async (req: Request, res: Response) => {
+  const auction = await AuctionService.updateAuction(
+    req.params.id,
+    req.user!.id,
+    req.user!.role,
+    req.body
+  );
+  await cacheInvalidateNamespace(CACHE_KEYS.auctionList);
+  await cacheInvalidateNamespace(CACHE_KEYS.auctionDetail);
+  return sendSuccess(res, 200, 'Auction updated successfully', auction);
+});
+
 export const lockEmdController = asyncHandler(async (req: Request, res: Response) => {
   const result = await AuctionService.lockEmdDeposit(req.params.id, req.user!.id, req.body);
   await cacheInvalidateNamespace(CACHE_KEYS.auctionDetail);

@@ -6231,6 +6231,27 @@
           }
         },
         {
+          "name": "Get My Auctions",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/auctions/my-auctions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auctions",
+                "my-auctions"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "description": "Returns all auction listings created by the authenticated property owner/seller"
+          },
+          "response": []
+        },
+        {
           "name": "Get Auction Details by ID",
           "request": {
             "method": "GET",
@@ -6257,6 +6278,48 @@
               "type": "noauth"
             }
           }
+        },
+        {
+          "name": "Update Auction Listing",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auctions/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auctions",
+                ":id"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{auctionId}}",
+                  "description": "Auction ID"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reservePrice\": 32000000,\n  \"startTime\": \"2026-08-20T10:00:00.000Z\",\n  \"endTime\": \"2026-08-25T18:00:00.000Z\",\n  \"terms\": \"Updated terms: 10% earnest money deposit required before bidding.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Updates editable parameters of an auction listing (owner or admin only)"
+          },
+          "response": []
         },
         {
           "name": "Create Auction Listing",

@@ -65,7 +65,79 @@ The Auction API manages property bidding events, participant registrations with 
 
 ---
 
-### 6. EMD Escrow & Verified Bidder Management
+### 6. Get My Auctions (`GET /api/v1/auctions/my-auctions`)
+- **Authentication**: `Bearer <token>` (Property Owner / Seller)
+- **Description**: Returns all live, upcoming, and past auction listings for properties owned by the authenticated user.
+- **Response `200 OK`**:
+  ```json
+  {
+    "success": true,
+    "statusCode": 200,
+    "message": "My auctions retrieved",
+    "data": [
+      {
+        "_id": "650000000000000000000008",
+        "title": "Prime Commercial Land Auction - Gachibowli",
+        "startingBid": 25000000,
+        "reservePrice": 30000000,
+        "currentHighestBid": 25500000,
+        "status": "active",
+        "startTime": "2026-08-19T06:27:33.568Z",
+        "endTime": "2026-08-25T18:00:00.000Z",
+        "property": {
+          "_id": "650000000000000000000002",
+          "title": "Luxury Villa in Jubilee Hills",
+          "price": 35000000
+        }
+      }
+    ]
+  }
+  ```
+
+---
+
+### 7. Update Auction Listing (`PUT /api/v1/auctions/:id`)
+- **Authentication**: `Bearer <token>` (Property Owner or Admin only)
+- **Validation**:
+  - `title` *(string, 5-150 chars, optional)*
+  - `startingBid` *(number, positive, optional)*
+  - `reservePrice` *(number, positive, optional)*
+  - `minBidIncrement` *(number, min 100, optional)*
+  - `startTime` *(date, optional)*
+  - `endTime` *(date, optional, must be > startTime)*
+  - `terms` *(string, max 3000 chars, optional)*
+  - `brochureUrl`, `images`, `documents` *(optional)*
+  - `status` *(enum, optional)*: `upcoming` | `active` | `completed` | `cancelled`
+- **Guard Rules**:
+  - Closed auctions (`completed` or `cancelled`) cannot be modified.
+  - If bids have already been placed, `startingBid` cannot be altered and `reservePrice` cannot be lowered below the current highest bid.
+- **Request Body**:
+  ```json
+  {
+    "reservePrice": 32000000,
+    "startTime": "2026-08-20T10:00:00.000Z",
+    "endTime": "2026-08-25T18:00:00.000Z",
+    "terms": "Updated auction terms and conditions."
+  }
+  ```
+- **Response `200 OK`**:
+  ```json
+  {
+    "success": true,
+    "statusCode": 200,
+    "message": "Auction updated successfully",
+    "data": {
+      "_id": "650000000000000000000008",
+      "title": "Prime Commercial Land Auction - Gachibowli",
+      "reservePrice": 32000000,
+      "status": "active"
+    }
+  }
+  ```
+
+---
+
+### 8. EMD Escrow & Verified Bidder Management
 
 Enables buyers to lock Earnest Money Deposit (EMD) collateral in escrow to obtain approved bidding status, and allows auction owners/admins to manage registrations and settle post-auction refunds.
 

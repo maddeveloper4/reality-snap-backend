@@ -78,4 +78,148 @@ describe('Unit: AuctionService', () => {
       );
     });
   });
+
+  describe('getMyAuctions', () => {
+    it('should return empty array if user has no properties', async () => {
+      (Property.find as jest.Mock).mockReturnValue({
+        select: jest.fn().mockResolvedValue([]),
+      });
+
+      const result = await AuctionService.getMyAuctions(userId);
+      expect(result).toEqual([]);
+    });
+
+    it('should return auctions for user owned properties', async () => {
+      const propId = new Types.ObjectId();
+      (Property.find as jest.Mock).mockReturnValue({
+        select: jest.fn().mockResolvedValue([{ _id: propId }]),
+      });
+
+      const mockAuctions = [{ _id: auctionId, title: 'Luxury Villa Auction' }];
+      const queryChain = {
+        populate: jest.fn().mockReturnThis(),
+        sort: jest.fn().mockResolvedValue(mockAuctions),
+      };
+      (Auction.find as jest.Mock).mockReturnValue(queryChain);
+
+      const result = await AuctionService.getMyAuctions(userId);
+      expect(result).toEqual(mockAuctions);
+      expect(Auction.find).toHaveBeenCalledWith({
+        property: { $in: [propId] },
+      });
+    });
+  });
+
+  describe('updateAuction', () => {
+    it('should update auction fields successfully for the property owner', async () => {
+      const mockAuction: any = {
+        _id: auctionId,
+        title: 'Original Title',
+        startingBid: 100000,
+        currentHighestBid: 100000,
+        status: 'upcoming',
+        startTime: new Date('2026-09-01T10:00:00Z'),
+        endTime: new Date('2026-09-02T10:00:00Z'),
+        property: {
+          _id: new Types.ObjectId(),
+          owner: userId,
+        },
+        save: jest.fn().mockResolvedValue(true),
+      };
+
+      (Auction.findById as jest.Mock).mockReturnValue({
+        populate: jest.fn().mockResolvedValue(mockAuction),
+      });
+
+      const updated = await AuctionService.updateAuction(auctionId, userId, 'user', {
+        title: 'Updated Auction Title',
+        reservePrice: 200000,
+        endTime: new Date('2026-09-03T10:00:00Z'),
+      });
+
+      expect(mockAuction.title).toBe('Updated Auction Title');
+      expect(mockAuction.reservePrice).toBe(200000);
+      expect(mockAuction.save).toHaveBeenCalled();
+      expect(updated).toBe(mockAuction);
+    });
+
+    it('should throw 404 if auction is not found', async () => {
+      (Auction.findById as jest.Mock).mockReturnValue({
+        populate: jest.fn().mockResolvedValue(null),
+      });
+
+      await expect(
+        AuctionService.updateAuction(auctionId, userId, 'user', { title: 'New Title' })
+      ).rejects.toThrow(AppError);
+    });
+
+    it('should throw 403 if user is not the owner or admin', async () => {
+      const otherUserId = new Types.ObjectId().toString();
+      const mockAuction: any = {
+        _id: auctionId,
+        property: {
+          _id: new Types.ObjectId(),
+          owner: otherUserId,
+        },
+      };
+
+      (Auction.findById as jest.Mock).mockReturnValue({
+        populate: jest.fn().mockResolvedValue(mockAuction),
+      });
+
+      await expect(
+        AuctionService.updateAuction(auctionId, userId, 'user', { title: 'New Title' })
+      ).rejects.toThrow(AppError);
+    });
+
+    it('should throw 400 if endTime is before startTime', async () => {
+      const mockAuction: any = {
+        _id: auctionId,
+        startTime: new Date('2026-09-02T10:00:00Z'),
+        endTime: new Date('2026-09-03T10:00:00Z'),
+        property: {
+          _id: new Types.ObjectId(),
+          owner: userId,
+        },
+        save: jest.fn().mockResolvedValue(true),
+      };
+
+      (Auction.findById as jest.Mock).mockReturnValue({
+        populate: jest.fn().mockResolvedValue(mockAuction),
+      });
+
+      await expect(
+        AuctionService.updateAuction(auctionId, userId, 'user', {
+          endTime: new Date('2026-09-01T10:00:00Z'),
+        })
+      ).rejects.toThrow(AppError);
+    });
+
+    it('should throw 400 if modifying startingBid after active bids have been placed', async () => {
+      const mockAuction: any = {
+        _id: auctionId,
+        startingBid: 100000,
+        currentHighestBid: 150000,
+        highestBidder: new Types.ObjectId(),
+        status: 'active',
+        startTime: new Date('2026-09-01T10:00:00Z'),
+        endTime: new Date('2026-09-03T10:00:00Z'),
+        property: {
+          _id: new Types.ObjectId(),
+          owner: userId,
+        },
+        save: jest.fn().mockResolvedValue(true),
+      };
+
+      (Auction.findById as jest.Mock).mockReturnValue({
+        populate: jest.fn().mockResolvedValue(mockAuction),
+      });
+
+      await expect(
+        AuctionService.updateAuction(auctionId, userId, 'user', {
+          startingBid: 120000,
+        })
+      ).rejects.toThrow(AppError);
+    });
+  });
 });
