@@ -1,0 +1,25 @@
+name: Deploy Reality Snap Backend
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Deploy to AWS EC2
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.EC2_HOST }}
+          username: ${{ secrets.EC2_USERNAME }}
+          key: ${{ secrets.EC2_SSH_KEY }}
+          script: |
+            cd ~/reality-snap-backend
+            git pull origin main
+            npm ci
+            npm run build
+            pm2 restart reality-snap-backend --update-env || pm2 start dist/main.js --name reality-snap-backend
+            pm2 save
