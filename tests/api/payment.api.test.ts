@@ -6,13 +6,14 @@ describe('API: Payment & Subscription Supertest with Real MongoDB Container', ()
   let token: string;
   let razorpayOrderId: string;
   let subscriptionId: string;
+  let transactionId: string;
 
   beforeAll(async () => {
     await TestMongoContainer.connect();
 
     const regRes = await request(app).post('/api/v1/auth/register').send({
       name: 'Paying Subscriber',
-      email: 'subscriber@example.com',
+      email: 'subscriber.payment@example.com',
       password: 'Password123!',
       role: 'agent',
     });
@@ -23,22 +24,53 @@ describe('API: Payment & Subscription Supertest with Real MongoDB Container', ()
     await TestMongoContainer.disconnect();
   });
 
-  it('POST /api/v1/payments/create-order - create Razorpay order', async () => {
-    const response = await request(app)
+  it('GET /api/v1/payments/coupons/active - fetch active promo coupons', async () => {
+    const res = await request(app).get('/api/v1/payments/coupons/active');
+
+    expect(res.status).toBe(200);
+    expect(res.body.success).toBe(true);
+    expect(Array.isArray(res.body.data)).toBe(true);
+    expect(res.body.data.length).toBeGreaterThan(0);
+  });
+
+  it('POST /api/v1/payments/apply-coupon - validate discount coupon', async () => {
+    const res = await request(app)
+      .post('/api/v1/payments/apply-coupon')
+      .set('Authorization', `Bearer ${token}`)
+      .send({
+        couponCode: 'REALITY50',
+        plan: 'gold',
+        billingCycle: 'monthly',
+      });
+
+    expect(res.status).toBe(200);
+    expect(res.body.success).toBe(true);
+    expect(res.body.data.discountAmount).toBe(1000);
+    expect(res.body.data.finalAmount).toBe(1499);
+  });
+
+  it('POST /api/v1/payments/create-order - create Razorpay order with discount coupon', async () => {
+    const res = await request(app)
       .post('/api/v1/payments/create-order')
       .set('Authorization', `Bearer ${token}`)
       .send({
         plan: 'gold',
         billingCycle: 'monthly',
+        couponCode: 'REALITY50',
+        gateway: 'razorpay',
+        state: 'Telangana',
       });
 
-    expect(response.status).toBe(201);
-    expect(response.body.data.amount).toBe(2499);
-    razorpayOrderId = response.body.data.orderId;
+    expect(res.status).toBe(201);
+    expect(res.body.data.amount).toBe(1499);
+    expect(res.body.data.discountAmount).toBe(1000);
+    expect(res.body.data.orderId).toBeDefined();
+
+    razorpayOrderId = res.body.data.orderId;
   });
 
   it('POST /api/v1/payments/verify - verify payment signature & activate subscription', async () => {
-    const response = await request(app)
+    const res = await request(app)
       .post('/api/v1/payments/verify')
       .set('Authorization', `Bearer ${token}`)
       .send({
@@ -49,40 +81,102 @@ describe('API: Payment & Subscription Supertest with Real MongoDB Container', ()
         billingCycle: 'monthly',
       });
 
-    expect(response.status).toBe(200);
-    expect(response.body.data.subscription.status).toBe('active');
-    subscriptionId = response.body.data.subscription._id;
+    expect(res.status).toBe(200);
+    expect(res.body.data.subscription.status).toBe('active');
+    subscriptionId = res.body.data.subscription._id;
+    transactionId = res.body.data.transaction._id;
+  });
+
+  it('GET /api/v1/payments/invoice/:transactionId - retrieve GST tax invoice', async () => {
+    const res = await request(app)
+      .get(`/api/v1/payments/invoice/${transactionId}`)
+      .set('Authorization', `Bearer ${token}`);
+
+    expect(res.status).toBe(200);
+    expect(res.body.success).toBe(true);
+    expect(res.body.data.invoiceNumber).toBeDefined();
+    expect(res.body.data.sellerDetails.gstin).toBe('36AABCR1234F1Z5');
+    expect(res.body.data.financialSummary.grandTotal).toBe(1499);
+    expect(res.body.data.isTaxInvoiceVerified).toBe(true);
   });
 
   it('GET /api/v1/payments/subscription/my - get active subscription', async () => {
-    const response = await request(app)
+    const res = await request(app)
       .get('/api/v1/payments/subscription/my')
       .set('Authorization', `Bearer ${token}`);
 
-    expect(response.status).toBe(200);
-    expect(response.body.data.plan).toBe('gold');
+    expect(res.status).toBe(200);
+    expect(res.body.data.plan).toBe('gold');
   });
 
   it('GET /api/v1/payments/subscription/history - fetch billing transactions history', async () => {
-    const response = await request(app)
+    const res = await request(app)
       .get('/api/v1/payments/subscription/history')
       .set('Authorization', `Bearer ${token}`);
 
-    expect(response.status).toBe(200);
-    expect(response.body.data.length).toBeGreaterThanOrEqual(1);
+    expect(res.status).toBe(200);
+    expect(res.body.data.length).toBeGreaterThanOrEqual(1);
+  });
+
+  it('POST /api/v1/payments/subscription/renew - renew subscription', async () => {
+    const res = await request(app)
+      .post('/api/v1/payments/subscription/renew')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ subscriptionId });
+
+    expect(res.status).toBe(200);
+    expect(res.body.success).toBe(true);
+    expect(res.body.message).toContain('renewed');
+  });
+
+  it('POST /api/v1/payments/transactions/:id/refund - submit refund request', async () => {
+    const res = await request(app)
+      .post(`/api/v1/payments/transactions/${transactionId}/refund`)
+      .set('Authorization', `Bearer ${token}`)
+      .send({ reason: 'Plan purchased in error, requesting refund to original source' });
+
+    expect(res.status).toBe(200);
+    expect(res.body.data.refundStatus).toBe('requested');
   });
 
   it('PUT /api/v1/payments/subscription/:id/cancel - cancel subscription', async () => {
-    const response = await request(app)
+    const res = await request(app)
       .put(`/api/v1/payments/subscription/${subscriptionId}/cancel`)
       .set('Authorization', `Bearer ${token}`);
 
-    expect(response.status).toBe(200);
-    expect(response.body.message).toContain('cancelled successfully');
+    expect(res.status).toBe(200);
+    expect(res.body.message).toContain('cancelled successfully');
+  });
+
+  it('POST /api/v1/payments/create-order & verify-stripe - international Stripe checkout', async () => {
+    const orderRes = await request(app)
+      .post('/api/v1/payments/create-order')
+      .set('Authorization', `Bearer ${token}`)
+      .send({
+        plan: 'silver',
+        billingCycle: 'monthly',
+        gateway: 'stripe',
+        state: 'Telangana',
+      });
+
+    expect(orderRes.status).toBe(201);
+    expect(orderRes.body.data.gateway).toBe('stripe');
+    const paymentIntentId = orderRes.body.data.paymentIntentId;
+
+    const verifyRes = await request(app)
+      .post('/api/v1/payments/verify-stripe')
+      .set('Authorization', `Bearer ${token}`)
+      .send({
+        paymentIntentId,
+        plan: 'silver',
+        billingCycle: 'monthly',
+      });
+
+    expect(verifyRes.status).toBe(200);
+    expect(verifyRes.body.data.subscription.gateway).toBe('stripe');
   });
 
   it('POST /api/v1/payments/webhook - process payment.captured event without user auth', async () => {
-    // Create new order to test webhook fulfillment
     const orderRes = await request(app)
       .post('/api/v1/payments/create-order')
       .set('Authorization', `Bearer ${token}`)
@@ -100,15 +194,16 @@ describe('API: Payment & Subscription Supertest with Real MongoDB Container', ()
         payload: {
           payment: {
             entity: {
-              id: 'pay_webhook_999',
+              id: 'pay_hook_123',
               order_id: webhookOrderId,
+              amount: 999900,
+              status: 'captured',
             },
           },
         },
       });
 
     expect(webhookRes.status).toBe(200);
-    expect(webhookRes.body.success).toBe(true);
+    expect(webhookRes.body.data.processed).toBe(true);
   });
 });
-

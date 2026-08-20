@@ -9,8 +9,13 @@ export interface ISubscriptionDocument extends Document<Types.ObjectId> {
   plan: PlanTier;
   billingCycle: BillingCycle;
   status: SubscriptionStatus;
-  razorpayOrderId: string;
+  gateway: 'razorpay' | 'stripe';
+  razorpayOrderId?: string;
   razorpayPaymentId?: string;
+  stripePaymentIntentId?: string;
+  autoRenew: boolean;
+  appliedCoupon?: string;
+  renewalReminderSentAt?: Date;
   startDate: Date;
   endDate: Date;
   createdAt: Date;
@@ -28,8 +33,13 @@ const subscriptionSchema = new Schema<ISubscriptionDocument>(
       default: 'active',
       index: true,
     },
-    razorpayOrderId: { type: String, required: true },
+    gateway: { type: String, enum: ['razorpay', 'stripe'], default: 'razorpay' },
+    razorpayOrderId: { type: String },
     razorpayPaymentId: { type: String },
+    stripePaymentIntentId: { type: String },
+    autoRenew: { type: Boolean, default: true },
+    appliedCoupon: { type: String },
+    renewalReminderSentAt: { type: Date },
     startDate: { type: Date, required: true },
     endDate: { type: Date, required: true },
   },

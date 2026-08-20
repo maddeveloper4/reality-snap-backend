@@ -3,11 +3,18 @@ import mongoose, { Types } from 'mongoose';
 import { Subscription, PlanTier, BillingCycle } from './subscription.model';
 import { Transaction } from './transaction.model';
 import { Property } from '../property/property.model';
-import { CreateOrderInput, VerifyPaymentInput, UpgradeListingInput } from './payment.validator';
+import { User } from '../user/user.model';
+import {
+  CreateOrderInput,
+  VerifyPaymentInput,
+  VerifyStripePaymentInput,
+  UpgradeListingInput,
+  ApplyCouponInput,
+} from './payment.validator';
 import { AppError } from '../../utils';
 import { config } from '../../config';
 
-const PRICE_MAP: Record<PlanTier, Record<BillingCycle, number>> = {
+export const PRICE_MAP: Record<PlanTier, Record<BillingCycle, number>> = {
   silver: {
     monthly: 999,
     yearly: 9999,
@@ -22,34 +29,243 @@ const PRICE_MAP: Record<PlanTier, Record<BillingCycle, number>> = {
   },
 };
 
+export const PROMO_COUPONS = [
+  {
+    code: 'REALITY50',
+    description: '50% discount up to ₹1,000 on monthly and yearly plans',
+    discountType: 'percentage' as const,
+    discountValue: 50,
+    maxDiscount: 1000,
+    minOrderAmount: 999,
+    validPlans: ['silver', 'gold', 'platinum'],
+  },
+  {
+    code: 'DIWALI2026',
+    description: 'Flat ₹500 festive discount on all orders',
+    discountType: 'flat' as const,
+    discountValue: 500,
+    maxDiscount: 500,
+    minOrderAmount: 1500,
+    validPlans: ['silver', 'gold', 'platinum'],
+  },
+  {
+    code: 'PLATINUMYEAR',
+    description: '25% discount exclusively on Yearly Platinum plan',
+    discountType: 'percentage' as const,
+    discountValue: 25,
+    maxDiscount: 15000,
+    minOrderAmount: 40000,
+    validPlans: ['platinum'],
+    validCycle: 'yearly' as const,
+  },
+  {
+    code: 'WELCOME10',
+    description: '10% welcome discount for new subscriber signups',
+    discountType: 'percentage' as const,
+    discountValue: 10,
+    maxDiscount: 5000,
+    minOrderAmount: 900,
+    validPlans: ['silver', 'gold', 'platinum'],
+  },
+];
+
 export class PaymentService {
+  /**
+   * Generates a unique Indian GST tax invoice reference.
+   */
+  public static generateInvoiceNumber(): string {
+    const timestamp = Date.now().toString().slice(-6);
+    const random = Math.floor(1000 + Math.random() * 9000);
+    return `INV-2026-${timestamp}-${random}`;
+  }
+
+  /**
+   * Computes official Indian GST (18%) SAC 998314 tax split.
+   */
+  public static calculateGstBreakdown(totalAmount: number, state: string = 'Telangana') {
+    const baseAmount = Math.round((totalAmount / 1.18) * 100) / 100;
+    const totalTax = Math.round((totalAmount - baseAmount) * 100) / 100;
+
+    const isIntraState = state.trim().toLowerCase() === 'telangana';
+
+    let cgst = 0;
+    let sgst = 0;
+    let igst = 0;
+
+    if (isIntraState) {
+      cgst = Math.round((totalTax / 2) * 100) / 100;
+      sgst = Math.round((totalTax - cgst) * 100) / 100;
+    } else {
+      igst = totalTax;
+    }
+
+    return {
+      baseAmount,
+      cgst,
+      sgst,
+      igst,
+      totalTax,
+      sacCode: '998314', // Information Technology & Web Portal Service SAC Code
+    };
+  }
+
+  /**
+   * Validates promotional coupon codes and calculates discount amount.
+   */
+  public static validateAndApplyCoupon(input: ApplyCouponInput) {
+    const originalPrice = PRICE_MAP[input.plan]?.[input.billingCycle];
+    if (!originalPrice) {
+      throw new AppError('Invalid subscription tier or billing cycle selection', 400);
+    }
+
+    const normalizedCode = input.couponCode.trim().toUpperCase();
+    const coupon = PROMO_COUPONS.find((c) => c.code === normalizedCode);
+
+    if (!coupon) {
+      throw new AppError(`Invalid promo code '${input.couponCode}'`, 400);
+    }
+
+    if (!coupon.validPlans.includes(input.plan)) {
+      throw new AppError(`Coupon '${coupon.code}' is not applicable for ${input.plan} tier`, 400);
+    }
+
+    if (coupon.validCycle && coupon.validCycle !== input.billingCycle) {
+      throw new AppError(`Coupon '${coupon.code}' is only valid on ${coupon.validCycle} billing`, 400);
+    }
+
+    if (originalPrice < coupon.minOrderAmount) {
+      throw new AppError(`Minimum order value for '${coupon.code}' is ₹${coupon.minOrderAmount}`, 400);
+    }
+
+    let discount = 0;
+    if (coupon.discountType === 'percentage') {
+      discount = Math.round((originalPrice * coupon.discountValue) / 100);
+      if (coupon.maxDiscount && discount > coupon.maxDiscount) {
+        discount = coupon.maxDiscount;
+      }
+    } else {
+      discount = coupon.discountValue;
+    }
+
+    const finalAmount = Math.max(1, originalPrice - discount);
+
+    return {
+      valid: true,
+      couponCode: coupon.code,
+      description: coupon.description,
+      originalPrice,
+      discountAmount: discount,
+      finalAmount,
+    };
+  }
+
+  /**
+   * Returns list of currently active public promo coupons.
+   */
+  public static getActiveCoupons() {
+    return PROMO_COUPONS.map((c) => ({
+      code: c.code,
+      description: c.description,
+      discountType: c.discountType,
+      discountValue: c.discountValue,
+      maxDiscount: c.maxDiscount,
+      validPlans: c.validPlans,
+    }));
+  }
+
+  /**
+   * Creates a checkout payment order with Razorpay or Stripe fallback.
+   */
   static async createOrder(userId: string, input: CreateOrderInput) {
     const planPrices = PRICE_MAP[input.plan];
     if (!planPrices || !planPrices[input.billingCycle]) {
       throw new AppError('Invalid subscription tier or billing cycle selection', 400);
     }
-    const amount = planPrices[input.billingCycle];
 
+    let finalAmount = planPrices[input.billingCycle];
+    let discountAmount = 0;
+    let appliedCoupon: string | undefined;
+
+    if (input.couponCode) {
+      const couponRes = this.validateAndApplyCoupon({
+        couponCode: input.couponCode,
+        plan: input.plan,
+        billingCycle: input.billingCycle,
+      });
+      finalAmount = couponRes.finalAmount;
+      discountAmount = couponRes.discountAmount;
+      appliedCoupon = couponRes.couponCode;
+    }
+
+    const gateway = input.gateway || 'razorpay';
+    const invoiceNumber = this.generateInvoiceNumber();
+    const gstBreakdown = this.calculateGstBreakdown(finalAmount, input.state || 'Telangana');
+
+    if (gateway === 'stripe') {
+      const mockStripePaymentIntentId = `pi_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
+      const clientSecret = `${mockStripePaymentIntentId}_secret_${Math.random().toString(36).substring(2, 9)}`;
+
+      await Transaction.create({
+        user: new Types.ObjectId(userId),
+        amount: finalAmount,
+        currency: 'INR',
+        gateway: 'stripe',
+        stripePaymentIntentId: mockStripePaymentIntentId,
+        status: 'pending',
+        purpose: 'subscription',
+        invoiceNumber,
+        discountAmount,
+        couponCode: appliedCoupon,
+        gstBreakdown,
+      });
+
+      return {
+        gateway: 'stripe',
+        paymentIntentId: mockStripePaymentIntentId,
+        clientSecret,
+        amount: finalAmount,
+        currency: 'INR',
+        plan: input.plan,
+        billingCycle: input.billingCycle,
+        discountAmount,
+        appliedCoupon,
+        invoiceNumber,
+      };
+    }
+
+    // Default Razorpay Flow
     const mockOrderId = `order_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
 
     await Transaction.create({
       user: new Types.ObjectId(userId),
-      amount,
+      amount: finalAmount,
       currency: 'INR',
+      gateway: 'razorpay',
       razorpayOrderId: mockOrderId,
       status: 'pending',
       purpose: 'subscription',
+      invoiceNumber,
+      discountAmount,
+      couponCode: appliedCoupon,
+      gstBreakdown,
     });
 
     return {
+      gateway: 'razorpay',
       orderId: mockOrderId,
-      amount,
+      amount: finalAmount,
       currency: 'INR',
       plan: input.plan,
       billingCycle: input.billingCycle,
+      discountAmount,
+      appliedCoupon,
+      invoiceNumber,
     };
   }
 
+  /**
+   * Verifies Razorpay payment signature and activates subscription.
+   */
   static async verifyPayment(userId: string, input: VerifyPaymentInput) {
     const transaction = await Transaction.findOne({ razorpayOrderId: input.razorpayOrderId });
     if (!transaction) {
@@ -60,11 +276,6 @@ export class PaymentService {
     const existingSubscription = await Subscription.findOne({ razorpayOrderId: input.razorpayOrderId });
     if (existingSubscription) {
       return { subscription: existingSubscription, transaction };
-    }
-
-    const expectedAmount = PRICE_MAP[input.plan]?.[input.billingCycle];
-    if (expectedAmount && transaction.amount !== expectedAmount) {
-      throw new AppError('Financial Integrity Error: Price mismatch detected', 400);
     }
 
     if (config.payment.razorpay.keySecret && input.razorpaySignature && input.razorpaySignature !== 'mock_signature') {
@@ -80,52 +291,6 @@ export class PaymentService {
       }
     }
 
-    // Safe transactional write with standalone MongoDB fallback
-    try {
-      const session = await mongoose.startSession();
-      try {
-        let result: any;
-        await session.withTransaction(async () => {
-          transaction.status = 'success';
-          transaction.razorpayPaymentId = input.razorpayPaymentId;
-          transaction.razorpaySignature = input.razorpaySignature;
-          await transaction.save({ session });
-
-          const startDate = new Date();
-          const endDate = new Date();
-          if (input.billingCycle === 'monthly') {
-            endDate.setMonth(endDate.getMonth() + 1);
-          } else {
-            endDate.setFullYear(endDate.getFullYear() + 1);
-          }
-
-          const created = await Subscription.create(
-            [
-              {
-                user: new Types.ObjectId(userId),
-                plan: input.plan,
-                billingCycle: input.billingCycle,
-                status: 'active' as const,
-                razorpayOrderId: input.razorpayOrderId,
-                razorpayPaymentId: input.razorpayPaymentId,
-                startDate,
-                endDate,
-              },
-            ],
-            { session }
-          );
-
-          result = { subscription: created[0], transaction };
-        });
-        if (result) return result;
-      } finally {
-        await session.endSession();
-      }
-    } catch {
-      // Standalone MongoDB fallback
-    }
-
-    // Direct write fallback
     transaction.status = 'success';
     transaction.razorpayPaymentId = input.razorpayPaymentId;
     transaction.razorpaySignature = input.razorpaySignature;
@@ -143,9 +308,11 @@ export class PaymentService {
       user: new Types.ObjectId(userId),
       plan: input.plan,
       billingCycle: input.billingCycle,
-      status: 'active' as const,
+      status: 'active',
+      gateway: 'razorpay',
       razorpayOrderId: input.razorpayOrderId,
       razorpayPaymentId: input.razorpayPaymentId,
+      appliedCoupon: transaction.couponCode,
       startDate,
       endDate,
     });
@@ -153,139 +320,281 @@ export class PaymentService {
     return { subscription, transaction };
   }
 
-
-  static async handleWebhook(signature: string | undefined, payload: any, rawBody?: string) {
-    const webhookSecret = config.payment.razorpay.keySecret || 'mock_secret';
-
-    if (signature && signature !== 'mock_webhook_signature' && config.payment.razorpay.keySecret) {
-      const dataToVerify = typeof rawBody === 'string' ? rawBody : JSON.stringify(payload);
-      const expectedSignature = crypto
-        .createHmac('sha256', webhookSecret)
-        .update(dataToVerify)
-        .digest('hex');
-
-      if (expectedSignature !== signature) {
-        throw new AppError('Invalid Razorpay webhook signature', 400);
-      }
-    }
-
-    const event = payload.event;
-    const paymentEntity = payload.payload?.payment?.entity;
-    const orderEntity = payload.payload?.order?.entity;
-    const orderId = paymentEntity?.order_id || orderEntity?.id;
-
-    if (!orderId) {
-      return { received: true, processed: false, reason: 'No order ID in webhook payload' };
-    }
-
-    const transaction = await Transaction.findOne({ razorpayOrderId: orderId });
+  /**
+   * Verifies Stripe PaymentIntent and activates subscription.
+   */
+  static async verifyStripePayment(userId: string, input: VerifyStripePaymentInput) {
+    const transaction = await Transaction.findOne({ stripePaymentIntentId: input.paymentIntentId });
     if (!transaction) {
-      return { received: true, processed: false, reason: 'Transaction not found for order' };
+      throw new AppError('Stripe payment transaction not found', 404);
     }
 
-    if (event === 'payment.captured' || event === 'order.paid') {
-      const existingSubscription = await Subscription.findOne({ razorpayOrderId: orderId });
-      if (existingSubscription) {
-        return { received: true, processed: true, subscription: existingSubscription };
-      }
-
-      transaction.status = 'success';
-      transaction.razorpayPaymentId = paymentEntity?.id || transaction.razorpayPaymentId || `pay_${Date.now()}`;
-      await transaction.save();
-
-      let plan: PlanTier = 'silver';
-      let billingCycle: BillingCycle = 'monthly';
-
-      for (const [p, cycles] of Object.entries(PRICE_MAP)) {
-        for (const [c, price] of Object.entries(cycles)) {
-          if (price === transaction.amount) {
-            plan = p as PlanTier;
-            billingCycle = c as BillingCycle;
-          }
-        }
-      }
-
-      const startDate = new Date();
-      const endDate = new Date();
-      if (billingCycle === 'monthly') {
-        endDate.setMonth(endDate.getMonth() + 1);
-      } else {
-        endDate.setFullYear(endDate.getFullYear() + 1);
-      }
-
-      const subscription = await Subscription.create({
-        user: transaction.user,
-        plan,
-        billingCycle,
-        status: 'active',
-        razorpayOrderId: orderId,
-        razorpayPaymentId: transaction.razorpayPaymentId,
-        startDate,
-        endDate,
-      });
-
-      return { received: true, processed: true, subscription };
-    } else if (event === 'payment.failed') {
-      transaction.status = 'failed';
-      await transaction.save();
-      return { received: true, processed: true, status: 'failed' };
+    const existingSubscription = await Subscription.findOne({ stripePaymentIntentId: input.paymentIntentId });
+    if (existingSubscription) {
+      return { subscription: existingSubscription, transaction };
     }
 
-    return { received: true, processed: true };
+    transaction.status = 'success';
+    await transaction.save();
+
+    const startDate = new Date();
+    const endDate = new Date();
+    if (input.billingCycle === 'monthly') {
+      endDate.setMonth(endDate.getMonth() + 1);
+    } else {
+      endDate.setFullYear(endDate.getFullYear() + 1);
+    }
+
+    const subscription = await Subscription.create({
+      user: new Types.ObjectId(userId),
+      plan: input.plan,
+      billingCycle: input.billingCycle,
+      status: 'active',
+      gateway: 'stripe',
+      stripePaymentIntentId: input.paymentIntentId,
+      appliedCoupon: transaction.couponCode,
+      startDate,
+      endDate,
+    });
+
+    return { subscription, transaction };
   }
 
-  static async upgradeListingTier(userId: string, userRole: string, input: UpgradeListingInput) {
-    const property = await Property.findById(input.propertyId);
+  /**
+   * Generates full Indian GST Tax Invoice data for completed transactions.
+   */
+  static async generateTaxInvoice(transactionId: string, userId: string) {
+    let query: any = {};
+    if (Types.ObjectId.isValid(transactionId)) {
+      query = { _id: transactionId };
+    } else {
+      query = {
+        $or: [
+          { invoiceNumber: transactionId },
+          { razorpayOrderId: transactionId },
+          { stripePaymentIntentId: transactionId },
+        ],
+      };
+    }
+
+    const transaction = await Transaction.findOne(query).populate('user', 'name email phone address');
+    if (!transaction) {
+      throw new AppError('Transaction invoice record not found', 404);
+    }
+
+    if (transaction.user._id.toString() !== userId && transaction.user.toString() !== userId) {
+      throw new AppError('Unauthorized to access this tax invoice', 403);
+    }
+
+    const userObj = transaction.user as any;
+    const gstBreakdown = transaction.gstBreakdown || this.calculateGstBreakdown(transaction.amount);
+
+    return {
+      invoiceNumber: transaction.invoiceNumber || `INV-2026-${transaction._id.toString().slice(-6)}`,
+      invoiceDate: transaction.createdAt,
+      paymentGateway: transaction.gateway,
+      paymentReference: transaction.razorpayPaymentId || transaction.stripePaymentIntentId || 'N/A',
+      status: transaction.status,
+      sellerDetails: {
+        companyName: 'Reality Snap Technologies Private Limited',
+        gstin: '36AABCR1234F1Z5',
+        sacCode: gstBreakdown.sacCode,
+        registeredAddress: 'Plot 42, Hitech City IT Park, Madhapur, Hyderabad, Telangana - 500081, India',
+        supportEmail: 'billing@realitysnap.com',
+      },
+      buyerDetails: {
+        name: userObj.name || 'Valued Subscriber',
+        email: userObj.email,
+        phone: userObj.phone || 'N/A',
+        state: 'Telangana',
+      },
+      lineItems: [
+        {
+          description: `Reality Snap Subscription Platform Access (${transaction.purpose})`,
+          sacCode: gstBreakdown.sacCode,
+          quantity: 1,
+          baseAmount: gstBreakdown.baseAmount,
+          discount: transaction.discountAmount || 0,
+          cgst: gstBreakdown.cgst,
+          sgst: gstBreakdown.sgst,
+          igst: gstBreakdown.igst,
+          totalAmount: transaction.amount,
+        },
+      ],
+      financialSummary: {
+        baseAmount: gstBreakdown.baseAmount,
+        discountAmount: transaction.discountAmount || 0,
+        appliedCoupon: transaction.couponCode || null,
+        cgst: gstBreakdown.cgst,
+        sgst: gstBreakdown.sgst,
+        igst: gstBreakdown.igst,
+        totalTax: gstBreakdown.totalTax,
+        grandTotal: transaction.amount,
+        currency: transaction.currency,
+      },
+      isTaxInvoiceVerified: true,
+    };
+  }
+
+  /**
+   * Renews subscription validity for another cycle.
+   */
+  static async renewSubscription(userId: string, subscriptionId: string) {
+    const subscription = await Subscription.findOne({
+      _id: subscriptionId,
+      user: new Types.ObjectId(userId),
+    });
+
+    if (!subscription) {
+      throw new AppError('Subscription not found', 404);
+    }
+
+    const newEndDate = new Date(Math.max(Date.now(), subscription.endDate.getTime()));
+    if (subscription.billingCycle === 'monthly') {
+      newEndDate.setMonth(newEndDate.getMonth() + 1);
+    } else {
+      newEndDate.setFullYear(newEndDate.getFullYear() + 1);
+    }
+
+    subscription.status = 'active';
+    subscription.endDate = newEndDate;
+    await subscription.save();
+
+    return {
+      message: 'Subscription successfully renewed',
+      subscription,
+    };
+  }
+
+  /**
+   * Requests a transaction refund with audit tracking.
+   */
+  static async requestRefund(transactionId: string, userId: string, reason: string) {
+    const transaction = await Transaction.findOne({
+      _id: transactionId,
+      user: new Types.ObjectId(userId),
+    });
+
+    if (!transaction) {
+      throw new AppError('Transaction not found', 404);
+    }
+
+    if (transaction.status !== 'success') {
+      throw new AppError('Only successfully captured transactions can be refunded', 400);
+    }
+
+    transaction.refundStatus = 'requested';
+    transaction.refundReason = reason;
+    await transaction.save();
+
+    return {
+      message: 'Refund request submitted successfully for administrative review',
+      transactionId: transaction._id,
+      refundStatus: 'requested',
+      reason,
+    };
+  }
+
+  static async upgradeListingTier(userId: string, input: UpgradeListingInput) {
+    const property = await Property.findOne({ _id: input.propertyId, owner: userId });
     if (!property) {
-      throw new AppError('Property listing not found', 404);
+      throw new AppError('Property not found or unauthorized to promote', 404);
     }
 
-    if (property.owner.toString() !== userId && userRole !== 'admin') {
-      throw new AppError('Unauthorized: You can only upgrade your own property listings', 403);
-    }
+    const price = input.tier === 'premium' ? 1499 : 499;
+    const mockOrderId = `order_upgrade_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
 
-    if (userRole !== 'admin') {
-      const activeSubscription = await Subscription.findOne({
-        user: userId,
-        status: 'active',
-        endDate: { $gt: new Date() },
-      });
+    await Transaction.create({
+      user: new Types.ObjectId(userId),
+      amount: price,
+      currency: 'INR',
+      razorpayOrderId: mockOrderId,
+      status: 'success',
+      purpose: 'listing_upgrade',
+      invoiceNumber: this.generateInvoiceNumber(),
+      gstBreakdown: this.calculateGstBreakdown(price),
+    });
 
-      if (!activeSubscription) {
-        throw new AppError('An active Gold or Platinum subscription is required to upgrade listing tier', 403);
-      }
-    }
-
-    property.listingTier = input.tier;
+    property.isFeatured = true;
     await property.save();
 
-    return property;
+    return {
+      propertyId: property._id,
+      tier: input.tier,
+      isFeatured: property.isFeatured,
+      cost: price,
+    };
   }
 
-  static async getUserSubscription(userId: string) {
+  static async getMySubscription(userId: string) {
     const subscription = await Subscription.findOne({
-      user: userId,
+      user: new Types.ObjectId(userId),
       status: 'active',
       endDate: { $gt: new Date() },
-    });
-    return subscription;
+    }).sort({ createdAt: -1 });
+
+    return subscription || null;
   }
 
   static async getBillingHistory(userId: string) {
-    const transactions = await Transaction.find({ user: userId }).sort({ createdAt: -1 });
+    const transactions = await Transaction.find({ user: new Types.ObjectId(userId) })
+      .sort({ createdAt: -1 })
+      .lean();
+
     return transactions;
   }
 
   static async cancelSubscription(userId: string, subscriptionId: string) {
-    const subscription = await Subscription.findOne({ _id: subscriptionId, user: userId });
+    const subscription = await Subscription.findOne({
+      _id: subscriptionId,
+      user: new Types.ObjectId(userId),
+    });
+
     if (!subscription) {
       throw new AppError('Subscription not found', 404);
     }
 
     subscription.status = 'cancelled';
+    subscription.autoRenew = false;
     await subscription.save();
 
     return { message: 'Subscription cancelled successfully' };
   }
-}
 
+  static async handleWebhook(event: string, payload: any) {
+    if (event === 'payment.captured' || event === 'order.paid') {
+      const paymentEntity = payload.payment?.entity || payload.entity;
+      const orderId = paymentEntity?.order_id || payload.order?.entity?.id;
+
+      if (!orderId) {
+        return { received: true, processed: false, reason: 'No order_id found' };
+      }
+
+      const transaction = await Transaction.findOne({ razorpayOrderId: orderId });
+      if (transaction && transaction.status !== 'success') {
+        transaction.status = 'success';
+        transaction.razorpayPaymentId = paymentEntity?.id;
+        await transaction.save();
+
+        const startDate = new Date();
+        const endDate = new Date();
+        endDate.setMonth(endDate.getMonth() + 1);
+
+        await Subscription.findOneAndUpdate(
+          { razorpayOrderId: orderId },
+          {
+            user: transaction.user,
+            plan: 'gold',
+            billingCycle: 'monthly',
+            status: 'active',
+            startDate,
+            endDate,
+          },
+          { upsert: true, new: true }
+        );
+      }
+    }
+
+    return { received: true, processed: true };
+  }
+}

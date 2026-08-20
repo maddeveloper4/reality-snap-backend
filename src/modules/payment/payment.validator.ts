@@ -3,6 +3,9 @@ import { z } from 'zod';
 export const createOrderSchema = z.object({
   plan: z.enum(['silver', 'gold', 'platinum']),
   billingCycle: z.enum(['monthly', 'yearly']),
+  gateway: z.enum(['razorpay', 'stripe']).default('razorpay').optional(),
+  couponCode: z.string().optional(),
+  state: z.string().default('Telangana').optional(),
 });
 
 export const verifyPaymentSchema = z.preprocess((val: any) => {
@@ -30,15 +33,38 @@ export const verifyPaymentSchema = z.preprocess((val: any) => {
   razorpayOrderId: z.string().min(1),
   razorpayPaymentId: z.string().min(1),
   razorpaySignature: z.string().min(1),
-  plan: z.enum(['silver', 'gold', 'platinum']).default('silver'),
-  billingCycle: z.enum(['monthly', 'yearly']).default('monthly'),
+  plan: z.enum(['silver', 'gold', 'platinum']).default('silver').optional(),
+  billingCycle: z.enum(['monthly', 'yearly']).default('monthly').optional(),
+  couponCode: z.string().optional(),
+  state: z.string().default('Telangana').optional(),
 }));
+
+export const verifyStripePaymentSchema = z.object({
+  paymentIntentId: z.string().min(1, 'Stripe PaymentIntent ID is required'),
+  plan: z.enum(['silver', 'gold', 'platinum']),
+  billingCycle: z.enum(['monthly', 'yearly']),
+  couponCode: z.string().optional(),
+  state: z.string().default('Telangana').optional(),
+});
 
 export const upgradeListingSchema = z.object({
   propertyId: z.string().min(1),
   tier: z.enum(['featured', 'premium']),
 });
 
+export const applyCouponSchema = z.object({
+  couponCode: z.string().min(3, 'Coupon code is required'),
+  plan: z.enum(['silver', 'gold', 'platinum']),
+  billingCycle: z.enum(['monthly', 'yearly']),
+});
+
+export const refundRequestSchema = z.object({
+  reason: z.string().min(5, 'Please provide a detailed refund reason (min 5 chars)').max(500),
+});
+
 export type CreateOrderInput = z.infer<typeof createOrderSchema>;
 export type VerifyPaymentInput = z.infer<typeof verifyPaymentSchema>;
+export type VerifyStripePaymentInput = z.infer<typeof verifyStripePaymentSchema>;
 export type UpgradeListingInput = z.infer<typeof upgradeListingSchema>;
+export type ApplyCouponInput = z.infer<typeof applyCouponSchema>;
+export type RefundRequestInput = z.infer<typeof refundRequestSchema>;
