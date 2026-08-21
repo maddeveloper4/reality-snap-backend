@@ -39,6 +39,23 @@ export const getAuctionByIdController = asyncHandler(async (req: Request, res: R
   return sendSuccess(res, 200, 'Auction details retrieved', auction);
 });
 
+export const getMyAuctionsController = asyncHandler(async (req: Request, res: Response) => {
+  const auctions = await AuctionService.getMyAuctions(req.user!.id);
+  return sendSuccess(res, 200, 'My auctions retrieved', auctions);
+});
+
+export const updateAuctionController = asyncHandler(async (req: Request, res: Response) => {
+  const auction = await AuctionService.updateAuction(
+    req.params.id,
+    req.user!.id,
+    req.user!.role,
+    req.body
+  );
+  await cacheInvalidateNamespace(CACHE_KEYS.auctionList);
+  await cacheInvalidateNamespace(CACHE_KEYS.auctionDetail);
+  return sendSuccess(res, 200, 'Auction updated successfully', auction);
+});
+
 export const lockEmdController = asyncHandler(async (req: Request, res: Response) => {
   const result = await AuctionService.lockEmdDeposit(req.params.id, req.user!.id, req.body);
   await cacheInvalidateNamespace(CACHE_KEYS.auctionDetail);
@@ -70,3 +87,34 @@ export const settleEscrowController = asyncHandler(async (req: Request, res: Res
   await cacheInvalidateNamespace(CACHE_KEYS.auctionDetail);
   return sendSuccess(res, 200, result.message, result.registration);
 });
+
+export const downloadAuctionBrochureController = asyncHandler(async (req: Request, res: Response) => {
+  const { buffer, filename } = await AuctionService.generateBrochure(req.params.id);
+  res.setHeader('Content-Type', 'application/pdf');
+  res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
+  res.setHeader('Content-Length', buffer.length);
+  return res.send(buffer);
+});
+
+export const addAuctionDocumentController = asyncHandler(async (req: Request, res: Response) => {
+  const doc = await AuctionService.addDocument(
+    req.params.id,
+    req.user!.id,
+    req.user!.role,
+    req.body
+  );
+  await cacheInvalidateNamespace(CACHE_KEYS.auctionDetail);
+  return sendSuccess(res, 201, 'Document attached to auction successfully', doc);
+});
+
+export const deleteAuctionDocumentController = asyncHandler(async (req: Request, res: Response) => {
+  const result = await AuctionService.deleteDocument(
+    req.params.id,
+    req.params.docId,
+    req.user!.id,
+    req.user!.role
+  );
+  await cacheInvalidateNamespace(CACHE_KEYS.auctionDetail);
+  return sendSuccess(res, 200, result.message);
+});
+

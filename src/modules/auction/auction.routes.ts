@@ -5,10 +5,15 @@ import {
   placeBidController,
   getAuctionsController,
   getAuctionByIdController,
+  getMyAuctionsController,
+  updateAuctionController,
   lockEmdController,
   getMyAuctionRegistrationController,
   getAuctionRegistrationsController,
   settleEscrowController,
+  downloadAuctionBrochureController,
+  addAuctionDocumentController,
+  deleteAuctionDocumentController,
 } from './auction.controller';
 import { Auction } from './auction.model';
 import { createLeadController } from '../lead/lead.controller';
@@ -16,10 +21,12 @@ import { authenticate, validateRequest, cacheResponse } from '../../middlewares'
 import { asyncHandler } from '../../utils';
 import {
   createAuctionSchema,
+  updateAuctionSchema,
   placeBidSchema,
   auctionQuerySchema,
   lockEmdSchema,
   settleEscrowSchema,
+  addAuctionDocumentSchema,
 } from './auction.validator';
 
 const router = Router();
@@ -28,8 +35,10 @@ router.get('/upcoming', cacheResponse('auction:list', 60), (req, res, next) => {
   req.query.status = 'upcoming';
   return getAuctionsController(req, res, next);
 });
+router.get('/my-auctions', authenticate, getMyAuctionsController);
 router.get('/', cacheResponse('auction:list', 60), validateRequest({ query: auctionQuerySchema }), getAuctionsController);
 router.get('/:id', cacheResponse('auction:detail', 30), getAuctionByIdController);
+router.get('/:id/brochure', downloadAuctionBrochureController);
 
 router.post(
   '/',
@@ -37,6 +46,23 @@ router.post(
   validateRequest({ body: createAuctionSchema }),
   createAuctionController
 );
+
+router.put(
+  '/:id',
+  authenticate,
+  validateRequest({ body: updateAuctionSchema }),
+  updateAuctionController
+);
+
+// --- Auction Document Management ---
+router.post(
+  '/:id/documents',
+  authenticate,
+  validateRequest({ body: addAuctionDocumentSchema }),
+  addAuctionDocumentController
+);
+
+router.delete('/:id/documents/:docId', authenticate, deleteAuctionDocumentController);
 
 router.post('/:id/register', authenticate, registerAuctionController);
 

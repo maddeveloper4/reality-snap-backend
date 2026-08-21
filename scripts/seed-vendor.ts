@@ -19,7 +19,7 @@ async function seedVendor() {
   const KYCCollection = mongoose.connection.collection('kycsubmissions');
 
   // 1. Ensure Vendor User exists
-  const vendorEmail = 'vendor@demo.com';
+  const vendorEmail = 'vendor@mailinator.com';
   const hashedPassword = await bcrypt.hash('Demo@123', 12);
 
   let user = await UserCollection.findOne({ email: vendorEmail });
@@ -29,7 +29,7 @@ async function seedVendor() {
       email: vendorEmail,
       password: hashedPassword,
       role: 'vendor',
-      phone: '+919876543210',
+      phone: '+919999900008',
       isEmailVerified: true,
       isPhoneVerified: true,
       isActive: true,

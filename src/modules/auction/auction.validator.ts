@@ -1,5 +1,26 @@
 import { z } from 'zod';
 
+export const AUCTION_DOCUMENT_CATEGORIES = [
+  'auction_notice',
+  'property_details',
+  'sale_terms',
+  'emd_details',
+  'title_report',
+  'other',
+] as const;
+
+export const auctionDocumentItemSchema = z.object({
+  name: z.string().min(1, 'Document name is required'),
+  url: z.string().url('Invalid document URL'),
+  category: z.enum(AUCTION_DOCUMENT_CATEGORIES).default('other').optional(),
+});
+
+export const addAuctionDocumentSchema = z.object({
+  name: z.string().min(1, 'Document name is required'),
+  url: z.string().url('Invalid document URL'),
+  category: z.enum(AUCTION_DOCUMENT_CATEGORIES).default('other').optional(),
+});
+
 export const createAuctionSchema = z.object({
   property: z.string().min(1, 'Property ID is required'),
   title: z.string().min(5).max(150),
@@ -11,14 +32,7 @@ export const createAuctionSchema = z.object({
   terms: z.string().max(3000).optional(),
   brochureUrl: z.string().url('Invalid brochure URL').optional(),
   images: z.array(z.string().url('Invalid image URL')).optional(),
-  documents: z
-    .array(
-      z.object({
-        name: z.string().min(1),
-        url: z.string().url('Invalid document URL'),
-      })
-    )
-    .optional(),
+  documents: z.array(auctionDocumentItemSchema).optional(),
 });
 
 export const placeBidSchema = z.object({
@@ -42,8 +56,24 @@ export const settleEscrowSchema = z.object({
   refundTransactionId: z.string().optional(),
 });
 
+export const updateAuctionSchema = z.object({
+  title: z.string().min(5).max(150).optional(),
+  startingBid: z.number().positive().optional(),
+  reservePrice: z.number().positive().optional(),
+  minBidIncrement: z.number().min(100).optional(),
+  startTime: z.coerce.date().optional(),
+  endTime: z.coerce.date().optional(),
+  terms: z.string().max(3000).optional(),
+  brochureUrl: z.string().url('Invalid brochure URL').optional(),
+  images: z.array(z.string().url('Invalid image URL')).optional(),
+  documents: z.array(auctionDocumentItemSchema).optional(),
+  status: z.enum(['upcoming', 'active', 'completed', 'cancelled']).optional(),
+});
+
 export type CreateAuctionInput = z.infer<typeof createAuctionSchema>;
+export type UpdateAuctionInput = z.infer<typeof updateAuctionSchema>;
 export type PlaceBidInput = z.infer<typeof placeBidSchema>;
 export type AuctionQueryInput = z.infer<typeof auctionQuerySchema>;
 export type LockEmdInput = z.infer<typeof lockEmdSchema>;
 export type SettleEscrowInput = z.infer<typeof settleEscrowSchema>;
+export type AddAuctionDocumentInput = z.infer<typeof addAuctionDocumentSchema>;

@@ -127,7 +127,15 @@ export class PropertyService {
   }
 
   static async getProperties(query: PropertyQueryInput) {
-    const filter: Record<string, any> = { status: 'available' };
+    const filter: Record<string, any> = {};
+
+    if (query.status) {
+      if (query.status !== 'all') {
+        filter.status = query.status;
+      }
+    } else {
+      filter.status = 'available';
+    }
 
     if (query.city) {
       filter['address.city'] = createSafeSearchRegExp(query.city);
@@ -567,22 +575,40 @@ export class PropertyService {
       throw new AppError('Unauthorized: You can only update your own listing status', 403);
     }
 
+    // Check if property is currently under an active auction
+    if (input.status !== 'in-auction' && property.status === 'in-auction') {
+      const activeAuction = await Auction.findOne({
+        property: property._id,
+        status: 'active',
+      });
+
+      if (activeAuction && input.status !== 'sold') {
+        throw new AppError('Cannot modify listing status: Property has an active live auction in progress. Conclude or cancel the auction first.', 400);
+      }
+    }
+
     property.status = input.status as any;
     await property.save();
 
     if (input.status === 'sold' || input.status === 'rented') {
-      User.find({ savedProperties: property._id })
-        .select('_id')
-        .then((savedUsers) => {
-          for (const u of savedUsers) {
-            NotificationService.createNotification(u._id.toString(), {
-              title: 'Saved Property Status Update',
-              message: `A property in your saved list "${property.title}" has been marked as ${input.status}.`,
-              type: 'system',
-            }).catch(() => {});
-          }
-        })
-        .catch(() => {});
+      try {
+        const query = User.find({ savedProperties: property._id });
+        if (query && typeof query.select === 'function') {
+          query.select('_id').then((savedUsers) => {
+            if (Array.isArray(savedUsers)) {
+              for (const u of savedUsers) {
+                NotificationService.createNotification(u._id.toString(), {
+                  title: 'Saved Property Status Update',
+                  message: `A property in your saved list "${property.title}" has been marked as ${input.status}.`,
+                  type: 'system',
+                }).catch(() => {});
+              }
+            }
+          }).catch(() => {});
+        }
+      } catch {
+        // Non-blocking notification dispatch
+      }
     }
 
     return property;

@@ -1,6 +1,6 @@
 # 📊 Reality-Snap Admin Entities API Test Report
 
-> **Timestamp**: 2026-08-17T10:28:58.743Z  
+> **Timestamp**: 2026-08-20T08:08:00.711Z  
 > **Target Environment**: Node.js / Express Backend (MongoDB Testcontainer/MemoryServer)  
 > **Subject**: Verification of Admin Entity Endpoints (`/api/v1/admin/entities/:type`)
 
@@ -72,7 +72,7 @@
     "age": "1_to_3",
     "possessionStatus": "ready_to_move"
   },
-  "_id": "6a82e26afddb52a7a8194ada",
+  "_id": "6a86b5e0d3f936b3098940cf",
   "title": "3BHK Premium Suite in Financial District",
   "slug": "3bhk-premium-suite-test",
   "description": "Spacious flat with panoramic city view",
@@ -87,25 +87,25 @@
   ],
   "videoUrls": [],
   "owner": {
-    "_id": "6a82e26afddb52a7a8194ad2",
+    "_id": "6a86b5e0d3f936b3098940c7",
     "name": "Admin Test User",
     "email": "admin.test@realitysnap.com",
     "role": "admin",
     "avatar": null
   },
   "builder": {
-    "_id": "6a82e26afddb52a7a8194ad6",
+    "_id": "6a86b5e0d3f936b3098940cb",
     "name": "Prestige Group",
     "slug": "prestige-group-test"
   },
-  "project": "6a82e26afddb52a7a8194ad8",
+  "project": "6a86b5e0d3f936b3098940cd",
   "views": 0,
   "reportsCount": 0,
   "isVerified": false,
   "isFeatured": false,
   "media": [],
-  "createdAt": "2026-08-17T10:28:58.371Z",
-  "updatedAt": "2026-08-17T10:28:58.371Z",
+  "createdAt": "2026-08-20T08:08:00.546Z",
+  "updatedAt": "2026-08-20T08:08:00.546Z",
   "__v": 0
 }
 ```
@@ -141,6 +141,9 @@
 - **Sample Returned Item**:
 ```json
 {
+  "reraDetails": {
+    "reraApproved": false
+  },
   "location": {
     "type": "Point",
     "coordinates": [
@@ -151,13 +154,14 @@
   "address": {
     "locality": "Financial District",
     "city": "Hyderabad",
-    "state": "Telangana"
+    "state": "Telangana",
+    "country": "India"
   },
-  "_id": "6a82e26afddb52a7a8194ad8",
+  "_id": "6a86b5e0d3f936b3098940cd",
   "name": "Prestige High Fields",
   "slug": "prestige-high-fields-test",
   "builder": {
-    "_id": "6a82e26afddb52a7a8194ad6",
+    "_id": "6a86b5e0d3f936b3098940cb",
     "name": "Prestige Group",
     "slug": "prestige-group-test"
   },
@@ -169,11 +173,21 @@
     "Pool",
     "Clubhouse"
   ],
+  "viewsCount": 0,
+  "inquiriesCount": 0,
+  "siteVisitsCount": 0,
+  "rating": 0,
+  "reviewCount": 0,
   "isFeatured": true,
   "unitConfigurations": [],
+  "floorPlans": [],
+  "milestones": [],
+  "bankPartners": [],
+  "documents": [],
   "media": [],
-  "createdAt": "2026-08-17T10:28:58.360Z",
-  "updatedAt": "2026-08-17T10:28:58.360Z",
+  "siteVisits": [],
+  "createdAt": "2026-08-20T08:08:00.538Z",
+  "updatedAt": "2026-08-20T08:08:00.538Z",
   "__v": 0
 }
 ```
@@ -209,7 +223,7 @@
 - **Sample Returned Item**:
 ```json
 {
-  "_id": "6a82e26afddb52a7a8194ad6",
+  "_id": "6a86b5e0d3f936b3098940cb",
   "name": "Prestige Group",
   "slug": "prestige-group-test",
   "totalProjects": 12,
@@ -218,8 +232,10 @@
   "rating": 4.8,
   "city": "Hyderabad",
   "isVerified": false,
-  "createdAt": "2026-08-17T10:28:58.350Z",
-  "updatedAt": "2026-08-17T10:28:58.350Z",
+  "awards": [],
+  "accreditations": [],
+  "createdAt": "2026-08-20T08:08:00.530Z",
+  "updatedAt": "2026-08-20T08:08:00.530Z",
   "__v": 0
 }
 ```

@@ -75,7 +75,7 @@ describe('API: Auction Endpoints Supertest with Real MongoDB Container', () => {
     await TestMongoContainer.disconnect();
   });
 
-  it('POST /api/v1/auctions - create auction listing', async () => {
+  it('POST /api/v1/auctions - create auction listing and verify property transitions to in-auction', async () => {
     const response = await request(app)
       .post('/api/v1/auctions')
       .set('Authorization', `Bearer ${ownerToken}`)
@@ -92,6 +92,44 @@ describe('API: Auction Endpoints Supertest with Real MongoDB Container', () => {
     expect(response.status).toBe(201);
     expect(response.body.data.title).toBe('Grand Villa Live Auction Event');
     auctionId = response.body.data._id;
+
+    // Verify property status changed to in-auction
+    const propRes = await request(app).get(`/api/v1/properties/${propertyId}`);
+    expect(propRes.status).toBe(200);
+    expect(propRes.body.data.status).toBe('in-auction');
+  });
+
+  it('GET /api/v1/auctions/my-auctions - owner can fetch their auctions', async () => {
+    const response = await request(app)
+      .get('/api/v1/auctions/my-auctions')
+      .set('Authorization', `Bearer ${ownerToken}`);
+
+    expect(response.status).toBe(200);
+    expect(Array.isArray(response.body.data)).toBe(true);
+    expect(response.body.data.some((a: any) => a._id === auctionId)).toBe(true);
+  });
+
+  it('POST /api/v1/auctions/:id/documents - attach verified document to auction', async () => {
+    const response = await request(app)
+      .post(`/api/v1/auctions/${auctionId}/documents`)
+      .set('Authorization', `Bearer ${ownerToken}`)
+      .send({
+        name: 'Official Auction Notice & Guidelines',
+        url: 'https://example.com/auction-notice.pdf',
+        category: 'auction_notice',
+      });
+
+    expect(response.status).toBe(201);
+    expect(response.body.data.name).toBe('Official Auction Notice & Guidelines');
+    expect(response.body.data.category).toBe('auction_notice');
+  });
+
+  it('GET /api/v1/auctions/:id/brochure - download dynamically generated PDF brochure', async () => {
+    const response = await request(app).get(`/api/v1/auctions/${auctionId}/brochure`);
+    expect(response.status).toBe(200);
+    expect(response.headers['content-type']).toBe('application/pdf');
+    expect(response.headers['content-disposition']).toContain('auction_brochure.pdf');
+    expect(response.body.length).toBeGreaterThan(0);
   });
 
   it('POST /api/v1/auctions/:id/register - should reject fake deposit ID with 400', async () => {
@@ -113,7 +151,6 @@ describe('API: Auction Endpoints Supertest with Real MongoDB Container', () => {
     expect(response.body.data.status).toBe('approved');
     expect(response.body.data.depositPaid).toBe(true);
   });
-
 
   it('POST /api/v1/auctions/:id/bid - registered bidder can place bid', async () => {
     const response = await request(app)
