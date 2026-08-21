@@ -156,9 +156,18 @@ export const exploreBundleQuerySchema = z.object({
   city: z.string().optional(),
 });
 
+export const savedPropertiesQuerySchema = z.object({
+  page: z.coerce.number().min(1).default(1),
+  limit: z.coerce.number().min(1).max(100).default(10),
+  search: z.string().optional(),
+  category: z.enum(['all', 'buy', 'rent', 'new_projects', 'commercial']).default('all'),
+  sortBy: z.enum(['newest', 'price_asc', 'price_desc', 'views']).default('newest'),
+});
+
 export type CreatePropertyInput = z.infer<typeof createPropertySchema>;
 export type UpdatePropertyInput = z.infer<typeof updatePropertySchema>;
 export type PropertyQueryInput = z.infer<typeof propertyQuerySchema>;
+export type SavedPropertiesQueryInput = z.infer<typeof savedPropertiesQuerySchema>;
 export type PolygonSearchInput = z.infer<typeof polygonSearchSchema>;
 export type NearbyQueryInput = z.infer<typeof nearbyQuerySchema>;
 export type MapQueryInput = z.infer<typeof mapQuerySchema>;

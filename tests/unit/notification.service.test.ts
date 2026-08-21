@@ -1,0 +1,210 @@
+import { NotificationService } from '../../src/modules/notification/notification.service';
+import { Notification } from '../../src/modules/notification/notification.model';
+import { NotificationPreferences } from '../../src/modules/notification/notification-preferences.model';
+import { User } from '../../src/modules/user/user.model';
+import * as socketModule from '../../src/socket';
+import { FCMService } from '../../src/services/fcm.service';
+import { Types } from 'mongoose';
+
+jest.mock('../../src/modules/notification/notification.model');
+jest.mock('../../src/modules/notification/notification-preferences.model');
+jest.mock('../../src/modules/user/user.model');
+jest.mock('../../src/socket');
+jest.mock('../../src/services/fcm.service');
+
+describe('Unit: Notification Service', () => {
+  const userId = new Types.ObjectId().toString();
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+  });
+
+  describe('createNotification', () => {
+    it('should create a notification document and emit via socket', async () => {
+      const mockCreated = {
+        _id: new Types.ObjectId(),
+        user: new Types.ObjectId(userId),
+        title: 'New Lead Received',
+        message: 'A buyer requested info on your property.',
+        type: 'lead',
+        isRead: false,
+      };
+
+      (Notification.create as jest.Mock).mockResolvedValueOnce(mockCreated);
+      (User.findById as jest.Mock).mockReturnValue({
+        select: jest.fn().mockReturnThis(),
+        lean: jest.fn().mockResolvedValue({
+          _id: userId,
+          preferences: { notifications: true },
+          deviceTokens: [{ token: 'fcm_token_123', platform: 'android' }],
+        }),
+      });
+
+      const result = await NotificationService.createNotification(userId, {
+        title: 'New Lead Received',
+        message: 'A buyer requested info on your property.',
+        type: 'lead',
+      });
+
+      expect(Notification.create).toHaveBeenCalled();
+      expect(socketModule.emitUserNotification).toHaveBeenCalledWith(userId, mockCreated);
+      expect(result).toEqual(mockCreated);
+    });
+  });
+
+  describe('getNotifications', () => {
+    it('should fetch user notifications sorted by createdAt descending', async () => {
+      const mockNotifications = [
+        { _id: new Types.ObjectId(), title: 'Note 1' },
+        { _id: new Types.ObjectId(), title: 'Note 2' },
+      ];
+
+      const mockSort = jest.fn().mockResolvedValue(mockNotifications);
+      (Notification.find as jest.Mock).mockReturnValue({ sort: mockSort });
+
+      const result = await NotificationService.getNotifications(userId);
+
+      expect(Notification.find).toHaveBeenCalled();
+      expect(mockSort).toHaveBeenCalledWith({ createdAt: -1 });
+      expect(result).toEqual(mockNotifications);
+    });
+  });
+
+  describe('markAsRead', () => {
+    it('should update single notification when notificationId is supplied', async () => {
+      const notifId = new Types.ObjectId().toString();
+      (Notification.updateOne as jest.Mock).mockResolvedValueOnce({ modifiedCount: 1 });
+
+      await NotificationService.markAsRead(userId, notifId);
+
+      expect(Notification.updateOne).toHaveBeenCalledWith(
+        { _id: notifId, user: userId },
+        { $set: { isRead: true } }
+      );
+    });
+
+    it('should update all user notifications when notificationId is omitted', async () => {
+      (Notification.updateMany as jest.Mock).mockResolvedValueOnce({ modifiedCount: 3 });
+
+      await NotificationService.markAsRead(userId);
+
+      expect(Notification.updateMany).toHaveBeenCalledWith(
+        { user: userId },
+        { $set: { isRead: true } }
+      );
+    });
+  });
+
+  describe('deleteNotification', () => {
+    it('should delete specified notification for the given user', async () => {
+      const notifId = new Types.ObjectId().toString();
+      (Notification.deleteOne as jest.Mock).mockResolvedValueOnce({ deletedCount: 1 });
+
+      const result = await NotificationService.deleteNotification(userId, notifId);
+
+      expect(Notification.deleteOne).toHaveBeenCalled();
+      expect(result.message).toBe('Notification deleted successfully');
+    });
+  });
+
+  describe('Push Token Lifecycle', () => {
+    it('should register push token with deduplication', async () => {
+      (User.updateOne as jest.Mock).mockResolvedValue({ modifiedCount: 1 });
+
+      await NotificationService.registerPushToken(userId, 'token_abc', 'ios');
+
+      expect(User.updateOne).toHaveBeenCalledTimes(2);
+      expect(User.updateOne).toHaveBeenNthCalledWith(
+        1,
+        { _id: userId },
+        { $pull: { deviceTokens: { token: 'token_abc' } } }
+      );
+      expect(User.updateOne).toHaveBeenNthCalledWith(
+        2,
+        { _id: userId },
+        expect.objectContaining({
+          $push: {
+            deviceTokens: expect.objectContaining({
+              token: 'token_abc',
+              platform: 'ios',
+            }),
+          },
+        })
+      );
+    });
+
+    it('should remove push token', async () => {
+      (User.updateOne as jest.Mock).mockResolvedValue({ modifiedCount: 1 });
+
+      await NotificationService.removePushToken(userId, 'token_to_remove');
+
+      expect(User.updateOne).toHaveBeenCalledWith(
+        { _id: userId },
+        { $pull: { deviceTokens: { token: 'token_to_remove' } } }
+      );
+    });
+
+    it('should clean multiple invalid tokens', async () => {
+      (User.updateOne as jest.Mock).mockResolvedValue({ modifiedCount: 1 });
+
+      await NotificationService.cleanInvalidTokens(userId, ['bad_1', 'bad_2']);
+
+      expect(User.updateOne).toHaveBeenCalledWith(
+        { _id: userId },
+        { $pull: { deviceTokens: { token: { $in: ['bad_1', 'bad_2'] } } } }
+      );
+    });
+  });
+
+  describe('Notification Preferences', () => {
+    it('should create default preferences if none exist', async () => {
+      (NotificationPreferences.findOne as jest.Mock).mockResolvedValueOnce(null);
+      const mockCreatedPref = {
+        user: new Types.ObjectId(userId),
+        channels: { push: true, email: true, sms: true, whatsapp: false },
+        categories: { leads: true, propertyAlerts: true, auctionUpdates: true, marketing: false },
+        frequency: 'instant',
+      };
+      (NotificationPreferences.create as jest.Mock).mockResolvedValueOnce(mockCreatedPref);
+
+      const result = await NotificationService.getPreferences(userId);
+
+      expect(NotificationPreferences.create).toHaveBeenCalled();
+      expect(result).toEqual(mockCreatedPref);
+    });
+
+    it('should return existing preferences if found', async () => {
+      const existingPref = {
+        user: new Types.ObjectId(userId),
+        channels: { push: true, email: false, sms: false, whatsapp: false },
+      };
+      (NotificationPreferences.findOne as jest.Mock).mockResolvedValueOnce(existingPref);
+
+      const result = await NotificationService.getPreferences(userId);
+
+      expect(NotificationPreferences.create).not.toHaveBeenCalled();
+      expect(result).toEqual(existingPref);
+    });
+
+    it('should update channels and frequency', async () => {
+      const existingDoc = {
+        user: new Types.ObjectId(userId),
+        channels: { push: true, email: true, sms: true, whatsapp: false },
+        categories: { leads: true, propertyAlerts: true },
+        frequency: 'instant',
+        save: jest.fn().mockResolvedValue(true),
+      };
+      (NotificationPreferences.findOne as jest.Mock).mockResolvedValueOnce(existingDoc);
+
+      const updated = await NotificationService.updatePreferences(userId, {
+        channels: { email: false },
+        frequency: 'daily',
+      });
+
+      expect(existingDoc.channels.email).toBe(false);
+      expect(existingDoc.frequency).toBe('daily');
+      expect(existingDoc.save).toHaveBeenCalled();
+      expect(updated).toBe(existingDoc);
+    });
+  });
+});

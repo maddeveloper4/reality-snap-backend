@@ -15,13 +15,6 @@ const router = Router();
 
 router.use(authenticate);
 
-router.get('/', getNotificationsController);
-router.patch('/read-all', markReadController);
-router.put('/read-all', markReadController);
-router.patch('/:id/read', markReadController);
-router.put('/:id/read', markReadController);
-router.delete('/:id', deleteNotificationController);
-
 router.get('/preferences', getNotificationPreferencesController);
 router.put(
   '/preferences',
@@ -37,6 +30,13 @@ router.patch(
 router.post('/push-token', registerPushTokenController);
 router.post('/fcm-token', registerPushTokenController);
 router.delete('/push-token', removePushTokenController);
+
+router.get('/', getNotificationsController);
+router.patch('/read-all', markReadController);
+router.put('/read-all', markReadController);
+router.patch('/:id/read', markReadController);
+router.put('/:id/read', markReadController);
+router.delete('/:id', deleteNotificationController);
 
 export const notificationRoutes = router;
 

@@ -578,9 +578,16 @@ const propertyModule = {
       urlPath: "properties/my-listings"
     }),
     createRequestItem({
-      name: "Get My Saved Properties",
+      name: "Get My Saved Properties (Paginated with Category Stats)",
       method: "GET",
-      urlPath: "properties/saved"
+      urlPath: "properties/saved",
+      query: [
+        { key: "page", value: "1", description: "Page number" },
+        { key: "limit", value: "10", description: "Results per page (max 100)" },
+        { key: "search", value: "", description: "Keyword search in title, address, description" },
+        { key: "category", value: "all", description: "all | buy | rent | new_projects | commercial" },
+        { key: "sortBy", value: "newest", description: "newest | price_asc | price_desc | views" }
+      ]
     }),
     createRequestItem({
       name: "Get Property Details by ID",
@@ -2252,10 +2259,12 @@ collection.item.push(
 
 const rootOutputPath = path.resolve(__dirname, '..', '..', 'Reality_Snap_Postman_Collection.json');
 const serverOutputPath = path.resolve(__dirname, '..', 'Reality_Snap_Postman_Collection.json');
+const docsOutputPath = path.resolve(__dirname, '..', '.docs', 'Reality_Snap_v1.json');
 fs.writeFileSync(rootOutputPath, JSON.stringify(collection, null, 2), 'utf-8');
 fs.writeFileSync(serverOutputPath, JSON.stringify(collection, null, 2), 'utf-8');
+fs.writeFileSync(docsOutputPath, JSON.stringify(collection, null, 2), 'utf-8');
 
-console.log(`Successfully generated Postman Collection at:\n- ${rootOutputPath}\n- ${serverOutputPath}`);
+console.log(`Successfully generated Postman Collection at:\n- ${rootOutputPath}\n- ${serverOutputPath}\n- ${docsOutputPath}`);
 console.log(`Total Modules: ${collection.item.length}`);
 const totalRequests = collection.item.reduce((sum, mod) => sum + mod.item.length, 0);
 console.log(`Total Endpoints extracted & included: ${totalRequests}`);

@@ -18,6 +18,7 @@ export const cacheResponse = (namespace: CacheNamespace, ttlSeconds = 120) => {
     const key = buildCacheKey(namespace, {
       path: req.path,
       ...req.query,
+      ...(req.user?.id ? { authUser: req.user.id } : {}),
     });
 
     try {

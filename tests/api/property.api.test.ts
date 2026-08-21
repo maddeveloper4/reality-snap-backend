@@ -164,4 +164,56 @@ describe('API: Property Endpoints Supertest with Real MongoDB Container', () => 
     expect(response.status).toBe(200);
     expect(response.body.message).toContain('reported successfully');
   });
+
+  it('GET /api/v1/properties - returns isSaved: false for unauthenticated guests', async () => {
+    const res = await request(app).get('/api/v1/properties');
+    expect(res.status).toBe(200);
+    expect(res.body.data.length).toBeGreaterThanOrEqual(2);
+    expect(res.body.data.every((p: any) => p.isSaved === false)).toBe(true);
+  });
+
+  it('POST /api/v1/users/save-property/:id - save property and check isSaved on GET /properties', async () => {
+    const saveRes = await request(app)
+      .post(`/api/v1/users/save-property/${propertyId1}`)
+      .set('Authorization', `Bearer ${token}`);
+    expect(saveRes.status).toBe(200);
+    expect(saveRes.body.data.isSaved).toBe(true);
+
+    const listRes = await request(app)
+      .get('/api/v1/properties')
+      .set('Authorization', `Bearer ${token}`);
+    expect(listRes.status).toBe(200);
+
+    const savedProp = listRes.body.data.find((p: any) => p._id === propertyId1);
+    const unsavedProp = listRes.body.data.find((p: any) => p._id === propertyId2);
+
+    expect(savedProp).toBeDefined();
+    expect(savedProp.isSaved).toBe(true);
+    expect(unsavedProp).toBeDefined();
+    expect(unsavedProp.isSaved).toBe(false);
+  });
+
+  it('GET /api/v1/properties/saved - retrieve saved properties with stats and pagination', async () => {
+    const savedRes = await request(app)
+      .get('/api/v1/properties/saved?page=1&limit=10&category=all&sortBy=newest')
+      .set('Authorization', `Bearer ${token}`);
+
+    expect(savedRes.status).toBe(200);
+    expect(savedRes.body.data).toBeInstanceOf(Array);
+    expect(savedRes.body.data.length).toBe(1);
+    expect(savedRes.body.data[0]._id).toBe(propertyId1);
+    expect(savedRes.body.data[0].isSaved).toBe(true);
+
+    expect(savedRes.body).toHaveProperty('stats');
+    expect(savedRes.body.stats).toHaveProperty('total', 1);
+    expect(savedRes.body.stats).toHaveProperty('buy', 1);
+    expect(savedRes.body.stats).toHaveProperty('rent', 0);
+    expect(savedRes.body.stats).toHaveProperty('newProjects', 0);
+    expect(savedRes.body.stats).toHaveProperty('commercial', 0);
+
+    expect(savedRes.body).toHaveProperty('meta');
+    expect(savedRes.body.meta).toHaveProperty('page', 1);
+    expect(savedRes.body.meta).toHaveProperty('total', 1);
+  });
 });
+

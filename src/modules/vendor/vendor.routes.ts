@@ -72,6 +72,7 @@ router.post(
       email: req.body.email || 'customer@example.com',
       phone: req.body.phone || '9999999999',
       message: req.body.message || `Quote requested for vendor ${req.params.id}`,
+      isMarketplaceEligible: req.body.isMarketplaceEligible ?? true,
       ...req.body,
     };
     next();

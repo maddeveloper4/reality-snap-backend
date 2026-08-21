@@ -1,6 +1,6 @@
 import { Request, Response } from 'express';
 import { UserService } from './user.service';
-import { sendSuccess, asyncHandler } from '../../utils';
+import { sendSuccess, asyncHandler, cacheInvalidateNamespace, CACHE_KEYS } from '../../utils';
 import { KYCSubmission } from './kyc.model';
 
 export const getProfileController = asyncHandler(async (req: Request, res: Response) => {
@@ -26,6 +26,7 @@ export const changePasswordController = asyncHandler(async (req: Request, res: R
 export const toggleSavePropertyController = asyncHandler(async (req: Request, res: Response) => {
   const { propertyId } = req.params;
   const result = await UserService.toggleSaveProperty(req.user!.id, propertyId);
+  await cacheInvalidateNamespace(CACHE_KEYS.propertyList);
   const msg = result.isSaved ? 'Property saved to favorites' : 'Property removed from favorites';
   return sendSuccess(res, 200, msg, result);
 });

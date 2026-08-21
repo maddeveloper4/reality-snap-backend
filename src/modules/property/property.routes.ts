@@ -20,11 +20,12 @@ import {
   deletePropertyController,
 } from './property.controller';
 import { getLocalityHotspotsController } from '../analytics/analytics.controller';
-import { authenticate, authorizeRoles, validateRequest, cacheResponse, writeRateLimiter } from '../../middlewares';
+import { authenticate, optionalAuth, authorizeRoles, validateRequest, cacheResponse, writeRateLimiter } from '../../middlewares';
 import {
   createPropertySchema,
   updatePropertySchema,
   propertyQuerySchema,
+  savedPropertiesQuerySchema,
   polygonSearchSchema,
   exploreBundleQuerySchema,
   nearbyQuerySchema,
@@ -38,37 +39,37 @@ import {
 const router = Router();
 
 // --- Public Catalogue Endpoints ---
-router.get('/', cacheResponse('property:list', 120), validateRequest({ query: propertyQuerySchema }), getPropertiesController);
+router.get('/', optionalAuth, cacheResponse('property:list', 120), validateRequest({ query: propertyQuerySchema }), getPropertiesController);
 router.get('/explore-bundle', cacheResponse('property:explore', 180), validateRequest({ query: exploreBundleQuerySchema }), getExploreBundleController);
-router.get('/featured', cacheResponse('property:list', 120), getFeaturedPropertiesController);
-router.get('/nearby', cacheResponse('property:list', 120), validateRequest({ query: nearbyQuerySchema }), getNearbyPropertiesController);
-router.get('/map', cacheResponse('property:list', 120), validateRequest({ query: mapQuerySchema }), getMapPropertiesController);
+router.get('/featured', optionalAuth, cacheResponse('property:list', 120), getFeaturedPropertiesController);
+router.get('/nearby', optionalAuth, cacheResponse('property:list', 120), validateRequest({ query: nearbyQuerySchema }), getNearbyPropertiesController);
+router.get('/map', optionalAuth, cacheResponse('property:list', 120), validateRequest({ query: mapQuerySchema }), getMapPropertiesController);
 router.get('/hotspots', cacheResponse('property:list', 120), getLocalityHotspotsController);
-router.post('/search-polygon', validateRequest({ body: polygonSearchSchema }), searchPropertiesByPolygonController);
-router.get('/search-polygon', validateRequest({ query: polygonSearchSchema }), searchPropertiesByPolygonController);
-router.get('/compare', validateRequest({ query: compareQuerySchema }), comparePropertiesController);
+router.post('/search-polygon', optionalAuth, validateRequest({ body: polygonSearchSchema }), searchPropertiesByPolygonController);
+router.get('/search-polygon', optionalAuth, validateRequest({ query: polygonSearchSchema }), searchPropertiesByPolygonController);
+router.get('/compare', optionalAuth, validateRequest({ query: compareQuerySchema }), comparePropertiesController);
 router.get('/locality-stats', cacheResponse('property:list', 300), getLocalityStatsController);
 
 // --- Authenticated User Listings & Saved Properties ---
 router.get('/my-listings', authenticate, getMyListingsController);
-router.get('/saved', authenticate, getSavedPropertiesController);
+router.get('/saved', authenticate, validateRequest({ query: savedPropertiesQuerySchema }), getSavedPropertiesController);
 
 // --- Dedicated Status Filter Convenience Endpoints ---
-router.get('/sold', cacheResponse('property:list', 120), (req, res, next) => {
+router.get('/sold', optionalAuth, cacheResponse('property:list', 120), (req, res, next) => {
   req.query.status = 'sold';
   return getPropertiesController(req, res, next);
 });
-router.get('/rented', cacheResponse('property:list', 120), (req, res, next) => {
+router.get('/rented', optionalAuth, cacheResponse('property:list', 120), (req, res, next) => {
   req.query.status = 'rented';
   return getPropertiesController(req, res, next);
 });
-router.get('/in-auction', cacheResponse('property:list', 120), (req, res, next) => {
+router.get('/in-auction', optionalAuth, cacheResponse('property:list', 120), (req, res, next) => {
   req.query.status = 'in-auction';
   return getPropertiesController(req, res, next);
 });
 
 // Literal routes must be declared before `/:id`
-router.get('/:id', cacheResponse('property:detail', 120), getPropertyByIdController);
+router.get('/:id', optionalAuth, cacheResponse('property:detail', 120), getPropertyByIdController);
 
 router.post(
   '/',
