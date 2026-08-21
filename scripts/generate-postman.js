@@ -2257,14 +2257,11 @@ collection.item.push(
   adModule
 );
 
-const rootOutputPath = path.resolve(__dirname, '..', '..', 'Reality_Snap_Postman_Collection.json');
 const serverOutputPath = path.resolve(__dirname, '..', 'Reality_Snap_Postman_Collection.json');
-const docsOutputPath = path.resolve(__dirname, '..', '.docs', 'Reality_Snap_v1.json');
-fs.writeFileSync(rootOutputPath, JSON.stringify(collection, null, 2), 'utf-8');
-fs.writeFileSync(serverOutputPath, JSON.stringify(collection, null, 2), 'utf-8');
-fs.writeFileSync(docsOutputPath, JSON.stringify(collection, null, 2), 'utf-8');
 
-console.log(`Successfully generated Postman Collection at:\n- ${rootOutputPath}\n- ${serverOutputPath}\n- ${docsOutputPath}`);
+fs.writeFileSync(serverOutputPath, JSON.stringify(collection, null, 2), 'utf-8');
+
+console.log(`Successfully generated Postman Collection at:\n- ${serverOutputPath}`);
 console.log(`Total Modules: ${collection.item.length}`);
 const totalRequests = collection.item.reduce((sum, mod) => sum + mod.item.length, 0);
 console.log(`Total Endpoints extracted & included: ${totalRequests}`);
