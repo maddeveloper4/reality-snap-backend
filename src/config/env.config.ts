@@ -26,6 +26,9 @@ const envSchema = z.object({
   STORAGE_DRIVER: z.enum(['local', 's3']).default('local'),
   UPLOAD_DIR: z.string().default('uploads'),
   MAX_FILE_SIZE_MB: z.coerce.number().default(10),
+  MAX_VIDEO_SIZE_MB: z.coerce.number().default(100),
+  MAX_IMAGE_SIZE_MB: z.coerce.number().default(10),
+  MAX_DOCUMENT_SIZE_MB: z.coerce.number().default(25),
 
   AWS_ACCESS_KEY_ID: z.string().optional(),
   AWS_SECRET_ACCESS_KEY: z.string().optional(),
@@ -163,6 +166,9 @@ export const config = {
     driver: envData.STORAGE_DRIVER,
     uploadDir: envData.UPLOAD_DIR,
     maxFileSizeMb: envData.MAX_FILE_SIZE_MB,
+    maxVideoSizeMb: envData.MAX_VIDEO_SIZE_MB,
+    maxImageSizeMb: envData.MAX_IMAGE_SIZE_MB,
+    maxDocumentSizeMb: envData.MAX_DOCUMENT_SIZE_MB,
     aws: {
       accessKeyId: envData.AWS_ACCESS_KEY_ID,
       secretAccessKey: envData.AWS_SECRET_ACCESS_KEY,

@@ -8,6 +8,9 @@ import {
 import {
   authenticate,
   uploadMemory,
+  uploadImageMemory,
+  uploadVideoMemory,
+  uploadDocumentMemory,
   validateMagicNumberMiddleware,
   validateImageQualityMiddleware,
   writeRateLimiter,
@@ -23,7 +26,7 @@ router.use(writeRateLimiter);
 // 1. Property Images (JPEG, PNG, WEBP) - Requires High-Resolution (Min 1080p) & Watermark Filter
 router.post(
   '/property-images',
-  uploadMemory.array('images', 20),
+  uploadImageMemory.array('images', 20),
   validateMagicNumberMiddleware(['image/jpeg', 'image/png', 'image/webp']),
   validateImageQualityMiddleware({ targetType: 'property', minDimension: 1080, rejectWatermarks: true }),
   handleFileUploadController
@@ -32,7 +35,7 @@ router.post(
 // 2. Property Videos (MP4)
 router.post(
   '/property-videos',
-  uploadMemory.array('videos', 5),
+  uploadVideoMemory.array('videos', 5),
   validateMagicNumberMiddleware(['video/mp4']),
   handleFileUploadController
 );
@@ -40,7 +43,7 @@ router.post(
 // 3. Documents / Floorplans (PDF, JPEG, PNG)
 router.post(
   '/documents',
-  uploadMemory.array('documents', 5),
+  uploadDocumentMemory.array('documents', 5),
   validateMagicNumberMiddleware(['application/pdf', 'image/jpeg', 'image/png']),
   validateImageQualityMiddleware({ targetType: 'document', minDimension: 400, rejectWatermarks: false }),
   handleFileUploadController
@@ -49,7 +52,7 @@ router.post(
 // 4. Brochures (PDF, JPEG, PNG, WEBP)
 router.post(
   '/brochures',
-  uploadMemory.array('brochures', 5),
+  uploadDocumentMemory.array('brochures', 5),
   validateMagicNumberMiddleware(['application/pdf', 'image/jpeg', 'image/png', 'image/webp']),
   validateImageQualityMiddleware({ targetType: 'document', minDimension: 400, rejectWatermarks: false }),
   handleFileUploadController
@@ -58,7 +61,7 @@ router.post(
 // 5. Profile Images / Avatars (JPEG, PNG, WEBP) - Min 300px
 router.post(
   '/profile-image',
-  uploadMemory.single('image'),
+  uploadImageMemory.single('image'),
   validateMagicNumberMiddleware(['image/jpeg', 'image/png', 'image/webp']),
   validateImageQualityMiddleware({ targetType: 'avatar', minDimension: 300, rejectWatermarks: false }),
   handleFileUploadController
@@ -74,7 +77,7 @@ router.post(
 // 7. Secure Legal Document Upload (with SHA-256 integrity hash)
 router.post(
   '/document-secure',
-  uploadMemory.single('document'),
+  uploadDocumentMemory.single('document'),
   validateMagicNumberMiddleware(['application/pdf', 'image/jpeg', 'image/png']),
   validateRequest({ body: secureDocumentSchema }),
   uploadSecureDocumentController
