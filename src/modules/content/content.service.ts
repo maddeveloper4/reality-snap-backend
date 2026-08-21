@@ -4,6 +4,15 @@ import { CreateArticleInput, UpdateArticleInput, ArticleQueryInput } from './con
 import { AppError, createSafeSearchRegExp } from '../../utils';
 import { Types } from 'mongoose';
 
+const DEFAULT_CATEGORY_COVERS: Record<string, string> = {
+  news: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1600&q=80',
+  buying_guide: 'https://images.unsplash.com/photo-1450133064473-71024230f91b?auto=format&fit=crop&w=1600&q=80',
+  market_trends: 'https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=1600&q=80',
+  magazine_edition: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1600&q=80',
+};
+
+const DEFAULT_COVER = 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1600&q=80';
+
 export class ContentService {
   private static generateSlug(title: string): string {
     const cleanTitle = title
@@ -14,17 +23,35 @@ export class ContentService {
     return `${cleanTitle}-${randomSuffix}`;
   }
 
-  static async createArticle(authorId: string, input: CreateArticleInput) {
+  static formatArticle(doc: any): any {
+    const article = typeof doc?.toObject === 'function' ? doc.toObject() : { ...doc };
+    const cover =
+      article.coverImage ||
+      article.image ||
+      DEFAULT_CATEGORY_COVERS[article.category] ||
+      DEFAULT_COVER;
+    article.coverImage = cover;
+    article.image = cover;
+    return article;
+  }
+
+  static async createArticle(authorId: string, input: CreateArticleInput & { image?: string }) {
     const slug = this.generateSlug(input.title);
+    const coverImage =
+      input.coverImage ||
+      input.image ||
+      DEFAULT_CATEGORY_COVERS[input.category] ||
+      DEFAULT_COVER;
 
     const article = await Article.create({
       ...input,
+      coverImage,
       slug,
       author: new Types.ObjectId(authorId),
       publishedAt: input.status === 'published' ? new Date() : undefined,
     });
 
-    return article;
+    return this.formatArticle(article);
   }
 
   static async getArticles(query: ArticleQueryInput) {
@@ -53,7 +80,7 @@ export class ContentService {
     const totalPages = Math.ceil(total / query.limit);
 
     return {
-      articles,
+      articles: articles.map((a) => this.formatArticle(a)),
       meta: {
         page: query.page,
         limit: query.limit,
@@ -77,7 +104,7 @@ export class ContentService {
         .limit(limit);
     }
 
-    return articles;
+    return articles.map((a) => this.formatArticle(a));
   }
 
   static async getTrendingArticles(limit = 5) {
@@ -86,7 +113,7 @@ export class ContentService {
       .sort({ views: -1, publishedAt: -1, createdAt: -1 })
       .limit(limit);
 
-    return articles;
+    return articles.map((a) => this.formatArticle(a));
   }
 
   static async getMagazineCategories() {
@@ -119,7 +146,7 @@ export class ContentService {
     // Increment view count asynchronously
     Article.updateOne({ _id: article._id }, { $inc: { views: 1 } }).catch(() => {});
 
-    return article;
+    return this.formatArticle(article);
   }
 
   static async publishArticle(id: string, authorId: string, userRole: string) {
@@ -134,7 +161,7 @@ export class ContentService {
     article.publishedAt = new Date();
     await article.save();
 
-    return article;
+    return this.formatArticle(article);
   }
 
   static async suggestLocations(queryText?: string) {
@@ -182,7 +209,7 @@ export class ContentService {
     return localities;
   }
 
-  static async updateArticle(id: string, authorId: string, userRole: string, input: UpdateArticleInput) {
+  static async updateArticle(id: string, authorId: string, userRole: string, input: UpdateArticleInput & { image?: string }) {
     const article = await Article.findById(id);
     if (!article) {
       throw new AppError('Article not found', 404);
@@ -196,10 +223,14 @@ export class ContentService {
       article.publishedAt = new Date();
     }
 
+    if (input.image && !input.coverImage) {
+      input.coverImage = input.image;
+    }
+
     Object.assign(article, input);
     await article.save();
 
-    return article;
+    return this.formatArticle(article);
   }
 
   static async deleteArticle(id: string, authorId: string, userRole: string) {
