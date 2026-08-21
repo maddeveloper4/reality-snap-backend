@@ -1,4 +1,5 @@
 import { Request, Response, NextFunction, ErrorRequestHandler } from 'express';
+import multer from 'multer';
 import { ZodError } from 'zod';
 import { AppError } from '../utils';
 import { config, logger } from '../config';
@@ -49,6 +50,19 @@ export const errorHandler: ErrorRequestHandler = (
   } else if (err.name === 'TokenExpiredError') {
     statusCode = 401;
     message = 'Authorization token expired';
+  }
+  // Handle Multer Upload Errors
+  else if (err instanceof multer.MulterError || err.name === 'MulterError') {
+    statusCode = 400;
+    if (err.code === 'LIMIT_FILE_SIZE') {
+      message = 'File size limit exceeded. Please upload a smaller file within allowed limits.';
+    } else if (err.code === 'LIMIT_FILE_COUNT') {
+      message = 'Too many files uploaded.';
+    } else if (err.code === 'LIMIT_UNEXPECTED_FILE') {
+      message = `Unexpected upload field: ${err.field}`;
+    } else {
+      message = `Upload error: ${err.message}`;
+    }
   }
 
   if (statusCode >= 500) {
