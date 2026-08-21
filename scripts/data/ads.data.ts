@@ -41,18 +41,18 @@ const now = new Date();
 const nextMonth = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000);
 
 export const ADS_DATA: IAdData[] = [
-  // 1. Hero Banner: Prestige High Fields
+  // 1. Hero Banner: Prestige Group - Palm Residency
   {
-    title: 'Prestige High Fields - Disney Themed Luxury Residences Ready to Move',
+    title: 'Palm Residency - Ultra-Luxury High Rise in Mega Hills Madhapur',
     placement: 'hero_banner',
     imageUrl: MEDIA_CATALOG.adBanners[0],
-    targetUrl: '/projects/prestige-high-fields',
+    targetUrl: '/properties/palm-residency-project-mega-hills',
     advertiserEmail: 'builder@mailinator.com',
-    sponsoredType: 'project',
-    projectSlug: 'prestige-high-fields',
-    targetCities: ['Hyderabad', 'Bengaluru', 'Mumbai'],
-    targetLocalities: ['Financial District', 'Gachibowli', 'Kokapet'],
-    targetPropertyTypes: ['apartment'],
+    sponsoredType: 'property',
+    builderSlug: 'prestige-group',
+    targetCities: ['Hyderabad', 'Bangalore', 'Mumbai'],
+    targetLocalities: ['Mega Hills', 'Madhapur', 'Financial District', 'Gachibowli'],
+    targetPropertyTypes: ['apartment', 'villa'],
     budget: {
       totalBudget: 250000,
       dailyBudget: 10000,
@@ -69,18 +69,18 @@ export const ADS_DATA: IAdData[] = [
     tier: 'premium',
     creatives: [
       {
-        title: 'Prestige High Fields - Ready 3BHK Homes',
+        title: 'Palm Residency - Ready 3BHK Homes in Mega Hills',
         imageUrl: MEDIA_CATALOG.adBanners[0],
-        targetUrl: '/projects/prestige-high-fields',
+        targetUrl: '/properties/palm-residency-project-mega-hills',
         weight: 60,
         impressions: 31000,
         clicks: 2200,
         tag: 'ready_to_move_variant',
       },
       {
-        title: 'Experience Sky Living in Financial District',
+        title: 'Experience Sky Living in Mega Hills Madhapur',
         imageUrl: MEDIA_CATALOG.adBanners[1],
-        targetUrl: '/projects/prestige-high-fields',
+        targetUrl: '/properties/palm-residency-project-mega-hills',
         weight: 40,
         impressions: 17500,
         clicks: 1220,
@@ -89,24 +89,23 @@ export const ADS_DATA: IAdData[] = [
     ],
   },
 
-  // 2. Sponsored Feed: DLF The Camellias
+  // 2. Sponsored Feed: Metropolitan Haven
   {
-    title: 'The Camellias - Ultra-Luxury Golf Residences on Golf Course Road',
+    title: 'Metropolitan Haven - 3 BHK Designer Residences in Mega Hills',
     placement: 'sponsored_feed',
     imageUrl: MEDIA_CATALOG.adBanners[1],
-    targetUrl: '/projects/dlf-the-camellias',
-    advertiserEmail: 'dlf.sales@mailinator.com',
-    sponsoredType: 'project',
-    projectSlug: 'dlf-the-camellias',
-    targetCities: ['Gurgaon', 'Delhi', 'Noida', 'Mumbai'],
-    targetLocalities: ['Golf Course Road', 'DLF Phase 5'],
-    targetPropertyTypes: ['apartment', 'penthouse'],
+    targetUrl: '/properties/metropolitan-haven-mega-hills-madhapur',
+    advertiserEmail: 'neha.sharma@mailinator.com',
+    sponsoredType: 'property',
+    targetCities: ['Hyderabad', 'Bangalore', 'Mumbai'],
+    targetLocalities: ['Mega Hills', 'Madhapur', 'HITEC City'],
+    targetPropertyTypes: ['apartment'],
     budget: {
-      totalBudget: 500000,
-      dailyBudget: 20000,
-      spentAmount: 160000,
-      costPerClick: 25.0,
-      costPerImpression: 1.5,
+      totalBudget: 150000,
+      dailyBudget: 7500,
+      spentAmount: 60000,
+      costPerClick: 15.0,
+      costPerImpression: 1.0,
     },
     priority: 9,
     impressions: 32000,
@@ -118,16 +117,16 @@ export const ADS_DATA: IAdData[] = [
     creatives: [],
   },
 
-  // 3. Search Sidebar: Apex Luxury Interiors
+  // 3. Search Sidebar: Modern Living Interiors
   {
-    title: 'Transform Your Home with Apex Luxury Turnkey Interiors',
+    title: 'Transform Your Home with Modern Living Interiors',
     placement: 'search_sidebar',
     imageUrl: MEDIA_CATALOG.adBanners[2],
-    targetUrl: '/vendors/apex-luxury-interiors-decor',
+    targetUrl: '/vendors/modern-living-interiors',
     advertiserEmail: 'vendor@mailinator.com',
     sponsoredType: 'banner',
-    targetCities: ['Hyderabad', 'Bengaluru'],
-    targetLocalities: ['Financial District', 'Jubilee Hills', 'Gachibowli', 'Whitefield'],
+    targetCities: ['Hyderabad', 'Bangalore'],
+    targetLocalities: ['Madhapur', 'Mega Hills', 'Gachibowli', 'Kondapur'],
     targetPropertyTypes: ['apartment', 'villa'],
     budget: {
       totalBudget: 100000,

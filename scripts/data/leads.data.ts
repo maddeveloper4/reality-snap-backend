@@ -16,71 +16,71 @@ export interface ILeadData {
 }
 
 export const LEADS_DATA: ILeadData[] = [
-  // 1. High intent lead on Prestige High Fields
+  // 1. High intent lead on Luxurious Serenity Villa
+  {
+    name: 'Rohit Sharma',
+    email: 'rohit.sharma@mailinator.com',
+    phone: '+919888800001',
+    message: 'Interested in Luxurious Serenity Villa in Mega Hills. Would like to schedule an in-person site visit this Saturday.',
+    status: 'qualified',
+    propertySlug: 'luxurious-serenity-villa-mega-hills-madhapur',
+    assignedToEmail: 'neha.sharma@mailinator.com',
+    buyerEmail: 'rohit.sharma@mailinator.com',
+    city: 'Hyderabad',
+    locality: 'Madhapur',
+    notes: 'Buyer is pre-approved for bank financing with State Bank of India. High intent.',
+    isMarketplaceEligible: true,
+    price: 37500000,
+  },
+
+  // 2. Lead on Metropolitan Haven
+  {
+    name: 'Priya Reddy',
+    email: 'priya.reddy@mailinator.com',
+    phone: '+919888800002',
+    message: 'Requesting 3D floor plan layout and video walkthrough for Metropolitan Haven.',
+    status: 'contacted',
+    propertySlug: 'metropolitan-haven-mega-hills-madhapur',
+    assignedToEmail: 'neha.sharma@mailinator.com',
+    buyerEmail: 'priya.reddy@mailinator.com',
+    city: 'Hyderabad',
+    locality: 'Madhapur',
+    notes: 'Client requested info on maintenance charges and possession timeline.',
+    isMarketplaceEligible: false,
+    price: 37500000,
+  },
+
+  // 3. Lead on Modern 2 BHK Flat in Gachibowli (Rental)
+  {
+    name: 'Arun Kumar',
+    email: 'arun.kumar@mailinator.com',
+    phone: '+919888800003',
+    message: 'Looking to rent 2 BHK in Gachibowli from 1st of next month. Working at Amazon HITEC City.',
+    status: 'qualified',
+    propertySlug: 'modern-2-bhk-flat-gachibowli-for-rent',
+    assignedToEmail: 'gaurav.kumar@mailinator.com',
+    buyerEmail: 'arun.kumar@mailinator.com',
+    city: 'Hyderabad',
+    locality: 'Gachibowli',
+    notes: 'Tenant verification documents verified.',
+    isMarketplaceEligible: false,
+    price: 45000,
+  },
+
+  // 4. Commercial Lease Inquiry in HITEC City
   {
     name: 'Rahul Sen',
     email: 'buyer@mailinator.com',
-    phone: '+919999900013',
-    message: 'Interested in ready-to-move 3BHK East-facing flat in Tower 7. Looking to close within 30 days with 80% bank loan.',
+    phone: '+919888800004',
+    message: 'Looking for Grade-A plug & play office for 40 employees in HITEC City from next quarter.',
     status: 'qualified',
-    projectSlug: 'prestige-high-fields',
-    assignedToEmail: 'agent@mailinator.com',
+    propertySlug: 'commercial-office-space-hitec-city-for-rent',
+    assignedToEmail: 'sanjay.kumar@mailinator.com',
     buyerEmail: 'buyer@mailinator.com',
     city: 'Hyderabad',
-    locality: 'Financial District',
-    notes: 'Buyer has visited site and pre-approved loan with HDFC. Negotiating final registration and car parking package.',
+    locality: 'HITEC City',
+    notes: 'Site visit scheduled for Thursday 2 PM with IT head.',
     isMarketplaceEligible: true,
-    price: 24500000,
-  },
-
-  // 2. Lead on Jubilee Hills Gated Villa
-  {
-    name: 'Rohan Chawla',
-    email: 'rohan.chawla@mailinator.com',
-    phone: '+919999900016',
-    message: 'Requesting a private video walkthrough and architectural blueprint for the 5BHK Jubilee Hills villa.',
-    status: 'contacted',
-    propertySlug: 'architectural-masterpiece-5bhk-gated-villa-jubilee-hills',
-    assignedToEmail: 'agent@mailinator.com',
-    buyerEmail: 'rohan.chawla@mailinator.com',
-    city: 'Hyderabad',
-    locality: 'Jubilee Hills',
-    notes: 'Client requested title deeds and structural stability certificate before scheduling in-person visit next Saturday.',
-    isMarketplaceEligible: false,
-    price: 165000000,
-  },
-
-  // 3. Lead on The Camellias Super-Luxury Residence
-  {
-    name: 'Ananya Rao',
-    email: 'ananya.rao@mailinator.com',
-    phone: '+919999900014',
-    message: 'Inquiring about 4BHK Sky Residences on higher floors with Arnold Palmer golf view.',
-    status: 'new',
-    projectSlug: 'dlf-the-camellias',
-    assignedToEmail: 'dlf.sales@mailinator.com',
-    buyerEmail: 'ananya.rao@mailinator.com',
-    city: 'Gurgaon',
-    locality: 'Golf Course Road',
-    notes: 'Inquiry received via online portal. High net worth NRI profile.',
-    isMarketplaceEligible: true,
-    price: 280000000,
-  },
-
-  // 4. Commercial Lease Inquiry in BKC
-  {
-    name: 'Sneha Kapoor',
-    email: 'sneha.kapoor@mailinator.com',
-    phone: '+919999900015',
-    message: 'Looking for Grade-A plug & play office floor for 50-60 employees in BKC from April 1st.',
-    status: 'qualified',
-    propertySlug: 'grade-a-plug-and-play-corporate-office-suite-bkc-mumbai',
-    assignedToEmail: 'natasha.mehta@mailinator.com',
-    buyerEmail: 'sneha.kapoor@mailinator.com',
-    city: 'Mumbai',
-    locality: 'Bandra Kurla Complex',
-    notes: 'Inspection scheduled for Thursday 3 PM with facilities director.',
-    isMarketplaceEligible: false,
-    price: 950000,
+    price: 120000,
   },
 ];

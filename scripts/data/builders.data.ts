@@ -30,9 +30,10 @@ export interface IBuilderData {
 }
 
 export const BUILDERS_DATA: IBuilderData[] = [
+  // 1. Prestige Group (Bangalore, Karnataka)
   {
-    name: 'Prestige Estates Projects Ltd',
-    slug: 'prestige-estates-projects',
+    name: 'Prestige Group',
+    slug: 'prestige-group',
     logo: MEDIA_CATALOG.builderLogos.prestige,
     description:
       'Prestige Group is one of India’s premier real estate developers with over 35 years of legacy in crafting residential townships, Grade-A tech parks, luxury retail destinations, and hospitality hubs across South India.',
@@ -44,7 +45,7 @@ export const BUILDERS_DATA: IBuilderData[] = [
     contactEmail: 'prestige.contact@mailinator.com',
     contactPhone: '+919999900005',
     website: 'https://www.prestigeconstructions.com',
-    city: 'Bengaluru',
+    city: 'Bangalore',
     isVerified: true,
     userEmail: 'builder@mailinator.com',
     awards: [
@@ -64,103 +65,29 @@ export const BUILDERS_DATA: IBuilderData[] = [
       },
     ],
     accreditations: [
+      { name: 'RERA Registered Builder', body: 'Karnataka RERA / TS RERA' },
       { name: 'CREDAI National Member', body: 'CREDAI India' },
-      { name: 'ISO 9001:2015 Certified Developer', body: 'TUV SUD' },
     ],
   },
+
+  // 2. SHOBHA Limited (Bangalore, Karnataka)
   {
-    name: 'DLF Luxury Living',
-    slug: 'dlf-luxury-living',
-    logo: MEDIA_CATALOG.builderLogos.dlf,
-    description:
-      'DLF is India’s largest publicly listed real estate company with 75+ years of track record in delivering landmark communities, iconic super-luxury condominiums like The Camellias and CyberCity integrated business districts.',
-    establishedYear: 1946,
-    totalProjects: 180,
-    completedProjects: 165,
-    ongoingProjects: 15,
-    rating: 4.9,
-    contactEmail: 'dlf.sales@mailinator.com',
-    contactPhone: '+919999900006',
-    website: 'https://www.dlf.in',
-    city: 'Gurgaon',
-    isVerified: true,
-    userEmail: 'dlf.sales@mailinator.com',
-    awards: [
-      {
-        title: 'Iconic Super Luxury Project of the Decade',
-        issuedBy: 'Economic Times Real Estate Conclave',
-        year: 2025,
-        category: 'luxury',
-        isVerified: true,
-      },
-      {
-        title: 'Best Master Planned Community - Delhi NCR',
-        issuedBy: 'Realty+ Excellence Awards',
-        year: 2024,
-        category: 'architecture',
-        isVerified: true,
-      },
-    ],
-    accreditations: [
-      { name: 'USGBC Platinum Portfolio Partner', body: 'US Green Building Council' },
-      { name: 'NAREDCO Member of Standing', body: 'NAREDCO India' },
-    ],
-  },
-  {
-    name: 'Godrej Properties Ltd',
-    slug: 'godrej-properties-ltd',
-    logo: MEDIA_CATALOG.builderLogos.godrej,
-    description:
-      'Godrej Properties brings the Godrej Group philosophy of innovation, sustainability, and excellence to the real estate industry. Every development combines a 127-year legacy of trust with cutting-edge design and green technology.',
-    establishedYear: 1990,
-    totalProjects: 98,
-    completedProjects: 74,
-    ongoingProjects: 24,
-    rating: 4.7,
-    contactEmail: 'godrej.care@mailinator.com',
-    contactPhone: '+919999900021',
-    website: 'https://www.godrejproperties.com',
-    city: 'Mumbai',
-    isVerified: true,
-    userEmail: 'builder@mailinator.com',
-    awards: [
-      {
-        title: 'Most Trusted Real Estate Brand',
-        issuedBy: 'Brand Trust Report India',
-        year: 2024,
-        category: 'delivery_excellence',
-        isVerified: true,
-      },
-      {
-        title: 'GRESB Regional Sector Leader in Sustainability',
-        issuedBy: 'Global Real Estate Sustainability Benchmark',
-        year: 2025,
-        category: 'sustainability',
-        isVerified: true,
-      },
-    ],
-    accreditations: [
-      { name: 'GRESB Real Estate Member', body: 'GRESB Netherlands' },
-      { name: 'CREDAI MCHI Corporate Partner', body: 'CREDAI-MCHI' },
-    ],
-  },
-  {
-    name: 'Sobha Developers Ltd',
-    slug: 'sobha-developers-ltd',
+    name: 'SHOBHA Limited',
+    slug: 'shobha-limited',
     logo: MEDIA_CATALOG.builderLogos.sobha,
     description:
-      'Sobha is India’s only backward integrated real estate company, famed for its German engineering precision, in-house glazing and wood-working manufacturing units, and zero-compromise handover standards.',
+      'SHOBHA Limited is India’s premier backward integrated real estate company, famed for its German engineering precision, in-house glazing and wood-working manufacturing units, and zero-compromise handover standards.',
     establishedYear: 1995,
     totalProjects: 110,
     completedProjects: 92,
     ongoingProjects: 18,
     rating: 4.9,
-    contactEmail: 'sobha.projects@mailinator.com',
-    contactPhone: '+919999900007',
+    contactEmail: 'shobha.projects@mailinator.com',
+    contactPhone: '+919999900006',
     website: 'https://www.sobha.com',
-    city: 'Bengaluru',
+    city: 'Bangalore',
     isVerified: true,
-    userEmail: 'sobha.projects@mailinator.com',
+    userEmail: 'shobha.builder@mailinator.com',
     awards: [
       {
         title: 'Best Construction Quality Excellence Award',
@@ -171,68 +98,141 @@ export const BUILDERS_DATA: IBuilderData[] = [
       },
     ],
     accreditations: [
+      { name: 'RERA Registered Builder', body: 'Karnataka RERA' },
       { name: 'ISO 14001:2015 Environmental System', body: 'Bureau Veritas' },
       { name: 'CREDAI Karnataka Lifetime Member', body: 'CREDAI' },
     ],
   },
+
+  // 3. Lodha Group (Mumbai, Maharashtra)
   {
-    name: 'Lodha Luxury Group',
-    slug: 'lodha-luxury-group',
+    name: 'Lodha Group',
+    slug: 'lodha-group',
     logo: MEDIA_CATALOG.builderLogos.lodha,
     description:
-      'Lodha Group (Macrotech Developers) is one of India’s largest real estate developers by residential sales value, creator of landmark superstructures including The World Towers and Lodha Altamount.',
+      'Lodha Group (Macrotech Developers) is one of India’s largest real estate developers by residential sales value, creator of landmark superstructures and iconic master-planned communities.',
     establishedYear: 1980,
     totalProjects: 130,
     completedProjects: 105,
     ongoingProjects: 25,
     rating: 4.8,
     contactEmail: 'lodha.luxury@mailinator.com',
-    contactPhone: '+919999900022',
+    contactPhone: '+919999900007',
     website: 'https://www.lodhagroup.in',
     city: 'Mumbai',
     isVerified: true,
-    userEmail: 'builder@mailinator.com',
+    userEmail: 'lodha.builder@mailinator.com',
     awards: [
       {
         title: 'Skyline Architecture of the Year',
-        issuedBy: 'World Architecture Festival Partner Selection',
+        issuedBy: 'World Architecture Festival Selection',
         year: 2024,
         category: 'architecture',
         isVerified: true,
       },
     ],
     accreditations: [
+      { name: 'RERA Registered Builder', body: 'MahaRERA' },
       { name: 'CREDAI-MCHI Apex Body Member', body: 'CREDAI' },
     ],
   },
+
+  // 4. Purva Properties (Chennai, Tamil Nadu)
   {
-    name: 'Aparna Constructions & Estates',
-    slug: 'aparna-constructions-estates',
-    logo: MEDIA_CATALOG.builderLogos.aparna,
+    name: 'Purva Properties',
+    slug: 'purva-properties',
+    logo: MEDIA_CATALOG.builderLogos.purva,
     description:
-      'Aparna Constructions is Hyderabad and Andhra Pradesh’s leading gated community developer with a 100% on-time delivery record across 45+ projects spanning 30 million sq.ft of built space.',
-    establishedYear: 1996,
-    totalProjects: 52,
-    completedProjects: 44,
-    ongoingProjects: 8,
+      'Purva Properties (Puravankara Limited) has over four decades of domain expertise with a sterling reputation for transparency, timely project completions, and theme-based lifestyle enclaves.',
+    establishedYear: 1975,
+    totalProjects: 85,
+    completedProjects: 72,
+    ongoingProjects: 13,
     rating: 4.7,
-    contactEmail: 'aparna.info@mailinator.com',
-    contactPhone: '+919999900023',
-    website: 'https://www.aparnaconstructions.com',
-    city: 'Hyderabad',
+    contactEmail: 'purva.sales@mailinator.com',
+    contactPhone: '+919999900008',
+    website: 'https://www.puravankara.com',
+    city: 'Chennai',
     isVerified: true,
-    userEmail: 'builder@mailinator.com',
+    userEmail: 'purva.builder@mailinator.com',
     awards: [
       {
-        title: 'Fastest Delivery & Gated Community Excellence',
-        issuedBy: 'Telangana Real Estate Leadership Awards',
+        title: 'Theme-Based Development of the Year',
+        issuedBy: 'Realty+ Conclave & Excellence Awards',
         year: 2024,
-        category: 'delivery_excellence',
+        category: 'architecture',
         isVerified: true,
       },
     ],
     accreditations: [
-      { name: 'TREDA Founding Member', body: 'Telangana Real Estate Developers Association' },
+      { name: 'RERA Registered Builder', body: 'TNRERA' },
+      { name: 'CREDAI Chennai Member', body: 'CREDAI' },
+    ],
+  },
+
+  // 5. Sunshine Homes (Hyderabad, Telangana)
+  {
+    name: 'Sunshine Homes',
+    slug: 'sunshine-homes',
+    logo: MEDIA_CATALOG.builderLogos.sunshine,
+    description:
+      'Sunshine Homes is a prominent developer based in Hyderabad specializing in luxury gated communities, biophilic residential projects, and vastu-compliant villas in Madhapur and HITEC City.',
+    establishedYear: 2005,
+    totalProjects: 38,
+    completedProjects: 32,
+    ongoingProjects: 6,
+    rating: 4.8,
+    contactEmail: 'sunshine.homes@mailinator.com',
+    contactPhone: '+919999900009',
+    website: 'https://www.sunshinehomes.in',
+    city: 'Hyderabad',
+    isVerified: true,
+    userEmail: 'sunshine.builder@mailinator.com',
+    awards: [
+      {
+        title: 'Excellence in Gated Community Living',
+        issuedBy: 'Telangana Real Estate Awards',
+        year: 2024,
+        category: 'luxury',
+        isVerified: true,
+      },
+    ],
+    accreditations: [
+      { name: 'RERA Registered Builder', body: 'TS RERA' },
+      { name: 'TREDA Corporate Member', body: 'TREDA' },
+    ],
+  },
+
+  // 6. Prestige Flats (Mumbai, Maharashtra)
+  {
+    name: 'Prestige Flats',
+    slug: 'prestige-flats',
+    logo: MEDIA_CATALOG.builderLogos.prestigeflats,
+    description:
+      'Prestige Flats is dedicated to ultra-modern boutique apartments, sea-facing condominiums, and redevelopment high-rises across premier micro-markets in Mumbai.',
+    establishedYear: 2012,
+    totalProjects: 24,
+    completedProjects: 19,
+    ongoingProjects: 5,
+    rating: 4.7,
+    contactEmail: 'prestige.flats@mailinator.com',
+    contactPhone: '+919999900010',
+    website: 'https://www.prestigeflats.in',
+    city: 'Mumbai',
+    isVerified: true,
+    userEmail: 'prestigeflats.builder@mailinator.com',
+    awards: [
+      {
+        title: 'Boutique Luxury Condos of the Year',
+        issuedBy: 'Mumbai Real Estate Summit',
+        year: 2025,
+        category: 'luxury',
+        isVerified: true,
+      },
+    ],
+    accreditations: [
+      { name: 'RERA Registered Builder', body: 'MahaRERA' },
+      { name: 'CREDAI-MCHI Member', body: 'CREDAI' },
     ],
   },
 ];

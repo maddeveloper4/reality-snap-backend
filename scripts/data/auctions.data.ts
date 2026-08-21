@@ -19,16 +19,15 @@ const now = new Date();
 const tomorrow = new Date(now.getTime() + 24 * 60 * 60 * 1000);
 const inThreeDays = new Date(now.getTime() + 3 * 24 * 60 * 60 * 1000);
 const inSevenDays = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
-const pastThreeDays = new Date(now.getTime() - 3 * 24 * 60 * 60 * 1000);
 const pastOneDay = new Date(now.getTime() - 1 * 24 * 60 * 60 * 1000);
 
 export const AUCTIONS_DATA: IAuctionData[] = [
-  // 1. Active Live Auction: Jubilee Hills Luxury Villa Distress Sale
+  // 1. Live Bank Foreclosure E-Auction: 4BHK Villa Kokapet
   {
-    title: 'Live Bank Foreclosure E-Auction: 5BHK Gated Villa in Jubilee Hills',
-    propertySlug: 'architectural-masterpiece-5bhk-gated-villa-jubilee-hills',
-    startingBid: 98000000,
-    reservePrice: 125000000,
+    title: 'Live Bank Foreclosure E-Auction: 4BHK Villa Kokapet',
+    propertySlug: '4bhk-luxury-villa-auction-kokapet',
+    startingBid: 35000000,
+    reservePrice: 42000000,
     minBidIncrement: 500000,
     status: 'active',
     startTime: pastOneDay,
@@ -36,48 +35,50 @@ export const AUCTIONS_DATA: IAuctionData[] = [
     terms:
       'Certified Bank Auction under SARFAESI Act. Earnest Money Deposit (EMD) of 10% required before participating. Successful highest bidder must deposit 25% within 24 hours of closing. Clean title verified by DRT.',
     brochureUrl: 'https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf',
-    images: [MEDIA_CATALOG.exteriors[0], MEDIA_CATALOG.livingRooms[1], MEDIA_CATALOG.bedrooms[1]],
+    images: [MEDIA_CATALOG.exteriors[0], MEDIA_CATALOG.livingRooms[0]],
     documents: [
       { name: 'SARFAESI Auction Notice', url: 'https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf' },
       { name: 'Legal Title Clear Certificate', url: 'https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf' },
     ],
   },
 
-  // 2. Upcoming Auction: Arabian Sea Facing Penthouse at Worli
+  // 2. Upcoming E-Auction: 2 BHK Apartment Gachibowli
   {
-    title: 'High-Value Asset Auction: Sea-Facing Sky Residence at Lodha World View',
-    propertySlug: 'iconic-arabian-sea-facing-4bhk-lodha-world-view-worli',
-    startingBid: 195000000,
-    reservePrice: 230000000,
-    minBidIncrement: 1000000,
+    title: 'Upcoming E-Auction: 2 BHK Apartment Gachibowli',
+    propertySlug: '2-bhk-apartment-auction-gachibowli',
+    startingBid: 7500000,
+    reservePrice: 9500000,
+    minBidIncrement: 100000,
     status: 'upcoming',
     startTime: tomorrow,
     endTime: inSevenDays,
     terms:
-      'Exclusive high-net-worth real estate e-auction. Pre-registration KYC and proof of funds mandatory. Winner receives priority registration and interior styling voucher worth ₹15 Lakhs.',
+      'Institutional distress asset sale. Pre-registration KYC and proof of funds mandatory. EMD of 10% required. Full handover within 30 days of auction clearance.',
     brochureUrl: 'https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf',
-    images: [MEDIA_CATALOG.livingRooms[3], MEDIA_CATALOG.exteriors[2], MEDIA_CATALOG.bathrooms[0]],
+    images: [MEDIA_CATALOG.exteriors[2], MEDIA_CATALOG.livingRooms[1]],
     documents: [
       { name: 'Auction Rulebook & Bidding Guide', url: 'https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf' },
+      { name: 'DRT Verification Certificate', url: 'https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf' },
     ],
   },
 
-  // 3. Upcoming Commercial Parcel Auction in BKC
+  // 3. Institutional Land Auction: Residential Plot Shankarpally
   {
-    title: 'Prime Commercial Office Floor (4,500 sq.ft) in BKC Mumbai',
-    propertySlug: 'grade-a-plug-and-play-corporate-office-suite-bkc-mumbai',
-    startingBid: 68000000,
-    reservePrice: 85000000,
-    minBidIncrement: 500000,
+    title: 'Institutional Land Auction: Residential Plot Shankarpally',
+    propertySlug: 'residential-plot-auction-shankarpally',
+    startingBid: 3500000,
+    reservePrice: 4500000,
+    minBidIncrement: 50000,
     status: 'upcoming',
     startTime: inThreeDays,
     endTime: new Date(now.getTime() + 10 * 24 * 60 * 60 * 1000),
     terms:
-      'Grade-A corporate floor plate under institutional disposal. All fixtures, HVAC systems, and server infrastructure included.',
+      'Clear title HMDA and RERA verified residential plot under bank e-auction. All boundary pillars and physical demarcation complete.',
     brochureUrl: 'https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf',
-    images: [MEDIA_CATALOG.commercial[0], MEDIA_CATALOG.commercial[1], MEDIA_CATALOG.commercial[2]],
+    images: [MEDIA_CATALOG.exteriors[7], MEDIA_CATALOG.floorPlans[0]],
     documents: [
       { name: 'Asset Valuation Report', url: 'https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf' },
+      { name: 'Title Search 30-Year Report', url: 'https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf' },
     ],
   },
 ];

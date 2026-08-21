@@ -16,112 +16,85 @@ export interface IReviewData {
 }
 
 export const REVIEWS_DATA: IReviewData[] = [
-  // 1. Review on Prestige High Fields (Project)
+  // 1. Review by Rohit Sharma on Neha Sharma (Agent)
   {
-    userEmail: 'buyer@mailinator.com',
-    targetType: 'project',
-    targetSlug: 'prestige-high-fields',
-    rating: 5,
-    comment:
-      'We moved into Tower 7 four months ago. The clubhouse amenities, landscaping, and maintenance are truly 5-star. Our kids love the Disney-themed pool and skating rink! Security is top-notch.',
-    photos: [MEDIA_CATALOG.amenities[0], MEDIA_CATALOG.livingRooms[0]],
-    isVerifiedBuyer: true,
-    helpfulCount: 24,
-    reply: {
-      message: 'Thank you Mr. Sen for your wonderful review! We are delighted that your family is enjoying the lifestyle at Prestige High Fields.',
-      repliedByEmail: 'builder@mailinator.com',
-    },
-  },
-  {
-    userEmail: 'ananya.rao@mailinator.com',
-    targetType: 'project',
-    targetSlug: 'prestige-high-fields',
-    rating: 4,
-    comment:
-      'Great construction quality and peaceful surroundings despite being right in Financial District. Peak hour traffic near the Continental Hospital junction can be slightly congested, but overall exceptional project.',
-    isVerifiedBuyer: true,
-    helpfulCount: 15,
-  },
-
-  // 2. Review on The Camellias (Project)
-  {
-    userEmail: 'rohan.chawla@mailinator.com',
-    targetType: 'project',
-    targetSlug: 'dlf-the-camellias',
-    rating: 5,
-    comment:
-      'Unmatched in the entire country. The 1.3 million sq.ft club and golf course views from the 22nd floor are breathtaking. The privacy, bespoke dining, and concierge are worth every rupee.',
-    photos: [MEDIA_CATALOG.exteriors[1], MEDIA_CATALOG.livingRooms[4]],
-    isVerifiedBuyer: true,
-    helpfulCount: 42,
-  },
-
-  // 3. Review on Rajesh Malhotra (Agent)
-  {
-    userEmail: 'sneha.kapoor@mailinator.com',
+    userEmail: 'rohit.sharma@mailinator.com',
     targetType: 'agent',
-    targetSlug: 'agent@mailinator.com',
+    targetSlug: 'neha.sharma@mailinator.com',
     rating: 5,
     comment:
-      'Rajesh Malhotra and his team made our home search in Hyderabad seamless. He provided honest valuation insights, coordinated title searches, and negotiated the best price for our 3BHK flat.',
+      'Neha Sharma is exceptionally knowledgeable about Mega Hills and Madhapur residential properties. She gave us an in-depth tour of Luxurious Serenity Villa and facilitated a seamless negotiation process with the seller.',
     isVerifiedBuyer: true,
-    helpfulCount: 18,
+    helpfulCount: 28,
     reply: {
-      message: 'It was a pleasure assisting you Sneha! Wishing you and your family a wonderful time in your new home.',
-      repliedByEmail: 'agent@mailinator.com',
+      message: 'Thank you Mr. Rohit Sharma for your kind words! It was an absolute pleasure assisting you and your family.',
+      repliedByEmail: 'neha.sharma@mailinator.com',
     },
   },
 
-  // 4. Review on Natasha Mehta (Agent)
+  // 2. Review by Priya Reddy on Metropolitan Haven (Property)
   {
-    userEmail: 'rohan.chawla@mailinator.com',
-    targetType: 'agent',
-    targetSlug: 'natasha.mehta@mailinator.com',
+    userEmail: 'priya.reddy@mailinator.com',
+    targetType: 'property',
+    targetSlug: 'metropolitan-haven-mega-hills-madhapur',
     rating: 5,
     comment:
-      'Natasha is the gold standard for luxury property advisory in South Mumbai. Her market knowledge of Worli and Bandra West sea-facing condominiums is unmatched.',
+      'Visited Metropolitan Haven in Mega Hills. The natural breeze, open architectural plan, and finish quality are phenomenal. The views from the 14th floor are stunning!',
+    photos: [MEDIA_CATALOG.livingRooms[1]],
     isVerifiedBuyer: true,
-    helpfulCount: 31,
+    helpfulCount: 34,
   },
 
-  // 5. Review on Apex Luxury Interiors (Vendor)
+  // 3. Review by Arun Kumar on Modern Living Interiors (Vendor)
   {
-    userEmail: 'buyer@mailinator.com',
+    userEmail: 'arun.kumar@mailinator.com',
     targetType: 'vendor',
-    targetSlug: 'apex-luxury-interiors-decor',
+    targetSlug: 'modern-living-interiors',
     rating: 5,
     comment:
-      'Apex transformed our empty apartment into a modern masterpiece. The German modular fittings and fluted timber wall panels look gorgeous. Delivered 1 week ahead of schedule!',
+      'Modern Living Interiors completely transformed our 4BHK villa. Their modular kitchen and warm lighting concepts exceeded our expectations. Timely handover and great professionalism.',
     photos: [MEDIA_CATALOG.kitchens[0], MEDIA_CATALOG.livingRooms[0]],
     isVerifiedBuyer: true,
-    helpfulCount: 29,
+    helpfulCount: 42,
     reply: {
-      message: 'Thank you Rahul! It was our pleasure bringing your vision to reality.',
-      repliedByEmail: 'vendor@mailinator.com',
+      message: 'Thank you Arun! We are thrilled to have designed your dream home interior.',
+      repliedByEmail: 'modernliving@mailinator.com',
     },
   },
 
-  // 6. Review on LexJuris Property Advocates (Vendor)
+  // 4. Review by Rohit Sharma on Prestige Group (Builder)
   {
-    userEmail: 'sneha.kapoor@mailinator.com',
-    targetType: 'vendor',
-    targetSlug: 'lexjuris-property-legal-advocates',
+    userEmail: 'rohit.sharma@mailinator.com',
+    targetType: 'builder',
+    targetSlug: 'prestige-group',
     rating: 5,
     comment:
-      'Very thorough 30-year title verification. They discovered a missing link document which was rectified before registration, saving us from potential litigation.',
+      'Prestige Group developments represent benchmark construction quality and landscaping. Transparent paperwork and prompt handover schedule.',
     isVerifiedBuyer: true,
-    helpfulCount: 21,
+    helpfulCount: 19,
   },
 
-  // 7. Review on Property (Prestige High Fields 3BHK Condo)
+  // 5. Review by Priya Reddy on SmartNest Automation (Vendor)
   {
-    userEmail: 'ananya.rao@mailinator.com',
-    targetType: 'property',
-    targetSlug: 'ultra-luxury-3bhk-high-floor-condo-prestige-high-fields',
+    userEmail: 'priya.reddy@mailinator.com',
+    targetType: 'vendor',
+    targetSlug: 'smartnest-automation',
     rating: 5,
     comment:
-      'Visited this flat on the 36th floor. The natural breeze, panoramic view, and marble interior finish are top-tier. Perfect for families working in Financial District.',
+      'SmartNest integrated whole-home IoT controls for lighting and motorized blinds. Extremely responsive team and seamless app setup!',
     isVerifiedBuyer: true,
-    helpfulCount: 12,
+    helpfulCount: 22,
+  },
+
+  // 6. Review by Rahul Sen on Real Estate Consulting (Vendor)
+  {
+    userEmail: 'buyer@mailinator.com',
+    targetType: 'vendor',
+    targetSlug: 'real-estate-consulting',
+    rating: 5,
+    comment:
+      'Thorough legal analysis and 30-year title verification conducted within 48 hours. Found all link documents in order, giving us 100% peace of mind.',
+    isVerifiedBuyer: true,
+    helpfulCount: 31,
   },
 ];
