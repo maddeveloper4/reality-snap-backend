@@ -21,6 +21,7 @@ export const builderQuerySchema = z.object({
   city: z.string().optional(),
   search: z.string().optional(),
   isVerified: z.coerce.boolean().optional(),
+  sort: z.string().optional(),
   page: z.coerce.number().min(1).default(1),
   limit: z.coerce.number().min(1).max(100).default(10),
 });
