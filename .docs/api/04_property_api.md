@@ -86,7 +86,8 @@ Retrieves listings based on status, location, price, property type, sub-types, a
         "phone": "+919876543210"
       },
       "views": 142,
-      "isVerified": true
+      "isVerified": true,
+      "isSaved": false
     }
   ],
   "meta": {
@@ -97,6 +98,9 @@ Retrieves listings based on status, location, price, property type, sub-types, a
   }
 }
 ```
+
+> [!NOTE]
+> When a request to `GET /api/v1/properties` is made by an authenticated user (with `Authorization: Bearer <token>` or cookie), the server dynamically injects `isSaved: true` for bookmarked listings and `isSaved: false` for unsaved listings. Unauthenticated guests default to `isSaved: false`.
 
 ---
 
@@ -114,7 +118,8 @@ Filters properties located within or intersecting a custom hand-drawn boundary p
 
 - **Method**: `POST` or `GET`
 - **Path**: `/api/v1/properties/search-polygon`
-- **Authentication**: None (Public)
+- **Authentication**: Optional Bearer Token
+- **Returns**: Enriched list of properties with `isSaved: boolean`.
 
 #### Request Body (`POST /api/v1/properties/search-polygon`)
 ```json
@@ -138,7 +143,62 @@ Filters properties located within or intersecting a custom hand-drawn boundary p
 
 ---
 
-### 2. Create Property Listing
+### 2. Get Saved Properties Suite (`GET /api/v1/properties/saved`)
+Retrieves the authenticated user's saved/bookmarked properties with full-text search, multi-criteria sorting, tab category filtering (`Buy`, `Rent`, `New Projects`, `Commercial`), pagination, and categorical numerical counters.
+
+- **Method**: `GET`
+- **Path**: `/api/v1/properties/saved`
+- **Authentication**: `Bearer <token>` (Required)
+
+#### Query Parameters
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `page` | number | 1 | Page number |
+| `limit` | number | 10 | Results per page (max 100) |
+| `search` | string | - | Keyword search matching title, locality, city, description |
+| `category` | string | `all` | Filter by tab: `all`, `buy`, `rent`, `new_projects`, `commercial` |
+| `sortBy` | string | `newest` | Sort order: `newest`, `price_asc`, `price_desc`, `views` |
+
+#### Response `200 OK`
+```json
+{
+  "success": true,
+  "message": "Saved properties retrieved",
+  "data": [
+    {
+      "_id": "650000000000000000000002",
+      "title": "Luxury 3BHK Penthouse in Financial District",
+      "slug": "luxury-3bhk-penthouse-in-financial-district-abc12",
+      "price": 18500000,
+      "propertyType": "apartment",
+      "listingType": "sale",
+      "isSaved": true,
+      "address": {
+        "locality": "Financial District",
+        "city": "Hyderabad",
+        "state": "Telangana"
+      }
+    }
+  ],
+  "stats": {
+    "total": 12,
+    "buy": 6,
+    "rent": 3,
+    "newProjects": 2,
+    "commercial": 1
+  },
+  "meta": {
+    "page": 1,
+    "limit": 10,
+    "total": 6,
+    "totalPages": 1
+  }
+}
+```
+
+---
+
+### 3. Create Property Listing
 Creates a new property listing. Open to any authenticated user (buyers, owners, agents, builders).
 
 - **Method**: `POST`
@@ -148,7 +208,7 @@ Creates a new property listing. Open to any authenticated user (buyers, owners, 
 
 ---
 
-### 3. Update Property Listing
+### 4. Update Property Listing
 Allows property owner (or admin) to perform full or partial updates to a property listing.
 
 - **Method**: `PUT` or `PATCH`
@@ -158,7 +218,7 @@ Allows property owner (or admin) to perform full or partial updates to a propert
 
 ---
 
-### 4. Delete Property Listing
+### 5. Delete Property Listing
 Deletes a property listing.
 
 - **Method**: `DELETE`
@@ -167,7 +227,7 @@ Deletes a property listing.
 
 ---
 
-### 5. Listing Status & Upgrades
+### 6. Listing Status & Upgrades
 - `PUT /api/v1/properties/:id/status`: Update status (`status: 'available' | 'sold' | 'rented' | 'pending' | 'in-auction'`).
   - **Auction Protection**: If a property is under an active live auction (`status: 'in-auction'`), standard modifications to `rented` or direct status overrides are blocked until the auction concludes or is cancelled.
   - **Ownership Control**: Only the listing owner or an admin has the authority to toggle statuses.
@@ -177,21 +237,22 @@ Deletes a property listing.
 
 ---
 
-### 6. Special Discovery & User Endpoints
+### 7. Special Discovery & User Endpoints
 - `GET /api/v1/properties/my-listings`: Returns listings belonging to the authenticated user.
-- `GET /api/v1/properties/saved`: Returns saved/bookmarked listings for the authenticated user.
-- `GET /api/v1/properties/featured`: Promoted listings.
-- `GET /api/v1/properties/nearby`: Nearby radius search (`lat`, `lng`, `maxDistanceKm`).
+- `GET /api/v1/properties/saved`: Returns saved/bookmarked listings with category stats & pagination for the authenticated user.
+- `GET /api/v1/properties/featured`: Promoted listings (enriched with `isSaved`).
+- `GET /api/v1/properties/nearby`: Nearby radius search (`lat`, `lng`, `maxDistanceKm`, enriched with `isSaved`).
 - `GET /api/v1/properties/map`: Geospatial boundary query (`swLat`, `swLng`, `neLat`, `neLng`).
 - `GET /api/v1/properties/compare`: Compare multiple properties by comma-separated IDs (`?ids=id1,id2,id3`).
 - `GET /api/v1/properties/locality-stats`: Aggregated price & volume metrics for locality.
 
 ---
 
-### 7. Consolidated Explore Bundle Aggregation
+### 8. Consolidated Explore Bundle Aggregation
 Retrieves a consolidated high-performance bundle of featured properties, top development projects, verified builders, live auctions, hot localities, hero banner ads, and platform statistics in a single call.
 
 - **Method**: `GET`
 - **Path**: `/api/v1/properties/explore-bundle`
 - **Authentication**: None (Public)
 - **Caching**: 180s TTL (`property:explore`)
+
