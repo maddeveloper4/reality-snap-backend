@@ -10,6 +10,7 @@ import {
   CreatePropertyInput,
   UpdatePropertyInput,
   PropertyQueryInput,
+  SavedPropertiesQueryInput,
   PolygonSearchInput,
   NearbyQueryInput,
   MapQueryInput,
@@ -27,6 +28,39 @@ import {
 import { Types } from 'mongoose';
 
 export class PropertyService {
+  private static async getSavedPropertyIdSet(userId?: string): Promise<Set<string>> {
+    if (!userId) return new Set<string>();
+    try {
+      const user = await User.findById(userId).select('savedProperties').lean();
+      if (user && Array.isArray(user.savedProperties)) {
+        return new Set(user.savedProperties.map((id: any) => id.toString()));
+      }
+    } catch {
+      // Ignore user lookup error
+    }
+    return new Set<string>();
+  }
+
+  private static enrichPropertiesWithSaved(
+    properties: any[],
+    savedIdSet: Set<string>
+  ): any[] {
+    return properties.map((prop) => {
+      const doc = typeof prop.toObject === 'function' ? prop.toObject() : { ...prop };
+      doc.isSaved = savedIdSet.has(doc._id.toString());
+      return doc;
+    });
+  }
+
+  private static enrichPropertyWithSaved(
+    property: any,
+    savedIdSet: Set<string>
+  ): any {
+    const doc = typeof property.toObject === 'function' ? property.toObject() : { ...property };
+    doc.isSaved = savedIdSet.has(doc._id.toString());
+    return doc;
+  }
+
   private static generateSlug(title: string): string {
     const cleanTitle = title
       .toLowerCase()
@@ -126,7 +160,7 @@ export class PropertyService {
     return property;
   }
 
-  static async getProperties(query: PropertyQueryInput) {
+  static async getProperties(query: PropertyQueryInput, currentUserId?: string) {
     const filter: Record<string, any> = {};
 
     if (query.status) {
@@ -233,19 +267,20 @@ export class PropertyService {
 
     const skip = (query.page - 1) * query.limit;
 
-    const [properties, total] = await Promise.all([
+    const [properties, total, savedSet] = await Promise.all([
       Property.find(filter)
         .populate('owner', 'name email phone avatar')
         .sort(sortOption)
         .skip(skip)
         .limit(query.limit),
       Property.countDocuments(filter),
+      this.getSavedPropertyIdSet(currentUserId),
     ]);
 
     const totalPages = Math.ceil(total / query.limit);
 
     return {
-      properties,
+      properties: this.enrichPropertiesWithSaved(properties, savedSet),
       meta: {
         page: query.page,
         limit: query.limit,
@@ -255,7 +290,7 @@ export class PropertyService {
     };
   }
 
-  static async searchPropertiesByPolygon(input: PolygonSearchInput) {
+  static async searchPropertiesByPolygon(input: PolygonSearchInput, currentUserId?: string) {
     const polyResult = normalizePolygonCoordinates(input.polygon);
     if (!polyResult.isValid || !polyResult.coordinates) {
       throw new AppError(polyResult.error || 'Invalid polygon boundary coordinates', 400);
@@ -315,12 +350,15 @@ export class PropertyService {
 
     const limit = input.limit || 50;
 
-    const properties = await Property.find(filter)
-      .populate('owner', 'name email phone avatar')
-      .populate('builder', 'name slug logo')
-      .populate('project', 'name slug')
-      .sort({ createdAt: -1 })
-      .limit(limit);
+    const [properties, savedSet] = await Promise.all([
+      Property.find(filter)
+        .populate('owner', 'name email phone avatar')
+        .populate('builder', 'name slug logo')
+        .populate('project', 'name slug')
+        .sort({ createdAt: -1 })
+        .limit(limit),
+      this.getSavedPropertyIdSet(currentUserId),
+    ]);
 
     return {
       total: properties.length,
@@ -328,7 +366,7 @@ export class PropertyService {
         type: 'Polygon',
         coordinates: polyResult.coordinates,
       },
-      properties,
+      properties: this.enrichPropertiesWithSaved(properties, savedSet),
     };
   }
 
@@ -436,7 +474,7 @@ export class PropertyService {
     };
   }
 
-  static async getFeaturedProperties(limit = 10) {
+  static async getFeaturedProperties(limit = 10, currentUserId?: string) {
     let properties = await Property.find({
       $or: [{ listingTier: { $in: ['featured', 'premium'] } }, { isFeatured: true }],
       status: 'available',
@@ -453,27 +491,31 @@ export class PropertyService {
         .populate('owner', 'name email phone avatar');
     }
 
-    return properties;
+    const savedSet = await this.getSavedPropertyIdSet(currentUserId);
+    return this.enrichPropertiesWithSaved(properties, savedSet);
   }
 
-  static async getNearbyProperties(input: NearbyQueryInput) {
+  static async getNearbyProperties(input: NearbyQueryInput, currentUserId?: string) {
     const radiusInMeters = (input.maxDistanceKm || 10) * 1000;
-    const properties = await Property.find({
-      location: {
-        $near: {
-          $geometry: {
-            type: 'Point',
-            coordinates: [input.lng, input.lat],
+    const [properties, savedSet] = await Promise.all([
+      Property.find({
+        location: {
+          $near: {
+            $geometry: {
+              type: 'Point',
+              coordinates: [input.lng, input.lat],
+            },
+            $maxDistance: radiusInMeters,
           },
-          $maxDistance: radiusInMeters,
         },
-      },
-      status: 'available',
-    })
-      .limit(20)
-      .populate('owner', 'name email phone avatar');
+        status: 'available',
+      })
+        .limit(20)
+        .populate('owner', 'name email phone avatar'),
+      this.getSavedPropertyIdSet(currentUserId),
+    ]);
 
-    return properties;
+    return this.enrichPropertiesWithSaved(properties, savedSet);
   }
 
   static async getMapProperties(input: MapQueryInput) {
@@ -492,7 +534,7 @@ export class PropertyService {
     return properties;
   }
 
-  static async compareProperties(idsString: string) {
+  static async compareProperties(idsString: string, currentUserId?: string) {
     const ids = idsString.split(',').map((id) => id.trim()).filter(Boolean);
     if (ids.length < 2 || ids.length > 4) {
       throw new AppError('Minimum 2 and maximum 4 property IDs are required for comparison', 400);
@@ -503,13 +545,16 @@ export class PropertyService {
       throw new AppError('One or more property IDs are invalid', 400);
     }
 
-    const properties = await Property.find({ _id: { $in: validObjectIds } }).populate('owner', 'name email phone');
+    const [properties, savedSet] = await Promise.all([
+      Property.find({ _id: { $in: validObjectIds } }).populate('owner', 'name email phone'),
+      this.getSavedPropertyIdSet(currentUserId),
+    ]);
+
     if (properties.length < 2) {
       throw new AppError('At least 2 valid properties were not found for comparison', 404);
     }
-    return properties;
+    return this.enrichPropertiesWithSaved(properties, savedSet);
   }
-
 
   static async getLocalityStats(city?: string, locality?: string) {
     const match: Record<string, any> = { status: 'available' };
@@ -540,13 +585,152 @@ export class PropertyService {
     return properties;
   }
 
-  static async getSavedProperties(userId: string) {
-    const user = await User.findById(userId).populate({
-      path: 'savedProperties',
-      populate: { path: 'owner', select: 'name email phone avatar' },
-    });
+  static async getSavedProperties(userId: string, query?: SavedPropertiesQueryInput) {
+    const page = Number(query?.page) || 1;
+    const limit = Number(query?.limit) || 10;
+    const category = query?.category || 'all';
+    const sortBy = query?.sortBy || 'newest';
+    const search = query?.search;
+
+    const user = await User.findById(userId).select('savedProperties').lean();
     if (!user) throw new AppError('User not found', 404);
-    return user.savedProperties;
+
+    const rawSavedIds = (user.savedProperties || []).map((id: any) =>
+      typeof id === 'string' ? new Types.ObjectId(id) : id
+    );
+
+    if (rawSavedIds.length === 0) {
+      return {
+        properties: [],
+        stats: {
+          total: 0,
+          buy: 0,
+          rent: 0,
+          newProjects: 0,
+          commercial: 0,
+        },
+        meta: {
+          page,
+          limit,
+          total: 0,
+          totalPages: 0,
+        },
+      };
+    }
+
+    const commercialTypes = [
+      'commercial',
+      'office',
+      'shop',
+      'warehouse',
+      'commercial_plot',
+    ];
+
+    // 1. Compute category stats across ALL saved properties
+    const allSavedDocs = await Property.find({ _id: { $in: rawSavedIds } })
+      .select('_id listingType propertyType project builder')
+      .lean();
+
+    let buyCount = 0;
+    let rentCount = 0;
+    let newProjectsCount = 0;
+    let commercialCount = 0;
+
+    for (const doc of allSavedDocs) {
+      const isCommercial = commercialTypes.includes(doc.propertyType);
+      const isProject = Boolean(doc.project || doc.builder);
+
+      if (isCommercial) {
+        commercialCount++;
+      }
+      if (isProject) {
+        newProjectsCount++;
+      }
+      if (doc.listingType === 'rent') {
+        rentCount++;
+      }
+      if (doc.listingType === 'sale' && !isCommercial && !doc.project) {
+        buyCount++;
+      }
+    }
+
+    const stats = {
+      total: allSavedDocs.length,
+      buy: buyCount,
+      rent: rentCount,
+      newProjects: newProjectsCount,
+      commercial: commercialCount,
+    };
+
+    // 2. Build Category filter
+    const filter: Record<string, any> = {
+      _id: { $in: rawSavedIds },
+    };
+
+    if (category === 'buy') {
+      filter.listingType = 'sale';
+      filter.propertyType = { $nin: commercialTypes };
+      filter.project = { $exists: false };
+    } else if (category === 'rent') {
+      filter.listingType = 'rent';
+    } else if (category === 'new_projects') {
+      filter.$or = [{ project: { $ne: null } }, { builder: { $ne: null } }];
+    } else if (category === 'commercial') {
+      filter.propertyType = { $in: commercialTypes };
+    }
+
+    if (search && search.trim()) {
+      const safeRegex = createSafeSearchRegExp(search.trim());
+      const searchOr = [
+        { title: safeRegex },
+        { description: safeRegex },
+        { 'address.city': safeRegex },
+        { 'address.locality': safeRegex },
+      ];
+      if (filter.$or) {
+        filter.$and = [{ $or: filter.$or }, { $or: searchOr }];
+        delete filter.$or;
+      } else {
+        filter.$or = searchOr;
+      }
+    }
+
+    // 3. Sorting
+    let sortOption: Record<string, 1 | -1> = { createdAt: -1 };
+    if (sortBy === 'price_asc') sortOption = { price: 1 };
+    else if (sortBy === 'price_desc') sortOption = { price: -1 };
+    else if (sortBy === 'views') sortOption = { views: -1 };
+
+    // 4. Pagination
+    const skip = (page - 1) * limit;
+
+    const [matchingProperties, totalFiltered] = await Promise.all([
+      Property.find(filter)
+        .populate('owner', 'name email phone avatar')
+        .populate('builder', 'name slug logo')
+        .populate('project', 'name slug')
+        .sort(sortOption)
+        .skip(skip)
+        .limit(limit),
+      Property.countDocuments(filter),
+    ]);
+
+    const enrichedProperties = matchingProperties.map((p: any) => {
+      const doc = typeof p.toObject === 'function' ? p.toObject() : { ...p };
+      doc.isSaved = true;
+      return doc;
+    });
+
+    return {
+      properties: enrichedProperties,
+      stats,
+      meta: {
+        page,
+        limit,
+        total: totalFiltered,
+        totalPages: Math.ceil(totalFiltered / limit),
+      },
+    };
   }
 
   static async getListingAnalytics(propertyId: string, userId: string, userRole: string) {
@@ -640,11 +824,18 @@ export class PropertyService {
     return { message: 'Property reported successfully for review' };
   }
 
-  static async getPropertyById(id: string) {
+  static async getPropertyById(id: string, currentUserId?: string) {
     const isObjectId = Types.ObjectId.isValid(id);
     const query = isObjectId ? { _id: id } : { slug: id };
     
-    const property = await Property.findOne(query).populate('owner', 'name email phone avatar');
+    const [property, savedSet] = await Promise.all([
+      Property.findOne(query)
+        .populate('owner', 'name email phone avatar')
+        .populate('builder', 'name slug logo')
+        .populate('project', 'name slug'),
+      this.getSavedPropertyIdSet(currentUserId),
+    ]);
+
     if (!property) {
       throw new AppError('Property listing not found', 404);
     }
@@ -652,7 +843,7 @@ export class PropertyService {
     // Atomic out-of-band view count increment
     Property.updateOne({ _id: property._id }, { $inc: { views: 1 } }).exec();
 
-    return property;
+    return this.enrichPropertyWithSaved(property, savedSet);
   }
 
   static async updateProperty(id: string, userId: string, userRole: string, input: UpdatePropertyInput) {

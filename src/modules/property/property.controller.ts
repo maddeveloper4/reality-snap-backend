@@ -9,13 +9,13 @@ export const createPropertyController = asyncHandler(async (req: Request, res: R
 });
 
 export const getPropertiesController = asyncHandler(async (req: Request, res: Response) => {
-  const { properties, meta } = await PropertyService.getProperties(req.query as any);
+  const { properties, meta } = await PropertyService.getProperties(req.query as any, req.user?.id);
   return sendSuccess(res, 200, 'Property listings retrieved', properties, meta);
 });
 
 export const getFeaturedPropertiesController = asyncHandler(async (req: Request, res: Response) => {
   const limit = req.query.limit ? Number(req.query.limit) : 10;
-  const properties = await PropertyService.getFeaturedProperties(limit);
+  const properties = await PropertyService.getFeaturedProperties(limit, req.user?.id);
   return sendSuccess(res, 200, 'Featured properties retrieved', properties);
 });
 
@@ -26,7 +26,7 @@ export const getExploreBundleController = asyncHandler(async (req: Request, res:
 });
 
 export const getNearbyPropertiesController = asyncHandler(async (req: Request, res: Response) => {
-  const properties = await PropertyService.getNearbyProperties(req.query as any);
+  const properties = await PropertyService.getNearbyProperties(req.query as any, req.user?.id);
   return sendSuccess(res, 200, 'Nearby properties retrieved', properties);
 });
 
@@ -37,13 +37,13 @@ export const getMapPropertiesController = asyncHandler(async (req: Request, res:
 
 export const searchPropertiesByPolygonController = asyncHandler(async (req: Request, res: Response) => {
   const input = req.method === 'POST' ? req.body : { ...req.query, polygon: req.query.polygon };
-  const result = await PropertyService.searchPropertiesByPolygon(input);
+  const result = await PropertyService.searchPropertiesByPolygon(input, req.user?.id);
   return sendSuccess(res, 200, 'Properties within custom polygon boundary retrieved successfully', result);
 });
 
 export const comparePropertiesController = asyncHandler(async (req: Request, res: Response) => {
   const ids = req.query.ids as string;
-  const properties = await PropertyService.compareProperties(ids);
+  const properties = await PropertyService.compareProperties(ids, req.user?.id);
   return sendSuccess(res, 200, 'Comparison properties retrieved', properties);
 });
 
@@ -59,8 +59,11 @@ export const getMyListingsController = asyncHandler(async (req: Request, res: Re
 });
 
 export const getSavedPropertiesController = asyncHandler(async (req: Request, res: Response) => {
-  const savedProperties = await PropertyService.getSavedProperties(req.user!.id);
-  return sendSuccess(res, 200, 'Saved properties retrieved', savedProperties);
+  const { properties, stats, meta } = await PropertyService.getSavedProperties(
+    req.user!.id,
+    req.query as any
+  );
+  return sendSuccess(res, 200, 'Saved properties retrieved', properties, meta, { stats });
 });
 
 export const getListingAnalyticsController = asyncHandler(async (req: Request, res: Response) => {
@@ -96,7 +99,7 @@ export const reportPropertyController = asyncHandler(async (req: Request, res: R
 });
 
 export const getPropertyByIdController = asyncHandler(async (req: Request, res: Response) => {
-  const property = await PropertyService.getPropertyById(req.params.id);
+  const property = await PropertyService.getPropertyById(req.params.id, req.user?.id);
   return sendSuccess(res, 200, 'Property listing retrieved', property);
 });
 

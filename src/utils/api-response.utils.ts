@@ -13,12 +13,14 @@ export const sendSuccess = <T>(
   message: string,
   data?: T,
   meta?: PaginationMeta,
+  extra?: Record<string, any>,
 ) => {
   return res.status(statusCode).json({
     success: true,
     message,
     data,
     meta,
+    ...(extra || {}),
   });
 };
 
