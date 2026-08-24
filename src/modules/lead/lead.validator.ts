@@ -35,18 +35,30 @@ export const updateLeadStatusSchema = z.preprocess((val: any) => {
   notes: z.string().max(3000).optional(),
 }));
 
-export const leadQuerySchema = z.object({
+export const leadQuerySchema = z.preprocess((val: any) => {
+  if (val && typeof val === 'object' && val.status) {
+    let status = val.status;
+    if (status === 'interested') status = 'qualified';
+    if (status === 'not_interested') status = 'rejected';
+    return { ...val, status };
+  }
+  return val;
+}, z.object({
   status: z.enum(LEAD_STATUSES).optional(),
   property: z.string().regex(OBJECT_ID_REGEX, 'Invalid property ObjectId format').optional(),
   project: z.string().regex(OBJECT_ID_REGEX, 'Invalid project ObjectId format').optional(),
   city: z.string().optional(),
+  search: z.string().optional(),
+  type: z.string().optional(),
+  startDate: z.string().optional(),
+  endDate: z.string().optional(),
   isPurchased: z
     .enum(['true', 'false'])
     .transform((val) => val === 'true')
     .optional(),
   page: z.coerce.number().min(1).default(1),
   limit: z.coerce.number().min(1).max(100).default(10),
-});
+}));
 
 export const marketplaceQuerySchema = z.object({
   city: z.string().optional(),

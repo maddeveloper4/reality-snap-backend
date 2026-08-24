@@ -100,6 +100,38 @@ export class LeadService {
       filter.isPurchased = query.isPurchased;
     }
 
+    if (query.search) {
+      const searchRegex = createSafeSearchRegExp(query.search.trim());
+      const searchCondition = { 
+        $or: [
+          { name: searchRegex }, 
+          { email: searchRegex }, 
+          { phone: searchRegex }
+        ] 
+      };
+      
+      if (filter.$or) {
+        filter.$and = [ { $or: filter.$or }, searchCondition ];
+        delete filter.$or;
+      } else {
+        filter.$or = searchCondition.$or;
+      }
+    }
+
+    if (query.type) {
+      filter.type = query.type;
+    }
+
+    if (query.startDate || query.endDate) {
+      filter.createdAt = {};
+      if (query.startDate) {
+        filter.createdAt.$gte = new Date(query.startDate);
+      }
+      if (query.endDate) {
+        filter.createdAt.$lte = new Date(`${query.endDate}T23:59:59.999Z`);
+      }
+    }
+
     const page = query.page || 1;
     const limit = query.limit || 10;
     const skip = (page - 1) * limit;
