@@ -4,6 +4,7 @@ import { AppError } from '../../utils';
 import { cacheRemember } from '../../utils/cache.service';
 import { Property } from '../property/property.model';
 import { Project } from '../project/project.model';
+import { Types } from 'mongoose';
 import {
   GenerateStagingInput,
   NegotiationInsightsInput,
