@@ -88,7 +88,9 @@ export class VendorService {
   }
 
   static async getVendorById(id: string) {
-    const vendor = await Vendor.findById(id);
+    const isObjectId = Types.ObjectId.isValid(id);
+    const query = isObjectId ? { _id: id } : { slug: id.toLowerCase() };
+    const vendor = await Vendor.findOne(query);
     if (!vendor) {
       throw new AppError('Vendor profile not found', 404);
     }

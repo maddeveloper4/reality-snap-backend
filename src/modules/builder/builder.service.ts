@@ -80,7 +80,9 @@ export class BuilderService {
   }
 
   static async getBuilderById(id: string) {
-    const builder = await Builder.findById(id);
+    const isObjectId = Types.ObjectId.isValid(id);
+    const query = isObjectId ? { _id: id } : { slug: id.toLowerCase() };
+    const builder = await Builder.findOne(query);
     if (!builder) {
       throw new AppError('Builder profile not found', 404);
     }

@@ -138,7 +138,9 @@ export class ContentService {
   }
 
   static async getArticleBySlug(slug: string) {
-    const article = await Article.findOne({ slug }).populate('author', 'name avatar');
+    const isObjectId = Types.ObjectId.isValid(slug);
+    const query = isObjectId ? { _id: slug } : { slug: slug.toLowerCase() };
+    const article = await Article.findOne(query).populate('author', 'name avatar');
     if (!article) {
       throw new AppError('Article not found', 404);
     }
