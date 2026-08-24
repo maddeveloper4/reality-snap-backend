@@ -55,6 +55,11 @@ export const vendorQuerySchema = z.object({
   category: z.enum(VENDOR_CATEGORIES).optional(),
   city: z.string().optional(),
   search: z.string().optional(),
+  rating: z.coerce.number().optional(),
+  minPrice: z.coerce.number().optional(),
+  maxPrice: z.coerce.number().optional(),
+  subcategories: z.union([z.string(), z.array(z.string())]).optional(),
+  specializations: z.union([z.string(), z.array(z.string())]).optional(),
   page: z.coerce.number().min(1).default(1),
   limit: z.coerce.number().min(1).max(100).default(10),
 });
