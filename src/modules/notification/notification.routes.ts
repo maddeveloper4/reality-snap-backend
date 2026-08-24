@@ -5,6 +5,7 @@ import {
   registerPushTokenController,
   removePushTokenController,
   deleteNotificationController,
+  clearAllNotificationsController,
   getNotificationPreferencesController,
   updateNotificationPreferencesController,
 } from './notification.controller';
@@ -36,6 +37,7 @@ router.patch('/read-all', markReadController);
 router.put('/read-all', markReadController);
 router.patch('/:id/read', markReadController);
 router.put('/:id/read', markReadController);
+router.delete('/clear-all', clearAllNotificationsController);
 router.delete('/:id', deleteNotificationController);
 
 export const notificationRoutes = router;

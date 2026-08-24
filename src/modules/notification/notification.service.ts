@@ -102,6 +102,11 @@ export class NotificationService {
     return { message: 'Notification deleted successfully' };
   }
 
+  static async clearAllNotifications(userId: string) {
+    await Notification.deleteMany({ user: new Types.ObjectId(userId) });
+    return { message: 'All notifications cleared successfully' };
+  }
+
   static async getPreferences(userId: string) {
     let preferences = await NotificationPreferences.findOne({
       user: new Types.ObjectId(userId),
