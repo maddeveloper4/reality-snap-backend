@@ -896,7 +896,12 @@ Return JSON:
   }
 
   static async getProjectReport(projectId: string) {
-    const project = await Project.findById(projectId).populate('builder', 'name rating experienceYears');
+    let project;
+    if (Types.ObjectId.isValid(projectId)) {
+      project = await Project.findById(projectId).populate('builder', 'name rating experienceYears');
+    } else {
+      project = await Project.findOne({ slug: projectId.toLowerCase() }).populate('builder', 'name rating experienceYears');
+    }
     if (!project) throw new AppError('Project not found', 404);
 
     return {
