@@ -47,7 +47,14 @@ const messageSchema = new Schema<IMessageDocument>(
   {
     conversation: { type: Schema.Types.ObjectId, ref: 'Conversation', required: true, index: true },
     sender: { type: Schema.Types.ObjectId, ref: 'User', required: true, index: true },
-    content: { type: String, required: true, trim: true, maxlength: 5000 },
+    content: { 
+      type: String, 
+      required: function() {
+        return !this.attachments || this.attachments.length === 0;
+      }, 
+      trim: true, 
+      maxlength: 5000 
+    },
     attachments: [
       {
         url: { type: String, required: true },
