@@ -2,8 +2,7 @@ import { Conversation, Message } from './chat.model';
 import { StartConversationInput, SendMessageInput, ConversationQueryInput, MessageQueryInput } from './chat.validator';
 import { AppError } from '../../utils';
 import mongoose, { Types } from 'mongoose';
-import * as fs from 'fs';
-import * as path from 'path';
+import { UploadService } from '../upload/upload.service';
 
 export class ChatService {
   static async startConversation(senderId: string, data: StartConversationInput) {
@@ -263,29 +262,19 @@ export class ChatService {
     const conversation = await this.getConversationById(userId, conversationId);
     const senderObjId = new Types.ObjectId(userId);
 
-    const fileExt = file.originalname ? file.originalname.split('.').pop() : 'dat';
-    const fileName = `${Date.now()}-${file.originalname || `attachment.${fileExt}`}`;
-    const attachmentUrl = `/uploads/chat/${fileName}`;
-
-    // Actually save the file to disk since we are using memoryStorage
-    const uploadDir = path.join(process.cwd(), 'uploads', 'chat');
-    if (!fs.existsSync(uploadDir)) {
-      fs.mkdirSync(uploadDir, { recursive: true });
-    }
-    fs.writeFileSync(path.join(uploadDir, fileName), file.buffer);
+    const uploadedFiles = await UploadService.saveFiles([file]);
+    const uploadedFile = uploadedFiles[0];
 
     const message = await Message.create({
       conversation: conversation._id,
       sender: senderObjId,
-      content:
-        caption && caption.trim().length > 0
-          ? caption.trim()
-          : `Sent an attachment: ${file.originalname || 'file'}`,
+      content: caption?.trim() || '',
       attachments: [
         {
-          url: attachmentUrl,
-          fileType: file.mimetype,
-          fileName: file.originalname,
+          url: uploadedFile.url,
+          fileType: uploadedFile.mimetype,
+          fileName: uploadedFile.originalname,
+          size: uploadedFile.size,
         },
       ],
       readBy: [senderObjId],
