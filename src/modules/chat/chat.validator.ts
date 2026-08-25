@@ -1,9 +1,14 @@
 import { z } from 'zod';
 
 export const startConversationSchema = z.object({
-  recipientId: z.string().min(1, 'Recipient User ID is required'),
+  recipientId: z.string().optional(),
   propertyId: z.string().optional(),
   initialMessage: z.string().max(5000).optional(),
+  type: z.string().optional(),
+  subject: z.string().optional(),
+}).refine(data => data.recipientId || data.type === 'support', {
+  message: "Recipient User ID is required unless starting a support chat",
+  path: ["recipientId"]
 });
 
 export const sendMessageSchema = z.object({
