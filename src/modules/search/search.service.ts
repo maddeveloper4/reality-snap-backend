@@ -133,6 +133,53 @@ export class SearchService {
   }
 
 
+  static async getNearbyPlaces(lat: number, lng: number, radius: number = 5000) {
+    try {
+      // Use Overpass API to get nearby hospitals, schools, malls, and stations
+      const overpassQuery = `
+        [out:json];
+        (
+          node["amenity"~"hospital|school|college|clinic"](around:${radius},${lat},${lng});
+          node["shop"~"mall|supermarket"](around:${radius},${lat},${lng});
+          node["railway"~"station"](around:${radius},${lat},${lng});
+          node["public_transport"~"station"](around:${radius},${lat},${lng});
+        );
+        out 15;
+      `;
+      
+      const response = await fetch(`https://overpass-api.de/api/interpreter`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded',
+          'Accept': 'application/json',
+          'User-Agent': 'RealitySnapApp/1.0'
+        },
+        body: `data=${encodeURIComponent(overpassQuery)}`
+      });
+      
+      if (!response.ok) {
+        console.warn('Failed to fetch nearby places from Overpass API');
+        return [];
+      }
+      
+      const data = await response.json() as any;
+      
+      if (!data.elements) return [];
+
+      return data.elements
+        .filter((el: any) => el.tags?.name)
+        .map((el: any) => ({
+          name: el.tags.name,
+          lat: el.lat,
+          lng: el.lon,
+          type: el.tags.amenity || el.tags.shop || el.tags.railway || el.tags.public_transport || 'place'
+        }));
+    } catch (error) {
+      console.error('Overpass API Error:', error);
+      return [];
+    }
+  }
+
   static async getFrequentSearches() {
     const [trendingLocalities, popularProjects, topBuilders] = await Promise.all([
       Property.aggregate([
