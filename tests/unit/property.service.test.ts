@@ -20,20 +20,24 @@ describe('Unit: PropertyService', () => {
 
   describe('getPropertyById', () => {
     it('should throw AppError 404 if property not found', async () => {
-      const populateMock = jest.fn().mockResolvedValue(null);
-      (Property.findOne as jest.Mock).mockReturnValue({ populate: populateMock });
+      const pop3 = jest.fn().mockResolvedValue(null);
+      const pop2 = jest.fn().mockReturnValue({ populate: pop3 });
+      const pop1 = jest.fn().mockReturnValue({ populate: pop2 });
+      (Property.findOne as jest.Mock).mockReturnValue({ populate: pop1 });
 
       await expect(PropertyService.getPropertyById('507f1f77bcf86cd799439011')).rejects.toThrow(AppError);
     });
 
     it('should return property if found', async () => {
       const fakeProp = { _id: '507f1f77bcf86cd799439011', title: 'Luxury Villa' };
-      const populateMock = jest.fn().mockResolvedValue(fakeProp);
-      (Property.findOne as jest.Mock).mockReturnValue({ populate: populateMock });
+      const pop3 = jest.fn().mockResolvedValue(fakeProp);
+      const pop2 = jest.fn().mockReturnValue({ populate: pop3 });
+      const pop1 = jest.fn().mockReturnValue({ populate: pop2 });
+      (Property.findOne as jest.Mock).mockReturnValue({ populate: pop1 });
       (Property.updateOne as jest.Mock).mockReturnValue({ exec: jest.fn() });
 
       const result = await PropertyService.getPropertyById('507f1f77bcf86cd799439011');
-      expect(result).toEqual(fakeProp);
+      expect(result).toEqual({ ...fakeProp, isSaved: false });
     });
   });
 
@@ -177,7 +181,7 @@ describe('Unit: PropertyService', () => {
       expect(Property.find).toHaveBeenCalledWith(
         expect.objectContaining({ status: 'sold' })
       );
-      expect(result.properties).toEqual(mockProps);
+      expect(result.properties).toEqual([{ ...mockProps[0], isSaved: false }]);
     });
 
     it('should query all properties regardless of status when status=all is specified', async () => {
@@ -193,7 +197,38 @@ describe('Unit: PropertyService', () => {
 
       const result = await PropertyService.getProperties({ status: 'all', page: 1, limit: 10, sort: 'newest', radiusKm: 10 });
       expect(Property.find).toHaveBeenCalledWith({});
-      expect(result.properties).toEqual(mockProps);
+      expect(result.properties).toEqual([{ ...mockProps[0], isSaved: false }]);
+    });
+
+    it('should query properties with furnishing, possessionStatus, and isVerified filters', async () => {
+      const mockProps = [{ _id: 'prop4', title: 'Furnished Verified Apartment' }];
+      const propChain = {
+        populate: jest.fn().mockReturnThis(),
+        sort: jest.fn().mockReturnThis(),
+        skip: jest.fn().mockReturnThis(),
+        limit: jest.fn().mockResolvedValue(mockProps),
+      };
+      (Property.find as jest.Mock).mockReturnValue(propChain);
+      (Property.countDocuments as jest.Mock).mockResolvedValue(1);
+
+      const result = await PropertyService.getProperties({
+        furnishing: 'fully-furnished',
+        possessionStatus: 'ready_to_move',
+        isVerified: true,
+        page: 1,
+        limit: 10,
+        sort: 'newest',
+        radiusKm: 10,
+      });
+
+      expect(Property.find).toHaveBeenCalledWith(
+        expect.objectContaining({
+          status: 'available',
+          'features.furnishing': 'fully-furnished',
+          isVerified: true,
+        })
+      );
+      expect(result.properties).toEqual([{ ...mockProps[0], isSaved: false }]);
     });
   });
 

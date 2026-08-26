@@ -1319,6 +1319,24 @@
                   "disabled": false
                 },
                 {
+                  "key": "furnishing",
+                  "value": "fully-furnished",
+                  "description": "unfurnished | semi-furnished | fully-furnished | furnished",
+                  "disabled": true
+                },
+                {
+                  "key": "possessionStatus",
+                  "value": "ready_to_move",
+                  "description": "ready_to_move | under_construction",
+                  "disabled": true
+                },
+                {
+                  "key": "isVerified",
+                  "value": "true",
+                  "description": "true | false",
+                  "disabled": true
+                },
+                {
                   "key": "minPrice",
                   "value": "5000000",
                   "description": "Minimum price in INR",

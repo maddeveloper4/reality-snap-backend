@@ -95,6 +95,14 @@ export const propertyQuerySchema = z.object({
   listingType: z.enum(['sale', 'rent', 'lease']).optional(),
   propertyType: z.enum(PROPERTY_TYPES).optional(),
   propertySubType: z.string().optional(),
+  furnishing: z.enum(['unfurnished', 'semi-furnished', 'fully-furnished', 'furnished']).optional(),
+  possessionStatus: z.string().optional(),
+  isVerified: z
+    .preprocess((v) => {
+      if (v === 'true' || v === true) return true;
+      if (v === 'false' || v === false) return false;
+      return undefined;
+    }, z.boolean().optional()),
   project: z.string().optional(),
   builder: z.string().optional(),
   minPrice: z.coerce.number().optional(),
@@ -116,6 +124,14 @@ export const polygonSearchSchema = z.object({
   locality: z.string().optional(),
   listingType: z.enum(['sale', 'rent', 'lease']).optional(),
   propertyType: z.enum(PROPERTY_TYPES).optional(),
+  furnishing: z.enum(['unfurnished', 'semi-furnished', 'fully-furnished', 'furnished']).optional(),
+  possessionStatus: z.string().optional(),
+  isVerified: z
+    .preprocess((v) => {
+      if (v === 'true' || v === true) return true;
+      if (v === 'false' || v === false) return false;
+      return undefined;
+    }, z.boolean().optional()),
   minPrice: z.coerce.number().optional(),
   maxPrice: z.coerce.number().optional(),
   bedrooms: z.coerce.number().optional(),
