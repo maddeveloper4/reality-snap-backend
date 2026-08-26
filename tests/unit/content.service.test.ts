@@ -14,8 +14,13 @@ describe('Unit: ContentService', () => {
   });
 
   describe('createArticle', () => {
-    it('should create article with generated slug', async () => {
-      const fakeArticle = { _id: 'art123', title: 'Top Real Estate Trends 2026', slug: 'top-real-estate-trends-2026-abcd' };
+    it('should create article with generated slug and default cover image', async () => {
+      const fakeArticle = {
+        _id: 'art123',
+        title: 'Top Real Estate Trends 2026',
+        slug: 'top-real-estate-trends-2026-abcd',
+        category: 'market_trends',
+      };
       (Article.create as jest.Mock).mockResolvedValue(fakeArticle);
 
       const result = await ContentService.createArticle(validAuthorId, {
@@ -27,7 +32,13 @@ describe('Unit: ContentService', () => {
       });
 
       expect(Article.create).toHaveBeenCalled();
-      expect(result).toEqual(fakeArticle);
+      expect(result).toMatchObject({
+        _id: 'art123',
+        title: 'Top Real Estate Trends 2026',
+        slug: 'top-real-estate-trends-2026-abcd',
+      });
+      expect(result.coverImage).toBeDefined();
+      expect(result.image).toBeDefined();
     });
   });
 
