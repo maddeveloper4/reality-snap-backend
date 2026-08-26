@@ -256,7 +256,7 @@ export const bookSiteVisitSchema = z.object({
   phone: z.string().min(7, 'Phone number must be at least 7 digits'),
   preferredDate: z.coerce.date(),
   preferredTimeSlot: z.string().min(1, 'Preferred time slot is required (e.g. 10:00 AM - 12:00 PM)'),
-  attendeesCount: z.coerce.number().min(1).default(1),
+  attendeesCount: z.coerce.number().min(1).default(1).optional(),
   notes: z.string().optional(),
 });
 

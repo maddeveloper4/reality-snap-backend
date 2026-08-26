@@ -101,16 +101,6 @@
       "type": "string"
     },
     {
-      "key": "entityType",
-      "value": "properties",
-      "type": "string"
-    },
-    {
-      "key": "entityId",
-      "value": "650000000000000000000002",
-      "type": "string"
-    },
-    {
       "key": "kycId",
       "value": "650000000000000000000099",
       "type": "string"
@@ -118,6 +108,16 @@
     {
       "key": "adId",
       "value": "650000000000000000000090",
+      "type": "string"
+    },
+    {
+      "key": "awardId",
+      "value": "650000000000000000000088",
+      "type": "string"
+    },
+    {
+      "key": "accreditationId",
+      "value": "650000000000000000000089",
       "type": "string"
     }
   ],
@@ -1947,7 +1947,7 @@
     },
     {
       "name": "05. Builders",
-      "description": "Real Estate Developer / Builder Profiles",
+      "description": "Real Estate Developer / Builder Profiles, Projects, Awards & Accreditations",
       "item": [
         {
           "name": "Get Builders List",
@@ -2002,6 +2002,42 @@
           }
         },
         {
+          "name": "Get My Builder Profile",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/builders/my-profile",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "builders",
+                "my-profile"
+              ],
+              "query": [],
+              "variable": []
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('My builder profile retrieved', function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([200, 404]);",
+                  "    var jsonData = pm.response.json();",
+                  "    if (jsonData.data && jsonData.data._id) {",
+                  "        pm.collectionVariables.set('builderId', jsonData.data._id);",
+                  "    }",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
           "name": "Get Builder Details by ID",
           "request": {
             "method": "GET",
@@ -2020,7 +2056,49 @@
                 {
                   "key": "id",
                   "value": "{{builderId}}",
-                  "description": "Builder ID"
+                  "description": "Builder ID or Slug"
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "Get Projects by Builder",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/builders/:id/projects?page=1&limit=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "builders",
+                ":id",
+                "projects"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "Page number",
+                  "disabled": false
+                },
+                {
+                  "key": "limit",
+                  "value": "20",
+                  "description": "Projects per page",
+                  "disabled": false
+                }
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{builderId}}",
+                  "description": "Builder ID or Slug"
                 }
               ]
             },
@@ -2157,6 +2235,282 @@
                   "language": "json"
                 }
               }
+            }
+          }
+        },
+        {
+          "name": "Add Builder Award",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/builders/:id/awards",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "builders",
+                ":id",
+                "awards"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{builderId}}",
+                  "description": "Builder ID"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"CREDAI Real Estate Excellence Award 2025\",\n  \"issuedBy\": \"CREDAI National Conclave\",\n  \"year\": 2025,\n  \"category\": \"architecture\",\n  \"certificateUrl\": \"https://example.com/certificates/credai-2025.pdf\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Award added', function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+                  "    var jsonData = pm.response.json();",
+                  "    if (jsonData.data && jsonData.data.award && jsonData.data.award._id) {",
+                  "        pm.collectionVariables.set('awardId', jsonData.data.award._id);",
+                  "    }",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Verify Builder Award (Admin Only)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/builders/:id/awards/:awardId/verify",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "builders",
+                ":id",
+                "awards",
+                ":awardId",
+                "verify"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{builderId}}",
+                  "description": "Builder ID"
+                },
+                {
+                  "key": "awardId",
+                  "value": "{{awardId}}",
+                  "description": "Award ID"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"isVerified\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Remove Builder Award",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/builders/:id/awards/:awardId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "builders",
+                ":id",
+                "awards",
+                ":awardId"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{builderId}}",
+                  "description": "Builder ID"
+                },
+                {
+                  "key": "awardId",
+                  "value": "{{awardId}}",
+                  "description": "Award ID"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Add Builder Accreditation",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/builders/:id/accreditations",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "builders",
+                ":id",
+                "accreditations"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{builderId}}",
+                  "description": "Builder ID"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"CREDAI National Member\",\n  \"body\": \"CREDAI India\",\n  \"certificateUrl\": \"https://example.com/certificates/credai.pdf\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Accreditation added', function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+                  "    var jsonData = pm.response.json();",
+                  "    if (jsonData.data && jsonData.data.accreditation && jsonData.data.accreditation._id) {",
+                  "        pm.collectionVariables.set('accreditationId', jsonData.data.accreditation._id);",
+                  "    }",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Verify Builder Accreditation (Admin Only)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/builders/:id/accreditations/:accreditationId/verify",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "builders",
+                ":id",
+                "accreditations",
+                ":accreditationId",
+                "verify"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{builderId}}",
+                  "description": "Builder ID"
+                },
+                {
+                  "key": "accreditationId",
+                  "value": "{{accreditationId}}",
+                  "description": "Accreditation ID"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"isVerified\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Remove Builder Accreditation",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/builders/:id/accreditations/:accreditationId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "builders",
+                ":id",
+                "accreditations",
+                ":accreditationId"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{builderId}}",
+                  "description": "Builder ID"
+                },
+                {
+                  "key": "accreditationId",
+                  "value": "{{accreditationId}}",
+                  "description": "Accreditation ID"
+                }
+              ]
             }
           }
         },
@@ -3407,7 +3761,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"property\": \"{{propertyId}}\",\n  \"title\": \"Prime Commercial Land Auction - Gachibowli\",\n  \"startingBid\": 25000000,\n  \"reservePrice\": 30000000,\n  \"minBidIncrement\": 500000,\n  \"startTime\": \"2026-08-22T11:56:54.822Z\",\n  \"endTime\": \"2026-08-24T11:56:54.822Z\",\n  \"terms\": \"10% earnest money deposit required before bidding. Balance in 30 days.\"\n}",
+              "raw": "{\n  \"property\": \"{{propertyId}}\",\n  \"title\": \"Prime Commercial Land Auction - Gachibowli\",\n  \"startingBid\": 25000000,\n  \"reservePrice\": 30000000,\n  \"minBidIncrement\": 500000,\n  \"startTime\": \"2026-08-27T11:37:27.207Z\",\n  \"endTime\": \"2026-08-29T11:37:27.208Z\",\n  \"terms\": \"10% earnest money deposit required before bidding. Balance in 30 days.\"\n}",
               "options": {
                 "raw": {
                   "language": "json"

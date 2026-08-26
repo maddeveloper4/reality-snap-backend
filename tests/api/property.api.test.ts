@@ -93,6 +93,54 @@ describe('API: Property Endpoints Supertest with Real MongoDB Container', () => 
     expect(response.body.data.length).toBeGreaterThanOrEqual(2);
   });
 
+  it('GET /api/v1/properties - filter by furnishing, possessionStatus, and isVerified', async () => {
+    // Create a fully-furnished, ready-to-move property
+    const createRes = await request(app)
+      .post('/api/v1/properties')
+      .set('Authorization', `Bearer ${token}`)
+      .send({
+        title: 'Furnished Ready Apartment Hitec',
+        description: 'Move-in ready apartment with full luxury furnishings.',
+        price: 9500000,
+        listingType: 'sale',
+        propertyType: 'apartment',
+        address: {
+          locality: 'Hitec City',
+          city: 'Hyderabad',
+          state: 'Telangana',
+        },
+        features: {
+          bedrooms: 2,
+          bathrooms: 2,
+          areaSqFt: 1250,
+          furnishing: 'fully-furnished',
+          possessionStatus: 'ready_to_move',
+        },
+      });
+
+    expect(createRes.status).toBe(201);
+    const createdId = createRes.body.data._id;
+
+    // Filter by furnishing
+    const furnishRes = await request(app).get('/api/v1/properties?furnishing=fully-furnished');
+    expect(furnishRes.status).toBe(200);
+    expect(furnishRes.body.data.some((p: any) => p._id === createdId)).toBe(true);
+
+    // Filter by possessionStatus
+    const possRes = await request(app).get('/api/v1/properties?possessionStatus=ready_to_move');
+    expect(possRes.status).toBe(200);
+    expect(possRes.body.data.some((p: any) => p._id === createdId)).toBe(true);
+
+    // Filter by isVerified=false vs isVerified=true
+    const unverifiedRes = await request(app).get('/api/v1/properties?isVerified=false');
+    expect(unverifiedRes.status).toBe(200);
+    expect(unverifiedRes.body.data.some((p: any) => p._id === createdId)).toBe(true);
+
+    const verifiedRes = await request(app).get('/api/v1/properties?isVerified=true');
+    expect(verifiedRes.status).toBe(200);
+    expect(verifiedRes.body.data.every((p: any) => p.isVerified === true)).toBe(true);
+  });
+
   it('GET /api/v1/properties/compare - compare properties side-by-side', async () => {
     const response = await request(app).get(`/api/v1/properties/compare?ids=${propertyId1},${propertyId2}`);
     expect(response.status).toBe(200);

@@ -198,4 +198,43 @@ describe('API: Vendor Endpoints Supertest with Real MongoDB Container', () => {
       expect(res.body.success).toBe(true);
     });
   });
+
+  describe('POST /api/v1/vendors/login & /logout', () => {
+    it('should successfully log in a vendor user via the vendor login alias', async () => {
+      const res = await request(app)
+        .post('/api/v1/vendors/login')
+        .send({
+          email: 'vendor.test@example.com',
+          password: 'Password123!',
+        });
+
+      expect(res.status).toBe(200);
+      expect(res.body.success).toBe(true);
+      expect(res.body.data.accessToken).toBeDefined();
+      expect(res.body.data.user.email).toBe('vendor.test@example.com');
+      expect(res.headers['set-cookie']).toBeDefined();
+    });
+
+    it('should reject login with invalid credentials on vendor login endpoint', async () => {
+      const res = await request(app)
+        .post('/api/v1/vendors/login')
+        .send({
+          email: 'vendor.test@example.com',
+          password: 'WrongPassword!',
+        });
+
+      expect(res.status).toBe(401);
+      expect(res.body.success).toBe(false);
+    });
+
+    it('should log out a vendor via the vendor logout alias', async () => {
+      const res = await request(app)
+        .post('/api/v1/vendors/logout')
+        .set('Authorization', `Bearer ${vendorToken}`);
+
+      expect(res.status).toBe(200);
+      expect(res.body.success).toBe(true);
+      expect(res.body.message).toBe('Vendor logout successful');
+    });
+  });
 });

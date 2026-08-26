@@ -11,6 +11,9 @@ import {
   addBuilderAwardController,
   removeBuilderAwardController,
   verifyBuilderAwardController,
+  addBuilderAccreditationController,
+  removeBuilderAccreditationController,
+  verifyBuilderAccreditationController,
 } from './builder.controller';
 import { authenticate, authorizeRoles, validateRequest, cacheResponse } from '../../middlewares';
 import {
@@ -20,6 +23,8 @@ import {
   builderQuerySchema,
   addBuilderAwardSchema,
   verifyBuilderAwardSchema,
+  addBuilderAccreditationSchema,
+  verifyBuilderAccreditationSchema,
 } from './builder.validator';
 
 const router = Router();
@@ -92,5 +97,30 @@ router.patch(
   verifyBuilderAwardController
 );
 
+// --- Builder Accreditations Management ---
+router.post(
+  '/:id/accreditations',
+  authenticate,
+  authorizeRoles('builder', 'admin'),
+  validateRequest({ body: addBuilderAccreditationSchema }),
+  addBuilderAccreditationController
+);
+
+router.delete(
+  '/:id/accreditations/:accreditationId',
+  authenticate,
+  authorizeRoles('builder', 'admin'),
+  removeBuilderAccreditationController
+);
+
+router.patch(
+  '/:id/accreditations/:accreditationId/verify',
+  authenticate,
+  authorizeRoles('admin'),
+  validateRequest({ body: verifyBuilderAccreditationSchema }),
+  verifyBuilderAccreditationController
+);
+
 export const builderRoutes = router;
+
 

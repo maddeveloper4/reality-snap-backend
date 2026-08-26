@@ -1,4 +1,4 @@
-import { addBuilderAwardSchema } from '../../src/modules/builder/builder.validator';
+import { addBuilderAwardSchema, addBuilderAccreditationSchema } from '../../src/modules/builder/builder.validator';
 
 describe('Unit: Builder Awards & Accreditations Validator', () => {
   it('should validate valid award input', () => {
@@ -36,4 +36,22 @@ describe('Unit: Builder Awards & Accreditations Validator', () => {
 
     expect(() => addBuilderAwardSchema.parse(invalidCat)).toThrow();
   });
+
+  it('should validate valid accreditation input', () => {
+    const input = {
+      name: 'RERA Registered Builder',
+      body: 'TS RERA Authority',
+      certificateUrl: 'https://example.com/rera.pdf',
+    };
+
+    const parsed = addBuilderAccreditationSchema.parse(input);
+    expect(parsed.name).toBe(input.name);
+    expect(parsed.body).toBe(input.body);
+  });
+
+  it('should reject accreditation input with missing required name or body', () => {
+    expect(() => addBuilderAccreditationSchema.parse({ name: 'A' })).toThrow();
+    expect(() => addBuilderAccreditationSchema.parse({ body: 'B' })).toThrow();
+  });
 });
+

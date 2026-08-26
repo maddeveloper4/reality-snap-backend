@@ -15,7 +15,10 @@ export interface IBuilderAccreditation {
   _id?: Types.ObjectId;
   name: string;
   body: string;
+  certificateUrl?: string;
   validUntil?: Date;
+  isVerified?: boolean;
+  createdAt?: Date;
 }
 
 export interface IBuilderDocument extends Document<Types.ObjectId> {
@@ -57,7 +60,10 @@ const builderAwardSchema = new Schema<IBuilderAward>({
 const builderAccreditationSchema = new Schema<IBuilderAccreditation>({
   name: { type: String, required: true, trim: true },
   body: { type: String, required: true, trim: true },
+  certificateUrl: { type: String, trim: true },
   validUntil: { type: Date },
+  isVerified: { type: Boolean, default: false },
+  createdAt: { type: Date, default: Date.now },
 });
 
 const builderSchema = new Schema<IBuilderDocument>(

@@ -1,4 +1,5 @@
 import { SupportTicket, TicketPriority, TicketStatus } from './support.model';
+import { User } from '../user/user.model';
 import {
   CreateTicketInput,
   AddReplyInput,
@@ -10,6 +11,29 @@ import { AppError, createSafeSearchRegExp, sendEmail } from '../../utils';
 import { Types } from 'mongoose';
 
 export class SupportService {
+  private static async resolveSenderName(
+    userId: string | undefined,
+    userName: string | undefined,
+    isAdmin: boolean,
+    ticketCustomerName?: string
+  ): Promise<string> {
+    const trimmed = (userName || '').trim();
+    if (trimmed && trimmed !== 'undefined undefined' && trimmed !== 'undefined') {
+      return trimmed;
+    }
+    if (userId) {
+      try {
+        const user = await User.findById(userId).select('name').lean();
+        if (user?.name) {
+          return user.name;
+        }
+      } catch {
+        // Silently continue to fallback if DB lookup fails
+      }
+    }
+    return isAdmin ? 'Support Staff' : (ticketCustomerName || 'Customer');
+  }
+
   private static generateTicketId(): string {
     const randomNum = Math.floor(10000 + Math.random() * 90000);
     return `TCK-${randomNum}`;
@@ -118,10 +142,12 @@ export class SupportService {
     const ticket = await this.getTicketById(ticketIdOrMongoId, userId, role);
 
     const isAdmin = role === 'admin';
+    const senderName = await this.resolveSenderName(userId, userName, isAdmin, ticket.name);
+
     ticket.responses.push({
       sender: userId ? new Types.ObjectId(userId) : undefined,
       senderType: isAdmin ? 'admin' : 'user',
-      senderName: userName || (isAdmin ? 'Support Staff' : 'Customer'),
+      senderName,
       message: data.message,
       attachments: data.attachments || [],
       createdAt: new Date(),
@@ -165,10 +191,12 @@ export class SupportService {
     ticket.slaDueAt = new Date(Date.now() + 2 * 60 * 60 * 1000);
 
     const isAdmin = role === 'admin';
+    const senderName = await this.resolveSenderName(userId, userName, isAdmin, ticket.name);
+
     ticket.responses.push({
       sender: userId ? new Types.ObjectId(userId) : undefined,
       senderType: isAdmin ? 'admin' : 'user',
-      senderName: userName || (isAdmin ? 'Support Staff' : 'Customer'),
+      senderName,
       message: `[ESCALATION - Level ${ticket.escalationLevel}] ${data.reason}`,
       attachments: [],
       createdAt: new Date(),

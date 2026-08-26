@@ -27,6 +27,33 @@ export const vendorRegisterController = asyncHandler(async (req: Request, res: R
   });
 });
 
+export const vendorLoginController = asyncHandler(async (req: Request, res: Response) => {
+  const userAgent = req.headers['user-agent'];
+  const ipAddress = req.ip;
+  const { user, tokens } = await AuthService.login(req.body, userAgent, ipAddress);
+
+  res.cookie('refreshToken', tokens.refreshToken, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: 'lax',
+    maxAge: 7 * 24 * 60 * 60 * 1000,
+  });
+
+  return sendSuccess(res, 200, 'Vendor login successful', {
+    user,
+    accessToken: tokens.accessToken,
+    refreshToken: tokens.refreshToken,
+  });
+});
+
+export const vendorLogoutController = asyncHandler(async (req: Request, res: Response) => {
+  const refreshToken = req.body.refreshToken || req.cookies?.refreshToken;
+  await AuthService.logout(refreshToken);
+
+  res.clearCookie('refreshToken');
+  return sendSuccess(res, 200, 'Vendor logout successful');
+});
+
 export const getVendorCategoriesController = asyncHandler(async (_req: Request, res: Response) => {
   return sendSuccess(res, 200, 'Vendor categories retrieved', VENDOR_CATEGORIES);
 });

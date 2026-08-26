@@ -1,42 +1,210 @@
 # 🛠️ Vendor API Specification
 
-The Vendor API provides a directory of third-party real estate service providers (e.g., home inspectors, interior designers, legal advisors, architects, contractors).
+The Vendor API provides a comprehensive suite for real estate service providers (e.g., home inspectors, interior designers, legal advisors, architects, contractors, packers & movers) to authenticate, publish listings, manage consultation booking slots, and handle customer quotes.
 
 ---
 
 ## 📌 Base Endpoint: `/api/v1/vendors`
 
-### 1. List & Discovery Endpoints
-- `GET /api/v1/vendors`: List vendors with pagination (`category`, `city`, `search`, `page`, `limit`).
-- `GET /api/v1/vendors/categories`: List valid vendor categories (`VENDOR_CATEGORIES`).
-- `GET /api/v1/vendors/category/:category`: Filter vendors by specialized category.
-- `GET /api/v1/vendors/:id` / `GET /api/v1/vendors/listings/:id`: Retrieve vendor profile & customer reviews.
+---
+
+## 1. Authentication & Onboarding
+
+### 1.1 Vendor Registration
+- **Method**: `POST`
+- **Path**: `/api/v1/vendors/register`
+- **Rate Limit**: 500 requests / 15 mins
+- **Authentication**: None (Public)
+- **Request Body**:
+  ```json
+  {
+    "name": "Acme Interior Studio",
+    "email": "vendor@acmeinteriors.com",
+    "password": "Password@123",
+    "phone": "+919876543210"
+  }
+  ```
+- **Response (`201 Created`)**:
+  ```json
+  {
+    "success": true,
+    "statusCode": 201,
+    "message": "Vendor registered successfully",
+    "data": {
+      "user": {
+        "id": "650000000000000000000001",
+        "name": "Acme Interior Studio",
+        "email": "vendor@acmeinteriors.com",
+        "role": "vendor"
+      },
+      "accessToken": "eyJhbGciOi...",
+      "refreshToken": "eyJhbGciOi..."
+    }
+  }
+  ```
+
+### 1.2 Vendor Login
+- **Method**: `POST`
+- **Path**: `/api/v1/vendors/login`
+- **Rate Limit**: 500 requests / 15 mins
+- **Authentication**: None (Public)
+- **Request Body**:
+  ```json
+  {
+    "email": "vendor@acmeinteriors.com",
+    "password": "Password@123"
+  }
+  ```
+- **Response (`200 OK`)**:
+  ```json
+  {
+    "success": true,
+    "statusCode": 200,
+    "message": "Vendor login successful",
+    "data": {
+      "user": {
+        "id": "650000000000000000000001",
+        "name": "Acme Interior Studio",
+        "email": "vendor@acmeinteriors.com",
+        "role": "vendor"
+      },
+      "accessToken": "eyJhbGciOi...",
+      "refreshToken": "eyJhbGciOi..."
+    }
+  }
+  ```
+  *Sets HTTP-only `refreshToken` cookie.*
+
+### 1.3 Vendor Logout
+- **Method**: `POST`
+- **Path**: `/api/v1/vendors/logout`
+- **Authentication**: `Bearer <token>` (Authenticated)
+- **Response (`200 OK`)**:
+  ```json
+  {
+    "success": true,
+    "statusCode": 200,
+    "message": "Vendor logout successful"
+  }
+  ```
+
+### 1.4 Vendor KYC Document Upload
+- **Method**: `POST`
+- **Path**: `/api/v1/vendors/kyc`
+- **Authentication**: `Bearer <token>` (Vendor)
+- **Request Body**:
+  ```json
+  {
+    "docType": "business_registration",
+    "docNumber": "GSTIN36AABCU9603R1ZM",
+    "documentUrl": "https://storage.realitysnap.com/kyc/gst-doc.pdf"
+  }
+  ```
 
 ---
 
-### 2. Vendor Management & Listings
-- `POST /api/v1/vendors/register`: Public registration endpoint creating vendor account (`role: 'vendor'`).
-- `GET /api/v1/vendors/my-profile`: Retrieve logged-in vendor's primary profile.
-- `GET /api/v1/vendors/my-listings` / `GET /api/v1/vendors/listings`: Retrieve listings owned by logged-in vendor.
-- `POST /api/v1/vendors` / `POST /api/v1/vendors/listings`: Create service vendor profile (Requires approved KYC).
-- `PATCH /api/v1/vendors/:id` / `PUT /api/v1/vendors/:id`: Update vendor contact details & services list (Owner or Admin).
-- `DELETE /api/v1/vendors/:id` / `DELETE /api/v1/vendors/listings/:id`: Delete vendor profile (Owner or Admin).
-- `PATCH /api/v1/vendors/:id/verify`: Toggle verified vendor badge (Admin only).
-  - Body: `{ "isVerified": true }`
+## 2. Directory & Discovery Endpoints
+
+### 2.1 List Vendors Directory
+- **Method**: `GET`
+- **Path**: `/api/v1/vendors`
+- **Query Parameters**:
+  - `category` *(optional)*: `interior_design`, `legal_advisory`, `architecture`, `home_loans`, `cleaning`, `packers_movers`, `general_maintenance`
+  - `city` *(optional)*: e.g., `Hyderabad`
+  - `search` *(optional)*: Text query against name & description
+  - `page` *(optional, default: 1)*
+  - `limit` *(optional, default: 10, max: 100)*
+- **Authentication**: None (Public, Cached 300s)
+
+### 2.2 Get Vendor Categories
+- **Method**: `GET`
+- **Path**: `/api/v1/vendors/categories`
+- **Authentication**: None (Public, Cached 600s)
+- **Response (`200 OK`)**: Returns array of supported categories.
+
+### 2.3 Filter Vendors by Category
+- **Method**: `GET`
+- **Path**: `/api/v1/vendors/category/:category`
+- **Authentication**: None (Public, Cached 300s)
+
+### 2.4 Get Vendor Details by ID
+- **Method**: `GET`
+- **Path**: `/api/v1/vendors/:id` (Alias: `GET /api/v1/vendors/listings/:id`)
+- **Authentication**: None (Public, Cached 300s)
 
 ---
 
-### 3. Consultation Booking Slots & Schedule Management
+## 3. Vendor Listing & Profile Management
 
-Allows vendors to publish appointment slots and enables buyers/clients to book consultations.
+### 3.1 Get Logged-in Vendor Profile
+- **Method**: `GET`
+- **Path**: `/api/v1/vendors/my-profile`
+- **Authentication**: `Bearer <token>` (Vendor)
 
-#### 3.1. Query Available Booking Slots
+### 3.2 Get Logged-in Vendor Listings
+- **Method**: `GET`
+- **Path**: `/api/v1/vendors/my-listings` (Alias: `GET /api/v1/vendors/listings`)
+- **Authentication**: `Bearer <token>` (Vendor)
+
+### 3.3 Create Vendor Business Listing
+- **Method**: `POST`
+- **Path**: `/api/v1/vendors` (Alias: `POST /api/v1/vendors/listings`)
+- **Authentication**: `Bearer <token>` (Vendor with **Approved KYC**)
+- **Request Body**:
+  ```json
+  {
+    "name": "Livspace Interiors Hyderabad",
+    "category": "interior_design",
+    "description": "Complete modular kitchen and turnkey home interior solutions.",
+    "phone": "+919876543210",
+    "email": "hyderabad@livspace.com",
+    "website": "https://www.livspace.com",
+    "city": "Hyderabad",
+    "serviceAreas": ["Banjara Hills", "Jubilee Hills", "Gachibowli", "Hitec City"],
+    "pricing": "Starting from ₹1,50,000",
+    "experience": 8,
+    "address": "Road No 36, Jubilee Hills, Hyderabad",
+    "portfolio": [
+      {
+        "title": "Modern 3BHK Interior at Financial District",
+        "url": "https://example.com/portfolio/livspace-1.jpg"
+      }
+    ]
+  }
+  ```
+
+### 3.4 Update Vendor Profile
+- **Method**: `PATCH` / `PUT`
+- **Path**: `/api/v1/vendors/:id` (Alias: `PUT /api/v1/vendors/listings/:id`)
+- **Authentication**: `Bearer <token>` (Owner Vendor or Admin)
+
+### 3.5 Delete Vendor Profile
+- **Method**: `DELETE`
+- **Path**: `/api/v1/vendors/:id` (Alias: `DELETE /api/v1/vendors/listings/:id`)
+- **Authentication**: `Bearer <token>` (Owner Vendor or Admin)
+
+### 3.6 Verify Vendor Profile (Admin Badge)
+- **Method**: `PATCH`
+- **Path**: `/api/v1/vendors/:id/verify`
+- **Authentication**: `Bearer <token>` (Admin Only)
+- **Request Body**:
+  ```json
+  {
+    "isVerified": true
+  }
+  ```
+
+---
+
+## 4. Consultation Booking Slots & Appointments
+
+### 4.1 Query Available Booking Slots
 - **Method**: `GET`
 - **Path**: `/api/v1/vendors/:id/slots`
-- **Query Params**: `date` *(YYYY-MM-DD, optional)*
+- **Query Parameters**: `date` *(YYYY-MM-DD, optional)*
 - **Authentication**: None (Public)
 
-#### 3.2. Add Available Slots
+### 4.2 Add Available Booking Slots
 - **Method**: `POST`
 - **Path**: `/api/v1/vendors/:id/slots`
 - **Authentication**: `Bearer <token>` (Vendor Owner or Admin)
@@ -50,10 +218,10 @@ Allows vendors to publish appointment slots and enables buyers/clients to book c
   }
   ```
 
-#### 3.3. Book a Consultation Slot
+### 4.3 Book a Consultation Slot
 - **Method**: `POST`
 - **Path**: `/api/v1/vendors/:id/book-slot`
-- **Authentication**: `Bearer <token>` (Authenticated)
+- **Authentication**: `Bearer <token>` (Authenticated User)
 - **Request Body**:
   ```json
   {
@@ -65,7 +233,7 @@ Allows vendors to publish appointment slots and enables buyers/clients to book c
   }
   ```
 
-#### 3.4. Update Slot Status
+### 4.4 Update Slot Status
 - **Method**: `PATCH`
 - **Path**: `/api/v1/vendors/:id/slots/:slotId`
 - **Authentication**: `Bearer <token>` (Vendor Owner or Admin)
@@ -76,3 +244,25 @@ Allows vendors to publish appointment slots and enables buyers/clients to book c
   }
   ```
 
+---
+
+## 5. Quotes & Leads
+
+### 5.1 Request Vendor Quote
+- **Method**: `POST`
+- **Path**: `/api/v1/vendors/:id/quote`
+- **Authentication**: None / Optional
+- **Request Body**:
+  ```json
+  {
+    "name": "Alex Smith",
+    "email": "alex@example.com",
+    "phone": "+919876543210",
+    "message": "Looking for turnkey kitchen renovation estimate."
+  }
+  ```
+
+### 5.2 Get Received Inquiries / Leads
+- **Method**: `GET`
+- **Path**: `/api/v1/vendors/inquiries`
+- **Authentication**: `Bearer <token>` (Vendor)

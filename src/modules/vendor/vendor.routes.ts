@@ -8,6 +8,8 @@ import {
   getVendorCategoriesController,
   getMyProfileController,
   vendorRegisterController,
+  vendorLoginController,
+  vendorLogoutController,
   updateVendorController,
   deleteVendorController,
   verifyVendorController,
@@ -30,7 +32,7 @@ import {
   bookVendorSlotSchema,
   updateVendorSlotStatusSchema,
 } from './vendor.validator';
-import { registerSchema } from '../auth/auth.validator';
+import { registerSchema, loginSchema } from '../auth/auth.validator';
 
 const router = Router();
 
@@ -41,6 +43,17 @@ router.post(
   validateRequest({ body: registerSchema.omit({ role: true }).partial({ phone: true }) }),
   vendorRegisterController
 );
+
+// Public vendor login alias
+router.post(
+  '/login',
+  authRateLimiter,
+  validateRequest({ body: loginSchema }),
+  vendorLoginController
+);
+
+// Vendor logout alias
+router.post('/logout', authenticate, vendorLogoutController);
 
 router.get('/categories', cacheResponse('vendor:categories', 600), getVendorCategoriesController);
 router.get('/category/:category', cacheResponse('vendor:list', 300), getVendorsByCategoryController);

@@ -26,6 +26,9 @@ Retrieves listings based on status, location, price, property type, sub-types, a
 | `listingType` | string | - | `sale`, `rent`, `lease` |
 | `propertyType` | string | - | `apartment`, `villa`, `plot`, `commercial`, `office`, `land`, `house`, `independent_house`, `penthouse`, `studio`, `shop`, `warehouse`, `residential_plot`, `commercial_plot`, `agricultural_land`, `residential` |
 | `propertySubType` | string | - | Granular sub-type filter (e.g. `penthouse`, `studio`) |
+| `furnishing` | string | - | `unfurnished`, `semi-furnished`, `fully-furnished`, `furnished` |
+| `possessionStatus` | string | - | Possession status (e.g. `ready_to_move`, `under_construction`) |
+| `isVerified` | boolean | - | Filter by verified listing badge (`true` / `false`) |
 | `minPrice` | number | - | Minimum price bound |
 | `maxPrice` | number | - | Maximum price bound |
 | `bedrooms` | number | - | Number of bedrooms |

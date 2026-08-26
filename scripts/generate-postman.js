@@ -27,10 +27,10 @@ const collection = {
     { key: "subscriptionId", value: "650000000000000000000013", type: "string" },
     { key: "sessionId", value: "sess_123456789", type: "string" },
     { key: "addressId", value: "addr_123456789", type: "string" },
-    { key: "entityType", value: "properties", type: "string" },
-    { key: "entityId", value: "650000000000000000000002", type: "string" },
     { key: "kycId", value: "650000000000000000000099", type: "string" },
-    { key: "adId", value: "650000000000000000000090", type: "string" }
+    { key: "adId", value: "650000000000000000000090", type: "string" },
+    { key: "awardId", value: "650000000000000000000088", type: "string" },
+    { key: "accreditationId", value: "650000000000000000000089", type: "string" }
   ],
   auth: {
     type: "bearer",
@@ -734,7 +734,7 @@ const propertyModule = {
 // -------------------------------------------------------------
 const builderModule = {
   name: "05. Builders",
-  description: "Real Estate Developer / Builder Profiles",
+  description: "Real Estate Developer / Builder Profiles, Projects, Awards & Accreditations",
   item: [
     createRequestItem({
       name: "Get Builders List",
@@ -750,11 +750,36 @@ const builderModule = {
       ]
     }),
     createRequestItem({
+      name: "Get My Builder Profile",
+      method: "GET",
+      urlPath: "builders/my-profile",
+      testScripts: [
+        "pm.test('My builder profile retrieved', function () {",
+        "    pm.expect(pm.response.code).to.be.oneOf([200, 404]);",
+        "    var jsonData = pm.response.json();",
+        "    if (jsonData.data && jsonData.data._id) {",
+        "        pm.collectionVariables.set('builderId', jsonData.data._id);",
+        "    }",
+        "});"
+      ]
+    }),
+    createRequestItem({
       name: "Get Builder Details by ID",
       method: "GET",
       urlPath: "builders/:id",
       auth: { type: "noauth" },
-      pathVars: [{ key: "id", value: "{{builderId}}", description: "Builder ID" }]
+      pathVars: [{ key: "id", value: "{{builderId}}", description: "Builder ID or Slug" }]
+    }),
+    createRequestItem({
+      name: "Get Projects by Builder",
+      method: "GET",
+      urlPath: "builders/:id/projects",
+      auth: { type: "noauth" },
+      pathVars: [{ key: "id", value: "{{builderId}}", description: "Builder ID or Slug" }],
+      query: [
+        { key: "page", value: "1", description: "Page number" },
+        { key: "limit", value: "20", description: "Projects per page" }
+      ]
     }),
     createRequestItem({
       name: "Create Builder Profile",
@@ -798,6 +823,90 @@ const builderModule = {
       body: {
         isVerified: true
       }
+    }),
+    createRequestItem({
+      name: "Add Builder Award",
+      method: "POST",
+      urlPath: "builders/:id/awards",
+      pathVars: [{ key: "id", value: "{{builderId}}", description: "Builder ID" }],
+      body: {
+        title: "CREDAI Real Estate Excellence Award 2025",
+        issuedBy: "CREDAI National Conclave",
+        year: 2025,
+        category: "architecture",
+        certificateUrl: "https://example.com/certificates/credai-2025.pdf"
+      },
+      testScripts: [
+        "pm.test('Award added', function () {",
+        "    pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+        "    var jsonData = pm.response.json();",
+        "    if (jsonData.data && jsonData.data.award && jsonData.data.award._id) {",
+        "        pm.collectionVariables.set('awardId', jsonData.data.award._id);",
+        "    }",
+        "});"
+      ]
+    }),
+    createRequestItem({
+      name: "Verify Builder Award (Admin Only)",
+      method: "PATCH",
+      urlPath: "builders/:id/awards/:awardId/verify",
+      pathVars: [
+        { key: "id", value: "{{builderId}}", description: "Builder ID" },
+        { key: "awardId", value: "{{awardId}}", description: "Award ID" }
+      ],
+      body: {
+        isVerified: true
+      }
+    }),
+    createRequestItem({
+      name: "Remove Builder Award",
+      method: "DELETE",
+      urlPath: "builders/:id/awards/:awardId",
+      pathVars: [
+        { key: "id", value: "{{builderId}}", description: "Builder ID" },
+        { key: "awardId", value: "{{awardId}}", description: "Award ID" }
+      ]
+    }),
+    createRequestItem({
+      name: "Add Builder Accreditation",
+      method: "POST",
+      urlPath: "builders/:id/accreditations",
+      pathVars: [{ key: "id", value: "{{builderId}}", description: "Builder ID" }],
+      body: {
+        name: "CREDAI National Member",
+        body: "CREDAI India",
+        certificateUrl: "https://example.com/certificates/credai.pdf"
+      },
+      testScripts: [
+        "pm.test('Accreditation added', function () {",
+        "    pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+        "    var jsonData = pm.response.json();",
+        "    if (jsonData.data && jsonData.data.accreditation && jsonData.data.accreditation._id) {",
+        "        pm.collectionVariables.set('accreditationId', jsonData.data.accreditation._id);",
+        "    }",
+        "});"
+      ]
+    }),
+    createRequestItem({
+      name: "Verify Builder Accreditation (Admin Only)",
+      method: "PATCH",
+      urlPath: "builders/:id/accreditations/:accreditationId/verify",
+      pathVars: [
+        { key: "id", value: "{{builderId}}", description: "Builder ID" },
+        { key: "accreditationId", value: "{{accreditationId}}", description: "Accreditation ID" }
+      ],
+      body: {
+        isVerified: true
+      }
+    }),
+    createRequestItem({
+      name: "Remove Builder Accreditation",
+      method: "DELETE",
+      urlPath: "builders/:id/accreditations/:accreditationId",
+      pathVars: [
+        { key: "id", value: "{{builderId}}", description: "Builder ID" },
+        { key: "accreditationId", value: "{{accreditationId}}", description: "Accreditation ID" }
+      ]
     }),
     createRequestItem({
       name: "Delete Builder Profile",
@@ -2258,10 +2367,15 @@ collection.item.push(
 );
 
 const serverOutputPath = path.resolve(__dirname, '..', 'Reality_Snap_Postman_Collection.json');
+const docsOutputPath = path.resolve(__dirname, '..', '.docs', 'Reality_Snap_v1.json');
 
 fs.writeFileSync(serverOutputPath, JSON.stringify(collection, null, 2), 'utf-8');
+if (fs.existsSync(path.dirname(docsOutputPath))) {
+  fs.writeFileSync(docsOutputPath, JSON.stringify(collection, null, 2), 'utf-8');
+}
 
-console.log(`Successfully generated Postman Collection at:\n- ${serverOutputPath}`);
+console.log(`Successfully generated Postman Collection at:\n- ${serverOutputPath}\n- ${docsOutputPath}`);
 console.log(`Total Modules: ${collection.item.length}`);
 const totalRequests = collection.item.reduce((sum, mod) => sum + mod.item.length, 0);
 console.log(`Total Endpoints extracted & included: ${totalRequests}`);
+

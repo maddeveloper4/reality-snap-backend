@@ -191,6 +191,18 @@ export class PropertyService {
       filter.propertySubType = query.propertySubType;
     }
 
+    if (query.furnishing) {
+      filter['features.furnishing'] = query.furnishing;
+    }
+
+    if (query.possessionStatus) {
+      filter['features.possessionStatus'] = createSafeSearchRegExp(query.possessionStatus);
+    }
+
+    if (query.isVerified !== undefined) {
+      filter.isVerified = query.isVerified;
+    }
+
     if (query.project) {
       filter.project = new Types.ObjectId(query.project);
     }
@@ -350,6 +362,18 @@ export class PropertyService {
 
     if (input.bedrooms !== undefined) {
       filter['features.bedrooms'] = input.bedrooms;
+    }
+
+    if (input.furnishing) {
+      filter['features.furnishing'] = input.furnishing;
+    }
+
+    if (input.possessionStatus && input.possessionStatus.trim()) {
+      filter['features.possessionStatus'] = createSafeSearchRegExp(input.possessionStatus.trim());
+    }
+
+    if (input.isVerified !== undefined) {
+      filter.isVerified = input.isVerified;
     }
 
     if (input.minPrice !== undefined || input.maxPrice !== undefined) {

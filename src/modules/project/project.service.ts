@@ -33,6 +33,13 @@ export class ProjectService {
     return `${cleanName}-${randomSuffix}`;
   }
 
+  private static async findProject(idOrSlug: string) {
+    if (Types.ObjectId.isValid(idOrSlug)) {
+      return await Project.findById(idOrSlug);
+    }
+    return await Project.findOne({ slug: idOrSlug.toLowerCase() });
+  }
+
   private static async verifyBuilderOwnership(
     builderId: Types.ObjectId | string,
     userId: string,
@@ -273,7 +280,7 @@ export class ProjectService {
     userRole: string,
     input: UpdateProjectInput
   ) {
-    const project = await Project.findById(id);
+    const project = await this.findProject(id);
     if (!project) {
       throw new AppError('Project not found', 404);
     }
@@ -335,7 +342,7 @@ export class ProjectService {
   }
 
   static async deleteProject(id: string, userId: string, userRole: string) {
-    const project = await Project.findById(id);
+    const project = await this.findProject(id);
     if (!project) {
       throw new AppError('Project not found', 404);
     }
@@ -345,7 +352,7 @@ export class ProjectService {
     const isCompleted = project.status === 'ready_to_move';
     const builderId = project.builder;
 
-    await Project.deleteOne({ _id: id });
+    await Project.deleteOne({ _id: project._id });
 
     // Decrement builder statistics
     await Builder.updateOne(
@@ -362,16 +369,11 @@ export class ProjectService {
   }
 
   static async getProjectProperties(projectIdOrSlug: string, page = 1, limit = 10) {
-    let projectId: Types.ObjectId | null = null;
-    if (Types.ObjectId.isValid(projectIdOrSlug)) {
-      projectId = new Types.ObjectId(projectIdOrSlug);
-    } else {
-      const project = await Project.findOne({ slug: projectIdOrSlug.toLowerCase() });
-      if (!project) {
-        throw new AppError('Project not found', 404);
-      }
-      projectId = project._id as Types.ObjectId;
+    const project = await this.findProject(projectIdOrSlug);
+    if (!project) {
+      throw new AppError('Project not found', 404);
     }
+    const projectId = project._id as Types.ObjectId;
 
     const skip = (page - 1) * limit;
     const [properties, total] = await Promise.all([
@@ -413,12 +415,7 @@ export class ProjectService {
   }
 
   static async getComparableProjects(projectIdOrSlug: string) {
-    let project = null;
-    if (Types.ObjectId.isValid(projectIdOrSlug)) {
-      project = await Project.findById(projectIdOrSlug);
-    } else {
-      project = await Project.findOne({ slug: projectIdOrSlug.toLowerCase() });
-    }
+    const project = await this.findProject(projectIdOrSlug);
     if (!project) throw new AppError('Project not found', 404);
 
     const comparables = await Project.find({
@@ -705,7 +702,7 @@ ${400 + streamLength}
     userId: string | undefined,
     input: BookSiteVisitInput
   ) {
-    const project = await Project.findById(projectId);
+    const project = await this.findProject(projectId);
     if (!project) {
       throw new AppError('Project not found', 404);
     }
@@ -757,7 +754,7 @@ ${400 + streamLength}
     limit = 20,
     status?: string
   ) {
-    const project = await Project.findById(projectId);
+    const project = await this.findProject(projectId);
     if (!project) {
       throw new AppError('Project not found', 404);
     }
@@ -794,7 +791,7 @@ ${400 + streamLength}
     userRole: string,
     input: UpdateSiteVisitStatusInput
   ) {
-    const project = await Project.findById(projectId);
+    const project = await this.findProject(projectId);
     if (!project) {
       throw new AppError('Project not found', 404);
     }
@@ -819,7 +816,7 @@ ${400 + streamLength}
     userRole: string,
     input: AddMilestoneInput
   ) {
-    const project = await Project.findById(projectId);
+    const project = await this.findProject(projectId);
     if (!project) throw new AppError('Project not found', 404);
     await this.verifyBuilderOwnership(project.builder, userId, userRole);
 
@@ -842,7 +839,7 @@ ${400 + streamLength}
     userRole: string,
     input: UpdateMilestoneInput
   ) {
-    const project = await Project.findById(projectId);
+    const project = await this.findProject(projectId);
     if (!project) throw new AppError('Project not found', 404);
     await this.verifyBuilderOwnership(project.builder, userId, userRole);
 
@@ -863,7 +860,7 @@ ${400 + streamLength}
     userId: string,
     userRole: string
   ) {
-    const project = await Project.findById(projectId);
+    const project = await this.findProject(projectId);
     if (!project) throw new AppError('Project not found', 404);
     await this.verifyBuilderOwnership(project.builder, userId, userRole);
 
@@ -879,7 +876,7 @@ ${400 + streamLength}
     userRole: string,
     input: AddFloorPlanInput
   ) {
-    const project = await Project.findById(projectId);
+    const project = await this.findProject(projectId);
     if (!project) throw new AppError('Project not found', 404);
     await this.verifyBuilderOwnership(project.builder, userId, userRole);
 
@@ -899,7 +896,7 @@ ${400 + streamLength}
     userId: string,
     userRole: string
   ) {
-    const project = await Project.findById(projectId);
+    const project = await this.findProject(projectId);
     if (!project) throw new AppError('Project not found', 404);
     await this.verifyBuilderOwnership(project.builder, userId, userRole);
 
@@ -915,7 +912,7 @@ ${400 + streamLength}
     userRole: string,
     input: AddBankPartnerInput
   ) {
-    const project = await Project.findById(projectId);
+    const project = await this.findProject(projectId);
     if (!project) throw new AppError('Project not found', 404);
     await this.verifyBuilderOwnership(project.builder, userId, userRole);
 
@@ -935,7 +932,7 @@ ${400 + streamLength}
     userId: string,
     userRole: string
   ) {
-    const project = await Project.findById(projectId);
+    const project = await this.findProject(projectId);
     if (!project) throw new AppError('Project not found', 404);
     await this.verifyBuilderOwnership(project.builder, userId, userRole);
 
@@ -951,7 +948,7 @@ ${400 + streamLength}
     userRole: string,
     input: AddDocumentInput
   ) {
-    const project = await Project.findById(projectId);
+    const project = await this.findProject(projectId);
     if (!project) throw new AppError('Project not found', 404);
     await this.verifyBuilderOwnership(project.builder, userId, userRole);
 
@@ -972,7 +969,7 @@ ${400 + streamLength}
     userId: string,
     userRole: string
   ) {
-    const project = await Project.findById(projectId);
+    const project = await this.findProject(projectId);
     if (!project) throw new AppError('Project not found', 404);
     await this.verifyBuilderOwnership(project.builder, userId, userRole);
 
@@ -983,7 +980,7 @@ ${400 + streamLength}
 
   // Project Analytics & Performance
   static async getProjectAnalytics(projectId: string, userId: string, userRole: string) {
-    const project = await Project.findById(projectId);
+    const project = await this.findProject(projectId);
     if (!project) throw new AppError('Project not found', 404);
     await this.verifyBuilderOwnership(project.builder, userId, userRole);
 
