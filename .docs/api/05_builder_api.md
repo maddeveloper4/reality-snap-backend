@@ -158,4 +158,100 @@ Enables developers to showcase verified industry awards (CREDAI, IGBC, LEED, NAR
 
 #### 9.3. Remove Builder Award (`DELETE /api/v1/builders/:id/awards/:awardId`)
 - **Authentication**: `Bearer <token>` (Builder Owner or Admin)
+- **Responses**:
+  - `200 OK`: Award removed successfully
+    ```json
+    {
+      "success": true,
+      "statusCode": 200,
+      "message": "Builder award removed successfully"
+    }
+    ```
+  - `404 Not Found`: Builder award does not exist
+    ```json
+    {
+      "success": false,
+      "statusCode": 404,
+      "message": "Builder award not found"
+    }
+    ```
+
+---
+
+### 10. Builder Accreditations & Memberships Management
+
+Enables developers to showcase verified industry memberships (e.g. CREDAI, RERA, IGBC, NAREDCO, ISO) with admin verification badges.
+
+#### 10.1. Add Builder Accreditation (`POST /api/v1/builders/:id/accreditations`)
+- **Authentication**: `Bearer <token>` (Builder Owner or Admin)
+- **Request Body**:
+  ```json
+  {
+    "name": "CREDAI National Member",
+    "body": "CREDAI India",
+    "certificateUrl": "https://example.com/certificates/credai.pdf",
+    "validUntil": "2028-12-31T23:59:59.000Z"
+  }
+  ```
+- **Response `201 Created`**:
+  ```json
+  {
+    "success": true,
+    "statusCode": 201,
+    "message": "Builder accreditation added successfully",
+    "data": {
+      "builderId": "650000000000000000000003",
+      "accreditation": {
+        "_id": "650000000000000000000098",
+        "name": "CREDAI National Member",
+        "body": "CREDAI India",
+        "certificateUrl": "https://example.com/certificates/credai.pdf",
+        "validUntil": "2028-12-31T23:59:59.000Z",
+        "isVerified": false
+      }
+    }
+  }
+  ```
+
+#### 10.2. Verify Builder Accreditation (`PATCH /api/v1/builders/:id/accreditations/:accreditationId/verify`)
+- **Authentication**: `Bearer <token>` (`admin` only)
+- **Request Body**:
+  ```json
+  {
+    "isVerified": true
+  }
+  ```
+- **Response `200 OK`**:
+  ```json
+  {
+    "success": true,
+    "statusCode": 200,
+    "message": "Builder accreditation verified successfully",
+    "data": {
+      "accreditationId": "650000000000000000000098",
+      "isVerified": true
+    }
+  }
+  ```
+
+#### 10.3. Remove Builder Accreditation (`DELETE /api/v1/builders/:id/accreditations/:accreditationId`)
+- **Authentication**: `Bearer <token>` (Builder Owner or Admin)
+- **Responses**:
+  - `200 OK`:
+    ```json
+    {
+      "success": true,
+      "statusCode": 200,
+      "message": "Builder accreditation removed successfully"
+    }
+    ```
+  - `404 Not Found`:
+    ```json
+    {
+      "success": false,
+      "statusCode": 404,
+      "message": "Builder accreditation not found"
+    }
+    ```
+
 

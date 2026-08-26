@@ -101,16 +101,6 @@
       "type": "string"
     },
     {
-      "key": "entityType",
-      "value": "properties",
-      "type": "string"
-    },
-    {
-      "key": "entityId",
-      "value": "650000000000000000000002",
-      "type": "string"
-    },
-    {
       "key": "kycId",
       "value": "650000000000000000000099",
       "type": "string"
@@ -121,8 +111,13 @@
       "type": "string"
     },
     {
-      "key": "vendorToken",
-      "value": "",
+      "key": "awardId",
+      "value": "650000000000000000000088",
+      "type": "string"
+    },
+    {
+      "key": "accreditationId",
+      "value": "650000000000000000000089",
       "type": "string"
     }
   ],
@@ -1319,24 +1314,6 @@
                   "disabled": false
                 },
                 {
-                  "key": "furnishing",
-                  "value": "fully-furnished",
-                  "description": "unfurnished | semi-furnished | fully-furnished | furnished",
-                  "disabled": true
-                },
-                {
-                  "key": "possessionStatus",
-                  "value": "ready_to_move",
-                  "description": "ready_to_move | under_construction",
-                  "disabled": true
-                },
-                {
-                  "key": "isVerified",
-                  "value": "true",
-                  "description": "true | false",
-                  "disabled": true
-                },
-                {
                   "key": "minPrice",
                   "value": "5000000",
                   "description": "Minimum price in INR",
@@ -1970,7 +1947,7 @@
     },
     {
       "name": "05. Builders",
-      "description": "Real Estate Developer / Builder Profiles",
+      "description": "Real Estate Developer / Builder Profiles, Projects, Awards & Accreditations",
       "item": [
         {
           "name": "Get Builders List",
@@ -2025,6 +2002,42 @@
           }
         },
         {
+          "name": "Get My Builder Profile",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/builders/my-profile",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "builders",
+                "my-profile"
+              ],
+              "query": [],
+              "variable": []
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('My builder profile retrieved', function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([200, 404]);",
+                  "    var jsonData = pm.response.json();",
+                  "    if (jsonData.data && jsonData.data._id) {",
+                  "        pm.collectionVariables.set('builderId', jsonData.data._id);",
+                  "    }",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
           "name": "Get Builder Details by ID",
           "request": {
             "method": "GET",
@@ -2043,7 +2056,49 @@
                 {
                   "key": "id",
                   "value": "{{builderId}}",
-                  "description": "Builder ID"
+                  "description": "Builder ID or Slug"
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "Get Projects by Builder",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/builders/:id/projects?page=1&limit=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "builders",
+                ":id",
+                "projects"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "Page number",
+                  "disabled": false
+                },
+                {
+                  "key": "limit",
+                  "value": "20",
+                  "description": "Projects per page",
+                  "disabled": false
+                }
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{builderId}}",
+                  "description": "Builder ID or Slug"
                 }
               ]
             },
@@ -2180,6 +2235,282 @@
                   "language": "json"
                 }
               }
+            }
+          }
+        },
+        {
+          "name": "Add Builder Award",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/builders/:id/awards",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "builders",
+                ":id",
+                "awards"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{builderId}}",
+                  "description": "Builder ID"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"CREDAI Real Estate Excellence Award 2025\",\n  \"issuedBy\": \"CREDAI National Conclave\",\n  \"year\": 2025,\n  \"category\": \"architecture\",\n  \"certificateUrl\": \"https://example.com/certificates/credai-2025.pdf\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Award added', function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+                  "    var jsonData = pm.response.json();",
+                  "    if (jsonData.data && jsonData.data.award && jsonData.data.award._id) {",
+                  "        pm.collectionVariables.set('awardId', jsonData.data.award._id);",
+                  "    }",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Verify Builder Award (Admin Only)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/builders/:id/awards/:awardId/verify",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "builders",
+                ":id",
+                "awards",
+                ":awardId",
+                "verify"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{builderId}}",
+                  "description": "Builder ID"
+                },
+                {
+                  "key": "awardId",
+                  "value": "{{awardId}}",
+                  "description": "Award ID"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"isVerified\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Remove Builder Award",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/builders/:id/awards/:awardId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "builders",
+                ":id",
+                "awards",
+                ":awardId"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{builderId}}",
+                  "description": "Builder ID"
+                },
+                {
+                  "key": "awardId",
+                  "value": "{{awardId}}",
+                  "description": "Award ID"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Add Builder Accreditation",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/builders/:id/accreditations",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "builders",
+                ":id",
+                "accreditations"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{builderId}}",
+                  "description": "Builder ID"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"CREDAI National Member\",\n  \"body\": \"CREDAI India\",\n  \"certificateUrl\": \"https://example.com/certificates/credai.pdf\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Accreditation added', function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+                  "    var jsonData = pm.response.json();",
+                  "    if (jsonData.data && jsonData.data.accreditation && jsonData.data.accreditation._id) {",
+                  "        pm.collectionVariables.set('accreditationId', jsonData.data.accreditation._id);",
+                  "    }",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Verify Builder Accreditation (Admin Only)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/builders/:id/accreditations/:accreditationId/verify",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "builders",
+                ":id",
+                "accreditations",
+                ":accreditationId",
+                "verify"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{builderId}}",
+                  "description": "Builder ID"
+                },
+                {
+                  "key": "accreditationId",
+                  "value": "{{accreditationId}}",
+                  "description": "Accreditation ID"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"isVerified\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Remove Builder Accreditation",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/builders/:id/accreditations/:accreditationId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "builders",
+                ":id",
+                "accreditations",
+                ":accreditationId"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{builderId}}",
+                  "description": "Builder ID"
+                },
+                {
+                  "key": "accreditationId",
+                  "value": "{{accreditationId}}",
+                  "description": "Accreditation ID"
+                }
+              ]
             }
           }
         },
@@ -2521,281 +2852,6 @@
               ]
             }
           }
-        },
-        {
-          "name": "Schedule Site Visit Appointment",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json",
-                "type": "text"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/projects/:id/site-visit",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "projects",
-                ":id",
-                "site-visit"
-              ],
-              "query": [],
-              "variable": [
-                {
-                  "key": "id",
-                  "value": "{{projectId}}",
-                  "description": "Project ObjectId or SEO Slug (e.g. quos-proident-vitae-gyms)"
-                }
-              ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"name\": \"Rohan Sharma\",\n  \"email\": \"rohan@example.com\",\n  \"phone\": \"+919876543210\",\n  \"preferredDate\": \"2026-09-15\",\n  \"preferredTimeSlot\": \"10:00 AM - 12:00 PM\",\n  \"attendeesCount\": 2,\n  \"notes\": \"Interested in 3 BHK lake-facing units.\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Site visit scheduled', function () {",
-                  "    pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
-                  "});"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "Get Project Site Visits (Builder/Admin)",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/projects/:id/site-visits?page=1&limit=20&status=scheduled",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "projects",
-                ":id",
-                "site-visits"
-              ],
-              "query": [
-                {
-                  "key": "page",
-                  "value": "1",
-                  "description": "Page number",
-                  "disabled": false
-                },
-                {
-                  "key": "limit",
-                  "value": "20",
-                  "description": "Page limit",
-                  "disabled": false
-                },
-                {
-                  "key": "status",
-                  "value": "scheduled",
-                  "description": "scheduled | completed | cancelled | no_show",
-                  "disabled": false
-                }
-              ],
-              "variable": [
-                {
-                  "key": "id",
-                  "value": "{{projectId}}",
-                  "description": "Project ID or Slug"
-                }
-              ]
-            }
-          }
-        },
-        {
-          "name": "Update Site Visit Status (Builder/Admin)",
-          "request": {
-            "method": "PATCH",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json",
-                "type": "text"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/projects/:id/site-visits/:visitId",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "projects",
-                ":id",
-                "site-visits",
-                ":visitId"
-              ],
-              "query": [],
-              "variable": [
-                {
-                  "key": "id",
-                  "value": "{{projectId}}",
-                  "description": "Project ID or Slug"
-                },
-                {
-                  "key": "visitId",
-                  "value": "visit_123",
-                  "description": "Site Visit ObjectId"
-                }
-              ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"status\": \"completed\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          }
-        },
-        {
-          "name": "Download Project PDF Brochure",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/projects/:id/brochure",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "projects",
-                ":id",
-                "brochure"
-              ],
-              "query": [],
-              "variable": [
-                {
-                  "key": "id",
-                  "value": "{{projectId}}",
-                  "description": "Project ID or Slug"
-                }
-              ]
-            },
-            "auth": {
-              "type": "noauth"
-            }
-          }
-        },
-        {
-          "name": "Side-by-Side Compare Projects",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json",
-                "type": "text"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/projects/compare",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "projects",
-                "compare"
-              ],
-              "query": [],
-              "variable": []
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"projectIds\": [\n    \"{{projectId}}\",\n    \"aparna-zenith-4a9f\"\n  ]\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "auth": {
-              "type": "noauth"
-            }
-          }
-        },
-        {
-          "name": "Search Projects by Polygon Boundary",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json",
-                "type": "text"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/projects/search-polygon",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "projects",
-                "search-polygon"
-              ],
-              "query": [],
-              "variable": []
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"polygon\": [\n    [78.30, 17.45],\n    [78.35, 17.45],\n    [78.35, 17.50],\n    [78.30, 17.50],\n    [78.30, 17.45]\n  ],\n  \"projectType\": \"residential\",\n  \"status\": \"under_construction\",\n  \"page\": 1,\n  \"limit\": 20\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "auth": {
-              "type": "noauth"
-            }
-          }
-        },
-        {
-          "name": "Get Project Analytics (Builder/Admin)",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/projects/:id/analytics",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "projects",
-                ":id",
-                "analytics"
-              ],
-              "query": [],
-              "variable": [
-                {
-                  "key": "id",
-                  "value": "{{projectId}}",
-                  "description": "Project ID or Slug"
-                }
-              ]
-            }
-          }
         }
       ]
     },
@@ -2803,157 +2859,6 @@
       "name": "07. Vendors",
       "description": "Home Improvement & Allied Service Providers (Interior, Legal, Architecture, Movers)",
       "item": [
-        {
-          "name": "Vendor Registration",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json",
-                "type": "text"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/vendors/register",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "vendors",
-                "register"
-              ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"name\": \"Acme Interior Studio\",\n  \"email\": \"vendor@acmeinteriors.com\",\n  \"password\": \"Password@123\",\n  \"phone\": \"+919876543210\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "auth": {
-              "type": "noauth"
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Vendor registered', function () {",
-                  "    pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
-                  "    var jsonData = pm.response.json();",
-                  "    if (jsonData.data && jsonData.data.accessToken) {",
-                  "        pm.collectionVariables.set('vendorToken', jsonData.data.accessToken);",
-                  "    }",
-                  "});"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "Vendor Login",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json",
-                "type": "text"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/vendors/login",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "vendors",
-                "login"
-              ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"email\": \"vendor@acmeinteriors.com\",\n  \"password\": \"Password@123\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "auth": {
-              "type": "noauth"
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Vendor logged in', function () {",
-                  "    pm.expect(pm.response.code).to.equal(200);",
-                  "    var jsonData = pm.response.json();",
-                  "    if (jsonData.data && jsonData.data.accessToken) {",
-                  "        pm.collectionVariables.set('vendorToken', jsonData.data.accessToken);",
-                  "    }",
-                  "});"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "Vendor Logout",
-          "request": {
-            "method": "POST",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/vendors/logout",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "vendors",
-                "logout"
-              ]
-            },
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{vendorToken}}",
-                  "type": "string"
-                }
-              ]
-            }
-          }
-        },
-        {
-          "name": "Get Vendor Categories",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/vendors/categories",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "vendors",
-                "categories"
-              ]
-            },
-            "auth": {
-              "type": "noauth"
-            }
-          }
-        },
         {
           "name": "Get Vendors Directory",
           "request": {
@@ -2998,64 +2903,11 @@
                   "description": "Limit",
                   "disabled": false
                 }
-              ]
+              ],
+              "variable": []
             },
             "auth": {
               "type": "noauth"
-            }
-          }
-        },
-        {
-          "name": "Get My Vendor Profile",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/vendors/my-profile",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "vendors",
-                "my-profile"
-              ]
-            },
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{vendorToken}}",
-                  "type": "string"
-                }
-              ]
-            }
-          }
-        },
-        {
-          "name": "Get My Vendor Listings",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/vendors/my-listings",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "vendors",
-                "my-listings"
-              ]
-            },
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{vendorToken}}",
-                  "type": "string"
-                }
-              ]
             }
           }
         },
@@ -3073,6 +2925,7 @@
                 "vendors",
                 ":id"
               ],
+              "query": [],
               "variable": [
                 {
                   "key": "id",
@@ -3104,17 +2957,9 @@
               ],
               "path": [
                 "vendors"
-              ]
-            },
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{vendorToken}}",
-                  "type": "string"
-                }
-              ]
+              ],
+              "query": [],
+              "variable": []
             },
             "body": {
               "mode": "raw",
@@ -3164,21 +3009,12 @@
                 "vendors",
                 ":id"
               ],
+              "query": [],
               "variable": [
                 {
                   "key": "id",
                   "value": "{{vendorId}}",
                   "description": "Vendor ID"
-                }
-              ]
-            },
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{vendorToken}}",
-                  "type": "string"
                 }
               ]
             },
@@ -3207,21 +3043,12 @@
                 "vendors",
                 ":id"
               ],
+              "query": [],
               "variable": [
                 {
                   "key": "id",
                   "value": "{{vendorId}}",
                   "description": "Vendor ID"
-                }
-              ]
-            },
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{vendorToken}}",
-                  "type": "string"
                 }
               ]
             }
@@ -3248,6 +3075,7 @@
                 ":id",
                 "verify"
               ],
+              "query": [],
               "variable": [
                 {
                   "key": "id",
@@ -3269,182 +3097,6 @@
             "body": {
               "mode": "raw",
               "raw": "{\n  \"isVerified\": true\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          }
-        },
-        {
-          "name": "Add Booking Slots",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json",
-                "type": "text"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/vendors/:id/slots",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "vendors",
-                ":id",
-                "slots"
-              ],
-              "variable": [
-                {
-                  "key": "id",
-                  "value": "{{vendorId}}",
-                  "description": "Vendor ID"
-                }
-              ]
-            },
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{vendorToken}}",
-                  "type": "string"
-                }
-              ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"slots\": [\n    {\n      \"date\": \"2026-09-20\",\n      \"timeSlot\": \"10:00 AM - 11:00 AM\"\n    },\n    {\n      \"date\": \"2026-09-20\",\n      \"timeSlot\": \"02:00 PM - 03:00 PM\"\n    }\n  ]\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          }
-        },
-        {
-          "name": "Get Booking Slots",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/vendors/:id/slots?date=2026-09-20",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "vendors",
-                ":id",
-                "slots"
-              ],
-              "query": [
-                {
-                  "key": "date",
-                  "value": "2026-09-20",
-                  "description": "Date YYYY-MM-DD filter",
-                  "disabled": false
-                }
-              ],
-              "variable": [
-                {
-                  "key": "id",
-                  "value": "{{vendorId}}",
-                  "description": "Vendor ID"
-                }
-              ]
-            },
-            "auth": {
-              "type": "noauth"
-            }
-          }
-        },
-        {
-          "name": "Book Consultation Slot",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json",
-                "type": "text"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/vendors/:id/book-slot",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "vendors",
-                ":id",
-                "book-slot"
-              ],
-              "variable": [
-                {
-                  "key": "id",
-                  "value": "{{vendorId}}",
-                  "description": "Vendor ID"
-                }
-              ]
-            },
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{userToken}}",
-                  "type": "string"
-                }
-              ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"slotId\": \"650000000000000000000099\",\n  \"clientName\": \"Jane Doe\",\n  \"clientPhone\": \"+919876543210\",\n  \"clientEmail\": \"jane@example.com\",\n  \"userNotes\": \"Need modular kitchen consultation.\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          }
-        },
-        {
-          "name": "Request Vendor Quote",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json",
-                "type": "text"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/vendors/:id/quote",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "vendors",
-                ":id",
-                "quote"
-              ],
-              "variable": [
-                {
-                  "key": "id",
-                  "value": "{{vendorId}}",
-                  "description": "Vendor ID"
-                }
-              ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"name\": \"Alex Smith\",\n  \"email\": \"alex@example.com\",\n  \"phone\": \"+919876543210\",\n  \"message\": \"Looking for turnkey interior estimate for 3BHK flat.\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -4109,7 +3761,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"property\": \"{{propertyId}}\",\n  \"title\": \"Prime Commercial Land Auction - Gachibowli\",\n  \"startingBid\": 25000000,\n  \"reservePrice\": 30000000,\n  \"minBidIncrement\": 500000,\n  \"startTime\": \"2026-08-22T11:56:54.822Z\",\n  \"endTime\": \"2026-08-24T11:56:54.822Z\",\n  \"terms\": \"10% earnest money deposit required before bidding. Balance in 30 days.\"\n}",
+              "raw": "{\n  \"property\": \"{{propertyId}}\",\n  \"title\": \"Prime Commercial Land Auction - Gachibowli\",\n  \"startingBid\": 25000000,\n  \"reservePrice\": 30000000,\n  \"minBidIncrement\": 500000,\n  \"startTime\": \"2026-08-27T11:37:27.207Z\",\n  \"endTime\": \"2026-08-29T11:37:27.208Z\",\n  \"terms\": \"10% earnest money deposit required before bidding. Balance in 30 days.\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
