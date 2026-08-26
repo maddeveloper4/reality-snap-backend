@@ -127,6 +127,36 @@ describe('API: Admin Operations Supertest with Real MongoDB Container', () => {
     expect(Array.isArray(response.body.data)).toBe(true);
   });
 
+  it('GET /api/v1/admin/export?type=newsletter_subscribers - export newsletter subscribers', async () => {
+    const response = await request(app)
+      .get('/api/v1/admin/export?type=newsletter_subscribers')
+      .set('Authorization', `Bearer ${adminToken}`);
+
+    expect(response.status).toBe(200);
+    expect(response.body.success).toBe(true);
+    expect(Array.isArray(response.body.data)).toBe(true);
+  });
+
+  it('GET /api/v1/admin/export?type=audit_logs - export audit logs', async () => {
+    const response = await request(app)
+      .get('/api/v1/admin/export?type=audit_logs')
+      .set('Authorization', `Bearer ${adminToken}`);
+
+    expect(response.status).toBe(200);
+    expect(response.body.success).toBe(true);
+    expect(Array.isArray(response.body.data)).toBe(true);
+  });
+
+  it('GET /api/v1/admin/export?type=invalid_type - returns 400 for unsupported type', async () => {
+    const response = await request(app)
+      .get('/api/v1/admin/export?type=invalid_type')
+      .set('Authorization', `Bearer ${adminToken}`);
+
+    expect(response.status).toBe(400);
+    expect(response.body.success).toBe(false);
+    expect(response.body.message).toContain('Unsupported export entity type');
+  });
+
   it('GET /api/v1/admin/subscriptions - fetch all platform subscriptions', async () => {
     const response = await request(app)
       .get('/api/v1/admin/subscriptions')

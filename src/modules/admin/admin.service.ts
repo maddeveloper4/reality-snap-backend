@@ -8,6 +8,7 @@ import { Subscription } from '../payment/subscription.model';
 import { Transaction } from '../payment/transaction.model';
 import { AuditLog } from './audit-log.model';
 import { AdminRole } from './admin-role.model';
+import { NewsletterSubscription } from '../newsletter/newsletter.model';
 import { AppError, createSafeSearchRegExp } from '../../utils';
 import { Types, Model } from 'mongoose';
 
@@ -168,16 +169,48 @@ export class AdminService {
   }
 
   static async getExportData(entityType: string) {
-    if (entityType === 'users') {
-      return User.find().select('-password').lean();
+    const normalizedType = entityType ? entityType.toLowerCase().trim() : '';
+
+    switch (normalizedType) {
+      case 'users':
+      case 'user':
+        return User.find().select('-password').lean();
+      case 'properties':
+      case 'property':
+        return Property.find().lean();
+      case 'leads':
+      case 'lead':
+        return Lead.find().lean();
+      case 'newsletter_subscribers':
+      case 'newsletter_subscriber':
+      case 'newsletters':
+      case 'newsletter':
+      case 'subscribers':
+        return NewsletterSubscription.find().lean();
+      case 'subscriptions':
+      case 'subscription':
+        return Subscription.find().lean();
+      case 'payments':
+      case 'payment':
+      case 'transactions':
+      case 'transaction':
+        return Transaction.find().lean();
+      case 'audit_logs':
+      case 'audit_log':
+      case 'auditlogs':
+        return AuditLog.find().populate('user', 'name email role').lean();
+      case 'projects':
+      case 'project':
+        return Project.find().lean();
+      case 'builders':
+      case 'builder':
+        return Builder.find().lean();
+      case 'vendors':
+      case 'vendor':
+        return Vendor.find().lean();
+      default:
+        throw new AppError('Unsupported export entity type', 400);
     }
-    if (entityType === 'properties') {
-      return Property.find().lean();
-    }
-    if (entityType === 'leads') {
-      return Lead.find().lean();
-    }
-    throw new AppError('Unsupported export entity type', 400);
   }
 
   static async getAuditLogs(page: number = 1, limit: number = 20) {
