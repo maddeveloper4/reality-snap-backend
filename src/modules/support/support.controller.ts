@@ -22,7 +22,7 @@ export const getTicketByIdController = asyncHandler(async (req: Request, res: Re
 
 export const addReplyController = asyncHandler(async (req: Request, res: Response) => {
   const userId = req.user?.id;
-  const userName = req.user ? `${req.user.firstName} ${req.user.lastName}` : 'Guest';
+  const userName = req.user?.name || '';
   const role = req.user?.role;
   const ticket = await SupportService.addReply(req.params.id, userId, userName, role, req.body);
   return sendSuccess(res, 200, 'Reply added to ticket successfully', ticket);
@@ -42,7 +42,7 @@ export const getAllTicketsController = asyncHandler(async (req: Request, res: Re
 
 export const escalateTicketController = asyncHandler(async (req: Request, res: Response) => {
   const userId = req.user?.id;
-  const userName = req.user ? `${req.user.firstName || ''} ${req.user.lastName || ''}`.trim() : 'Customer';
+  const userName = req.user?.name || '';
   const role = req.user?.role;
   const ticket = await SupportService.escalateTicket(req.params.id, userId, userName, role, req.body);
   return sendSuccess(res, 200, 'Support ticket escalated successfully', ticket);

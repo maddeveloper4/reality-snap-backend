@@ -155,4 +155,55 @@ describe('Unit: SupportService', () => {
       expect(result.tickets.length).toBe(1);
     });
   });
+
+  describe('addReply & escalateTicket senderName resolution', () => {
+    it('should sanitize "undefined undefined" and fallback to ticket name for user replies', async () => {
+      const mockSave = jest.fn().mockResolvedValue(true);
+      const mockTicket = {
+        _id: ticketMongoId,
+        ticketId,
+        name: 'Lucian Nash',
+        status: 'open',
+        user: new Types.ObjectId(userId),
+        responses: [] as any[],
+        save: mockSave,
+      };
+      (SupportTicket.findOne as jest.Mock).mockResolvedValue(mockTicket);
+
+      await SupportService.addReply(ticketId, userId, 'undefined undefined', 'buyer', {
+        message: 'Hello support',
+      });
+
+      expect(mockTicket.responses.length).toBe(1);
+      expect(mockTicket.responses[0].senderName).not.toBe('undefined undefined');
+      expect(mockTicket.responses[0].senderName).toBe('Lucian Nash');
+    });
+
+    it('should fallback to "Support Staff" for admin escalation when userName is empty or undefined string', async () => {
+      const mockSave = jest.fn().mockResolvedValue(true);
+      const mockTicket: any = {
+        _id: ticketMongoId,
+        ticketId,
+        name: 'Lucian Nash',
+        status: 'open',
+        user: new Types.ObjectId(userId),
+        responses: [] as any[],
+        isEscalated: false,
+        priority: 'medium',
+        escalationLevel: 0,
+        save: mockSave,
+      };
+      (SupportTicket.findOne as jest.Mock).mockResolvedValue(mockTicket);
+
+      await SupportService.escalateTicket(ticketId, userId, '', 'admin', {
+        reason: 'Urgent priority issue',
+        level: 1,
+      });
+
+      expect(mockTicket.responses.length).toBe(1);
+      expect(mockTicket.responses[0].senderName).toBe('Support Staff');
+      expect(mockTicket.isEscalated).toBe(true);
+      expect(mockTicket.priority).toBe('urgent');
+    });
+  });
 });

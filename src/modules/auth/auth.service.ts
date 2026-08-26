@@ -30,6 +30,7 @@ export class AuthService {
       id: user._id.toString(),
       email: user.email,
       role: user.role,
+      name: user.name,
     };
 
     const accessToken = jwt.sign(payload, config.jwt.secret, {
