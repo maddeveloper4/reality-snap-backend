@@ -315,20 +315,24 @@ The **Project API** manages master-planned construction developments, townships,
 
 ---
 
-### 6. Book Site Visit Appointment (`POST /api/v1/projects/:id/visit`)
-- **Authentication**: Optional (Auto-links authenticated buyer user)
+---
+
+### 6. Book Site Visit Appointment (`POST /api/v1/projects/:id/site-visit` & `POST /api/v1/projects/:id/visit`)
+- **Authentication**: Optional (Automatically associates authenticated buyer if token is provided)
+- **Path Variable**: `:id` (Accepts either a **24-character hex MongoDB ObjectId** or the project **SEO Slug**, e.g., `quos-proident-vitae-gyms` or `prestige-lakeside-habitat-4a9f`)
 - **Request Body**:
 ```json
 {
   "name": "Rohan Sharma",
   "email": "rohan@example.com",
-  "phone": "9876543210",
+  "phone": "+91 98765 43210",
   "preferredDate": "2026-09-15T00:00:00.000Z",
   "preferredTimeSlot": "10:00 AM - 12:00 PM",
   "attendeesCount": 2,
   "notes": "Interested in 3 BHK lake-facing units."
 }
 ```
+> **Note**: `attendeesCount` is optional and defaults to `1` if omitted.
 
 #### Response `201 Created`
 ```json
@@ -340,7 +344,7 @@ The **Project API** manages master-planned construction developments, townships,
     "_id": "650000000000000000000088",
     "name": "Rohan Sharma",
     "email": "rohan@example.com",
-    "phone": "9876543210",
+    "phone": "+91 98765 43210",
     "preferredDate": "2026-09-15T00:00:00.000Z",
     "preferredTimeSlot": "10:00 AM - 12:00 PM",
     "attendeesCount": 2,
@@ -352,8 +356,9 @@ The **Project API** manages master-planned construction developments, townships,
 
 ---
 
-### 7. Manage Scheduled Site Visits (`GET /api/v1/projects/:id/visits`)
+### 7. Manage Scheduled Site Visits (`GET /api/v1/projects/:id/site-visits` & `GET /api/v1/projects/:id/visits`)
 - **Authentication**: Required (`builder`, `admin`)
+- **Path Variable**: `:id` (Supports both ObjectId and Slug)
 - **Query Parameters**:
   - `page` *(number, default: 1)*
   - `limit` *(number, default: 20)*
@@ -361,8 +366,11 @@ The **Project API** manages master-planned construction developments, townships,
 
 ---
 
-### 8. Update Site Visit Status (`PATCH /api/v1/projects/:id/visits/:visitId`)
+### 8. Update Site Visit Status (`PATCH /api/v1/projects/:id/site-visits/:visitId` & `PATCH /api/v1/projects/:id/visits/:visitId`)
 - **Authentication**: Required (`builder`, `admin`)
+- **Path Variables**:
+  - `id`: Project ID or Slug
+  - `visitId`: 24-character hex ObjectId of the site visit appointment
 - **Request Body**:
 ```json
 {

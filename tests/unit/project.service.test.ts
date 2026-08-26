@@ -325,6 +325,35 @@ describe('Unit: ProjectService', () => {
       expect(visit.name).toBe('Rohan Sharma');
       expect(visit.status).toBe('scheduled');
     });
+
+    it('should book site visit using project slug', async () => {
+      const mockProject = {
+        _id: validProjectId,
+        name: 'Quos Proident Vitae Gyms',
+        slug: 'quos-proident-vitae-gyms',
+        address: { city: 'Hyderabad', locality: 'Gachibowli' },
+        siteVisits: [] as any[],
+        siteVisitsCount: 0,
+        inquiriesCount: 0,
+        save: jest.fn().mockResolvedValue(true),
+      };
+
+      (Project.findOne as jest.Mock).mockResolvedValue(mockProject);
+      (Lead.create as jest.Mock).mockResolvedValue({ _id: 'lead2' });
+
+      const visit = await ProjectService.bookSiteVisit('quos-proident-vitae-gyms', validUserId, {
+        name: 'Dolorem nemo sint en',
+        email: 'jemuq@mailinator.com',
+        phone: '+1 (351) 338-9575',
+        preferredDate: new Date('2026-08-26'),
+        preferredTimeSlot: '9:00 AM',
+        notes: 'Necessitatibus moles',
+      });
+
+      expect(Project.findOne).toHaveBeenCalledWith({ slug: 'quos-proident-vitae-gyms' });
+      expect(mockProject.siteVisits).toHaveLength(1);
+      expect(visit.email).toBe('jemuq@mailinator.com');
+    });
   });
 
   describe('Sub-resources: Milestones, Floor Plans, Bank Partners, Documents', () => {
