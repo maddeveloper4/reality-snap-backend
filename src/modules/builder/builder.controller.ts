@@ -73,6 +73,7 @@ export const addBuilderAwardController = asyncHandler(async (req: Request, res: 
     req.body
   );
   await cacheInvalidateNamespace(CACHE_KEYS.builderDetail);
+  await cacheInvalidateNamespace(CACHE_KEYS.builderList);
   return sendSuccess(res, 201, result.message, result);
 });
 
@@ -84,6 +85,7 @@ export const removeBuilderAwardController = asyncHandler(async (req: Request, re
     req.user!.role
   );
   await cacheInvalidateNamespace(CACHE_KEYS.builderDetail);
+  await cacheInvalidateNamespace(CACHE_KEYS.builderList);
   return sendSuccess(res, 200, result.message);
 });
 
@@ -95,5 +97,43 @@ export const verifyBuilderAwardController = asyncHandler(async (req: Request, re
     isVerified
   );
   await cacheInvalidateNamespace(CACHE_KEYS.builderDetail);
+  await cacheInvalidateNamespace(CACHE_KEYS.builderList);
   return sendSuccess(res, 200, result.message, result);
 });
+
+export const addBuilderAccreditationController = asyncHandler(async (req: Request, res: Response) => {
+  const result = await BuilderService.addAccreditation(
+    req.params.id,
+    req.user!.id,
+    req.user!.role,
+    req.body
+  );
+  await cacheInvalidateNamespace(CACHE_KEYS.builderDetail);
+  await cacheInvalidateNamespace(CACHE_KEYS.builderList);
+  return sendSuccess(res, 201, result.message, result);
+});
+
+export const removeBuilderAccreditationController = asyncHandler(async (req: Request, res: Response) => {
+  const result = await BuilderService.removeAccreditation(
+    req.params.id,
+    req.params.accreditationId,
+    req.user!.id,
+    req.user!.role
+  );
+  await cacheInvalidateNamespace(CACHE_KEYS.builderDetail);
+  await cacheInvalidateNamespace(CACHE_KEYS.builderList);
+  return sendSuccess(res, 200, result.message);
+});
+
+export const verifyBuilderAccreditationController = asyncHandler(async (req: Request, res: Response) => {
+  const { isVerified = true } = req.body;
+  const result = await BuilderService.verifyAccreditation(
+    req.params.id,
+    req.params.accreditationId,
+    isVerified
+  );
+  await cacheInvalidateNamespace(CACHE_KEYS.builderDetail);
+  await cacheInvalidateNamespace(CACHE_KEYS.builderList);
+  return sendSuccess(res, 200, result.message, result);
+});
+

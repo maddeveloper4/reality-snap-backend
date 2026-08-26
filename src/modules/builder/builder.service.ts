@@ -1,6 +1,12 @@
 import { Builder } from './builder.model';
 import { Project } from '../project/project.model';
-import { CreateBuilderInput, UpdateBuilderInput, BuilderQueryInput } from './builder.validator';
+import {
+  CreateBuilderInput,
+  UpdateBuilderInput,
+  BuilderQueryInput,
+  AddBuilderAwardInput,
+  AddBuilderAccreditationInput,
+} from './builder.validator';
 import { AppError, createSafeSearchRegExp } from '../../utils';
 import { Types } from 'mongoose';
 
@@ -161,7 +167,7 @@ export class BuilderService {
     return builder;
   }
 
-  static async addAward(builderId: string, userId: string, userRole: string, input: any) {
+  static async addAward(builderId: string, userId: string, userRole: string, input: AddBuilderAwardInput) {
     const builder = await Builder.findById(builderId);
     if (!builder) {
       throw new AppError('Builder profile not found', 404);
@@ -205,10 +211,13 @@ export class BuilderService {
       throw new AppError('Unauthorized to remove awards from this builder profile', 403);
     }
 
-    if (builder.awards) {
-      builder.awards = builder.awards.filter((a) => a._id?.toString() !== awardId) as any;
-      await builder.save();
+    const awardIndex = builder.awards?.findIndex((a) => a._id?.toString() === awardId) ?? -1;
+    if (awardIndex === -1) {
+      throw new AppError('Builder award not found', 404);
     }
+
+    builder.awards!.splice(awardIndex, 1);
+    await builder.save();
 
     return { message: 'Builder award removed successfully' };
   }
@@ -231,6 +240,91 @@ export class BuilderService {
       awardId,
       isVerified,
       message: `Builder award ${isVerified ? 'verified' : 'unverified'} successfully`,
+    };
+  }
+
+  static async addAccreditation(
+    builderId: string,
+    userId: string,
+    userRole: string,
+    input: AddBuilderAccreditationInput
+  ) {
+    const builder = await Builder.findById(builderId);
+    if (!builder) {
+      throw new AppError('Builder profile not found', 404);
+    }
+
+    if (builder.owner?.toString() !== userId && userRole !== 'admin') {
+      throw new AppError('Unauthorized to add accreditations to this builder profile', 403);
+    }
+
+    const accreditations = builder.accreditations ? [...builder.accreditations] : [];
+
+    const accreditation = {
+      _id: new Types.ObjectId(),
+      name: input.name,
+      body: input.body,
+      certificateUrl: input.certificateUrl,
+      validUntil: input.validUntil,
+      isVerified: userRole === 'admin',
+    };
+
+    accreditations.push(accreditation as any);
+    builder.accreditations = accreditations as any;
+    await builder.save();
+
+    return {
+      builderId,
+      accreditation,
+      message: 'Builder accreditation added successfully',
+    };
+  }
+
+  static async removeAccreditation(
+    builderId: string,
+    accreditationId: string,
+    userId: string,
+    userRole: string
+  ) {
+    const builder = await Builder.findById(builderId);
+    if (!builder) {
+      throw new AppError('Builder profile not found', 404);
+    }
+
+    if (builder.owner?.toString() !== userId && userRole !== 'admin') {
+      throw new AppError('Unauthorized to remove accreditations from this builder profile', 403);
+    }
+
+    const accreditationIndex =
+      builder.accreditations?.findIndex((a) => a._id?.toString() === accreditationId) ?? -1;
+    if (accreditationIndex === -1) {
+      throw new AppError('Builder accreditation not found', 404);
+    }
+
+    builder.accreditations!.splice(accreditationIndex, 1);
+    await builder.save();
+
+    return { message: 'Builder accreditation removed successfully' };
+  }
+
+  static async verifyAccreditation(builderId: string, accreditationId: string, isVerified: boolean) {
+    const builder = await Builder.findById(builderId);
+    if (!builder) {
+      throw new AppError('Builder profile not found', 404);
+    }
+
+    const accreditation = builder.accreditations?.find((a) => a._id?.toString() === accreditationId);
+    if (!accreditation) {
+      throw new AppError('Builder accreditation not found', 404);
+    }
+
+    accreditation.isVerified = isVerified;
+    await builder.save();
+
+    return {
+      accreditationId,
+      isVerified,
+      message: `Builder accreditation ${isVerified ? 'verified' : 'unverified'} successfully`,
     };
   }
 }

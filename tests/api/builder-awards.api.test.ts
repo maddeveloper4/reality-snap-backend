@@ -95,6 +95,17 @@ describe('API: Builder Awards & Accreditations Endpoints', () => {
       expect(detailRes.body.data.awards[0].isVerified).toBe(true);
     });
 
+    it('should return 404 when attempting to remove a non-existent award', async () => {
+      const nonExistentId = '6a8ec57716258ad3f895ba9c';
+      const res = await request(app)
+        .delete(`/api/v1/builders/${builderId}/awards/${nonExistentId}`)
+        .set('Authorization', `Bearer ${builderToken}`);
+
+      expect(res.status).toBe(404);
+      expect(res.body.success).toBe(false);
+      expect(res.body.message).toBe('Builder award not found');
+    });
+
     it('should allow builder owner to remove an award', async () => {
       const res = await request(app)
         .delete(`/api/v1/builders/${builderId}/awards/${awardId}`)
@@ -107,4 +118,68 @@ describe('API: Builder Awards & Accreditations Endpoints', () => {
       expect(detailRes.body.data.awards).toHaveLength(0);
     });
   });
+
+  describe('Builder Accreditations Lifecycle', () => {
+    let accreditationId: string;
+
+    it('should add an accreditation to builder profile', async () => {
+      const res = await request(app)
+        .post(`/api/v1/builders/${builderId}/accreditations`)
+        .set('Authorization', `Bearer ${builderToken}`)
+        .send({
+          name: 'CREDAI National Member',
+          body: 'CREDAI India',
+          certificateUrl: 'https://example.com/credai.pdf',
+        });
+
+      expect(res.status).toBe(201);
+      expect(res.body.success).toBe(true);
+      expect(res.body.data.accreditation).toBeDefined();
+      expect(res.body.data.accreditation.name).toBe('CREDAI National Member');
+      expect(res.body.data.accreditation.isVerified).toBe(false);
+
+      accreditationId = res.body.data.accreditation._id;
+    });
+
+    it('should allow admin to verify the builder accreditation', async () => {
+      const res = await request(app)
+        .patch(`/api/v1/builders/${builderId}/accreditations/${accreditationId}/verify`)
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({
+          isVerified: true,
+        });
+
+      expect(res.status).toBe(200);
+      expect(res.body.success).toBe(true);
+      expect(res.body.data.isVerified).toBe(true);
+
+      const detailRes = await request(app).get(`/api/v1/builders/${builderId}`);
+      expect(detailRes.status).toBe(200);
+      expect(detailRes.body.data.accreditations).toHaveLength(1);
+      expect(detailRes.body.data.accreditations[0].isVerified).toBe(true);
+    });
+
+    it('should return 404 when removing non-existent accreditation', async () => {
+      const res = await request(app)
+        .delete(`/api/v1/builders/${builderId}/accreditations/6a8ec57716258ad3f895ba9c`)
+        .set('Authorization', `Bearer ${builderToken}`);
+
+      expect(res.status).toBe(404);
+      expect(res.body.success).toBe(false);
+      expect(res.body.message).toBe('Builder accreditation not found');
+    });
+
+    it('should allow builder owner to remove an accreditation', async () => {
+      const res = await request(app)
+        .delete(`/api/v1/builders/${builderId}/accreditations/${accreditationId}`)
+        .set('Authorization', `Bearer ${builderToken}`);
+
+      expect(res.status).toBe(200);
+      expect(res.body.success).toBe(true);
+
+      const detailRes = await request(app).get(`/api/v1/builders/${builderId}`);
+      expect(detailRes.body.data.accreditations).toHaveLength(0);
+    });
+  });
 });
+
