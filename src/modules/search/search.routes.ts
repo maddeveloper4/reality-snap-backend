@@ -3,6 +3,7 @@ import {
   globalSearchController,
   autocompleteController,
   getFrequentSearchesController,
+  getNearbyPlacesController,
   comparePropertiesController,
   getSavedSearchesController,
   createSavedSearchController,
@@ -15,6 +16,7 @@ import { authenticate, validateRequest, cacheResponse } from '../../middlewares'
 import {
   globalSearchSchema,
   autocompleteQuerySchema,
+  getNearbyPlacesSchema,
   propertyCompareSchema,
   createSavedSearchSchema,
   updateSavedSearchSchema,
@@ -29,6 +31,7 @@ searchRoutes.get('/', cacheResponse('search:global', 120), validateRequest({ que
 searchRoutes.get('/properties', cacheResponse('property:list', 120), validateRequest({ query: propertyQuerySchema }), getPropertiesController);
 searchRoutes.get('/autocomplete', cacheResponse('search:global', 300), validateRequest({ query: autocompleteQuerySchema }), autocompleteController);
 searchRoutes.get('/frequent', cacheResponse('search:frequent', 300), getFrequentSearchesController);
+searchRoutes.get('/nearby-places', cacheResponse('search:nearby', 300), validateRequest({ query: getNearbyPlacesSchema }), getNearbyPlacesController);
 
 // Comparison endpoints
 comparisonRoutes.post('/', validateRequest({ body: propertyCompareSchema }), comparePropertiesController);

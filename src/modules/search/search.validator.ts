@@ -9,6 +9,12 @@ export const autocompleteQuerySchema = z.object({
   q: z.string().min(2, 'Search query must be at least 2 characters'),
 });
 
+export const getNearbyPlacesSchema = z.object({
+  lat: z.string().refine((val) => !isNaN(parseFloat(val)), { message: "Invalid latitude" }),
+  lng: z.string().refine((val) => !isNaN(parseFloat(val)), { message: "Invalid longitude" }),
+  radius: z.string().optional().refine((val) => !val || !isNaN(parseInt(val)), { message: "Invalid radius" }),
+});
+
 export const propertyCompareSchema = z.object({
   propertyIds: z.array(z.string()).min(2, 'At least 2 property IDs are required to compare').max(4, 'Maximum 4 properties can be compared'),
 });

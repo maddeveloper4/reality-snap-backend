@@ -42,10 +42,27 @@ export class BuilderService {
       filter.$or = [{ name: safeRegex }, { city: safeRegex }, { description: safeRegex }];
     }
 
+    let sortOption: Record<string, 1 | -1> = { createdAt: -1 };
+    if (query.sort) {
+      if (query.sort === '-rating' || query.sort === 'rating_desc') {
+        sortOption = { rating: -1, totalProjects: -1 };
+      } else if (query.sort === 'rating' || query.sort === 'rating_asc') {
+        sortOption = { rating: 1 };
+      } else if (query.sort === '-totalProjects' || query.sort === 'projects_desc') {
+        sortOption = { totalProjects: -1 };
+      } else if (query.sort === 'totalProjects' || query.sort === 'projects_asc') {
+        sortOption = { totalProjects: 1 };
+      } else if (query.sort === 'newest') {
+        sortOption = { createdAt: -1 };
+      } else if (query.sort === 'oldest') {
+        sortOption = { createdAt: 1 };
+      }
+    }
+
     const skip = (query.page - 1) * query.limit;
 
     const [builders, total] = await Promise.all([
-      Builder.find(filter).sort({ createdAt: -1 }).skip(skip).limit(query.limit),
+      Builder.find(filter).sort(sortOption).skip(skip).limit(query.limit),
       Builder.countDocuments(filter),
     ]);
 
@@ -63,7 +80,9 @@ export class BuilderService {
   }
 
   static async getBuilderById(id: string) {
-    const builder = await Builder.findById(id);
+    const isObjectId = Types.ObjectId.isValid(id);
+    const query = isObjectId ? { _id: id } : { slug: id.toLowerCase() };
+    const builder = await Builder.findOne(query);
     if (!builder) {
       throw new AppError('Builder profile not found', 404);
     }

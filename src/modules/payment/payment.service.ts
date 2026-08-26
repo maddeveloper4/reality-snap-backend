@@ -174,6 +174,54 @@ export class PaymentService {
   }
 
   /**
+   * Returns list of available subscription plans and their prices.
+   */
+  public static getPlans() {
+    return [
+      {
+        name: 'free',
+        price: 0,
+        features: {
+          propertiesListing: 2,
+          analytics: false,
+          support: 'Basic',
+          verifiedBadge: false,
+        },
+      },
+      {
+        name: 'silver',
+        price: PRICE_MAP.silver.monthly,
+        features: {
+          propertiesListing: 10,
+          analytics: true,
+          support: 'Email',
+          verifiedBadge: false,
+        },
+      },
+      {
+        name: 'gold',
+        price: PRICE_MAP.gold.monthly,
+        features: {
+          propertiesListing: 50,
+          analytics: true,
+          support: 'Priority',
+          verifiedBadge: true,
+        },
+      },
+      {
+        name: 'platinum',
+        price: PRICE_MAP.platinum.monthly,
+        features: {
+          propertiesListing: 'Unlimited',
+          analytics: true,
+          support: 'Dedicated Account Manager',
+          verifiedBadge: true,
+        },
+      }
+    ];
+  }
+
+  /**
    * Creates a checkout payment order with Razorpay or Stripe fallback.
    */
   static async createOrder(userId: string, input: CreateOrderInput) {

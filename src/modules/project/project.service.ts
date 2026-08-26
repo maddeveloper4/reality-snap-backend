@@ -235,6 +235,8 @@ export class ProjectService {
           'name slug logo description establishedYear totalProjects completedProjects ongoingProjects rating city isVerified contactEmail contactPhone website'
         );
       }
+    } else {
+      return this.getProjectBySlug(id, incrementView);
     }
     if (!project) {
       throw new AppError('Project not found', 404);

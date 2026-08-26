@@ -50,6 +50,42 @@ export class VendorService {
       filter.$or = [{ name: safeRegex }, { city: safeRegex }, { description: safeRegex }];
     }
 
+    if (query.rating) {
+      filter.rating = { $gte: Number(query.rating) };
+    }
+
+    if (query.minPrice !== undefined || query.maxPrice !== undefined) {
+      filter['pricing.startingPrice'] = {};
+      if (query.minPrice !== undefined) filter['pricing.startingPrice'].$gte = Number(query.minPrice);
+      if (query.maxPrice !== undefined) filter['pricing.startingPrice'].$lte = Number(query.maxPrice);
+    }
+
+    // Append subcategories and specializations to full-text search fallback
+    const keywords: string[] = [];
+    if (query.subcategories) {
+      const subs = Array.isArray(query.subcategories) ? query.subcategories : [query.subcategories];
+      keywords.push(...subs);
+    }
+    if (query.specializations) {
+      const specs = Array.isArray(query.specializations) ? query.specializations : [query.specializations];
+      keywords.push(...specs);
+    }
+
+    if (keywords.length > 0) {
+      const keywordRegexes = keywords.map((kw) => createSafeSearchRegExp(kw));
+      const keywordOr = keywordRegexes.map((regex) => ({
+        $or: [{ name: regex }, { description: regex }],
+      }));
+
+      if (filter.$or) {
+        // If there's already a search query, use $and to combine both conditions
+        filter.$and = [{ $or: filter.$or }, { $or: keywordOr.flatMap((k) => k.$or) }];
+        delete filter.$or;
+      } else {
+        filter.$or = keywordOr.flatMap((k) => k.$or);
+      }
+    }
+
     const skip = (query.page - 1) * query.limit;
 
     const [vendors, total] = await Promise.all([
@@ -88,7 +124,9 @@ export class VendorService {
   }
 
   static async getVendorById(id: string) {
-    const vendor = await Vendor.findById(id);
+    const isObjectId = Types.ObjectId.isValid(id);
+    const query = isObjectId ? { _id: id } : { slug: id.toLowerCase() };
+    const vendor = await Vendor.findOne(query);
     if (!vendor) {
       throw new AppError('Vendor profile not found', 404);
     }

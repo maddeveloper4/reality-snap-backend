@@ -27,6 +27,11 @@ export const getActiveCouponsController = asyncHandler(async (_req: Request, res
   return sendSuccess(res, 200, 'Active promo coupons retrieved successfully', coupons);
 });
 
+export const getPlansController = asyncHandler(async (_req: Request, res: Response) => {
+  const plans = PaymentService.getPlans();
+  return sendSuccess(res, 200, 'Subscription plans retrieved successfully', plans);
+});
+
 export const getTaxInvoiceController = asyncHandler(async (req: Request, res: Response) => {
   const invoice = await PaymentService.generateTaxInvoice(req.params.transactionId, req.user!.id);
   return sendSuccess(res, 200, 'GST tax invoice retrieved successfully', invoice);

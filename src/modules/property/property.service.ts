@@ -209,42 +209,52 @@ export class PropertyService {
       if (query.maxPrice !== undefined) filter.price.$lte = query.maxPrice;
     }
 
+    const andConditions: any[] = [];
+
     if (query.search) {
       const safeRegex = createSafeSearchRegExp(query.search);
-      filter.$or = [
-        { title: safeRegex },
-        { description: safeRegex },
-        { 'address.city': safeRegex },
-        { 'address.locality': safeRegex },
-      ];
+      andConditions.push({
+        $or: [
+          { title: safeRegex },
+          { description: safeRegex },
+          { 'address.city': safeRegex },
+          { 'address.locality': safeRegex },
+        ]
+      });
     }
 
     if (query.polygon) {
       const polyResult = normalizePolygonCoordinates(query.polygon);
       if (polyResult.isValid && polyResult.coordinates) {
-        filter.$or = [
-          {
-            location: {
-              $geoWithin: {
-                $geometry: {
-                  type: 'Polygon',
-                  coordinates: polyResult.coordinates,
+        andConditions.push({
+          $or: [
+            {
+              location: {
+                $geoWithin: {
+                  $geometry: {
+                    type: 'Polygon',
+                    coordinates: polyResult.coordinates,
+                  },
                 },
               },
             },
-          },
-          {
-            parcelPolygon: {
-              $geoIntersects: {
-                $geometry: {
-                  type: 'Polygon',
-                  coordinates: polyResult.coordinates,
+            {
+              parcelPolygon: {
+                $geoIntersects: {
+                  $geometry: {
+                    type: 'Polygon',
+                    coordinates: polyResult.coordinates,
+                  },
                 },
               },
             },
-          },
-        ];
+          ]
+        });
       }
+    }
+
+    if (andConditions.length > 0) {
+      filter.$and = andConditions;
     }
 
     if (query.nearLat !== undefined && query.nearLng !== undefined) {

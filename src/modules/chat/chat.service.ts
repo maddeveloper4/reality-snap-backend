@@ -1,16 +1,31 @@
 import { Conversation, Message } from './chat.model';
 import { StartConversationInput, SendMessageInput, ConversationQueryInput, MessageQueryInput } from './chat.validator';
 import { AppError } from '../../utils';
-import { Types } from 'mongoose';
+import mongoose, { Types } from 'mongoose';
+import { UploadService } from '../upload/upload.service';
 
 export class ChatService {
   static async startConversation(senderId: string, data: StartConversationInput) {
-    if (senderId === data.recipientId) {
+    let recipientId = data.recipientId;
+
+    if (data.type === 'support' && !recipientId) {
+      const admin = await mongoose.model('User').findOne({ role: 'admin' });
+      if (!admin) {
+        throw new AppError('No support agents are currently available', 404);
+      }
+      recipientId = admin._id.toString();
+    }
+
+    if (!recipientId) {
+      throw new AppError('Recipient ID is required', 400);
+    }
+
+    if (senderId === recipientId) {
       throw new AppError('Cannot start a conversation with yourself', 400);
     }
 
     const senderObjId = new Types.ObjectId(senderId);
-    const recipientObjId = new Types.ObjectId(data.recipientId);
+    const recipientObjId = new Types.ObjectId(recipientId);
     const propertyObjId = data.propertyId ? new Types.ObjectId(data.propertyId) : undefined;
 
     // Check for existing conversation with these participants (and property if provided)
@@ -30,7 +45,7 @@ export class ChatService {
         lastMessageAt: new Date(),
         unreadCounts: new Map<string, number>([
           [senderId, 0],
-          [data.recipientId, 0],
+          [recipientId, 0],
         ]),
       });
     }
@@ -52,13 +67,13 @@ export class ChatService {
       }
       const currentUnread =
         typeof conversation.unreadCounts.get === 'function'
-          ? conversation.unreadCounts.get(data.recipientId) || 0
-          : (conversation.unreadCounts as any)[data.recipientId] || 0;
+          ? conversation.unreadCounts.get(recipientId) || 0
+          : (conversation.unreadCounts as any)[recipientId] || 0;
 
       if (typeof conversation.unreadCounts.set === 'function') {
-        conversation.unreadCounts.set(data.recipientId, currentUnread + 1);
+        conversation.unreadCounts.set(recipientId, currentUnread + 1);
       } else {
-        (conversation.unreadCounts as any)[data.recipientId] = currentUnread + 1;
+        (conversation.unreadCounts as any)[recipientId] = currentUnread + 1;
       }
 
       if (typeof conversation.save === 'function') {
@@ -247,21 +262,19 @@ export class ChatService {
     const conversation = await this.getConversationById(userId, conversationId);
     const senderObjId = new Types.ObjectId(userId);
 
-    const fileExt = file.originalname ? file.originalname.split('.').pop() : 'dat';
-    const attachmentUrl = `/uploads/chat/${Date.now()}-${file.originalname || `attachment.${fileExt}`}`;
+    const uploadedFiles = await UploadService.saveFiles([file]);
+    const uploadedFile = uploadedFiles[0];
 
     const message = await Message.create({
       conversation: conversation._id,
       sender: senderObjId,
-      content:
-        caption && caption.trim().length > 0
-          ? caption.trim()
-          : `Sent an attachment: ${file.originalname || 'file'}`,
+      content: caption?.trim() || '',
       attachments: [
         {
-          url: attachmentUrl,
-          fileType: file.mimetype,
-          fileName: file.originalname,
+          url: uploadedFile.url,
+          fileType: uploadedFile.mimetype,
+          fileName: uploadedFile.originalname,
+          size: uploadedFile.size,
         },
       ],
       readBy: [senderObjId],

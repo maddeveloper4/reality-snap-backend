@@ -14,6 +14,12 @@ export const autocompleteController = asyncHandler(async (req: Request, res: Res
   return sendSuccess(res, 200, 'Autocomplete suggestions retrieved', suggestions);
 });
 
+export const getNearbyPlacesController = asyncHandler(async (req: Request, res: Response) => {
+  const { lat, lng, radius } = req.query as { lat: string; lng: string; radius?: string };
+  const places = await SearchService.getNearbyPlaces(parseFloat(lat), parseFloat(lng), radius ? parseInt(radius) : 5000);
+  return sendSuccess(res, 200, 'Nearby places retrieved', places);
+});
+
 export const getFrequentSearchesController = asyncHandler(async (_req: Request, res: Response) => {
   const data = await SearchService.getFrequentSearches();
   return sendSuccess(res, 200, 'Frequent searches retrieved', data);

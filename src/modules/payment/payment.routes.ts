@@ -13,6 +13,7 @@ import {
   getBillingHistoryController,
   cancelSubscriptionController,
   handleWebhookController,
+  getPlansController,
 } from './payment.controller';
 import { authenticate, validateRequest } from '../../middlewares';
 import {
@@ -31,6 +32,9 @@ router.post('/webhook', handleWebhookController);
 
 // Public Active Coupons List
 router.get('/coupons/active', getActiveCouponsController);
+
+// Public Subscription Plans List
+router.get('/plans', getPlansController);
 
 // Authenticated User Payment & Subscription Routes
 router.use(authenticate);
