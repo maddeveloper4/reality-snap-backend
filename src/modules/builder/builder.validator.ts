@@ -3,6 +3,7 @@ import { z } from 'zod';
 export const createBuilderSchema = z.object({
   name: z.string().min(2, 'Name must be at least 2 characters').max(150),
   logo: z.string().url().optional(),
+  coverImage: z.string().url().optional(),
   description: z.string().max(4000).optional(),
   establishedYear: z.number().min(1800).max(2100).optional(),
   contactEmail: z.string().email().optional(),
