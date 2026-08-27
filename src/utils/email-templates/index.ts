@@ -3,3 +3,8 @@ export * from './auth.templates';
 export * from './auction.templates';
 export * from './support.templates';
 export * from './admin.templates';
+export * from './property.templates';
+export * from './lead.templates';
+export * from './payment.templates';
+export * from './engagement.templates';
+export * from './newsletter.templates';

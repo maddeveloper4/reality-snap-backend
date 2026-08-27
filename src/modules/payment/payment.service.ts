@@ -11,8 +11,14 @@ import {
   UpgradeListingInput,
   ApplyCouponInput,
 } from './payment.validator';
-import { AppError } from '../../utils';
+import {
+  AppError,
+  sendEmail,
+  getPaymentReceiptInvoiceEmail,
+  getListingTierUpgradedEmail,
+} from '../../utils';
 import { config } from '../../config';
+
 
 export const PRICE_MAP: Record<PlanTier, Record<BillingCycle, number>> = {
   silver: {
@@ -365,6 +371,32 @@ export class PaymentService {
       endDate,
     });
 
+    // Send GST Tax Invoice & Payment Receipt Email
+    User.findById(userId).then((user) => {
+      if (user && user.email) {
+        const emailData = getPaymentReceiptInvoiceEmail({
+          recipientName: user.name,
+          invoiceNumber: transaction.invoiceNumber || `INV-${Date.now()}`,
+          planName: input.plan || 'silver',
+          billingCycle: input.billingCycle || 'monthly',
+          amount: transaction.amount,
+          discountAmount: transaction.discountAmount,
+          couponCode: transaction.couponCode,
+          transactionId: transaction.razorpayPaymentId || transaction._id.toString(),
+          gateway: 'razorpay',
+          gstBreakdown: transaction.gstBreakdown as any,
+        });
+
+
+        sendEmail({
+          to: user.email,
+          subject: emailData.subject,
+          text: emailData.text,
+          html: emailData.html,
+        }).catch(() => {});
+      }
+    }).catch(() => {});
+
     return { subscription, transaction };
   }
 
@@ -405,8 +437,35 @@ export class PaymentService {
       endDate,
     });
 
+    // Send GST Tax Invoice & Payment Receipt Email
+    User.findById(userId).then((user) => {
+      if (user && user.email) {
+        const emailData = getPaymentReceiptInvoiceEmail({
+          recipientName: user.name,
+          invoiceNumber: transaction.invoiceNumber || `INV-${Date.now()}`,
+          planName: input.plan || 'silver',
+          billingCycle: input.billingCycle || 'monthly',
+          amount: transaction.amount,
+          discountAmount: transaction.discountAmount,
+          couponCode: transaction.couponCode,
+          transactionId: transaction.stripePaymentIntentId || transaction._id.toString(),
+          gateway: 'stripe',
+          gstBreakdown: transaction.gstBreakdown as any,
+        });
+
+
+        sendEmail({
+          to: user.email,
+          subject: emailData.subject,
+          text: emailData.text,
+          html: emailData.html,
+        }).catch(() => {});
+      }
+    }).catch(() => {});
+
     return { subscription, transaction };
   }
+
 
   /**
    * Generates full Indian GST Tax Invoice data for completed transactions.
@@ -566,6 +625,25 @@ export class PaymentService {
     property.isFeatured = true;
     await property.save();
 
+    // Send listing upgraded email notification to owner
+    User.findById(userId).then((user) => {
+      if (user && user.email) {
+        const emailData = getListingTierUpgradedEmail({
+          ownerName: user.name,
+          propertyTitle: property.title,
+          propertyId: property._id.toString(),
+          tier: input.tier,
+        });
+
+        sendEmail({
+          to: user.email,
+          subject: emailData.subject,
+          text: emailData.text,
+          html: emailData.html,
+        }).catch(() => {});
+      }
+    }).catch(() => {});
+
     return {
       propertyId: property._id,
       tier: input.tier,
@@ -573,6 +651,7 @@ export class PaymentService {
       cost: price,
     };
   }
+
 
   static async getMySubscription(userId: string) {
     const subscription = await Subscription.findOne({

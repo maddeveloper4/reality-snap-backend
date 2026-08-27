@@ -5,6 +5,10 @@ import { NotificationService } from '../modules/notification/notification.servic
 import { cacheInvalidateNamespace, CACHE_KEYS } from '../utils/cache.service';
 import { logger } from '../config/logger.config';
 
+import { User } from '../modules/user/user.model';
+import { sendEmail } from '../utils/email.service';
+import { getAuctionWinnerSettlementEmail, getAuctionOwnerConcludedEmail } from '../utils/email-templates';
+
 /**
  * Advances auction lifecycle states based on scheduled start and end timestamps.
  */
@@ -45,20 +49,59 @@ export const syncAuctionStatuses = async (): Promise<void> => {
         if (auction.highestBidder) {
           const winnerId = auction.highestBidder.toString();
           
-          // Notify Winning Bidder
+          // Notify Winning Bidder (In-App)
           NotificationService.createNotification(winnerId, {
             title: 'Auction Won!',
             message: `Congratulations! You won the auction for "${auction.title}" with a bid of ₹${auction.currentHighestBid.toLocaleString('en-IN')}.`,
             type: 'system',
           }).catch(() => {});
 
-          // Notify Property Owner
+          // Notify Winning Bidder (Branded Email)
+          User.findById(winnerId).then((winner) => {
+            if (winner && winner.email) {
+              const emailData = getAuctionWinnerSettlementEmail({
+                winnerName: winner.name,
+                auctionTitle: auction.title,
+                auctionId: auction._id.toString(),
+                winningBid: auction.currentHighestBid,
+                reservePrice: auction.reservePrice,
+              });
+
+              sendEmail({
+                to: winner.email,
+                subject: emailData.subject,
+                text: emailData.text,
+                html: emailData.html,
+              }).catch(() => {});
+            }
+          }).catch(() => {});
+
+          // Notify Property Owner (In-App & Branded Email)
           const property = await Property.findById(auction.property).select('owner');
           if (property?.owner) {
             NotificationService.createNotification(property.owner.toString(), {
               title: 'Auction Concluded',
               message: `Your live auction for "${auction.title}" has concluded with a winning bid of ₹${auction.currentHighestBid.toLocaleString('en-IN')}.`,
               type: 'system',
+            }).catch(() => {});
+
+            User.findById(property.owner).then((owner) => {
+              if (owner && owner.email) {
+                const emailData = getAuctionOwnerConcludedEmail({
+                  ownerName: owner.name,
+                  auctionTitle: auction.title,
+                  auctionId: auction._id.toString(),
+                  winningBid: auction.currentHighestBid,
+                  status: 'completed',
+                });
+
+                sendEmail({
+                  to: owner.email,
+                  subject: emailData.subject,
+                  text: emailData.text,
+                  html: emailData.html,
+                }).catch(() => {});
+              }
             }).catch(() => {});
           }
 
@@ -72,6 +115,7 @@ export const syncAuctionStatuses = async (): Promise<void> => {
         logger.error({ err: err.message, auctionId: auction._id }, '[Jobs] Failed to process auction completion settlement');
       }
     }
+
 
 
     await Auction.updateMany(

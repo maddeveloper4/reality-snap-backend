@@ -13,8 +13,18 @@ import {
   EnableBiometricInput,
   BiometricLoginInput,
 } from './auth.validator';
-import { AppError, hashToken, sendEmail, sendSms, getPasswordResetEmail, getVerificationOtpEmail } from '../../utils';
+import {
+  AppError,
+  hashToken,
+  sendEmail,
+  sendSms,
+  getPasswordResetEmail,
+  getVerificationOtpEmail,
+  getWelcomeUserEmail,
+  getPasswordChangedSecurityEmail,
+} from '../../utils';
 import { config } from '../../config';
+
 
 export interface TokenPair {
   accessToken: string;
@@ -90,8 +100,22 @@ export class AuthService {
     const userObj = user.toObject();
     delete userObj.password;
 
+    // Dispatch welcome email asynchronously
+    const welcomeEmailData = getWelcomeUserEmail({
+      name: user.name,
+      email: user.email,
+      role: user.role,
+    });
+    sendEmail({
+      to: user.email,
+      subject: welcomeEmailData.subject,
+      text: welcomeEmailData.text,
+      html: welcomeEmailData.html,
+    }).catch(() => {});
+
     return { user: userObj, tokens };
   }
+
 
   /**
    * Authenticates user credentials and issues token pair.
@@ -269,8 +293,21 @@ export class AuthService {
     user.password = input.newPassword;
     await user.save();
 
+    // Dispatch security alert email
+    const emailData = getPasswordChangedSecurityEmail({
+      name: user.name,
+      changeDate: new Date(),
+    });
+    sendEmail({
+      to: user.email,
+      subject: emailData.subject,
+      text: emailData.text,
+      html: emailData.html,
+    }).catch(() => {});
+
     return { message: 'Password changed successfully' };
   }
+
 
   /**
    * Requests a new OTP code for email/phone verification.

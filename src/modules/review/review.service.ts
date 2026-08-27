@@ -4,9 +4,12 @@ import { Vendor } from '../vendor/vendor.model';
 import { Agent } from '../agent/agent.model';
 import { Property } from '../property/property.model';
 import { Project } from '../project/project.model';
+import { User } from '../user/user.model';
+
 import { CreateReviewInput, UpdateReviewInput, ReviewQueryInput } from './review.validator';
-import { AppError } from '../../utils';
+import { AppError, sendEmail, getNewReviewReceivedEmail } from '../../utils';
 import { Types } from 'mongoose';
+
 
 export class ReviewService {
   private static async recalculateTargetRating(targetType: string, targetId: Types.ObjectId) {
@@ -69,8 +72,60 @@ export class ReviewService {
 
     await this.recalculateTargetRating(input.targetType, targetObjId);
 
+    // Asynchronously dispatch branded notification email to review target
+    User.findById(userId).then(async (reviewer) => {
+      let recipientEmail: string | undefined;
+      let recipientName: string | undefined;
+      let targetName: string = input.targetType;
+
+
+      if (input.targetType === 'property') {
+        const prop = await Property.findById(targetObjId).populate('owner', 'name email');
+        if (prop && (prop.owner as any)?.email) {
+          recipientEmail = (prop.owner as any).email;
+          recipientName = (prop.owner as any).name;
+          targetName = prop.title;
+        }
+      } else if (input.targetType === 'agent') {
+        const ag = await Agent.findById(targetObjId).populate('user', 'name email');
+        if (ag && (ag.user as any)?.email) {
+          recipientEmail = (ag.user as any).email;
+          recipientName = (ag.user as any).name;
+          targetName = ag.agencyName || 'Agent Profile';
+        }
+      } else if (input.targetType === 'vendor') {
+        const ven = await Vendor.findById(targetObjId).populate('owner', 'name email');
+        if (ven && (ven.owner as any)?.email) {
+          recipientEmail = (ven.owner as any).email;
+          recipientName = (ven.owner as any).name;
+          targetName = ven.name;
+        }
+      }
+
+      if (recipientEmail) {
+        const emailData = getNewReviewReceivedEmail({
+          recipientName,
+          reviewerName: reviewer?.name || 'Verified Customer',
+          rating: input.rating,
+          comment: input.comment || 'New review submitted',
+          targetType: input.targetType,
+          targetName,
+          reviewId: review._id.toString(),
+        });
+
+        sendEmail({
+          to: recipientEmail,
+          subject: emailData.subject,
+          text: emailData.text,
+          html: emailData.html,
+        }).catch(() => {});
+      }
+
+    }).catch(() => {});
+
     return review;
   }
+
 
   static async getReviews(query: ReviewQueryInput) {
     let targetObjId: Types.ObjectId;

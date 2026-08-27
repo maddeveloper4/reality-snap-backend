@@ -9,7 +9,7 @@ import { Transaction } from '../payment/transaction.model';
 import { AuditLog } from './audit-log.model';
 import { AdminRole } from './admin-role.model';
 import { NewsletterSubscription } from '../newsletter/newsletter.model';
-import { AppError, createSafeSearchRegExp } from '../../utils';
+import { AppError, createSafeSearchRegExp, sendEmail, getPropertyApprovedEmail, getPropertyRejectedEmail } from '../../utils';
 import { Types, Model } from 'mongoose';
 
 interface EntityConfig {
@@ -106,7 +106,7 @@ export class AdminService {
     };
   }
 
-  static async verifyProperty(propertyId: string, isVerified: boolean, adminUserId: string) {
+  static async verifyProperty(propertyId: string, isVerified: boolean, adminUserId: string, reason?: string) {
     const property = await Property.findById(propertyId);
     if (!property) {
       throw new AppError('Property not found', 404);
@@ -118,11 +118,40 @@ export class AdminService {
     await AuditLog.create({
       user: new Types.ObjectId(adminUserId),
       action: 'VERIFY_PROPERTY',
-      details: { propertyId, isVerified },
+      details: { propertyId, isVerified, reason },
     });
+
+    // Notify property owner via branded email
+    if (property.owner) {
+      User.findById(property.owner).then((owner) => {
+        if (owner && owner.email) {
+          const emailData = isVerified
+            ? getPropertyApprovedEmail({
+                ownerName: owner.name,
+                propertyTitle: property.title,
+                propertyId: property._id.toString(),
+                price: property.price,
+              })
+            : getPropertyRejectedEmail({
+                ownerName: owner.name,
+                propertyTitle: property.title,
+                propertyId: property._id.toString(),
+                reason: reason || 'Listing details require further verification.',
+              });
+
+          sendEmail({
+            to: owner.email,
+            subject: emailData.subject,
+            text: emailData.text,
+            html: emailData.html,
+          }).catch(() => {});
+        }
+      }).catch(() => {});
+    }
 
     return property;
   }
+
 
   static async toggleVerifyBadge(userId: string, adminUserId: string) {
     const user = await User.findById(userId);

@@ -24,8 +24,12 @@ import {
   validateClosedPolygonRing,
   calculateParcelMetrics,
   normalizePolygonCoordinates,
+  sendEmail,
+  getPropertySubmittedEmail,
+  getSavedSearchMatchesEmail,
 } from '../../utils';
 import { Types } from 'mongoose';
+
 
 export class PropertyService {
   private static async getSavedPropertyIdSet(userId?: string): Promise<Set<string>> {
@@ -114,6 +118,34 @@ export class PropertyService {
             message: `A new property matching your saved search "${search.title}" was just listed: ${property.title} in ${property.address.locality}, ${property.address.city} (₹${property.price.toLocaleString('en-IN')})`,
             type: 'system',
           }).catch(() => {});
+
+          if (search.notifyEmail) {
+            User.findById(search.user).then((searchUser) => {
+              if (searchUser && searchUser.email) {
+                const emailData = getSavedSearchMatchesEmail({
+                  recipientName: searchUser.name,
+                  searchTitle: search.title,
+                  properties: [
+                    {
+                      id: property._id.toString(),
+                      title: property.title,
+                      price: property.price,
+                      bedrooms: property.features?.bedrooms,
+                      areaSqft: property.features?.areaSqFt,
+                      locality: property.address?.locality,
+                    },
+                  ],
+                });
+
+                sendEmail({
+                  to: searchUser.email,
+                  subject: emailData.subject,
+                  text: emailData.text,
+                  html: emailData.html,
+                }).catch(() => {});
+              }
+            }).catch(() => {});
+          }
         }
       }
     } catch {
@@ -154,11 +186,32 @@ export class PropertyService {
       project: input.project ? new Types.ObjectId(input.project) : undefined,
     });
 
+    // Send property submission confirmation email to owner
+    User.findById(ownerId).then((user) => {
+      if (user && user.email) {
+        const emailData = getPropertySubmittedEmail({
+          ownerName: user.name,
+          propertyTitle: property.title,
+          propertyId: property._id.toString(),
+          locality: property.address?.locality,
+          city: property.address?.city,
+        });
+
+        sendEmail({
+          to: user.email,
+          subject: emailData.subject,
+          text: emailData.text,
+          html: emailData.html,
+        }).catch(() => {});
+      }
+    }).catch(() => {});
+
     // Trigger asynchronous saved search match alerts
     this.triggerSavedSearchAlerts(property).catch(() => {});
 
     return property;
   }
+
 
   static async getProperties(query: PropertyQueryInput, currentUserId?: string) {
     const filter: Record<string, any> = {};

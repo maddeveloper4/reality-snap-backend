@@ -4,6 +4,8 @@ import { Property } from '../property/property.model';
 import { Project } from '../project/project.model';
 import { Subscription } from '../payment/subscription.model';
 import { Transaction } from '../payment/transaction.model';
+import { User } from '../user/user.model';
+
 import {
   CreateLeadInput,
   UpdateLeadStatusInput,
@@ -11,9 +13,17 @@ import {
   MarketplaceQueryInput,
   CreateLeadWebhookInput,
 } from './lead.validator';
-import { AppError, createSafeSearchRegExp } from '../../utils';
+import {
+  AppError,
+  createSafeSearchRegExp,
+  sendEmail,
+  getNewLeadReceivedEmail,
+  getBuyerInquiryConfirmationEmail,
+  getMarketplaceLeadPurchasedEmail,
+} from '../../utils';
 import { Types } from 'mongoose';
 import crypto from 'crypto';
+
 
 export class LeadService {
   /**
@@ -64,8 +74,49 @@ export class LeadService {
       assignedTo: assignedOwnerId,
     });
 
+    // 1. Notify assigned owner / agent via branded email
+    if (assignedOwnerId) {
+      User.findById(assignedOwnerId).then((seller) => {
+        if (seller && seller.email) {
+          const emailData = getNewLeadReceivedEmail({
+            recipientName: seller.name,
+            buyerName: input.name,
+            buyerPhone: input.phone,
+            buyerEmail: input.email,
+            propertyTitle: (lead.property as any)?.title,
+            message: input.message,
+            leadId: lead._id.toString(),
+          });
+
+
+          sendEmail({
+            to: seller.email,
+            subject: emailData.subject,
+            text: emailData.text,
+            html: emailData.html,
+          }).catch(() => {});
+        }
+      }).catch(() => {});
+    }
+
+    // 2. Send inquiry confirmation email to prospective buyer if email is provided
+    if (input.email) {
+      const emailData = getBuyerInquiryConfirmationEmail({
+        buyerName: input.name,
+        propertyTitle: input.property ? 'Selected Property Listing' : (input.project ? 'Selected Project' : undefined),
+      });
+
+      sendEmail({
+        to: input.email,
+        subject: emailData.subject,
+        text: emailData.text,
+        html: emailData.html,
+      }).catch(() => {});
+    }
+
     return lead;
   }
+
 
   /**
    * Retrieves leads assigned to the user or all leads if admin.
@@ -301,8 +352,34 @@ export class LeadService {
       purpose: 'lead_purchase',
     });
 
+    // Send lead unlocked email to purchasing agent
+    User.findById(userId).then((agentUser) => {
+      if (agentUser && agentUser.email) {
+        const emailData = getMarketplaceLeadPurchasedEmail({
+          agentName: agentUser.name,
+          buyerName: updatedLead.name,
+          buyerPhone: updatedLead.phone,
+          buyerEmail: updatedLead.email,
+          budget: updatedLead.price,
+          city: updatedLead.city,
+          locality: updatedLead.locality,
+          message: updatedLead.message,
+          leadId: updatedLead._id.toString(),
+        });
+
+
+        sendEmail({
+          to: agentUser.email,
+          subject: emailData.subject,
+          text: emailData.text,
+          html: emailData.html,
+        }).catch(() => {});
+      }
+    }).catch(() => {});
+
     return updatedLead;
   }
+
 
 
 
