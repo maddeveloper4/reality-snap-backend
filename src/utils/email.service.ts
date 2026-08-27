@@ -1,6 +1,7 @@
 import sgMail from '@sendgrid/mail';
 import { config } from '../config/env.config';
 import { logger } from '../config/logger.config';
+import { renderBaseLayout, escapeHtml } from './email-templates/base-layout.template';
 
 export interface SendEmailOptions {
   to: string;
@@ -22,6 +23,21 @@ const initSendGrid = (): boolean => {
 };
 
 /**
+ * Builds a fallback branded HTML string when only plain-text is provided
+ */
+const buildFallbackHtml = (subject: string, text: string): string => {
+  const paragraphs = text
+    .split(/\n\n+/)
+    .map((block) => `<p style="margin: 0 0 16px 0; font-size: 15px; line-height: 1.6; color: #3c475b;">${escapeHtml(block).replace(/\n/g, '<br>')}</p>`)
+    .join('');
+
+  return renderBaseLayout({
+    title: subject,
+    content: paragraphs,
+  });
+};
+
+/**
  * Sends a transactional email via SendGrid.
  * Falls back to logger in development/test or if credentials are not configured.
  */
@@ -29,6 +45,7 @@ export const sendEmail = async (options: SendEmailOptions): Promise<void> => {
   const ready = initSendGrid();
   const fromEmail = config.email.sendgrid.fromEmail || 'noreply@example.com';
   const fromName = config.email.sendgrid.fromName;
+  const htmlContent = options.html ?? buildFallbackHtml(options.subject, options.text);
 
   if (!ready) {
     logger.info(
@@ -44,7 +61,7 @@ export const sendEmail = async (options: SendEmailOptions): Promise<void> => {
       from: { email: fromEmail, name: fromName },
       subject: options.subject,
       text: options.text,
-      html: options.html ?? `<p>${options.text}</p>`,
+      html: htmlContent,
     });
     logger.info({ to: options.to, subject: options.subject }, '[Email] Email sent via SendGrid');
   } catch (error: any) {
@@ -52,3 +69,4 @@ export const sendEmail = async (options: SendEmailOptions): Promise<void> => {
     // Do not rethrow — email failure should not crash the auth flow
   }
 };
+

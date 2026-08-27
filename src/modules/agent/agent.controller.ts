@@ -47,16 +47,18 @@ export const deleteAgentController = asyncHandler(async (req: Request, res: Resp
 });
 
 export const verifyAgentController = asyncHandler(async (req: Request, res: Response) => {
-  const { isVerified = true } = req.body;
+  const { isVerified = true, reason } = req.body;
   const agent = await AgentService.verifyAgent(
     req.params.id,
     isVerified,
-    req.user!.id
+    req.user!.id,
+    reason
   );
   await cacheInvalidateNamespace(CACHE_KEYS.agentList);
   await cacheInvalidateNamespace(CACHE_KEYS.agentDetail);
   return sendSuccess(res, 200, `Agent verification status set to ${isVerified}`, agent);
 });
+
 
 // Team & Hierarchy Controllers
 

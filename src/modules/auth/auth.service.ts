@@ -13,7 +13,7 @@ import {
   EnableBiometricInput,
   BiometricLoginInput,
 } from './auth.validator';
-import { AppError, hashToken, sendEmail, sendSms } from '../../utils';
+import { AppError, hashToken, sendEmail, sendSms, getPasswordResetEmail, getVerificationOtpEmail } from '../../utils';
 import { config } from '../../config';
 
 export interface TokenPair {
@@ -213,10 +213,17 @@ export class AuthService {
     };
     await user.save();
 
+    const emailData = getPasswordResetEmail({
+      name: user.name,
+      otp: otpCode,
+      expiresInMinutes: 10,
+    });
+
     await sendEmail({
       to: user.email,
-      subject: 'Password Reset OTP',
-      text: `Your password reset OTP code is ${otpCode}. It will expire in 10 minutes.`,
+      subject: emailData.subject,
+      text: emailData.text,
+      html: emailData.html,
     });
 
     return {
@@ -287,12 +294,21 @@ export class AuthService {
     if (input.type === 'phone') {
       await sendSms(user.phone || input.identifier, `Your OTP code is ${otpCode}. Valid for 10 minutes.`);
     } else {
+      const emailData = getVerificationOtpEmail({
+        name: user.name,
+        otp: otpCode,
+        type: input.type,
+        expiresInMinutes: 10,
+      });
+
       await sendEmail({
         to: user.email || input.identifier,
-        subject: 'Verification OTP',
-        text: `Your verification OTP code is ${otpCode}. It will expire in 10 minutes.`,
+        subject: emailData.subject,
+        text: emailData.text,
+        html: emailData.html,
       });
     }
+
 
     return {
       message: `OTP sent successfully for ${input.type}`,
