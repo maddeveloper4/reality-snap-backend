@@ -55,7 +55,8 @@ server/.docs/
     ├── 02_coding_standards_and_architecture.md <- TypeScript Monolith Design & Zod Patterns
     ├── 03_security_and_compliance.md   <- Security Controls, Helmet, CORS & Rate Limits
     ├── 04_testing_strategy.md          <- Unit, Integration, API Testing & Testcontainers
-    └── 05_deployment_and_operations.md <- Production Build, Docker, Pino Logging & Monitoring
+    ├── 05_deployment_and_operations.md <- Production Build, Docker, Pino Logging & Monitoring
+    └── 06_email_and_notification_templates.md <- Branded HTML Email Templates & Architecture
 ```
 
 ---

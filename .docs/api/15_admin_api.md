@@ -199,8 +199,9 @@ Approves an array of property IDs in a single batch:
 ## 3. KYC Document Verification Queue
 
 - `GET /api/v1/admin/kyc/pending`: List pending KYC submissions requiring review.
-- `PATCH /api/v1/admin/kyc/:id/approve`: Approve KYC submission and set `isEmailVerified: true` / `isPhoneVerified: true`.
-- `PATCH /api/v1/admin/kyc/:id/reject`: Reject KYC submission with `reason`.
+- `PATCH /api/v1/admin/kyc/:id/approve`: Approve KYC submission, set `isEmailVerified: true` / `isPhoneVerified: true`, and send branded `getKycApprovedEmail`.
+- `PATCH /api/v1/admin/kyc/:id/reject`: Reject KYC submission with `reason` and send branded `getKycRejectedEmail` with re-upload instructions.
+
 
 ---
 
