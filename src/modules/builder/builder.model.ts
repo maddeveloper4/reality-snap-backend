@@ -25,6 +25,7 @@ export interface IBuilderDocument extends Document<Types.ObjectId> {
   name: string;
   slug: string;
   logo?: string;
+  coverImage?: string;
   description?: string;
   establishedYear?: number;
   totalProjects: number;
@@ -71,6 +72,7 @@ const builderSchema = new Schema<IBuilderDocument>(
     name: { type: String, required: true, trim: true, minlength: 2, maxlength: 150 },
     slug: { type: String, required: true, unique: true, lowercase: true, index: true },
     logo: { type: String, trim: true },
+    coverImage: { type: String, trim: true },
     description: { type: String, trim: true, maxlength: 4000 },
     establishedYear: { type: Number, min: 1800, max: 2100 },
     totalProjects: { type: Number, default: 0, min: 0 },
