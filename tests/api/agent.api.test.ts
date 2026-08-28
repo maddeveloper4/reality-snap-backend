@@ -104,19 +104,34 @@ describe('API: Agent Endpoints Supertest with Real MongoDB Container', () => {
   });
 
   describe('PATCH /api/v1/agents/:id', () => {
-    it('should update agent profile', async () => {
+    it('should update agent profile with agency info, logo, coverImage, serviceAreas, languages, socialLinks', async () => {
       const res = await request(app)
         .patch(`/api/v1/agents/${agentId}`)
         .set('Authorization', `Bearer ${agentToken}`)
         .send({
           experienceYears: 7,
           agencyName: 'Cyber Realty Premium',
+          description: 'Top real estate advisory agency.',
+          serviceAreas: ['HITEC City', 'Kondapur', 'Gachibowli'],
+          languages: ['English', 'Telugu', 'Hindi'],
+          socialLinks: {
+            linkedin: 'https://linkedin.com/in/cyberrealty',
+            facebook: 'https://facebook.com/cyberrealty',
+          },
+          logo: 'https://real-estate-marketplace-uploads.s3.ap-south-1.amazonaws.com/uploads/logo.jpeg',
+          coverImage: 'https://real-estate-marketplace-uploads.s3.ap-south-1.amazonaws.com/uploads/cover.jpeg',
         });
 
       expect(res.status).toBe(200);
       expect(res.body.success).toBe(true);
       expect(res.body.data.experienceYears).toBe(7);
       expect(res.body.data.agencyName).toBe('Cyber Realty Premium');
+      expect(res.body.data.description).toBe('Top real estate advisory agency.');
+      expect(res.body.data.logo).toBe('https://real-estate-marketplace-uploads.s3.ap-south-1.amazonaws.com/uploads/logo.jpeg');
+      expect(res.body.data.coverImage).toBe('https://real-estate-marketplace-uploads.s3.ap-south-1.amazonaws.com/uploads/cover.jpeg');
+      expect(res.body.data.serviceAreas).toEqual(['HITEC City', 'Kondapur', 'Gachibowli']);
+      expect(res.body.data.languages).toEqual(['English', 'Telugu', 'Hindi']);
+      expect(res.body.data.socialLinks?.linkedin).toBe('https://linkedin.com/in/cyberrealty');
     });
   });
 

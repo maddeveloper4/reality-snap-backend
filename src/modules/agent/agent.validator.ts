@@ -5,6 +5,22 @@ export const createAgentSchema = z.object({
   experienceYears: z.number().min(0).optional(),
   agencyName: z.string().optional(),
   teamName: z.string().optional(),
+  logo: z.string().optional().or(z.literal('')),
+  coverImage: z.string().optional().or(z.literal('')),
+  description: z.string().max(5000).optional(),
+  serviceAreas: z.array(z.string()).optional(),
+  languages: z.array(z.string()).optional(),
+  socialLinks: z
+    .object({
+      linkedin: z.string().optional(),
+      facebook: z.string().optional(),
+      twitter: z.string().optional(),
+      instagram: z.string().optional(),
+      youtube: z.string().optional(),
+      website: z.string().optional(),
+    })
+    .passthrough()
+    .optional(),
   isAgencyLead: z.boolean().optional(),
   city: z.string().min(1, 'City is required'),
   operatingLocalities: z.array(z.string()).default([]),

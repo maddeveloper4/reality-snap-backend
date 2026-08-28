@@ -30,6 +30,7 @@ describe('Unit: Notification Service', () => {
         isRead: false,
       };
 
+      (NotificationPreferences.findOne as jest.Mock).mockResolvedValueOnce(null);
       (Notification.create as jest.Mock).mockResolvedValueOnce(mockCreated);
       (User.findById as jest.Mock).mockReturnValue({
         select: jest.fn().mockReturnThis(),
@@ -48,6 +49,71 @@ describe('Unit: Notification Service', () => {
 
       expect(Notification.create).toHaveBeenCalled();
       expect(socketModule.emitUserNotification).toHaveBeenCalledWith(userId, mockCreated);
+      expect(result).toEqual(mockCreated);
+    });
+
+    it('should suppress notification when category preference is disabled', async () => {
+      (NotificationPreferences.findOne as jest.Mock).mockResolvedValueOnce({
+        categories: { leads: false, propertyAlerts: true, auctionUpdates: true, marketing: false },
+        channels: { push: true, email: true, sms: true, whatsapp: false },
+        frequency: 'instant',
+      });
+
+      const result = await NotificationService.createNotification(userId, {
+        title: 'New Lead Received',
+        message: 'A buyer requested info on your property.',
+        type: 'lead',
+      });
+
+      expect(result).toBeNull();
+      expect(Notification.create).not.toHaveBeenCalled();
+      expect(socketModule.emitUserNotification).not.toHaveBeenCalled();
+    });
+
+    it('should suppress notification when frequency is muted', async () => {
+      (NotificationPreferences.findOne as jest.Mock).mockResolvedValueOnce({
+        categories: { leads: true, propertyAlerts: true, auctionUpdates: true, marketing: false },
+        channels: { push: true, email: true, sms: true, whatsapp: false },
+        frequency: 'muted',
+      });
+
+      const result = await NotificationService.createNotification(userId, {
+        title: 'Property Update',
+        message: 'Price drop on your saved property.',
+        type: 'property_update',
+      });
+
+      expect(result).toBeNull();
+      expect(Notification.create).not.toHaveBeenCalled();
+    });
+
+    it('should skip push dispatch when channels.push is disabled in preferences', async () => {
+      const mockCreated = {
+        _id: new Types.ObjectId(),
+        user: new Types.ObjectId(userId),
+        title: 'Auction Alert',
+        message: 'Auction starts soon.',
+        type: 'auction',
+        isRead: false,
+      };
+
+      (NotificationPreferences.findOne as jest.Mock).mockResolvedValueOnce({
+        categories: { leads: true, propertyAlerts: true, auctionUpdates: true, marketing: false },
+        channels: { push: false, email: true, sms: true, whatsapp: false },
+        frequency: 'instant',
+      });
+      (Notification.create as jest.Mock).mockResolvedValueOnce(mockCreated);
+
+      const result = await NotificationService.createNotification(userId, {
+        title: 'Auction Alert',
+        message: 'Auction starts soon.',
+        type: 'auction',
+      });
+
+      expect(Notification.create).toHaveBeenCalled();
+      expect(socketModule.emitUserNotification).toHaveBeenCalledWith(userId, mockCreated);
+      expect(User.findById).not.toHaveBeenCalled();
+      expect(FCMService.sendPushNotification).not.toHaveBeenCalled();
       expect(result).toEqual(mockCreated);
     });
   });
