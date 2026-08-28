@@ -175,11 +175,13 @@ Revokes current session in database and clears the `refreshToken` cookie.
 ---
 
 ### 5. Forgot Password
-Sends a 6-digit verification code / password reset OTP to email.
+Sends a 6-digit password reset OTP code wrapped in a branded HTML email template (valid for 10 minutes).
 
 - **Method**: `POST`
 - **Paths**: `/api/v1/auth/password/forgot` (Primary), `/api/v1/auth/forgot-password` (Alias)
 - **Rate Limit**: Auth Rate Limiter (10 req/15min)
+- **Email Delivery**: Dispatches branded Reality Snap HTML email (`getPasswordResetEmail`) containing bold OTP code box, expiry badge, and security disclaimer.
+
 
 #### Request Body
 ```json

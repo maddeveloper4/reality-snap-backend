@@ -12,6 +12,7 @@ The Support API provides customer support ticketing, complaint tracking, categor
 
 ### 1. Create Support Ticket (`POST /api/v1/support/tickets`)
 - **Authentication**: Optional (Guest or Authenticated User)
+- **Email Delivery**: Dispatches branded HTML confirmation (`getNewTicketReceivedEmail`) quoting message summary and tracking link.
 - **Validation**:
   - `name` *(string, min 2 chars)*
   - `email` *(string, valid email)*
@@ -20,6 +21,7 @@ The Support API provides customer support ticketing, complaint tracking, categor
   - `priority` *(enum, optional)*: `low` | `medium` | `high` | `urgent` (default: `medium`)
   - `message` *(string, min 10 chars)*
   - `attachments` *(array of strings, optional)*
+
 
 #### Response `201 Created`
 ```json
@@ -57,7 +59,9 @@ The Support API provides customer support ticketing, complaint tracking, categor
 
 ### 4. Add Reply to Ticket (`POST /api/v1/support/tickets/:id/reply`)
 - **Authentication**: Optional (Guest or Authenticated User / Admin)
+- **Email Delivery**: When support staff responds, automatically dispatches branded HTML email (`getTicketReplyEmail`) to the customer quoting the staff reply.
 - Automatically advances `open` tickets to `in_progress` on admin reply, and reopens `resolved`/`closed` tickets on user reply.
+
 
 #### Request Body
 ```json

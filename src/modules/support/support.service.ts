@@ -7,7 +7,7 @@ import {
   EscalateTicketInput,
   TicketQueryInput,
 } from './support.validator';
-import { AppError, createSafeSearchRegExp, sendEmail } from '../../utils';
+import { AppError, createSafeSearchRegExp, sendEmail, getNewTicketReceivedEmail, getTicketReplyEmail } from '../../utils';
 import { Types } from 'mongoose';
 
 export class SupportService {
@@ -77,10 +77,20 @@ export class SupportService {
     });
 
     if (ticket.email) {
+      const emailData = getNewTicketReceivedEmail({
+        recipientName: ticket.name,
+        ticketId: ticketId,
+        subject: ticket.subject,
+        message: ticket.message,
+        category: ticket.category,
+        priority: ticket.priority,
+      });
+
       sendEmail({
         to: ticket.email,
-        subject: `Support Ticket Received [${ticketId}]: ${ticket.subject}`,
-        text: `Hello ${ticket.name || 'Customer'},\n\nWe have received your support request #${ticketId}.\nOur customer support team will review your ticket and reply shortly.\n\nSummary:\n"${ticket.message}"`,
+        subject: emailData.subject,
+        text: emailData.text,
+        html: emailData.html,
       }).catch(() => {});
     }
 
@@ -162,12 +172,22 @@ export class SupportService {
     await ticket.save();
 
     if (isAdmin && ticket.email) {
+      const emailData = getTicketReplyEmail({
+        recipientName: ticket.name,
+        ticketId: ticket.ticketId,
+        subject: ticket.subject,
+        senderName: senderName,
+        replyMessage: data.message,
+      });
+
       sendEmail({
         to: ticket.email,
-        subject: `Update on Support Ticket [${ticket.ticketId}]: ${ticket.subject}`,
-        text: `Hello ${ticket.name || 'Customer'},\n\nA support team member has replied to your ticket #${ticket.ticketId}:\n\n"${data.message}"\n\nYou can view and reply to this ticket directly from your Reality Snap dashboard.`,
+        subject: emailData.subject,
+        text: emailData.text,
+        html: emailData.html,
       }).catch(() => {});
     }
+
 
     return ticket;
   }

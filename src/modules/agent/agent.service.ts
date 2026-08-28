@@ -1,7 +1,8 @@
 import { Agent } from './agent.model';
 import { Property } from '../property/property.model';
+import { User } from '../user/user.model';
 import { CreateAgentInput, UpdateAgentInput, AgentQueryInput } from './agent.validator';
-import { AppError, createSafeSearchRegExp } from '../../utils';
+import { AppError, createSafeSearchRegExp, sendEmail, getAgentApprovedEmail, getAgentRejectedEmail } from '../../utils';
 import { Types } from 'mongoose';
 
 export class AgentService {
@@ -107,7 +108,7 @@ export class AgentService {
     return { message: 'Agent profile deleted successfully' };
   }
 
-  static async verifyAgent(id: string, isVerified: boolean, _adminUserId: string) {
+  static async verifyAgent(id: string, isVerified: boolean, _adminUserId: string, reason?: string) {
     const agent = await Agent.findById(id);
     if (!agent) {
       throw new AppError('Agent profile not found', 404);
@@ -116,8 +117,33 @@ export class AgentService {
     agent.isVerified = isVerified;
     await agent.save();
 
+    // Send email notification to the agent if user email exists
+    if (agent.user) {
+      User.findById(agent.user).then((user) => {
+        if (user && user.email) {
+          const emailData = isVerified
+            ? getAgentApprovedEmail({
+                name: user.name,
+                agencyName: agent.agencyName,
+              })
+            : getAgentRejectedEmail({
+                name: user.name,
+                reason: reason || 'Agent verification criteria not fully met.',
+              });
+
+          sendEmail({
+            to: user.email,
+            subject: emailData.subject,
+            text: emailData.text,
+            html: emailData.html,
+          }).catch(() => {});
+        }
+      }).catch(() => {});
+    }
+
     return agent;
   }
+
 
   // --- Agent Team & Agency Hierarchy Methods ---
 

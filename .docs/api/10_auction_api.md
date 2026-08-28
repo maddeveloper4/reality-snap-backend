@@ -148,6 +148,8 @@ The Auction API manages property bidding events, participant registrations with 
 - **Validation**:
   - `bidAmount` *(number, required, must be >= currentHighestBid + minBidIncrement)*
 - **Concurrency**: Handled atomically via MongoDB conditional queries to prevent concurrent race conditions. Broadcasts `auction:new_bid` event via Socket.IO.
+- **Outbid Email Alert**: Automatically dispatches a branded high-urgency HTML email (`getAuctionOutbidEmail`) to the previous highest bidder with formatted INR currency and direct counter-bid CTA.
+
 
 ---
 

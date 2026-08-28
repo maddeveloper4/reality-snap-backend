@@ -20,7 +20,9 @@ The Agent API manages registered real estate agents, broker verification badges,
 - `PATCH /api/v1/agents/:id`: Update agent bio, coverage areas & license credentials (Owner or Admin).
 - `DELETE /api/v1/agents/:id`: Delete agent profile (Owner or Admin).
 - `PATCH /api/v1/agents/:id/verify`: Toggle RERA / admin verified agent badge (Admin only).
-  - Body: `{ "isVerified": true }`
+  - Body: `{ "isVerified": true, "reason": "optional reason for rejection" }`
+  - Email Delivery: Dispatches branded `getAgentApprovedEmail` on verification or `getAgentRejectedEmail` on rejection.
+
 
 ---
 
