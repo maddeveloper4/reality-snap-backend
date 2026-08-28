@@ -1,6 +1,7 @@
 import request from 'supertest';
 import app from '../../src/app';
 import { TestMongoContainer } from '../helpers/mongoContainer';
+import { User } from '../../src/modules/user/user.model';
 
 describe('API: Payment & Subscription Supertest with Real MongoDB Container', () => {
   let token: string;
@@ -20,13 +21,20 @@ describe('API: Payment & Subscription Supertest with Real MongoDB Container', ()
     });
     token = regRes.body.data?.tokens?.accessToken || regRes.body.data?.accessToken;
 
-    const adminRes = await request(app).post('/api/v1/auth/register').send({
+    const adminRegRes = await request(app).post('/api/v1/auth/register').send({
       name: 'Platform Admin',
       email: 'admin.payment@example.com',
       password: 'Password123!',
-      role: 'admin',
+      role: 'agent',
     });
-    adminToken = adminRes.body.data?.tokens?.accessToken || adminRes.body.data?.accessToken;
+    const adminId = adminRegRes.body.data?.user?._id || adminRegRes.body.data?.user?.id;
+    await User.findByIdAndUpdate(adminId, { role: 'admin' });
+
+    const loginRes = await request(app).post('/api/v1/auth/login').send({
+      email: 'admin.payment@example.com',
+      password: 'Password123!',
+    });
+    adminToken = loginRes.body.data?.tokens?.accessToken || loginRes.body.data?.accessToken;
   }, 120000);
 
   afterAll(async () => {

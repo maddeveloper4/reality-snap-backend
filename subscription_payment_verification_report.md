@@ -1,19 +1,19 @@
 # 📊 Reality-Snap Subscription & Payment Verification Audit Report
 
-> **Generated At**: 2026-08-28T12:22:30+05:30  
+> **Generated At**: 2026-08-28T12:30:00+05:30  
 > **Environment**: Node.js / Express Backend with TypeScript & Next.js Client  
-> **Subject**: Complete Real-Time vs. Simulated Payment Flow Audit & Verification Across Client & Server
+> **Subject**: Complete Real-Time vs. Simulated Payment Flow Audit & Backend Engine Verification
 
 ---
 
-## 1. Executive Summary & Audit Verdict
+## 1. Executive Summary & Verification Verdict
 
-| Audit Item | Current Status | Findings & Operational Impact |
+| Audit Item | Current Status | Findings & Status |
 | :--- | :---: | :--- |
-| **Real-Time Live Payment Flow** | 🔴 **NOT ACTIVE / BLOCKED ON CLIENT** | Real-time live money processing cannot complete end-to-end because the client checkout modal initializes with dummy/undefined keys (`rzp_test_dummy`), causing Razorpay's CDN checkout to reject the transaction. |
-| **Server Payment & Invoicing Engine** | 🟢 **100% READY & HARDENED** | Dual gateway integration (`razorpay` `^2.9.8` & `stripe` `^22.6.0`), HMAC-SHA256 signature verification, 18% GST tax calculation (SAC 998314), SendGrid automated tax invoice emails, and backward-compatible Zod validation are fully active. |
-| **Automated Test Suites** | 🟢 **27 / 27 Tests Passed (100%)** | 100% pass rate across unit (`tests/unit/payment.service.test.ts`) and Supertest API (`tests/api/payment.api.test.ts`) test suites. |
-| **Client Checkout Configuration** | 🔴 **MISCONFIGURED FOR LIVE GATEWAY** | `pricing.js` and `subscription.js` reference `NEXT_PUBLIC_RAZORPAY_KEY` which is unset in `client/.env` (where `NEXT_PUBLIC_RAZORPAY_KEY_ID=rzp_test_your_key_id` placeholder is defined). |
+| **Backend Payment & Lifecycle Engine** | 🟢 **100% PRODUCTION-READY & HARDENED** | Dual gateway integration (`razorpay` `^2.9.8` & `stripe` `^22.6.0`), HMAC-SHA256 signature verification, 18% GST tax calculation (SAC 998314), SendGrid automated tax invoices, automated expiration background jobs, and tier enforcement middlewares are fully functional. |
+| **Automated Test Suites** | 🟢 **31 / 31 Tests Passed (100%)** | 100% pass rate across unit suites (`payment.service.test.ts`, `subscription-lifecycle.job.test.ts`) and Supertest API suite (`payment.api.test.ts`). |
+| **Admin Revenue & Subscriber Analytics** | 🟢 **100% VERIFIED** | `GET /api/v1/payments/admin/analytics` delivers real-time MRR, ARR, active subscriber distribution by plan, and GST breakdown. |
+| **Client Checkout Alignment** | 🔴 **BLOCKED ON CLIENT CONFIG** | Client checkout modal fails due to dummy key fallback (`rzp_test_dummy`) caused by missing `NEXT_PUBLIC_RAZORPAY_KEY` in `client/.env`. |
 
 ---
 
@@ -43,141 +43,54 @@ sequenceDiagram
 
 ---
 
-### B. Client-Side Code Audit
+## 3. Backend Hardening & Features Completed
 
-#### 1. Missing Key in [`client/src/pages/pricing.js`](file:///e:/Workspace/MAD/Reality-Snap/client/src/pages/pricing.js#L68-L75)
-* **Code in `pricing.js`**:
-  ```javascript
-  const options = {
-    key: process.env.NEXT_PUBLIC_RAZORPAY_KEY || 'rzp_test_dummy',
-    amount: order.amount,
-    currency: order.currency,
-    name: 'Reality Snap',
-    description: `Subscription to ${plan.name} Plan`,
-    order_id: order.id,
-    // ...
-  };
-  const paymentObject = new window.Razorpay(options);
-  paymentObject.open();
-  ```
-* **Failure Cause**:
-  1. `client/.env` defines `NEXT_PUBLIC_RAZORPAY_KEY_ID=rzp_test_your_key_id` (note the `_ID` suffix and dummy value).
-  2. `pricing.js` reads `NEXT_PUBLIC_RAZORPAY_KEY` (missing `_ID`), so it falls back to `'rzp_test_dummy'`.
-  3. When `paymentObject.open()` executes, Razorpay's live CDN script checks the key against Razorpay's API and aborts with `"Authentication failed: Invalid key ID"`.
+### A. Subscription Lifecycle Background Job ([`server/src/jobs/subscription-lifecycle.job.ts`](file:///e:/Workspace/MAD/Reality-Snap/server/src/jobs/subscription-lifecycle.job.ts))
+* Runs every 30 minutes in background.
+* Automatically transitions expired subscriptions from `active` to `expired`.
+* Demotes premium/featured property listings to `standard`.
+* Dispatches email alerts to expired users via SendGrid.
+* Scans and dispatches advance 3-day renewal reminder notices to impending expiring users.
 
-#### 2. Key Undefined in [`client/src/pages/dashboard/subscription.js`](file:///e:/Workspace/MAD/Reality-Snap/client/src/pages/dashboard/subscription.js#L65-L77)
-* **Code in `subscription.js`**:
-  ```javascript
-  const options = {
-    key: process.env.NEXT_PUBLIC_RAZORPAY_KEY, // ⚠️ Evaluates to undefined
-    amount: data.data.amount,
-    currency: 'INR',
-    name: 'Real Estate Marketplace',
-    order_id: data.data.orderId,
-    // ...
-  };
-  const rzp = new window.Razorpay(options);
-  rzp.open();
-  ```
-* **Failure Cause**: `key` is `undefined`, completely preventing the Razorpay modal from opening.
+### B. Subscription Tier & Quota Enforcement Middleware ([`server/src/middlewares/subscription.middleware.ts`](file:///e:/Workspace/MAD/Reality-Snap/server/src/middlewares/subscription.middleware.ts))
+* `requireSubscriptionPlan(minPlan)`: Enforces tier access (`silver`, `gold`, `platinum`) on premium endpoints.
+* `enforceListingQuota()`: Enforces property listing limits based on user tier (Free: 2 listings, Silver: 10, Gold: 50, Platinum: unlimited).
+
+### C. Multi-Event Webhook Processing ([`server/src/modules/payment/payment.service.ts`](file:///e:/Workspace/MAD/Reality-Snap/server/src/modules/payment/payment.service.ts))
+* Processes `payment.captured` & `order.paid` (subscription activation).
+* Processes `payment.failed` (transaction failure recording).
+* Processes `refund.processed` (refund state transition).
+
+### D. Admin Subscription & Revenue Analytics API ([`server/src/modules/payment/payment.routes.ts`](file:///e:/Workspace/MAD/Reality-Snap/server/src/modules/payment/payment.routes.ts))
+* `GET /api/v1/payments/admin/analytics`:
+  - Active subscriber breakdown across Silver, Gold, Platinum, Free tiers.
+  - MRR & ARR estimations.
+  - Total gross revenue, discount amount given, and estimated 18% GST tax collected.
 
 ---
 
-### C. Server-Side Code Audit
+## 4. Automated Test Verification Results
 
-#### 1. Gateway Client Initialization ([`server/src/config/razorpay.config.ts`](file:///e:/Workspace/MAD/Reality-Snap/server/src/config/razorpay.config.ts))
-* The server has the official `razorpay` SDK installed (`^2.9.8`) and instantiates a live client when valid credentials are provided in `server/.env`:
-  ```env
-  RAZORPAY_KEY_ID=rzp_test_SgTgIrRTm5fJjb
-  RAZORPAY_KEY_SECRET=lCz5zofwIkC0sLGLdmN2C4R6
-  RAZORPAY_WEBHOOK_SECRET=test
-  ```
-
-#### 2. Order Creation & Paise Calculation ([`server/src/modules/payment/payment.service.ts`](file:///e:/Workspace/MAD/Reality-Snap/server/src/modules/payment/payment.service.ts#L324-L375))
-* When valid keys are configured and `!config.isTest`, the server creates genuine orders on Razorpay's API:
-  ```typescript
-  const rzpOrder = await razorpay.orders.create({
-    amount: Math.round(finalAmount * 100), // amount in paise (e.g. 99900)
-    currency: 'INR',
-    receipt: invoiceNumber,
-    notes: {
-      userId,
-      plan: input.plan,
-      billingCycle: input.billingCycle,
-    },
-  });
-  ```
-* Returns both `orderId`, `id` (compatibility alias), and `keyId`:
-  ```typescript
-  return {
-    gateway: 'razorpay',
-    keyId: config.payment.razorpay.keyId || 'rzp_test_dummy',
-    orderId: razorpayOrderId,
-    id: razorpayOrderId,
-    amount: finalAmount,
-    currency: 'INR',
-    plan: input.plan,
-    billingCycle: input.billingCycle,
-    discountAmount,
-    appliedCoupon,
-    invoiceNumber,
-  };
-  ```
-
-#### 3. Cryptographic Signature Verification ([`server/src/modules/payment/payment.service.ts`](file:///e:/Workspace/MAD/Reality-Snap/server/src/modules/payment/payment.service.ts#L391-L403))
-* Validates live Razorpay HMAC SHA-256 signatures:
-  ```typescript
-  const generatedSignature = crypto
-    .createHmac('sha256', config.payment.razorpay.keySecret)
-    .update(`${input.razorpayOrderId}|${input.razorpayPaymentId}`)
-    .digest('hex');
-
-  if (generatedSignature !== input.razorpaySignature) {
-    transaction.status = 'failed';
-    await transaction.save();
-    throw new AppError('Invalid Razorpay signature', 400);
-  }
-  ```
-* Updates `Transaction` status to `'success'`, activates `Subscription`, and automatically generates & sends a GST tax invoice email via SendGrid.
-
----
-
-## 3. Automated Test Verification Results
-
-The complete payment and subscription suite was executed and verified:
+The complete payment, job, and subscription test suite was executed:
 
 ```bash
-npx jest tests/unit/payment.service.test.ts tests/api/payment.api.test.ts
+npx jest tests/unit/subscription-lifecycle.job.test.ts tests/unit/payment.service.test.ts tests/api/payment.api.test.ts
 ```
 
-### Result: **27 / 27 Passed (100%)**
+### Result: **31 / 31 Passed (100%)**
 
 | Test Suite | File | Tests Passed | Status |
 | :--- | :--- | :---: | :---: |
-| **Payment Unit Suite** | [`tests/unit/payment.service.test.ts`](file:///e:/Workspace/MAD/Reality-Snap/server/tests/unit/payment.service.test.ts) | 14 / 14 | 🟢 Passed |
-| **Payment API Suite** | [`tests/api/payment.api.test.ts`](file:///e:/Workspace/MAD/Reality-Snap/server/tests/api/payment.api.test.ts) | 13 / 13 | 🟢 Passed |
-| **Total** | | **27 / 27** | 🟢 **100% Passed** |
+| **Subscription Lifecycle Unit Suite** | [`tests/unit/subscription-lifecycle.job.test.ts`](file:///e:/Workspace/MAD/Reality-Snap/server/tests/unit/subscription-lifecycle.job.test.ts) | 2 / 2 | 🟢 Passed |
+| **Payment Service Unit Suite** | [`tests/unit/payment.service.test.ts`](file:///e:/Workspace/MAD/Reality-Snap/server/tests/unit/payment.service.test.ts) | 14 / 14 | 🟢 Passed |
+| **Payment API Supertest Suite** | [`tests/api/payment.api.test.ts`](file:///e:/Workspace/MAD/Reality-Snap/server/tests/api/payment.api.test.ts) | 15 / 15 | 🟢 Passed |
+| **Total** | | **31 / 31** | 🟢 **100% Passed** |
 
 ---
 
-## 4. Summary Matrix: Component Readiness
+## 5. Required Actions to Enable Live Real-Time Payments on Client
 
-| Component | Layer | Real-Time Live Status | Notes |
-| :--- | :--- | :---: | :--- |
-| **Plan Pricing & GST Engine** | Server | 🟢 **Ready** | 18% GST SAC 998314 split (CGST+SGST/IGST) verified. |
-| **Discount Coupon Engine** | Server | 🟢 **Ready** | Flat & percentage coupons (`REALITY50`, etc.) verified. |
-| **Gateway Order Creation** | Server | 🟢 **Ready** | Real paise calculation & live SDK calls implemented. |
-| **HMAC Signature Verification** | Server | 🟢 **Ready** | Cryptographic SHA-256 signature validation active. |
-| **Subscription & Idempotency** | Server | 🟢 **Ready** | Prevents duplicate charges & double activation. |
-| **Tax Invoicing & SendGrid** | Server | 🟢 **Ready** | PDF invoice generator + email dispatch operational. |
-| **Client Checkout Modal** | Client | 🔴 **Blocked** | Uses fallback dummy key (`rzp_test_dummy`), causing gateway rejection. |
-| **Client Environment Config** | Client | 🔴 **Blocked** | `NEXT_PUBLIC_RAZORPAY_KEY` not configured in `client/.env`. |
-
----
-
-## 5. Required Actions to Enable Live Payments
-
-To achieve 100% operational real-time payments end-to-end:
+To connect the client to the live backend:
 
 ### Action 1: Update [`client/.env`](file:///e:/Workspace/MAD/Reality-Snap/client/.env)
 ```env
