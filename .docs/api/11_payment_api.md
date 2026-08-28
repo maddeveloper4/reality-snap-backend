@@ -36,11 +36,12 @@ The **Payment & Billing API** handles checkout order generation, multi-gateway f
 
 | Method | Path | Description |
 |:-------|:-----|:------------|
-| `POST` | `/api/v1/payments/create-order` | Creates checkout order with Razorpay or Stripe, applying coupons & GST |
-| `POST` | `/api/v1/payments/verify` | Verifies Razorpay HMAC signature & idempotently activates subscription |
-| `POST` | `/api/v1/payments/verify-stripe` | Verifies Stripe PaymentIntent & activates subscription |
-| `POST` | `/api/v1/payments/apply-coupon` | Validates promo coupon code and returns discounted total breakdown |
+| `GET` | `/api/v1/payments/plans` | Public list of available subscription tiers, pricing, and feature breakdown |
 | `GET` | `/api/v1/payments/coupons/active` | Lists currently active public promo coupons |
+| `POST` | `/api/v1/payments/apply-coupon` | Validates promo coupon code and returns discounted total breakdown |
+| `POST` | `/api/v1/payments/create-order` | Creates checkout order with live Razorpay SDK or Stripe SDK, applying coupons & GST |
+| `POST` | `/api/v1/payments/verify` | Verifies Razorpay HMAC signature & idempotently activates subscription |
+| `POST` | `/api/v1/payments/verify-stripe` | Verifies Stripe PaymentIntent status & activates subscription |
 | `GET` | `/api/v1/payments/invoice/:transactionId` | Generates official Indian GST Tax Invoice (SAC 998314, 18% GST split) |
 | `POST` | `/api/v1/payments/upgrade-listing` | Promotes a property listing to Featured or Premium tier |
 | `GET` | `/api/v1/payments/subscription/my` | Retrieves user's active subscription status |
@@ -48,7 +49,8 @@ The **Payment & Billing API** handles checkout order generation, multi-gateway f
 | `POST` | `/api/v1/payments/subscription/renew` | Renews subscription for another billing cycle |
 | `PUT` | `/api/v1/payments/subscription/:id/cancel` | Cancels auto-renewal of subscription |
 | `POST` | `/api/v1/payments/transactions/:id/refund` | Submits a refund request with reason |
-| `POST` | `/api/v1/payments/webhook` | Server-to-server Razorpay webhook listener |
+| `POST` | `/api/v1/payments/webhook` | Server-to-server Razorpay/Stripe webhook listener with HMAC signature verification |
+
 
 ---
 

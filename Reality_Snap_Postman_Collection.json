@@ -119,6 +119,21 @@
       "key": "accreditationId",
       "value": "650000000000000000000089",
       "type": "string"
+    },
+    {
+      "key": "razorpayOrderId",
+      "value": "order_test_123456",
+      "type": "string"
+    },
+    {
+      "key": "stripePaymentIntentId",
+      "value": "pi_test_123456",
+      "type": "string"
+    },
+    {
+      "key": "transactionId",
+      "value": "650000000000000000000014",
+      "type": "string"
     }
   ],
   "auth": {
@@ -3873,10 +3888,92 @@
     },
     {
       "name": "11. Payments & Subscriptions",
-      "description": "Razorpay Order Creation, Verification, Webhook Handling & Subscription Tier Lifecycle",
+      "description": "Complete Payment Gateway integration covering Razorpay live SDK, Stripe international checkout, 2-step verification, coupons, GST invoices, renewals, and webhooks.",
       "item": [
         {
-          "name": "Create Subscription Order",
+          "name": "01. Get Available Subscription Plans (Public)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/payments/plans",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "payments",
+                "plans"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Retrieves list of all available subscription tiers (Free, Silver, Gold, Platinum), pricing, and feature breakdown."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Subscription plans returned', function () {",
+                  "    var json = pm.response.json();",
+                  "    pm.expect(json.success).to.be.true;",
+                  "    pm.expect(json.data).to.be.an('array');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "02. Get Active Promo Coupons (Public)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/payments/coupons/active",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "payments",
+                "coupons",
+                "active"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Fetches active promotional discount coupons (e.g. REALITY50, DIWALI2026, PLATINUMYEAR, WELCOME10)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Coupons array returned', function () {",
+                  "    var json = pm.response.json();",
+                  "    pm.expect(json.data).to.be.an('array');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "03. Validate & Apply Promo Coupon",
           "request": {
             "method": "POST",
             "header": [
@@ -3887,31 +3984,49 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/payments/subscription/order",
+              "raw": "{{baseUrl}}/payments/apply-coupon",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "payments",
-                "subscription",
-                "order"
+                "apply-coupon"
               ],
               "query": [],
               "variable": []
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"plan\": \"gold\",\n  \"billingCycle\": \"monthly\"\n}",
+              "raw": "{\n  \"couponCode\": \"REALITY50\",\n  \"plan\": \"gold\",\n  \"billingCycle\": \"monthly\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
                 }
               }
+            },
+            "description": "Validates promotional coupon code for selected plan and calculates discount amount."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Coupon discount calculated', function () {",
+                  "    var json = pm.response.json();",
+                  "    pm.expect(json.data.valid).to.be.true;",
+                  "    pm.expect(json.data.discountAmount).to.be.above(0);",
+                  "});"
+                ]
+              }
             }
-          }
+          ]
         },
         {
-          "name": "Verify Subscription Payment",
+          "name": "04. Create Checkout Order (Razorpay / Stripe)",
           "request": {
             "method": "POST",
             "header": [
@@ -3922,13 +4037,67 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/payments/subscription/verify",
+              "raw": "{{baseUrl}}/payments/create-order",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "payments",
-                "subscription",
+                "create-order"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"plan\": \"gold\",\n  \"billingCycle\": \"monthly\",\n  \"gateway\": \"razorpay\",\n  \"couponCode\": \"REALITY50\",\n  \"state\": \"Telangana\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Generates live Razorpay order (or Stripe PaymentIntent) with GST calculation and coupon discount."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 201 Created', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "var json = pm.response.json();",
+                  "if (json.data && json.data.orderId) {",
+                  "    pm.collectionVariables.set('razorpayOrderId', json.data.orderId);",
+                  "}",
+                  "if (json.data && json.data.paymentIntentId) {",
+                  "    pm.collectionVariables.set('stripePaymentIntentId', json.data.paymentIntentId);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "05. Verify Razorpay Payment Signature & Activate Subscription",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/payments/verify",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "payments",
                 "verify"
               ],
               "query": [],
@@ -3936,17 +4105,100 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"razorpayOrderId\": \"order_sample123\",\n  \"razorpayPaymentId\": \"pay_sample456\",\n  \"razorpaySignature\": \"sample_signature_hash\",\n  \"plan\": \"gold\",\n  \"billingCycle\": \"monthly\"\n}",
+              "raw": "{\n  \"razorpayOrderId\": \"{{razorpayOrderId}}\",\n  \"razorpayPaymentId\": \"pay_test_998877\",\n  \"razorpaySignature\": \"mock_signature\",\n  \"plan\": \"gold\",\n  \"billingCycle\": \"monthly\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
                 }
               }
+            },
+            "description": "Verifies HMAC-SHA256 signature, marks transaction success, activates subscription, and triggers GST tax invoice."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "var json = pm.response.json();",
+                  "if (json.data && json.data.subscription) {",
+                  "    pm.collectionVariables.set('subscriptionId', json.data.subscription._id);",
+                  "}",
+                  "if (json.data && json.data.transaction) {",
+                  "    pm.collectionVariables.set('transactionId', json.data.transaction._id);",
+                  "}"
+                ]
+              }
             }
+          ]
+        },
+        {
+          "name": "06. Verify Stripe Payment Intent & Activate Subscription",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/payments/verify-stripe",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "payments",
+                "verify-stripe"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"paymentIntentId\": \"{{stripePaymentIntentId}}\",\n  \"plan\": \"platinum\",\n  \"billingCycle\": \"yearly\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Verifies Stripe PaymentIntent status and activates subscription idempotently."
           }
         },
         {
-          "name": "Upgrade Listing Tier via Payment",
+          "name": "07. Download / Retrieve GST Tax Invoice",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/payments/invoice/:transactionId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "payments",
+                "invoice",
+                ":transactionId"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "transactionId",
+                  "value": "{{transactionId}}",
+                  "description": "MongoDB Transaction ID or Invoice Reference"
+                }
+              ]
+            },
+            "description": "Generates full official Indian GST Tax Invoice (SAC 998314, 18% CGST/SGST or IGST)."
+          }
+        },
+        {
+          "name": "08. Upgrade Property Listing Tier (Featured / Premium)",
           "request": {
             "method": "POST",
             "header": [
@@ -3976,30 +4228,12 @@
                   "language": "json"
                 }
               }
-            }
+            },
+            "description": "Promotes property listing to Featured (₹499) or Premium (₹1,499) with tax transaction."
           }
         },
         {
-          "name": "Get My Active Subscription",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/payments/subscription",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "payments",
-                "subscription"
-              ],
-              "query": [],
-              "variable": []
-            }
-          }
-        },
-        {
-          "name": "Get My Subscription Details (Alias)",
+          "name": "09. Get My Active Subscription",
           "request": {
             "method": "GET",
             "header": [],
@@ -4015,11 +4249,12 @@
               ],
               "query": [],
               "variable": []
-            }
+            },
+            "description": "Retrieves currently active subscription plan, validity dates, and tier status."
           }
         },
         {
-          "name": "Get Billing & Transaction History",
+          "name": "10. Get Billing & Transaction History",
           "request": {
             "method": "GET",
             "header": [],
@@ -4035,11 +4270,48 @@
               ],
               "query": [],
               "variable": []
-            }
+            },
+            "description": "Fetches user's complete payment transactions and invoice history."
           }
         },
         {
-          "name": "Cancel Active Subscription",
+          "name": "11. Renew Subscription Validity",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/payments/subscription/renew",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "payments",
+                "subscription",
+                "renew"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"subscriptionId\": \"{{subscriptionId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Extends subscription validity for another monthly or yearly billing cycle."
+          }
+        },
+        {
+          "name": "12. Cancel Active Subscription Auto-Renewal",
           "request": {
             "method": "PUT",
             "header": [],
@@ -4059,25 +4331,69 @@
                 {
                   "key": "id",
                   "value": "{{subscriptionId}}",
-                  "description": "Subscription ID"
+                  "description": "Active Subscription ObjectId"
                 }
               ]
-            }
+            },
+            "description": "Cancels auto-renewal and marks subscription status as cancelled."
           }
         },
         {
-          "name": "Razorpay Webhook Handler",
+          "name": "13. Submit Transaction Refund Request",
           "request": {
             "method": "POST",
             "header": [
               {
-                "key": "x-razorpay-signature",
-                "value": "mock_webhook_signature",
-                "description": "HMAC-SHA256 Signature"
-              },
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/payments/transactions/:id/refund",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "payments",
+                "transactions",
+                ":id",
+                "refund"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{transactionId}}",
+                  "description": "Completed Transaction ObjectId"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Accidental duplicate checkout charged to card\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Submits a refund request with customer reason for administrative and gateway review."
+          }
+        },
+        {
+          "name": "14. Payment Gateway Webhook Listener (Public / Server-to-Server)",
+          "request": {
+            "method": "POST",
+            "header": [
               {
                 "key": "Content-Type",
                 "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "x-razorpay-signature",
+                "value": "mock_webhook_signature",
                 "type": "text"
               }
             ],
@@ -4093,18 +4409,19 @@
               "query": [],
               "variable": []
             },
-            "auth": {
-              "type": "noauth"
-            },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"event\": \"payment.captured\",\n  \"payload\": {\n    \"payment\": {\n      \"entity\": {\n        \"id\": \"pay_sample123\",\n        \"order_id\": \"order_sample456\"\n      }\n    }\n  }\n}",
+              "raw": "{\n  \"event\": \"payment.captured\",\n  \"payload\": {\n    \"payment\": {\n      \"entity\": {\n        \"id\": \"pay_hook_998877\",\n        \"order_id\": \"{{razorpayOrderId}}\",\n        \"amount\": 249900,\n        \"status\": \"captured\"\n      }\n    }\n  }\n}",
               "options": {
                 "raw": {
                   "language": "json"
                 }
               }
-            }
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Server-to-server webhook endpoint handling Razorpay payment.captured, order.paid, and payment.failed events."
           }
         }
       ]
