@@ -244,6 +244,19 @@ The Vendor API provides a comprehensive suite for real estate service providers 
   }
   ```
 
+### 4.5 Delete a Booking Slot
+- **Method**: `DELETE`
+- **Path**: `/api/v1/vendors/:id/slots/:slotId`
+- **Authentication**: `Bearer <token>` (Vendor Owner or Admin)
+- **Response (`200 OK`)**:
+  ```json
+  {
+    "success": true,
+    "statusCode": 200,
+    "message": "Booking slot deleted successfully"
+  }
+  ```
+
 ---
 
 ## 5. Quotes & Leads

@@ -162,3 +162,14 @@ export const updateVendorSlotStatusController = asyncHandler(async (req: Request
   return sendSuccess(res, 200, result.message, result);
 });
 
+export const deleteVendorSlotController = asyncHandler(async (req: Request, res: Response) => {
+  const result = await VendorService.deleteBookingSlot(
+    req.params.id,
+    req.params.slotId,
+    req.user!.id,
+    req.user!.role
+  );
+  await cacheInvalidateNamespace(CACHE_KEYS.vendorDetail);
+  return sendSuccess(res, 200, result.message, result);
+});
+

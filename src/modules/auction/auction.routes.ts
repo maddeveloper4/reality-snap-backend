@@ -74,7 +74,7 @@ router.post('/:id/register', authenticate, registerAuctionController);
 
 // --- EMD Escrow & Bidder Registration ---
 router.post(
-  '/:id/emd/lock',
+  ['/:id/emd/lock', '/:id/lock-emd'],
   authenticate,
   validateRequest({ body: lockEmdSchema }),
   lockEmdController
@@ -85,7 +85,7 @@ router.get('/:id/my-registration', authenticate, getMyAuctionRegistrationControl
 router.get('/:id/registrations', authenticate, getAuctionRegistrationsController);
 
 router.post(
-  '/:id/emd/settle/:registrationId',
+  ['/:id/emd/settle/:registrationId', '/:id/registrations/:registrationId/settle'],
   authenticate,
   validateRequest({ body: settleEscrowSchema }),
   settleEscrowController
