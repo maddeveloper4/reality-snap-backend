@@ -10,9 +10,10 @@ import {
   AuctionQueryInput,
   AddAuctionDocumentInput,
 } from './auction.validator';
-import { AppError, sendEmail, getAuctionOutbidEmail } from '../../utils';
+import { AppError, sendEmail, getAuctionOutbidEmail, getAuctionRegistrationApprovedEmail } from '../../utils';
 import { Types } from 'mongoose';
 import { emitAuctionBid } from '../../socket';
+
 
 export class AuctionService {
   static async createAuction(userId: string, userRole: string, input: CreateAuctionInput) {
@@ -102,8 +103,31 @@ export class AuctionService {
       status,
     });
 
+    if (status === 'approved') {
+      User.findById(userId).then((user) => {
+        if (user && user.email) {
+          const emailData = getAuctionRegistrationApprovedEmail({
+            bidderName: user.name,
+            auctionTitle: auction.title,
+            auctionId: auction._id.toString(),
+            startingBid: auction.startingBid,
+            startTime: auction.startTime,
+          });
+
+
+          sendEmail({
+            to: user.email,
+            subject: emailData.subject,
+            text: emailData.text,
+            html: emailData.html,
+          }).catch(() => {});
+        }
+      }).catch(() => {});
+    }
+
     return registration;
   }
+
 
 
   static async placeBid(auctionId: string, userId: string, input: PlaceBidInput) {

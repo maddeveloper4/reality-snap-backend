@@ -1,6 +1,6 @@
 import { NewsletterSubscription } from './newsletter.model';
 import { SubscribeNewsletterInput, UnsubscribeNewsletterInput, NewsletterQueryInput } from './newsletter.validator';
-import { AppError } from '../../utils';
+import { AppError, sendEmail, getNewsletterWelcomeEmail } from '../../utils';
 
 export class NewsletterService {
   static async subscribe(data: SubscribeNewsletterInput) {
@@ -24,8 +24,21 @@ export class NewsletterService {
       });
     }
 
+    // Send newsletter welcome confirmation email
+    const emailData = getNewsletterWelcomeEmail({
+      subscriberEmail: email,
+      preferences: subscription.preferences,
+    });
+    sendEmail({
+      to: email,
+      subject: emailData.subject,
+      text: emailData.text,
+      html: emailData.html,
+    }).catch(() => {});
+
     return subscription;
   }
+
 
   static async unsubscribe(data: UnsubscribeNewsletterInput) {
     const email = data.email.toLowerCase().trim();

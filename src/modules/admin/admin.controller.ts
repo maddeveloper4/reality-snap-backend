@@ -26,9 +26,11 @@ export const verifyPropertyController = asyncHandler(async (req: Request, res: R
   if (isVerified === undefined) {
     isVerified = true;
   }
-  const property = await AdminService.verifyProperty(propertyId, Boolean(isVerified), req.user!.id);
+  const reason = req.body.reason;
+  const property = await AdminService.verifyProperty(propertyId, Boolean(isVerified), req.user!.id, reason);
   return sendSuccess(res, 200, 'Property verification updated', property);
 });
+
 
 export const toggleVerifyBadgeController = asyncHandler(async (req: Request, res: Response) => {
   const { userId } = req.params;
