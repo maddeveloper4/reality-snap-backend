@@ -215,14 +215,22 @@ export class AuctionService {
     const filter: Record<string, any> = {};
 
     if (query.status) {
-      filter.status = query.status;
+      if (query.status === 'upcoming') {
+        // Include both upcoming and live/active auctions that have not ended yet
+        filter.status = { $in: ['upcoming', 'active'] };
+        filter.endTime = { $gte: new Date() };
+      } else {
+        filter.status = query.status;
+      }
     }
 
     if (query.property) {
       filter.property = new Types.ObjectId(query.property);
     }
 
-    const skip = (query.page - 1) * query.limit;
+    const page = Number(query.page) || 1;
+    const limit = Math.min(Math.max(Number(query.limit) || 10, 1), 100);
+    const skip = (page - 1) * limit;
 
     const [auctions, total] = await Promise.all([
       Auction.find(filter)
@@ -230,17 +238,17 @@ export class AuctionService {
         .populate('highestBidder', 'name avatar')
         .sort({ startTime: 1 })
         .skip(skip)
-        .limit(query.limit),
+        .limit(limit),
       Auction.countDocuments(filter),
     ]);
 
-    const totalPages = Math.ceil(total / query.limit);
+    const totalPages = Math.ceil(total / limit);
 
     return {
       auctions,
       meta: {
-        page: query.page,
-        limit: query.limit,
+        page,
+        limit,
         total,
         totalPages,
       },
