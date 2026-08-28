@@ -71,6 +71,8 @@ export const cancelSubscriptionController = asyncHandler(async (req: Request, re
 export const handleWebhookController = asyncHandler(async (req: Request, res: Response) => {
   const event = req.body.event || 'payment.captured';
   const payload = req.body.payload || req.body;
-  const result = await PaymentService.handleWebhook(event, payload);
+  const signature = (req.headers['x-razorpay-signature'] || req.headers['stripe-signature']) as string | undefined;
+  const result = await PaymentService.handleWebhook(event, payload, signature);
   return sendSuccess(res, 200, 'Webhook processed successfully', result);
 });
+
