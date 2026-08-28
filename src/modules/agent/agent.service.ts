@@ -12,8 +12,20 @@ export class AgentService {
       throw new AppError('An agent profile already exists for this account', 409);
     }
 
+    const operatingLocalities =
+      input.operatingLocalities && input.operatingLocalities.length > 0
+        ? input.operatingLocalities
+        : input.serviceAreas || [];
+
+    const serviceAreas =
+      input.serviceAreas && input.serviceAreas.length > 0
+        ? input.serviceAreas
+        : operatingLocalities;
+
     const agent = await Agent.create({
       ...input,
+      operatingLocalities,
+      serviceAreas,
       user: new Types.ObjectId(userId),
     });
 
@@ -28,7 +40,8 @@ export class AgentService {
     }
 
     if (query.locality) {
-      filter.operatingLocalities = createSafeSearchRegExp(query.locality);
+      const localityRegex = createSafeSearchRegExp(query.locality);
+      filter.$or = [{ operatingLocalities: localityRegex }, { serviceAreas: localityRegex }];
     }
 
     const skip = (query.page - 1) * query.limit;
@@ -86,6 +99,12 @@ export class AgentService {
 
     if (agent.user.toString() !== userId && userRole !== 'admin') {
       throw new AppError('Unauthorized to update this agent profile', 403);
+    }
+
+    if (input.serviceAreas && !input.operatingLocalities) {
+      input.operatingLocalities = input.serviceAreas;
+    } else if (input.operatingLocalities && !input.serviceAreas) {
+      input.serviceAreas = input.operatingLocalities;
     }
 
     Object.assign(agent, input);

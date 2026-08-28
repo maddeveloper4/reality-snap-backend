@@ -24,6 +24,20 @@ export interface IAgentDocument extends Document<Types.ObjectId> {
   experienceYears?: number;
   agencyName?: string;
   teamName?: string;
+  logo?: string;
+  coverImage?: string;
+  description?: string;
+  serviceAreas?: string[];
+  languages?: string[];
+  socialLinks?: {
+    linkedin?: string;
+    facebook?: string;
+    twitter?: string;
+    instagram?: string;
+    youtube?: string;
+    website?: string;
+    [key: string]: any;
+  };
   isAgencyLead: boolean;
   parentAgent?: Types.ObjectId;
   teamMembers: IAgentTeamMember[];
@@ -61,6 +75,19 @@ const agentSchema = new Schema<IAgentDocument>(
     experienceYears: { type: Number, min: 0, default: 0 },
     agencyName: { type: String, trim: true },
     teamName: { type: String, trim: true },
+    logo: { type: String, trim: true },
+    coverImage: { type: String, trim: true },
+    description: { type: String, trim: true, maxlength: 5000 },
+    serviceAreas: [{ type: String, trim: true }],
+    languages: [{ type: String, trim: true }],
+    socialLinks: {
+      linkedin: { type: String, trim: true },
+      facebook: { type: String, trim: true },
+      twitter: { type: String, trim: true },
+      instagram: { type: String, trim: true },
+      youtube: { type: String, trim: true },
+      website: { type: String, trim: true },
+    },
     isAgencyLead: { type: Boolean, default: false, index: true },
     parentAgent: { type: Schema.Types.ObjectId, ref: 'Agent' },
     teamMembers: { type: [agentTeamMemberSchema], default: [] },
@@ -75,5 +102,6 @@ const agentSchema = new Schema<IAgentDocument>(
 );
 
 agentSchema.index({ city: 1, operatingLocalities: 1 });
+agentSchema.index({ city: 1, serviceAreas: 1 });
 
 export const Agent = model<IAgentDocument>('Agent', agentSchema);

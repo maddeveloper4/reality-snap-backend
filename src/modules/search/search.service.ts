@@ -59,10 +59,10 @@ export class SearchService {
 
     if (!type || type === 'agents') {
       results.agents = await Agent.find({
-        $or: [{ city: regex }, { operatingLocalities: regex }, { agencyName: regex }],
+        $or: [{ city: regex }, { operatingLocalities: regex }, { serviceAreas: regex }, { agencyName: regex }],
       })
         .populate('user', 'name email avatar')
-        .select('agencyName city operatingLocalities rating reviewCount isVerified')
+        .select('agencyName city operatingLocalities serviceAreas rating reviewCount isVerified')
         .limit(10);
     }
 
@@ -94,7 +94,7 @@ export class SearchService {
         .select('name slug category city')
         .limit(5),
       Agent.find({
-        $or: [{ agencyName: regex }, { city: regex }, { operatingLocalities: regex }],
+        $or: [{ agencyName: regex }, { city: regex }, { operatingLocalities: regex }, { serviceAreas: regex }],
       })
         .populate('user', 'name avatar')
         .select('agencyName city rating')
