@@ -17,6 +17,7 @@ import {
   addVendorSlotsController,
   bookVendorSlotController,
   updateVendorSlotStatusController,
+  deleteVendorSlotController,
 } from './vendor.controller';
 import { createLeadController, getLeadsController } from '../lead/lead.controller';
 import { submitKYCController } from '../user/user.controller';
@@ -187,6 +188,13 @@ router.patch(
   authorizeRoles('vendor', 'admin'),
   validateRequest({ body: updateVendorSlotStatusSchema }),
   updateVendorSlotStatusController
+);
+
+router.delete(
+  '/:id/slots/:slotId',
+  authenticate,
+  authorizeRoles('vendor', 'admin'),
+  deleteVendorSlotController
 );
 
 export const vendorRoutes = router;

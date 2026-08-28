@@ -134,5 +134,24 @@ describe('API: Vendor Consultation Booking Slots Endpoints', () => {
       expect(res.body.success).toBe(true);
       expect(res.body.data.slot.status).toBe('available');
     });
+
+    it('should allow vendor owner to delete a booking slot', async () => {
+      const res = await request(app)
+        .delete(`/api/v1/vendors/${vendorId}/slots/${slotId}`)
+        .set('Authorization', `Bearer ${vendorToken}`);
+
+      expect(res.status).toBe(200);
+      expect(res.body.success).toBe(true);
+      expect(res.body.message).toBe('Booking slot deleted successfully');
+    });
+
+    it('should return 404 when deleting a non-existent booking slot', async () => {
+      const res = await request(app)
+        .delete(`/api/v1/vendors/${vendorId}/slots/${slotId}`)
+        .set('Authorization', `Bearer ${vendorToken}`);
+
+      expect(res.status).toBe(404);
+      expect(res.body.success).toBe(false);
+    });
   });
 });

@@ -294,5 +294,31 @@ export class VendorService {
       slot,
     };
   }
+
+  static async deleteBookingSlot(vendorId: string, slotId: string, userId: string, userRole: string) {
+    const vendor = await Vendor.findById(vendorId);
+    if (!vendor) {
+      throw new AppError('Vendor profile not found', 404);
+    }
+
+    if (vendor.owner?.toString() !== userId && userRole !== 'admin') {
+      throw new AppError('Unauthorized to delete slots for this vendor', 403);
+    }
+
+    const currentSlots = vendor.bookingSlots ? [...vendor.bookingSlots] : [];
+    const initialLength = currentSlots.length;
+    const remainingSlots = currentSlots.filter((s) => s._id?.toString() !== slotId);
+
+    if (remainingSlots.length === initialLength) {
+      throw new AppError('Booking slot not found', 404);
+    }
+
+    vendor.bookingSlots = remainingSlots as any;
+    await vendor.save();
+
+    return {
+      message: 'Booking slot deleted successfully',
+    };
+  }
 }
 
