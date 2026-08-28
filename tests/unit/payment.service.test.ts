@@ -85,6 +85,8 @@ describe('Unit: PaymentService Comprehensive Test Suite', () => {
       expect(result.amount).toBe(2499);
       expect(result.plan).toBe('gold');
       expect(result.gateway).toBe('razorpay');
+      expect(result.keyId).toBeDefined();
+      expect(result.id).toBe(result.orderId);
       expect(Transaction.create).toHaveBeenCalled();
     });
 
@@ -102,6 +104,7 @@ describe('Unit: PaymentService Comprehensive Test Suite', () => {
       expect(result.discountAmount).toBe(1000);
       expect(result.amount).toBe(1499);
       expect(result.appliedCoupon).toBe('REALITY50');
+      expect(result.id).toBe(result.orderId);
     });
 
     it('should create Stripe payment intent for international card checkout', async () => {
@@ -117,6 +120,7 @@ describe('Unit: PaymentService Comprehensive Test Suite', () => {
       expect(result.gateway).toBe('stripe');
       expect(result.clientSecret).toBeDefined();
       expect(result.paymentIntentId).toBeDefined();
+      expect(result.id).toBe(result.paymentIntentId);
     });
   });
 

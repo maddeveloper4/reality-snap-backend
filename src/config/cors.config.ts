@@ -5,7 +5,7 @@ import { config } from './env.config';
  * Parses and resolves allowed CORS origins.
  */
 const getAllowedOrigins = (): (string | RegExp)[] | boolean => {
-  const originSetting = config.security.corsOrigin;
+  const originSetting = config?.security?.corsOrigin;
 
   if (!originSetting || originSetting === '*') {
     return true;
@@ -78,7 +78,7 @@ export const corsOptions: CorsOptions = {
  * CORS configuration for Socket.IO gateway.
  */
 export const socketCorsOptions = {
-  origin: config.security.corsOrigin === '*' ? true : (getAllowedOrigins() as any),
+  origin: config?.security?.corsOrigin === '*' ? true : (getAllowedOrigins() as any),
   credentials: true,
   methods: ['GET', 'POST'],
 };

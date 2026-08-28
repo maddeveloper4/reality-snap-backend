@@ -309,7 +309,9 @@ export class PaymentService {
 
       return {
         gateway: 'stripe',
+        publishableKey: config.payment.stripe.publishableKey || undefined,
         paymentIntentId: stripePaymentIntentId,
+        id: stripePaymentIntentId,
         clientSecret,
         amount: finalAmount,
         currency: 'INR',
@@ -362,7 +364,9 @@ export class PaymentService {
 
     return {
       gateway: 'razorpay',
+      keyId: config.payment.razorpay.keyId || 'rzp_test_dummy',
       orderId: razorpayOrderId,
+      id: razorpayOrderId,
       amount: finalAmount,
       currency: 'INR',
       plan: input.plan,

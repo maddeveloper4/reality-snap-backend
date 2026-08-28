@@ -65,8 +65,26 @@ describe('API: Payment & Subscription Supertest with Real MongoDB Container', ()
     expect(res.body.data.amount).toBe(1499);
     expect(res.body.data.discountAmount).toBe(1000);
     expect(res.body.data.orderId).toBeDefined();
+    expect(res.body.data.id).toBe(res.body.data.orderId);
+    expect(res.body.data.keyId).toBeDefined();
 
     razorpayOrderId = res.body.data.orderId;
+  });
+
+  it('POST /api/v1/payments/create-order - supports client planId backward compatibility', async () => {
+    const res = await request(app)
+      .post('/api/v1/payments/create-order')
+      .set('Authorization', `Bearer ${token}`)
+      .send({
+        planId: 'silver',
+        billingCycle: 'monthly',
+      });
+
+    expect(res.status).toBe(201);
+    expect(res.body.data.plan).toBe('silver');
+    expect(res.body.data.amount).toBe(999);
+    expect(res.body.data.orderId).toBeDefined();
+    expect(res.body.data.id).toBe(res.body.data.orderId);
   });
 
   it('POST /api/v1/payments/verify - verify payment signature & activate subscription', async () => {
