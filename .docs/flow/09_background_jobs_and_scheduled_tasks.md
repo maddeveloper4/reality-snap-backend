@@ -6,12 +6,13 @@ This document describes the in-process background job scheduler, Distributed Red
 
 ## 🛠️ Background Jobs Registry
 
-The server initializes 3 primary background tasks (`src/jobs/index.ts`):
+The server initializes 4 primary background tasks (`src/jobs/index.ts`):
 
 | Job Name | Interval | Redis Lock TTL | Function | Purpose |
 |---|---|---|---|---|
 | `auction-status` | 5 Minutes | 295s | `syncAuctionStatuses` | Transitions upcoming auctions to `active` and past auctions to `ended`. |
 | `listing-expiry` | 60 Minutes | 3595s | `expireStaleListings` | Marks active property listings older than 90 days as `expired`. |
+| `subscription-lifecycle` | 30 Minutes | 1795s | `processSubscriptionLifecycle` | Demotes expired subscribers, dispatches expiration alerts & 3-day renewal notices. |
 | `location-stats` | 6 Hours | 21595s | `refreshLocationStatistics` | Aggregates locality average price/sqft and listing density metrics. |
 
 ---

@@ -1,9 +1,11 @@
 import request from 'supertest';
 import app from '../../src/app';
 import { TestMongoContainer } from '../helpers/mongoContainer';
+import { User } from '../../src/modules/user/user.model';
 
 describe('API: Payment & Subscription Supertest with Real MongoDB Container', () => {
   let token: string;
+  let adminToken: string;
   let razorpayOrderId: string;
   let subscriptionId: string;
   let transactionId: string;
@@ -18,6 +20,21 @@ describe('API: Payment & Subscription Supertest with Real MongoDB Container', ()
       role: 'agent',
     });
     token = regRes.body.data?.tokens?.accessToken || regRes.body.data?.accessToken;
+
+    const adminRegRes = await request(app).post('/api/v1/auth/register').send({
+      name: 'Platform Admin',
+      email: 'admin.payment@example.com',
+      password: 'Password123!',
+      role: 'agent',
+    });
+    const adminId = adminRegRes.body.data?.user?._id || adminRegRes.body.data?.user?.id;
+    await User.findByIdAndUpdate(adminId, { role: 'admin' });
+
+    const loginRes = await request(app).post('/api/v1/auth/login').send({
+      email: 'admin.payment@example.com',
+      password: 'Password123!',
+    });
+    adminToken = loginRes.body.data?.tokens?.accessToken || loginRes.body.data?.accessToken;
   }, 120000);
 
   afterAll(async () => {
@@ -65,8 +82,26 @@ describe('API: Payment & Subscription Supertest with Real MongoDB Container', ()
     expect(res.body.data.amount).toBe(1499);
     expect(res.body.data.discountAmount).toBe(1000);
     expect(res.body.data.orderId).toBeDefined();
+    expect(res.body.data.id).toBe(res.body.data.orderId);
+    expect(res.body.data.keyId).toBeDefined();
 
     razorpayOrderId = res.body.data.orderId;
+  });
+
+  it('POST /api/v1/payments/create-order - supports client planId backward compatibility', async () => {
+    const res = await request(app)
+      .post('/api/v1/payments/create-order')
+      .set('Authorization', `Bearer ${token}`)
+      .send({
+        planId: 'silver',
+        billingCycle: 'monthly',
+      });
+
+    expect(res.status).toBe(201);
+    expect(res.body.data.plan).toBe('silver');
+    expect(res.body.data.amount).toBe(999);
+    expect(res.body.data.orderId).toBeDefined();
+    expect(res.body.data.id).toBe(res.body.data.orderId);
   });
 
   it('POST /api/v1/payments/verify - verify payment signature & activate subscription', async () => {
@@ -205,5 +240,38 @@ describe('API: Payment & Subscription Supertest with Real MongoDB Container', ()
 
     expect(webhookRes.status).toBe(200);
     expect(webhookRes.body.data.processed).toBe(true);
+  });
+
+  it('POST /api/v1/payments/webhook - process payment.failed event', async () => {
+    const webhookRes = await request(app)
+      .post('/api/v1/payments/webhook')
+      .set('x-razorpay-signature', 'mock_webhook_signature')
+      .send({
+        event: 'payment.failed',
+        payload: {
+          payment: {
+            entity: {
+              id: 'pay_failed_123',
+              order_id: 'order_non_existent',
+              error_description: 'Card declined',
+            },
+          },
+        },
+      });
+
+    expect(webhookRes.status).toBe(200);
+    expect(webhookRes.body.data.processed).toBe(true);
+  });
+
+  it('GET /api/v1/payments/admin/analytics - retrieve subscription & revenue analytics', async () => {
+    const res = await request(app)
+      .get('/api/v1/payments/admin/analytics')
+      .set('Authorization', `Bearer ${adminToken}`);
+
+    expect(res.status).toBe(200);
+    expect(res.body.success).toBe(true);
+    expect(res.body.data.activeSubscribers).toBeDefined();
+    expect(res.body.data.financials).toBeDefined();
+    expect(res.body.data.financials.mrr).toBeGreaterThanOrEqual(0);
   });
 });

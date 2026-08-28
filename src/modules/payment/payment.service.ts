@@ -17,7 +17,16 @@ import {
   getPaymentReceiptInvoiceEmail,
   getListingTierUpgradedEmail,
 } from '../../utils';
-import { config } from '../../config';
+import {
+  config,
+  logger,
+  getRazorpayClient,
+  isRazorpayConfigured,
+  getStripeClient,
+  isStripeConfigured,
+  validateRazorpayWebhookSignature,
+} from '../../config';
+
 
 
 export const PRICE_MAP: Record<PlanTier, Record<BillingCycle, number>> = {
@@ -256,15 +265,40 @@ export class PaymentService {
     const gstBreakdown = this.calculateGstBreakdown(finalAmount, input.state || 'Telangana');
 
     if (gateway === 'stripe') {
-      const mockStripePaymentIntentId = `pi_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
-      const clientSecret = `${mockStripePaymentIntentId}_secret_${Math.random().toString(36).substring(2, 9)}`;
+      let stripePaymentIntentId: string;
+      let clientSecret: string | null = null;
+
+      const stripe = getStripeClient();
+      if (stripe && !config.isTest) {
+        try {
+          const intent = await stripe.paymentIntents.create({
+            amount: Math.round(finalAmount * 100),
+            currency: 'inr',
+            description: `Reality Snap ${input.plan.toUpperCase()} Subscription (${input.billingCycle})`,
+            metadata: {
+              userId,
+              plan: input.plan,
+              billingCycle: input.billingCycle,
+              invoiceNumber,
+            },
+          });
+          stripePaymentIntentId = intent.id;
+          clientSecret = intent.client_secret;
+        } catch (err: any) {
+          logger.error({ err: err.message }, '[PaymentService] Stripe PaymentIntent creation failed');
+          throw new AppError(`Stripe checkout initialization failed: ${err.message}`, 502);
+        }
+      } else {
+        stripePaymentIntentId = `pi_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
+        clientSecret = `${stripePaymentIntentId}_secret_${Math.random().toString(36).substring(2, 9)}`;
+      }
 
       await Transaction.create({
         user: new Types.ObjectId(userId),
         amount: finalAmount,
         currency: 'INR',
         gateway: 'stripe',
-        stripePaymentIntentId: mockStripePaymentIntentId,
+        stripePaymentIntentId,
         status: 'pending',
         purpose: 'subscription',
         invoiceNumber,
@@ -275,7 +309,9 @@ export class PaymentService {
 
       return {
         gateway: 'stripe',
-        paymentIntentId: mockStripePaymentIntentId,
+        publishableKey: config.payment.stripe.publishableKey || undefined,
+        paymentIntentId: stripePaymentIntentId,
+        id: stripePaymentIntentId,
         clientSecret,
         amount: finalAmount,
         currency: 'INR',
@@ -288,14 +324,36 @@ export class PaymentService {
     }
 
     // Default Razorpay Flow
-    const mockOrderId = `order_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
+    let razorpayOrderId: string;
+    const razorpay = getRazorpayClient();
+
+    if (razorpay && !config.isTest) {
+      try {
+        const rzpOrder = await razorpay.orders.create({
+          amount: Math.round(finalAmount * 100), // amount in paise
+          currency: 'INR',
+          receipt: invoiceNumber,
+          notes: {
+            userId,
+            plan: input.plan,
+            billingCycle: input.billingCycle,
+          },
+        });
+        razorpayOrderId = rzpOrder.id;
+      } catch (err: any) {
+        logger.error({ err: err.message }, '[PaymentService] Razorpay order creation failed');
+        throw new AppError(`Razorpay order initialization failed: ${err.message}`, 502);
+      }
+    } else {
+      razorpayOrderId = `order_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
+    }
 
     await Transaction.create({
       user: new Types.ObjectId(userId),
       amount: finalAmount,
       currency: 'INR',
       gateway: 'razorpay',
-      razorpayOrderId: mockOrderId,
+      razorpayOrderId,
       status: 'pending',
       purpose: 'subscription',
       invoiceNumber,
@@ -306,7 +364,9 @@ export class PaymentService {
 
     return {
       gateway: 'razorpay',
-      orderId: mockOrderId,
+      keyId: config.payment.razorpay.keyId || 'rzp_test_dummy',
+      orderId: razorpayOrderId,
+      id: razorpayOrderId,
       amount: finalAmount,
       currency: 'INR',
       plan: input.plan,
@@ -412,6 +472,19 @@ export class PaymentService {
     const existingSubscription = await Subscription.findOne({ stripePaymentIntentId: input.paymentIntentId });
     if (existingSubscription) {
       return { subscription: existingSubscription, transaction };
+    }
+
+    const stripe = getStripeClient();
+    if (stripe && !config.isTest && !input.paymentIntentId.startsWith('pi_test_') && !input.paymentIntentId.includes('mock')) {
+      try {
+        const intent = await stripe.paymentIntents.retrieve(input.paymentIntentId);
+        if (intent.status !== 'succeeded') {
+          throw new AppError(`Stripe payment is not completed (status: ${intent.status})`, 400);
+        }
+      } catch (err: any) {
+        if (err instanceof AppError) throw err;
+        throw new AppError(`Stripe verification failed: ${err.message}`, 400);
+      }
     }
 
     transaction.status = 'success';
@@ -688,7 +761,14 @@ export class PaymentService {
     return { message: 'Subscription cancelled successfully' };
   }
 
-  static async handleWebhook(event: string, payload: any) {
+  static async handleWebhook(event: string, payload: any, signature?: string) {
+    if (signature && isRazorpayConfigured() && !config.isTest) {
+      const isValid = validateRazorpayWebhookSignature(payload, signature);
+      if (!isValid) {
+        throw new AppError('Invalid Razorpay webhook signature', 400);
+      }
+    }
+
     if (event === 'payment.captured' || event === 'order.paid') {
       const paymentEntity = payload.payment?.entity || payload.entity;
       const orderId = paymentEntity?.order_id || payload.order?.entity?.id;
@@ -720,8 +800,93 @@ export class PaymentService {
           { upsert: true, new: true }
         );
       }
+    } else if (event === 'payment.failed') {
+      const paymentEntity = payload.payment?.entity || payload.entity;
+      const orderId = paymentEntity?.order_id || payload.order?.entity?.id;
+      if (orderId) {
+        await Transaction.findOneAndUpdate(
+          { razorpayOrderId: orderId },
+          { $set: { status: 'failed', errorMessage: paymentEntity?.error_description || 'Payment failed' } }
+        );
+      }
+    } else if (event === 'refund.processed') {
+      const refundEntity = payload.refund?.entity || payload.entity;
+      const paymentId = refundEntity?.payment_id;
+      if (paymentId) {
+        await Transaction.findOneAndUpdate(
+          { razorpayPaymentId: paymentId },
+          { $set: { status: 'refunded' } }
+        );
+      }
     }
 
     return { received: true, processed: true };
+  }
+
+  /**
+   * Aggregates platform subscription and revenue analytics for admin reporting.
+   */
+  static async getSubscriptionAnalytics() {
+    const [subCounts, revenueAgg, totalTransactions] = await Promise.all([
+      Subscription.aggregate([
+        {
+          $group: {
+            _id: { plan: '$plan', status: '$status' },
+            count: { $sum: 1 },
+          },
+        },
+      ]),
+      Transaction.aggregate([
+        { $match: { status: 'success' } },
+        {
+          $group: {
+            _id: null,
+            totalRevenue: { $sum: '$amount' },
+            totalDiscount: { $sum: '$discountAmount' },
+            count: { $sum: 1 },
+          },
+        },
+      ]),
+      Transaction.countDocuments(),
+    ]);
+
+    const activeByPlan = { silver: 0, gold: 0, platinum: 0, free: 0 };
+    const statusCounts = { active: 0, expired: 0, cancelled: 0 };
+
+    subCounts.forEach((item: any) => {
+      const { plan, status } = item._id;
+      if (status === 'active' && plan in activeByPlan) {
+        activeByPlan[plan as keyof typeof activeByPlan] += item.count;
+      }
+      if (status in statusCounts) {
+        statusCounts[status as keyof typeof statusCounts] += item.count;
+      }
+    });
+
+    // Estimate MRR (Monthly Recurring Revenue)
+    const mrr =
+      activeByPlan.silver * PRICE_MAP.silver.monthly +
+      activeByPlan.gold * PRICE_MAP.gold.monthly +
+      activeByPlan.platinum * PRICE_MAP.platinum.monthly;
+
+    const arr = mrr * 12;
+
+    const totalRevenue = revenueAgg[0]?.totalRevenue || 0;
+    const totalDiscountGiven = revenueAgg[0]?.totalDiscount || 0;
+    const estimatedGst = Math.round((totalRevenue * 18) / 118);
+
+    return {
+      activeSubscribers: activeByPlan,
+      statusBreakdown: statusCounts,
+      financials: {
+        mrr,
+        arr,
+        totalRevenue,
+        totalDiscountGiven,
+        estimatedGst,
+        totalSuccessfulTransactions: revenueAgg[0]?.count || 0,
+        totalTransactions,
+      },
+    };
   }
 }

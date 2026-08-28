@@ -14,8 +14,9 @@ import {
   cancelSubscriptionController,
   handleWebhookController,
   getPlansController,
+  getSubscriptionAnalyticsController,
 } from './payment.controller';
-import { authenticate, validateRequest } from '../../middlewares';
+import { authenticate, authorize, validateRequest } from '../../middlewares';
 import {
   createOrderSchema,
   verifyPaymentSchema,
@@ -91,5 +92,8 @@ router.post(
   validateRequest({ body: refundRequestSchema }),
   requestRefundController
 );
+
+// 9. Admin Platform Subscription & Revenue Analytics
+router.get('/admin/analytics', authorize('admin'), getSubscriptionAnalyticsController);
 
 export const paymentRoutes = router;

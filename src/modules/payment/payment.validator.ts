@@ -1,12 +1,29 @@
 import { z } from 'zod';
 
-export const createOrderSchema = z.object({
+export const createOrderSchema = z.preprocess((val: any) => {
+  if (val && typeof val === 'object') {
+    const copy = { ...val };
+    if (!copy.plan && copy.planId && typeof copy.planId === 'string') {
+      copy.plan = copy.planId.toLowerCase();
+    } else if (copy.plan && typeof copy.plan === 'string') {
+      copy.plan = copy.plan.toLowerCase();
+    }
+    if (!copy.billingCycle) {
+      copy.billingCycle = 'monthly';
+    }
+    if (!copy.gateway) {
+      copy.gateway = 'razorpay';
+    }
+    return copy;
+  }
+  return val;
+}, z.object({
   plan: z.enum(['silver', 'gold', 'platinum']),
-  billingCycle: z.enum(['monthly', 'yearly']),
+  billingCycle: z.enum(['monthly', 'yearly']).default('monthly'),
   gateway: z.enum(['razorpay', 'stripe']).default('razorpay').optional(),
   couponCode: z.string().optional(),
   state: z.string().default('Telangana').optional(),
-});
+}));
 
 export const verifyPaymentSchema = z.preprocess((val: any) => {
   if (val && typeof val === 'object') {
