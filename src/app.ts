@@ -5,7 +5,7 @@ import morgan from 'morgan';
 import cookieParser from 'cookie-parser';
 import hpp from 'hpp';
 import path from 'path';
-import { config } from './config';
+import { config, corsOptions } from './config';
 import { router as apiRoutes } from './routes';
 import { errorHandler, notFoundHandler, globalRateLimiter } from './middlewares';
 
@@ -17,12 +17,7 @@ app.disable('x-powered-by');
 
 // Security and utility middlewares
 app.use(helmet());
-app.use(
-  cors({
-    origin: config.security.corsOrigin === '*' ? true : config.security.corsOrigin.split(','),
-    credentials: true,
-  })
-);
+app.use(cors(corsOptions));
 app.use(globalRateLimiter);
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));

@@ -2,7 +2,7 @@ import { Server as HttpServer } from 'http';
 import { Server, Socket } from 'socket.io';
 import jwt from 'jsonwebtoken';
 import { Types } from 'mongoose';
-import { config } from '../config';
+import { config, socketCorsOptions } from '../config';
 import { Auction } from '../modules/auction/auction.model';
 import { AuctionRegistration } from '../modules/auction/auction-registration.model';
 import { Conversation } from '../modules/chat/chat.model';
@@ -21,10 +21,7 @@ let io: Server | null = null;
 
 export const initSocketGateway = (httpServer: HttpServer): Server => {
   io = new Server(httpServer, {
-    cors: {
-      origin: config.security.corsOrigin === '*' ? true : config.security.corsOrigin.split(','),
-      credentials: true,
-    },
+    cors: socketCorsOptions,
     path: '/socket.io',
   });
 
