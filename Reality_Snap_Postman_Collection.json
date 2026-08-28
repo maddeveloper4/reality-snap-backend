@@ -4423,6 +4423,52 @@
             },
             "description": "Server-to-server webhook endpoint handling Razorpay payment.captured, order.paid, and payment.failed events."
           }
+        },
+        {
+          "name": "15. Get Platform Subscription & Revenue Analytics (Admin)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/payments/admin/analytics",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "payments",
+                "admin",
+                "analytics"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "description": "Retrieves comprehensive administrative analytics including active subscriber counts across Silver/Gold/Platinum tiers, MRR, ARR, and gross GST tax revenue."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Subscription analytics returned', function () {",
+                  "    var json = pm.response.json();",
+                  "    pm.expect(json.success).to.be.true;",
+                  "    pm.expect(json.data.activeSubscribers).to.be.an('object');",
+                  "    pm.expect(json.data.financials).to.be.an('object');",
+                  "});"
+                ]
+              }
+            }
+          ]
         }
       ]
     },

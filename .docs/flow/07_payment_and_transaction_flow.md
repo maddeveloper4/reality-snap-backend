@@ -20,9 +20,9 @@ sequenceDiagram
     Server->>Razorpay: razorpay.orders.create({ amount: finalAmount * 100, currency: "INR", receipt: invoiceNumber })
     Razorpay-->>Server: Return genuine orderId (e.g. "order_OExxx")
     Server->>DB: Save Transaction (status: "pending", razorpayOrderId, invoiceNumber)
-    Server-->>User: HTTP 201 Created { orderId, amount, currency, invoiceNumber }
+    Server-->>User: HTTP 201 Created { orderId, id, keyId, amount, currency, invoiceNumber }
 
-    User->>Razorpay: 2. Open Razorpay Modal & Pay (UPI / Cards / NetBanking)
+    User->>Razorpay: 2. Open Razorpay Modal & Pay with keyId (UPI / Cards / NetBanking)
     Razorpay-->>User: Return { razorpay_payment_id, razorpay_order_id, razorpay_signature }
 
     User->>Server: 3. POST /api/v1/payments/verify { razorpayOrderId, razorpayPaymentId, razorpaySignature }
@@ -48,10 +48,16 @@ sequenceDiagram
     Server->>Server: validateRazorpayWebhookSignature(payload, signature, webhookSecret)
     alt Invalid Signature
         Server-->>Gateway: HTTP 400 Bad Request (Invalid signature)
-    else Signature Valid
+    else Signature Valid & Event = payment.captured
         Server->>DB: Find Transaction by razorpayOrderId
         Server->>DB: Update Transaction status = "success", paymentId = payload.id
         Server->>DB: Upsert active Subscription (startDate, endDate)
+        Server-->>Gateway: HTTP 200 OK { success: true, processed: true }
+    else Signature Valid & Event = payment.failed
+        Server->>DB: Mark Transaction status = "failed" with error description
+        Server-->>Gateway: HTTP 200 OK { success: true, processed: true }
+    else Signature Valid & Event = refund.processed
+        Server->>DB: Mark Transaction status = "refunded"
         Server-->>Gateway: HTTP 200 OK { success: true, processed: true }
     end
 ```
@@ -60,8 +66,9 @@ sequenceDiagram
 
 ## ⏳ Background Subscription Expiry & Demotion
 
-1. Scheduled job `listing-expiry.job.ts` runs hourly.
+1. Scheduled job `subscription-lifecycle.job.ts` runs every 30 minutes.
 2. Queries active subscriptions where `endDate <= now()`.
 3. Marks expired subscriptions as `status: 'expired'`.
 4. Demotes user's featured and premium property listings to `standard`.
 5. Sends automated subscription expiration email alert with renewal CTA.
+6. Automatically scans for impending expirations in 2-3 days and dispatches advance renewal alerts.
