@@ -800,8 +800,93 @@ export class PaymentService {
           { upsert: true, new: true }
         );
       }
+    } else if (event === 'payment.failed') {
+      const paymentEntity = payload.payment?.entity || payload.entity;
+      const orderId = paymentEntity?.order_id || payload.order?.entity?.id;
+      if (orderId) {
+        await Transaction.findOneAndUpdate(
+          { razorpayOrderId: orderId },
+          { $set: { status: 'failed', errorMessage: paymentEntity?.error_description || 'Payment failed' } }
+        );
+      }
+    } else if (event === 'refund.processed') {
+      const refundEntity = payload.refund?.entity || payload.entity;
+      const paymentId = refundEntity?.payment_id;
+      if (paymentId) {
+        await Transaction.findOneAndUpdate(
+          { razorpayPaymentId: paymentId },
+          { $set: { status: 'refunded' } }
+        );
+      }
     }
 
     return { received: true, processed: true };
+  }
+
+  /**
+   * Aggregates platform subscription and revenue analytics for admin reporting.
+   */
+  static async getSubscriptionAnalytics() {
+    const [subCounts, revenueAgg, totalTransactions] = await Promise.all([
+      Subscription.aggregate([
+        {
+          $group: {
+            _id: { plan: '$plan', status: '$status' },
+            count: { $sum: 1 },
+          },
+        },
+      ]),
+      Transaction.aggregate([
+        { $match: { status: 'success' } },
+        {
+          $group: {
+            _id: null,
+            totalRevenue: { $sum: '$amount' },
+            totalDiscount: { $sum: '$discountAmount' },
+            count: { $sum: 1 },
+          },
+        },
+      ]),
+      Transaction.countDocuments(),
+    ]);
+
+    const activeByPlan = { silver: 0, gold: 0, platinum: 0, free: 0 };
+    const statusCounts = { active: 0, expired: 0, cancelled: 0 };
+
+    subCounts.forEach((item: any) => {
+      const { plan, status } = item._id;
+      if (status === 'active' && plan in activeByPlan) {
+        activeByPlan[plan as keyof typeof activeByPlan] += item.count;
+      }
+      if (status in statusCounts) {
+        statusCounts[status as keyof typeof statusCounts] += item.count;
+      }
+    });
+
+    // Estimate MRR (Monthly Recurring Revenue)
+    const mrr =
+      activeByPlan.silver * PRICE_MAP.silver.monthly +
+      activeByPlan.gold * PRICE_MAP.gold.monthly +
+      activeByPlan.platinum * PRICE_MAP.platinum.monthly;
+
+    const arr = mrr * 12;
+
+    const totalRevenue = revenueAgg[0]?.totalRevenue || 0;
+    const totalDiscountGiven = revenueAgg[0]?.totalDiscount || 0;
+    const estimatedGst = Math.round((totalRevenue * 18) / 118);
+
+    return {
+      activeSubscribers: activeByPlan,
+      statusBreakdown: statusCounts,
+      financials: {
+        mrr,
+        arr,
+        totalRevenue,
+        totalDiscountGiven,
+        estimatedGst,
+        totalSuccessfulTransactions: revenueAgg[0]?.count || 0,
+        totalTransactions,
+      },
+    };
   }
 }

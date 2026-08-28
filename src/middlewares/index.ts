@@ -6,4 +6,5 @@ export * from './auth.middleware';
 export * from './upload.middleware';
 export * from './image-quality.middleware';
 export * from './cache.middleware';
+export * from './subscription.middleware';
 

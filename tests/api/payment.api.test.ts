@@ -4,6 +4,7 @@ import { TestMongoContainer } from '../helpers/mongoContainer';
 
 describe('API: Payment & Subscription Supertest with Real MongoDB Container', () => {
   let token: string;
+  let adminToken: string;
   let razorpayOrderId: string;
   let subscriptionId: string;
   let transactionId: string;
@@ -18,6 +19,14 @@ describe('API: Payment & Subscription Supertest with Real MongoDB Container', ()
       role: 'agent',
     });
     token = regRes.body.data?.tokens?.accessToken || regRes.body.data?.accessToken;
+
+    const adminRes = await request(app).post('/api/v1/auth/register').send({
+      name: 'Platform Admin',
+      email: 'admin.payment@example.com',
+      password: 'Password123!',
+      role: 'admin',
+    });
+    adminToken = adminRes.body.data?.tokens?.accessToken || adminRes.body.data?.accessToken;
   }, 120000);
 
   afterAll(async () => {
@@ -223,5 +232,38 @@ describe('API: Payment & Subscription Supertest with Real MongoDB Container', ()
 
     expect(webhookRes.status).toBe(200);
     expect(webhookRes.body.data.processed).toBe(true);
+  });
+
+  it('POST /api/v1/payments/webhook - process payment.failed event', async () => {
+    const webhookRes = await request(app)
+      .post('/api/v1/payments/webhook')
+      .set('x-razorpay-signature', 'mock_webhook_signature')
+      .send({
+        event: 'payment.failed',
+        payload: {
+          payment: {
+            entity: {
+              id: 'pay_failed_123',
+              order_id: 'order_non_existent',
+              error_description: 'Card declined',
+            },
+          },
+        },
+      });
+
+    expect(webhookRes.status).toBe(200);
+    expect(webhookRes.body.data.processed).toBe(true);
+  });
+
+  it('GET /api/v1/payments/admin/analytics - retrieve subscription & revenue analytics', async () => {
+    const res = await request(app)
+      .get('/api/v1/payments/admin/analytics')
+      .set('Authorization', `Bearer ${adminToken}`);
+
+    expect(res.status).toBe(200);
+    expect(res.body.success).toBe(true);
+    expect(res.body.data.activeSubscribers).toBeDefined();
+    expect(res.body.data.financials).toBeDefined();
+    expect(res.body.data.financials.mrr).toBeGreaterThanOrEqual(0);
   });
 });

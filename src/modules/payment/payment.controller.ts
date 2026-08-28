@@ -76,3 +76,9 @@ export const handleWebhookController = asyncHandler(async (req: Request, res: Re
   return sendSuccess(res, 200, 'Webhook processed successfully', result);
 });
 
+export const getSubscriptionAnalyticsController = asyncHandler(async (_req: Request, res: Response) => {
+  const analytics = await PaymentService.getSubscriptionAnalytics();
+  return sendSuccess(res, 200, 'Platform subscription & revenue analytics retrieved', analytics);
+});
+
+

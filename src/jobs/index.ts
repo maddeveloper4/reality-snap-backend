@@ -3,11 +3,12 @@ import { logger } from '../config/logger.config';
 import { syncAuctionStatuses } from './auction-status.job';
 import { expireStaleListings } from './listing-expiry.job';
 import { refreshLocationStatistics } from './location-stats.job';
+import { processSubscriptionLifecycle } from './subscription-lifecycle.job';
 
 export interface ScheduledJob {
   readonly name: string;
   readonly intervalMs: number;
-  readonly run: () => Promise<void>;
+  readonly run: () => Promise<any>;
 }
 
 const MINUTE = 60 * 1000;
@@ -16,6 +17,7 @@ export const JOBS: readonly ScheduledJob[] = [
   { name: 'auction-status', intervalMs: 5 * MINUTE, run: syncAuctionStatuses },
   { name: 'listing-expiry', intervalMs: 60 * MINUTE, run: expireStaleListings },
   { name: 'location-stats', intervalMs: 6 * 60 * MINUTE, run: refreshLocationStatistics },
+  { name: 'subscription-lifecycle', intervalMs: 30 * MINUTE, run: processSubscriptionLifecycle },
 ];
 
 const timers: NodeJS.Timeout[] = [];
