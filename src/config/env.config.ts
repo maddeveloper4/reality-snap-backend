@@ -51,6 +51,10 @@ const envSchema = z.object({
   FIREBASE_PROJECT_ID: z.string().optional(),
   FIREBASE_PRIVATE_KEY: z.string().optional(),
   FIREBASE_CLIENT_EMAIL: z.string().optional(),
+  FIREBASE_PRIVATE_KEY_ID: z.string().optional(),
+  FIREBASE_CLIENT_ID: z.string().optional(),
+  FIREBASE_VAPID_PUBLIC_KEY: z.string().optional(),
+  FIREBASE_VAPID_PRIVATE_KEY: z.string().optional(),
 
   RAZORPAY_KEY_ID: z.string().optional(),
   RAZORPAY_KEY_SECRET: z.string().optional(),
@@ -67,10 +71,10 @@ const envSchema = z.object({
   REDIS_URL: z.string().default('redis://localhost:6379'),
   REDIS_ENABLED: z.coerce.boolean().default(false),
 
+  ENABLE_RATE_LIMIT: z.coerce.boolean().default(false),
   RATE_LIMIT_WINDOW_MS: z.coerce.number().default(15 * 60 * 1000),
   RATE_LIMIT_MAX: z.coerce.number().default(5000),
   AUTH_RATE_LIMIT_MAX: z.coerce.number().default(500),
-
 
   OTP_RATE_LIMIT_WINDOW_MS: z.coerce.number().default(15 * 60 * 1000),
   OTP_RATE_LIMIT_MAX: z.coerce.number().default(5),
@@ -84,7 +88,7 @@ const envSchema = z.object({
   OPENAI_API_KEY: z.string().optional(),
   OPENAI_MODEL: z.string().default('gpt-4o'),
 
-  GOOGLE_MAPS_API_KEY: z.string().optional()
+  GOOGLE_MAPS_API_KEY: z.string().optional(),
 }).superRefine((data, ctx) => {
   // Only enforce strict secret validation in production
   if (data.NODE_ENV !== 'production') return;
@@ -204,6 +208,10 @@ export const config = {
     projectId: envData.FIREBASE_PROJECT_ID,
     privateKey: envData.FIREBASE_PRIVATE_KEY,
     clientEmail: envData.FIREBASE_CLIENT_EMAIL,
+    privateKeyId: envData.FIREBASE_PRIVATE_KEY_ID,
+    clientId: envData.FIREBASE_CLIENT_ID,
+    vapidPublicKey: envData.FIREBASE_VAPID_PUBLIC_KEY,
+    vapidPrivateKey: envData.FIREBASE_VAPID_PRIVATE_KEY,
   },
 
   razorpay: {
@@ -239,6 +247,7 @@ export const config = {
   },
 
   rateLimit: {
+    enable: envData.ENABLE_RATE_LIMIT,
     windowMs: envData.RATE_LIMIT_WINDOW_MS,
     max: envData.RATE_LIMIT_MAX,
     authMax: envData.AUTH_RATE_LIMIT_MAX,
@@ -257,7 +266,7 @@ export const config = {
 
   maps: {
     googleMapsApiKey: envData.GOOGLE_MAPS_API_KEY,
-  }
+  },
 };
 
 export type Config = typeof config;
