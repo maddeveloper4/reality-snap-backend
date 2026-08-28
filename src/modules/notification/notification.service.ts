@@ -8,34 +8,63 @@ import { FCMService } from '../../services/fcm.service';
 export class NotificationService {
   static async createNotification(
     userId: string,
-    data: { title: string; message: string; type: NotificationType }
+    data: { title: string; message: string; type: NotificationType; link?: string }
   ) {
+    // Check user notification preferences
+    const preferences = await NotificationPreferences.findOne({
+      user: new Types.ObjectId(userId),
+    });
+
+    if (preferences) {
+      if (preferences.frequency === 'muted') {
+        return null;
+      }
+
+      if (data.type === 'lead' && preferences.categories?.leads === false) {
+        return null;
+      }
+      if (data.type === 'property_update' && preferences.categories?.propertyAlerts === false) {
+        return null;
+      }
+      if (data.type === 'auction' && preferences.categories?.auctionUpdates === false) {
+        return null;
+      }
+      if (data.type === 'system' && preferences.categories?.marketing === false && (data as any).isMarketing) {
+        return null;
+      }
+    }
+
     const notification = await Notification.create({
       user: new Types.ObjectId(userId),
       title: data.title,
       message: data.message,
       type: data.type,
+      link: data.link,
       isRead: false,
     });
 
     emitUserNotification(userId, notification);
 
-    // Trigger FCM Push dispatch if user has registered device tokens
-    User.findById(userId)
-      .select('deviceTokens preferences')
-      .lean()
-      .then((user) => {
-        if (user && user.preferences?.notifications !== false && user.deviceTokens?.length) {
-          const tokens = user.deviceTokens.map((dt) => dt.token);
-          FCMService.sendPushNotification({
-            tokens,
-            title: data.title,
-            body: data.message,
-            data: { type: data.type, notificationId: notification._id.toString() },
-          });
-        }
-      })
-      .catch(() => {});
+    // Trigger FCM Push dispatch only if push channel is enabled in preferences
+    const isPushAllowed = !preferences || preferences.channels?.push !== false;
+
+    if (isPushAllowed) {
+      User.findById(userId)
+        .select('deviceTokens preferences')
+        .lean()
+        .then((user) => {
+          if (user && user.preferences?.notifications !== false && user.deviceTokens?.length) {
+            const tokens = user.deviceTokens.map((dt) => dt.token);
+            FCMService.sendPushNotification({
+              tokens,
+              title: data.title,
+              body: data.message,
+              data: { type: data.type, notificationId: notification._id.toString() },
+            });
+          }
+        })
+        .catch(() => {});
+    }
 
     return notification;
   }
