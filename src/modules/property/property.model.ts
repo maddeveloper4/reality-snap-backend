@@ -74,6 +74,7 @@ export interface IPropertyDocument extends Document<Types.ObjectId> {
   }>;
   videoUrl?: string;
   videoUrls?: string[];
+  virtualTourUrl?: string;
   owner: Types.ObjectId;
   builder?: Types.ObjectId;
   project?: Types.ObjectId;
@@ -180,6 +181,7 @@ const propertySchema = new Schema<IPropertyDocument>(
     ],
     videoUrl: { type: String, trim: true },
     videoUrls: [{ type: String, trim: true }],
+    virtualTourUrl: { type: String, trim: true },
     owner: { type: Schema.Types.ObjectId, ref: 'User', required: true, index: true },
     builder: { type: Schema.Types.ObjectId, ref: 'Builder', sparse: true },
     project: { type: Schema.Types.ObjectId, ref: 'Project', sparse: true },

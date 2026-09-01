@@ -40,6 +40,7 @@ export const createVendorSchema = z.object({
         description: z.string().optional(),
         images: z.array(z.string()).optional(),
         videoUrls: z.array(z.string()).optional(),
+        virtualTourUrl: z.string().url('Invalid virtual tour URL').optional().or(z.literal('')),
       })
     )
     .default([]),
