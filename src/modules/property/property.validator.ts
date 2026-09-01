@@ -82,6 +82,7 @@ export const createPropertySchema = z.object({
   videoUrl: z.string().url('Invalid video URL').optional(),
   videoUrls: z.array(z.string().url()).optional(),
   virtualTourUrl: z.string().url('Invalid virtual tour URL').optional().or(z.literal('')),
+  ownershipDocument: z.string().optional(),
   builder: z.string().optional(),
   project: z.string().optional(),
   reraNumber: z.string().optional(),
