@@ -26,10 +26,14 @@ import {
   assignRoleController,
 } from './admin.controller';
 import { authenticate, authorizeRoles } from '../../middlewares';
+import { backupRoutes } from '../backup/backup.routes';
 
 const router = Router();
 
 router.use(authenticate, authorizeRoles('admin'));
+
+// Database Backup Management Routes
+router.use('/backups', backupRoutes);
 
 router.get('/dashboard-stats', getDashboardStatsController);
 router.get('/moderation-queue', getModerationQueueController);

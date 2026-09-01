@@ -2,6 +2,7 @@ import http from 'http';
 import app from './app';
 import { config, connectDatabase, disconnectDatabase, connectRedis, disconnectRedis } from './config';
 import { startScheduledJobs, stopScheduledJobs } from './jobs';
+import { BackupCron } from './modules/backup';
 import { initSocketGateway, closeSocketGateway } from './socket';
 
 const startServer = async () => {
@@ -9,8 +10,9 @@ const startServer = async () => {
   await connectDatabase();
   await connectRedis();
 
-  // Start background jobs scheduler
+  // Start background jobs scheduler & backup cron
   startScheduledJobs();
+  BackupCron.start();
 
   // Create HTTP Server & initialize Socket.IO Gateway
   const httpServer = http.createServer(app);
@@ -23,6 +25,7 @@ const startServer = async () => {
   const gracefulShutdown = async (signal: string) => {
     console.log(`\n[Server] Received ${signal}. Starting graceful shutdown...`);
     stopScheduledJobs();
+    BackupCron.stop();
     await closeSocketGateway();
     server.close(async () => {
       console.log('[Server] HTTP server closed.');

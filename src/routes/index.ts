@@ -24,6 +24,7 @@ import { newsletterRoutes } from '../modules/newsletter';
 import { supportRoutes } from '../modules/support';
 import { chatRoutes } from '../modules/chat';
 import { adRoutes } from '../modules/ad/ad.routes';
+import { backupRoutes } from '../modules/backup/backup.routes';
 
 const apiRouter = Router();
 
@@ -43,6 +44,7 @@ apiRouter.use('/content', contentRoutes);
 apiRouter.use('/magazine', contentRoutes);
 apiRouter.use('/notifications', notificationRoutes);
 apiRouter.use('/admin', adminRoutes);
+apiRouter.use('/admin/backups', backupRoutes);
 
 // Mount New Parity Routes
 apiRouter.use('/ai', aiRoutes);
@@ -56,5 +58,6 @@ apiRouter.use('/newsletter', newsletterRoutes);
 apiRouter.use('/support', supportRoutes);
 apiRouter.use('/chat', chatRoutes);
 apiRouter.use('/ads', adRoutes);
+apiRouter.use('/backups', backupRoutes);
 
 export const router = apiRouter;
