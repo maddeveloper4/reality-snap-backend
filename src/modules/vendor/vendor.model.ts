@@ -52,6 +52,7 @@ export interface IVendorDocument extends Document<Types.ObjectId> {
     description?: string;
     images?: string[];
     videoUrls?: string[];
+    virtualTourUrl?: string;
   }>;
   workingDays?: string[];
   workingHours?: {
@@ -127,6 +128,7 @@ const vendorSchema = new Schema<IVendorDocument>(
         description: { type: String },
         images: [{ type: String }],
         videoUrls: [{ type: String }],
+        virtualTourUrl: { type: String, trim: true },
       },
     ],
     workingDays: [{ type: String }],
