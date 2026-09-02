@@ -1,0 +1,71 @@
+version: '3.8'
+
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: reality-snap-api
+    restart: always
+    ports:
+      - "5000:5000"
+    environment:
+      - NODE_ENV=production
+      - PORT=5000
+      - MONGODB_URI=mongodb://mongo:27017/reality_snap_prod?replicaSet=rs0
+      - REDIS_URL=redis://redis:6379
+      - JWT_SECRET=${JWT_SECRET:-please_set_a_secure_jwt_secret_in_env_file_for_prod}
+      - REFRESH_TOKEN_SECRET=${REFRESH_TOKEN_SECRET:-please_set_a_secure_refresh_secret_in_env_file}
+      - CLIENT_URL=${CLIENT_URL:-https://realitysnap.in}
+    depends_on:
+      mongo:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    volumes:
+      - backup_data:/app/storage/backups
+    networks:
+      - reality_snap_net
+
+  mongo:
+    image: mongo:7.0
+    container_name: reality-snap-mongo
+    restart: always
+    command: ["--replSet", "rs0", "--bind_ip_all"]
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      test: test $$(echo "rs.initiate().ok || rs.status().ok" | mongosh --quiet) -eq 1
+      interval: 10s
+      timeout: 10s
+      retries: 5
+      start_period: 15s
+    networks:
+      - reality_snap_net
+
+  redis:
+    image: redis:7-alpine
+    container_name: reality-snap-redis
+    restart: always
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+    networks:
+      - reality_snap_net
+
+volumes:
+  mongo_data:
+  redis_data:
+  backup_data:
+
+networks:
+  reality_snap_net:
+    driver: bridge

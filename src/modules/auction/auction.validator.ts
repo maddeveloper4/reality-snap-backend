@@ -21,7 +21,16 @@ export const addAuctionDocumentSchema = z.object({
   category: z.enum(AUCTION_DOCUMENT_CATEGORIES).default('other').optional(),
 });
 
+export const bankDetailsValidationSchema = z.object({
+  name: z.string().trim().max(150).optional(),
+  branch: z.string().trim().max(150).optional(),
+  contactPerson: z.string().trim().max(150).optional(),
+  phone: z.string().trim().max(30).optional(),
+  email: z.string().trim().email('Invalid email').optional().or(z.literal('')),
+});
+
 export const createAuctionSchema = z.object({
+  auctionId: z.string().trim().max(100).optional(),
   property: z.string().min(1, 'Property ID is required'),
   title: z.string().min(5).max(150),
   startingBid: z.number().positive(),
@@ -33,6 +42,8 @@ export const createAuctionSchema = z.object({
   brochureUrl: z.string().url('Invalid brochure URL').optional(),
   images: z.array(z.string().url('Invalid image URL')).optional(),
   documents: z.array(auctionDocumentItemSchema).optional(),
+  bankDetails: bankDetailsValidationSchema.optional(),
+  emdAmount: z.number().positive().optional(),
 });
 
 export const placeBidSchema = z.object({
@@ -40,6 +51,7 @@ export const placeBidSchema = z.object({
 });
 
 export const auctionQuerySchema = z.object({
+  auctionId: z.string().optional(),
   status: z.enum(['upcoming', 'active', 'completed', 'cancelled']).optional(),
   property: z.string().optional(),
   page: z.coerce.number().min(1).default(1),
@@ -57,6 +69,7 @@ export const settleEscrowSchema = z.object({
 });
 
 export const updateAuctionSchema = z.object({
+  auctionId: z.string().trim().max(100).optional(),
   title: z.string().min(5).max(150).optional(),
   startingBid: z.number().positive().optional(),
   reservePrice: z.number().positive().optional(),
@@ -67,6 +80,8 @@ export const updateAuctionSchema = z.object({
   brochureUrl: z.string().url('Invalid brochure URL').optional(),
   images: z.array(z.string().url('Invalid image URL')).optional(),
   documents: z.array(auctionDocumentItemSchema).optional(),
+  bankDetails: bankDetailsValidationSchema.optional(),
+  emdAmount: z.number().positive().optional(),
   status: z.enum(['upcoming', 'active', 'completed', 'cancelled']).optional(),
 });
 

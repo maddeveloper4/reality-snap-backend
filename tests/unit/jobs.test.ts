@@ -67,29 +67,31 @@ describe('Unit: Jobs – syncAuctionStatuses', () => {
   });
 
   it('should transition "active" auctions to "completed"', async () => {
-    const endedAuctions = [{ _id: 'b1' }];
+    const endedAuctions = [{ _id: 'b1', highestBidder: null, currentHighestBid: 0 }];
     (Auction.find as jest.Mock)
       .mockReturnValueOnce({ select: jest.fn().mockResolvedValue([]) })              // startingSoon — none
       .mockResolvedValueOnce(endedAuctions);                                         // finished
-    (Auction.updateMany as jest.Mock).mockResolvedValue({ modifiedCount: 1 });
+    (Auction.updateOne as jest.Mock).mockResolvedValue({ modifiedCount: 1 });
 
     await syncAuctionStatuses();
 
-    expect(Auction.updateMany).toHaveBeenCalledWith(
-      { _id: { $in: ['b1'] } },
-      { $set: { status: 'completed' } }
+    expect(Auction.updateOne).toHaveBeenCalledWith(
+      { _id: 'b1' },
+      expect.objectContaining({
+        $set: expect.objectContaining({ status: 'completed' }),
+      })
     );
     expect(cacheInvalidateNamespace).toHaveBeenCalledWith('auction:detail');
   });
 
-  it('should not call updateMany when no auctions are found', async () => {
+  it('should not call updateOne when no auctions are found', async () => {
     (Auction.find as jest.Mock)
       .mockReturnValueOnce({ select: jest.fn().mockResolvedValue([]) })
       .mockResolvedValueOnce([]);
 
     await syncAuctionStatuses();
 
-    expect(Auction.updateMany).not.toHaveBeenCalled();
+    expect(Auction.updateOne).not.toHaveBeenCalled();
     expect(cacheInvalidateNamespace).not.toHaveBeenCalled();
   });
 });
@@ -161,9 +163,14 @@ describe('Unit: Jobs – Job Scheduler (index)', () => {
     jest.useRealTimers();
   });
 
-  it('JOBS array should declare 3 scheduled jobs', () => {
-    expect(JOBS).toHaveLength(3);
-    expect(JOBS.map((j) => j.name)).toEqual(['auction-status', 'listing-expiry', 'location-stats']);
+  it('JOBS array should declare 4 scheduled jobs', () => {
+    expect(JOBS).toHaveLength(4);
+    expect(JOBS.map((j) => j.name)).toEqual([
+      'auction-status',
+      'listing-expiry',
+      'location-stats',
+      'subscription-lifecycle',
+    ]);
   });
 
   it('runSafely should skip overlapping execution for same job', async () => {

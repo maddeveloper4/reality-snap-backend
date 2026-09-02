@@ -287,6 +287,43 @@ describe('Unit: AuctionService', () => {
       expect(mockProperty.save).toHaveBeenCalled();
     });
 
+    it('should create an auction with custom auctionId (e.g. SBI/2026/4S789)', async () => {
+      const propId = new Types.ObjectId().toString();
+      const mockProperty: any = {
+        _id: propId,
+        owner: userId,
+        status: 'available',
+        save: jest.fn().mockResolvedValue(true),
+      };
+
+      (Property.findById as jest.Mock).mockResolvedValue(mockProperty);
+      (Auction.findOne as jest.Mock).mockResolvedValue(null);
+      (Auction.create as jest.Mock).mockResolvedValue({
+        _id: auctionId,
+        auctionId: 'SBI/2026/4S789',
+        title: 'SBI Bank Foreclosure Auction',
+        startingBid: 7500000,
+        status: 'upcoming',
+      });
+
+      const result = await AuctionService.createAuction(userId, 'user', {
+        property: propId,
+        auctionId: 'SBI/2026/4S789',
+        title: 'SBI Bank Foreclosure Auction',
+        startingBid: 7500000,
+        minBidIncrement: 50000,
+        startTime: new Date(Date.now() + 86400000),
+        endTime: new Date(Date.now() + 172800000),
+      });
+
+      expect((result as any).auctionId).toBe('SBI/2026/4S789');
+      expect(Auction.create).toHaveBeenCalledWith(
+        expect.objectContaining({
+          auctionId: 'SBI/2026/4S789',
+        })
+      );
+    });
+
     it('should reject auction creation if property is sold or rented', async () => {
       const propId = new Types.ObjectId().toString();
       const mockProperty: any = {
