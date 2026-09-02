@@ -195,5 +195,42 @@ describe('Unit: UploadService & Watermark Detection', () => {
       expect(Upload.findByIdAndDelete).toHaveBeenCalledWith(mockUploadDoc._id);
     });
   });
+
+  describe('Spool Disk Storage & Memory Protection (HIGH-03 / Item 9)', () => {
+    it('should process disk-spooled files and automatically clean up temporary spool file', async () => {
+      const spoolDir = path.join(process.cwd(), 'storage', 'tmp');
+      if (!fs.existsSync(spoolDir)) {
+        fs.mkdirSync(spoolDir, { recursive: true });
+      }
+
+      const tempSpoolPath = path.join(spoolDir, `test-spool-${Date.now()}.bin`);
+      fs.writeFileSync(tempSpoolPath, 'SPOOL_VIDEO_PAYLOAD_CHUNK_DATA');
+
+      const mockSpoolFile: Express.Multer.File = {
+        fieldname: 'videos',
+        originalname: 'walkthrough.mp4',
+        encoding: '7bit',
+        mimetype: 'video/mp4',
+        size: 30,
+        path: tempSpoolPath,
+        destination: spoolDir,
+        filename: path.basename(tempSpoolPath),
+        buffer: undefined as any,
+        stream: undefined as any,
+      };
+
+      (Upload.create as jest.Mock).mockResolvedValue({});
+
+      const result = await UploadService.saveFiles([mockSpoolFile], ownerUserId);
+
+      expect(result).toHaveLength(1);
+      expect(result[0].originalname).toBe('walkthrough.mp4');
+      expect(result[0].sha256).toBeDefined();
+
+      // Verify that the temporary spool file was deleted from disk
+      expect(fs.existsSync(tempSpoolPath)).toBe(false);
+    });
+  });
 });
+
 
