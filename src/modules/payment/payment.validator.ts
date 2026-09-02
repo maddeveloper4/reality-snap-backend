@@ -69,6 +69,29 @@ export const upgradeListingSchema = z.object({
   tier: z.enum(['featured', 'premium']),
 });
 
+export const verifyUpgradePaymentSchema = z.preprocess((val: any) => {
+  if (val && typeof val === 'object') {
+    const copy = { ...val };
+    if (!copy.razorpayOrderId && copy.razorpay_order_id) {
+      copy.razorpayOrderId = copy.razorpay_order_id;
+    }
+    if (!copy.razorpayPaymentId && copy.razorpay_payment_id) {
+      copy.razorpayPaymentId = copy.razorpay_payment_id;
+    }
+    if (!copy.razorpaySignature && copy.razorpay_signature) {
+      copy.razorpaySignature = copy.razorpay_signature;
+    }
+    return copy;
+  }
+  return val;
+}, z.object({
+  propertyId: z.string().min(1),
+  razorpayOrderId: z.string().min(1),
+  razorpayPaymentId: z.string().min(1),
+  razorpaySignature: z.string().min(1),
+  tier: z.enum(['featured', 'premium']).default('featured').optional(),
+}));
+
 export const applyCouponSchema = z.object({
   couponCode: z.string().min(3, 'Coupon code is required'),
   plan: z.enum(['silver', 'gold', 'platinum']),
@@ -83,5 +106,7 @@ export type CreateOrderInput = z.infer<typeof createOrderSchema>;
 export type VerifyPaymentInput = z.infer<typeof verifyPaymentSchema>;
 export type VerifyStripePaymentInput = z.infer<typeof verifyStripePaymentSchema>;
 export type UpgradeListingInput = z.infer<typeof upgradeListingSchema>;
+export type VerifyUpgradePaymentInput = z.infer<typeof verifyUpgradePaymentSchema>;
 export type ApplyCouponInput = z.infer<typeof applyCouponSchema>;
 export type RefundRequestInput = z.infer<typeof refundRequestSchema>;
+

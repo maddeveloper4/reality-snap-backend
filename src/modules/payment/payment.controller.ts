@@ -48,9 +48,19 @@ export const requestRefundController = asyncHandler(async (req: Request, res: Re
   return sendSuccess(res, 200, result.message, result);
 });
 
+export const createUpgradeOrderController = asyncHandler(async (req: Request, res: Response) => {
+  const result = await PaymentService.createUpgradeOrder(req.user!.id, req.body);
+  return sendSuccess(res, 201, 'Listing upgrade checkout order created', result);
+});
+
+export const verifyUpgradePaymentController = asyncHandler(async (req: Request, res: Response) => {
+  const result = await PaymentService.verifyUpgradePayment(req.user!.id, req.body);
+  return sendSuccess(res, 200, 'Listing upgrade payment verified and property featured', result);
+});
+
 export const upgradeListingTierController = asyncHandler(async (req: Request, res: Response) => {
-  const property = await PaymentService.upgradeListingTier(req.user!.id, req.body);
-  return sendSuccess(res, 200, 'Listing tier upgraded successfully', property);
+  const order = await PaymentService.upgradeListingTier(req.user!.id, req.body);
+  return sendSuccess(res, 201, 'Listing upgrade order created', order);
 });
 
 export const getMySubscriptionController = asyncHandler(async (req: Request, res: Response) => {
