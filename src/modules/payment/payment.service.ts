@@ -761,9 +761,26 @@ export class PaymentService {
     return { message: 'Subscription cancelled successfully' };
   }
 
-  static async handleWebhook(event: string, payload: any, signature?: string) {
-    if (signature && isRazorpayConfigured() && !config.isTest) {
-      const isValid = validateRazorpayWebhookSignature(payload, signature);
+  static async handleWebhook(
+    event: string,
+    payload: any,
+    signature?: string,
+    rawBody?: string | object
+  ) {
+    const isVerificationEnforced = isRazorpayConfigured() || config.isProduction || Boolean(config.payment.razorpay.webhookSecret);
+
+    if (isVerificationEnforced && !config.isTest) {
+      if (!signature) {
+        throw new AppError('Razorpay webhook signature header (x-razorpay-signature) is required', 400);
+      }
+      const bodyToVerify = rawBody || payload;
+      const isValid = validateRazorpayWebhookSignature(bodyToVerify, signature);
+      if (!isValid) {
+        throw new AppError('Invalid Razorpay webhook signature', 400);
+      }
+    } else if (signature) {
+      const bodyToVerify = rawBody || payload;
+      const isValid = validateRazorpayWebhookSignature(bodyToVerify, signature);
       if (!isValid) {
         throw new AppError('Invalid Razorpay webhook signature', 400);
       }

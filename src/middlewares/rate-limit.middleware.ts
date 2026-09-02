@@ -160,3 +160,15 @@ export const leadRateLimiter = createLimiter({
   max: config.rateLimit.leadMax,
   keyGenerator: (req: Request) => req.ip ?? 'anonymous',
 });
+
+/**
+ * AI & LLM generation limiter (strict quota per authenticated user / IP to prevent denial-of-wallet).
+ * Allows 10 requests per 15 minute sliding window.
+ */
+export const aiRateLimiter = createLimiter({
+  prefix: 'ai',
+  windowMs: 15 * 60 * 1000,
+  max: 10,
+  keyGenerator: (req: any) => req.user?.id ?? req.user?._id?.toString() ?? req.ip ?? 'anonymous',
+});
+

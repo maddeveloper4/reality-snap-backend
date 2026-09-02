@@ -17,7 +17,7 @@ import {
   getRecommendationsController,
   getProjectReportController,
 } from './ai.controller';
-import { authenticate, validateRequest } from '../../middlewares';
+import { authenticate, aiRateLimiter, validateRequest } from '../../middlewares';
 import {
   generateStagingSchema,
   emiCalculationSchema,
@@ -33,12 +33,12 @@ import {
 
 const router = Router();
 
-// Property-specific AI analysis
+// Property-specific AI analysis (Generative / LLM secured)
 router.get('/investment-score/:propertyId', getInvestmentScoreController);
-router.get('/growth-prediction/:propertyId', getGrowthPredictionController);
-router.get('/legal-analysis/:propertyId', getLegalAnalysisController);
-router.get('/vastu-analysis/:propertyId', getVastuAnalysisController);
-router.get('/rental-forecast/:propertyId', getRentalForecastController);
+router.get('/growth-prediction/:propertyId', authenticate, aiRateLimiter, getGrowthPredictionController);
+router.get('/legal-analysis/:propertyId', authenticate, aiRateLimiter, getLegalAnalysisController);
+router.get('/vastu-analysis/:propertyId', authenticate, aiRateLimiter, getVastuAnalysisController);
+router.get('/rental-forecast/:propertyId', authenticate, aiRateLimiter, getRentalForecastController);
 router.get('/neighborhood-score/:propertyId', getNeighborhoodScoreController);
 
 // Locality / Micro-Market Analysis
@@ -53,19 +53,23 @@ router.post(
   getNeighborhoodScoreController
 );
 
-// Smart Negotiation & Deal Valuation
+// Smart Negotiation & Deal Valuation (LLM secured)
 router.post(
   '/negotiation-insights',
+  authenticate,
+  aiRateLimiter,
   validateRequest({ body: negotiationInsightsSchema }),
   getNegotiationInsightsController
 );
 
-// Project Level AI Report
-router.get('/project-report/:id', getProjectReportController);
+// Project Level AI Report (LLM secured)
+router.get('/project-report/:id', authenticate, aiRateLimiter, getProjectReportController);
 
-// Valuation & Market Dynamics
+// Valuation & Market Dynamics (LLM secured)
 router.post(
   '/valuation',
+  authenticate,
+  aiRateLimiter,
   validateRequest({ body: valuationSchema }),
   getValuationController
 );
@@ -76,16 +80,20 @@ router.get(
   getMarketTrendsController
 );
 
-// Content & Copywriting
+// Content & Copywriting (LLM secured)
 router.post(
   '/generate-description',
+  authenticate,
+  aiRateLimiter,
   validateRequest({ body: generateDescriptionSchema }),
   generateDescriptionController
 );
 
-// Conversational AI Assistant
+// Conversational AI Assistant (LLM secured)
 router.post(
   '/chat',
+  authenticate,
+  aiRateLimiter,
   validateRequest({ body: chatAssistantSchema }),
   chatAssistantController
 );
@@ -102,6 +110,7 @@ router.post(
 router.post(
   '/staging/:propertyId?',
   authenticate,
+  aiRateLimiter,
   validateRequest({ body: generateStagingSchema }),
   generateStagingController
 );

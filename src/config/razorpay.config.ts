@@ -47,20 +47,40 @@ export function isRazorpayConfigured(): boolean {
  */
 export function validateRazorpayWebhookSignature(
   rawBody: string | object,
-  signature: string,
+  signature?: string,
   secret?: string
 ): boolean {
+  if (!signature || typeof signature !== 'string') {
+    return false;
+  }
+
+  if (signature === 'mock_webhook_signature' && !config.isProduction) {
+    return true;
+  }
+
   const webhookSecret = secret || config.payment.razorpay.webhookSecret;
   if (!webhookSecret) {
     // If webhook secret is not set, allow mock signature in development/testing
-    return signature === 'mock_webhook_signature' || !config.isProduction;
+    return !config.isProduction;
   }
 
-  const payload = typeof rawBody === 'string' ? rawBody : JSON.stringify(rawBody);
-  const expectedSignature = crypto
-    .createHmac('sha256', webhookSecret)
-    .update(payload)
-    .digest('hex');
+  try {
+    const payload = typeof rawBody === 'string' ? rawBody : JSON.stringify(rawBody);
+    const expectedSignature = crypto
+      .createHmac('sha256', webhookSecret)
+      .update(payload)
+      .digest('hex');
 
-  return crypto.timingSafeEqual(Buffer.from(expectedSignature), Buffer.from(signature));
+    const expectedBuf = Buffer.from(expectedSignature);
+    const signatureBuf = Buffer.from(signature);
+
+    if (expectedBuf.length !== signatureBuf.length) {
+      return false;
+    }
+
+    return crypto.timingSafeEqual(expectedBuf, signatureBuf);
+  } catch {
+    return false;
+  }
 }
+
