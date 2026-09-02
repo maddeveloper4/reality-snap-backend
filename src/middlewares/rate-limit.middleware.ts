@@ -1,24 +1,29 @@
 import { Request, Response, RequestHandler } from 'express';
-import rateLimit, { Options, Store } from 'express-rate-limit';
+import rateLimit, { MemoryStore, Options, Store } from 'express-rate-limit';
 import RedisStore from 'rate-limit-redis';
 import { config } from '../config/env.config';
 import { getRedis, isRedisHealthy } from '../config/redis.config';
 
 /**
  * Fault-tolerant store wrapper that uses RedisStore when Redis is connected and healthy,
- * and gracefully falls back when Redis is offline or unavailable.
+ * and gracefully falls back to MemoryStore when Redis is offline or encounters errors.
  */
-class SmartRateLimitStore implements Store {
+export class SmartRateLimitStore implements Store {
   prefix: string;
   private redisStore: Store | null = null;
+  private memoryStore: MemoryStore;
   private options?: Options;
 
   constructor(prefix: string) {
     this.prefix = prefix;
+    this.memoryStore = new MemoryStore();
   }
 
   init(options: Options): void {
     this.options = options;
+    if (this.memoryStore && typeof this.memoryStore.init === 'function') {
+      this.memoryStore.init(options);
+    }
   }
 
   private getRedisStore(): Store | null {
@@ -47,34 +52,72 @@ class SmartRateLimitStore implements Store {
   async increment(key: string): Promise<any> {
     const store = this.getRedisStore();
     if (store && typeof store.increment === 'function') {
-      return store.increment(key);
+      try {
+        const res = await store.increment(key);
+        if (res && typeof res.totalHits === 'number') {
+          return res;
+        }
+      } catch {
+        // Fall back to memory store on redis runtime failure
+      }
     }
-    return { totalHits: 1, resetTime: undefined };
+    return this.memoryStore.increment(key);
   }
 
   async decrement(key: string): Promise<void> {
     const store = this.getRedisStore();
     if (store && typeof store.decrement === 'function') {
-      await store.decrement(key);
+      try {
+        await store.decrement(key);
+        return;
+      } catch {
+        // Fall back to memory store
+      }
     }
+    await this.memoryStore.decrement(key);
   }
 
   async resetKey(key: string): Promise<void> {
     const store = this.getRedisStore();
     if (store && typeof store.resetKey === 'function') {
-      await store.resetKey(key);
+      try {
+        await store.resetKey(key);
+        return;
+      } catch {
+        // Fall back to memory store
+      }
+    }
+    await this.memoryStore.resetKey(key);
+  }
+
+  async resetAll(): Promise<void> {
+    const store = this.getRedisStore();
+    if (store && typeof (store as any).resetAll === 'function') {
+      try {
+        await (store as any).resetAll();
+      } catch {
+        // Fall back to memory store
+      }
+    }
+    if (typeof (this.memoryStore as any).resetAll === 'function') {
+      await (this.memoryStore as any).resetAll();
     }
   }
 
   async shutdown(): Promise<void> {
     const store = this.getRedisStore();
     if (store && typeof store.shutdown === 'function') {
-      await store.shutdown();
+      try {
+        await store.shutdown();
+      } catch {}
+    }
+    if (typeof (this.memoryStore as any).shutdown === 'function') {
+      await (this.memoryStore as any).shutdown();
     }
   }
 }
 
-const buildStore = (prefix: string): Store => {
+export const buildStore = (prefix: string): Store => {
   return new SmartRateLimitStore(prefix);
 };
 

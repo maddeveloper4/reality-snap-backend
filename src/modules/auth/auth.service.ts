@@ -1,5 +1,6 @@
 import crypto from 'crypto';
 import jwt from 'jsonwebtoken';
+import { OAuth2Client } from 'google-auth-library';
 import { User, IUserDocument, UserRole } from '../user/user.model';
 import { Session } from './session.model';
 import {
@@ -32,6 +33,14 @@ export interface TokenPair {
 }
 
 export class AuthService {
+  private static googleOAuthClient: OAuth2Client | null = null;
+
+  public static getGoogleClient(): OAuth2Client {
+    if (!this.googleOAuthClient) {
+      this.googleOAuthClient = new OAuth2Client(config.auth?.googleClientId);
+    }
+    return this.googleOAuthClient;
+  }
   /**
    * Generates JWT Access and Refresh Token pair for a given user.
    */
@@ -153,7 +162,7 @@ export class AuthService {
   }
 
   /**
-   * Authenticates or provisions user via Google OAuth credential token.
+   * Authenticates or provisions user via cryptographically verified Google OAuth credential token.
    */
   static async googleLogin(input: GoogleAuthInput, userAgent?: string, ipAddress?: string) {
     let email = '';
@@ -161,18 +170,27 @@ export class AuthService {
     let avatar: string | undefined = undefined;
 
     try {
-      const decoded: any = jwt.decode(input.credential);
-      if (decoded && decoded.email) {
-        email = String(decoded.email).toLowerCase();
-        name = decoded.name || decoded.given_name || email.split('@')[0];
-        avatar = decoded.picture;
-      }
-    } catch {
-      // Decode fallback failed
-    }
+      const client = this.getGoogleClient();
+      const ticket = await client.verifyIdToken({
+        idToken: input.credential,
+        audience: config.auth?.googleClientId || undefined,
+      });
 
-    if (!email) {
-      throw new AppError('Invalid Google credential token', 400);
+      const payload = ticket.getPayload();
+      if (!payload || !payload.email) {
+        throw new AppError('Google token verification failed: Missing email in payload', 401);
+      }
+
+      if (!payload.email_verified) {
+        throw new AppError('Google token verification failed: Email is not verified by Google', 401);
+      }
+
+      email = String(payload.email).toLowerCase();
+      name = payload.name || payload.given_name || email.split('@')[0];
+      avatar = payload.picture;
+    } catch (err: any) {
+      if (err instanceof AppError) throw err;
+      throw new AppError(`Google OAuth authentication failed: ${err.message || 'Invalid or unverified token'}`, 401);
     }
 
     let user = await User.findOne({ email });

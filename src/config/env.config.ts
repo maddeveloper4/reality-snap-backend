@@ -88,6 +88,7 @@ const envSchema = z.object({
   OPENAI_API_KEY: z.string().optional(),
   OPENAI_MODEL: z.string().default('gpt-4o'),
 
+  GOOGLE_CLIENT_ID: z.string().optional(),
   GOOGLE_MAPS_API_KEY: z.string().optional(),
 
   BACKUP_ENABLED: z.coerce.boolean().default(true),
@@ -166,6 +167,10 @@ export const config = {
     refreshSecret: envData.JWT_REFRESH_SECRET,
     expiresIn: envData.JWT_EXPIRES_IN,
     refreshExpiresIn: envData.JWT_REFRESH_EXPIRES_IN,
+  },
+
+  auth: {
+    googleClientId: envData.GOOGLE_CLIENT_ID,
   },
 
   security: {

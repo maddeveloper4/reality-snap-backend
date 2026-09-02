@@ -139,4 +139,135 @@ describe('Unit: AuthService', () => {
       await expect(AuthService.revokeUserSession('user123', 'sess123')).rejects.toThrow(AppError);
     });
   });
+
+  describe('googleLogin (CRIT-02 Cryptographic Verification)', () => {
+    it('should authenticate existing user with valid verified Google ID token', async () => {
+      const mockPayload = {
+        email: 'googleuser@example.com',
+        email_verified: true,
+        name: 'Google User',
+        picture: 'https://lh3.googleusercontent.com/avatar.jpg',
+      };
+
+      const mockGoogleClient = {
+        verifyIdToken: jest.fn().mockResolvedValue({
+          getPayload: () => mockPayload,
+        }),
+      };
+      jest.spyOn(AuthService, 'getGoogleClient').mockReturnValue(mockGoogleClient as any);
+
+      const fakeExistingUser: any = {
+        _id: '507f1f77bcf86cd799439012',
+        email: 'googleuser@example.com',
+        name: 'Google User',
+        role: 'buyer',
+        isEmailVerified: true,
+        save: jest.fn().mockResolvedValue(true),
+        toObject: jest.fn().mockReturnValue({
+          _id: '507f1f77bcf86cd799439012',
+          email: 'googleuser@example.com',
+          name: 'Google User',
+          role: 'buyer',
+        }),
+      };
+
+      (User.findOne as jest.Mock).mockResolvedValue(fakeExistingUser);
+      (Session.create as jest.Mock).mockResolvedValue({ _id: 'sessionGoogle123' });
+
+      const result = await AuthService.googleLogin({
+        credential: 'valid-google-id-token-header.payload.signature',
+      });
+
+      expect(mockGoogleClient.verifyIdToken).toHaveBeenCalledWith(
+        expect.objectContaining({
+          idToken: 'valid-google-id-token-header.payload.signature',
+        })
+      );
+      expect(result.tokens).toHaveProperty('accessToken');
+      expect(result.tokens).toHaveProperty('refreshToken');
+      expect(fakeExistingUser.save).toHaveBeenCalled();
+    });
+
+    it('should provision new user when verified Google token belongs to new account', async () => {
+      const mockPayload = {
+        email: 'newgoogleuser@example.com',
+        email_verified: true,
+        name: 'New Google User',
+        picture: 'https://lh3.googleusercontent.com/new.jpg',
+      };
+
+      const mockGoogleClient = {
+        verifyIdToken: jest.fn().mockResolvedValue({
+          getPayload: () => mockPayload,
+        }),
+      };
+      jest.spyOn(AuthService, 'getGoogleClient').mockReturnValue(mockGoogleClient as any);
+
+      const createdUser: any = {
+        _id: '507f1f77bcf86cd799439099',
+        email: 'newgoogleuser@example.com',
+        name: 'New Google User',
+        role: 'agent',
+        toObject: jest.fn().mockReturnValue({
+          _id: '507f1f77bcf86cd799439099',
+          email: 'newgoogleuser@example.com',
+          name: 'New Google User',
+          role: 'agent',
+        }),
+      };
+
+      (User.findOne as jest.Mock).mockResolvedValue(null);
+      (User.create as jest.Mock).mockResolvedValue(createdUser);
+      (Session.create as jest.Mock).mockResolvedValue({ _id: 'sessionNewGoogle' });
+
+      const result = await AuthService.googleLogin({
+        credential: 'valid-new-user-token',
+        role: 'agent',
+      });
+
+      expect(User.create).toHaveBeenCalledWith(
+        expect.objectContaining({
+          email: 'newgoogleuser@example.com',
+          name: 'New Google User',
+          role: 'agent',
+          isEmailVerified: true,
+        })
+      );
+      expect(result.tokens).toHaveProperty('accessToken');
+    });
+
+    it('should reject invalid/forged Google token with 401 when verifyIdToken fails', async () => {
+      const mockGoogleClient = {
+        verifyIdToken: jest.fn().mockRejectedValue(new Error('Invalid token signature')),
+      };
+      jest.spyOn(AuthService, 'getGoogleClient').mockReturnValue(mockGoogleClient as any);
+
+      await expect(
+        AuthService.googleLogin({
+          credential: 'forged.unsigned.token',
+        })
+      ).rejects.toThrow(AppError);
+    });
+
+    it('should reject Google token with 401 when email_verified is false', async () => {
+      const mockPayload = {
+        email: 'unverified@example.com',
+        email_verified: false,
+        name: 'Unverified User',
+      };
+
+      const mockGoogleClient = {
+        verifyIdToken: jest.fn().mockResolvedValue({
+          getPayload: () => mockPayload,
+        }),
+      };
+      jest.spyOn(AuthService, 'getGoogleClient').mockReturnValue(mockGoogleClient as any);
+
+      await expect(
+        AuthService.googleLogin({
+          credential: 'token-with-unverified-email',
+        })
+      ).rejects.toThrow(new AppError('Google token verification failed: Email is not verified by Google', 401));
+    });
+  });
 });
