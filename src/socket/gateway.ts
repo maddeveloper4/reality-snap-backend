@@ -9,6 +9,9 @@ import { Auction } from '../modules/auction/auction.model';
 import { AuctionRegistration } from '../modules/auction/auction-registration.model';
 import { Conversation } from '../modules/chat/chat.model';
 
+import { logger } from '../config/logger.config';
+import Redis from 'ioredis';
+
 export interface AuthenticatedSocket extends Socket {
   data: {
     user?: {
@@ -20,6 +23,8 @@ export interface AuthenticatedSocket extends Socket {
 }
 
 let io: Server | null = null;
+let adapterPubClient: Redis | null = null;
+let adapterSubClient: Redis | null = null;
 
 export const initSocketGateway = (httpServer: HttpServer): Server => {
   io = new Server(httpServer, {
@@ -31,12 +36,31 @@ export const initSocketGateway = (httpServer: HttpServer): Server => {
   const redis = getRedis();
   if (redis && isRedisHealthy()) {
     try {
-      const pubClient = redis.duplicate();
-      const subClient = redis.duplicate();
-      io.adapter(createAdapter(pubClient, subClient));
-    } catch {
-      // Gracefully fall back to default in-memory adapter
+      adapterPubClient = redis.duplicate({
+        lazyConnect: false,
+        enableOfflineQueue: true,
+        maxRetriesPerRequest: null,
+      });
+      adapterSubClient = redis.duplicate({
+        lazyConnect: false,
+        enableOfflineQueue: true,
+        maxRetriesPerRequest: null,
+      });
+
+      adapterPubClient.on('error', (err: any) => {
+        logger.warn({ err: err.message }, '[Socket.IO Redis Adapter] pubClient error');
+      });
+      adapterSubClient.on('error', (err: any) => {
+        logger.warn({ err: err.message }, '[Socket.IO Redis Adapter] subClient error');
+      });
+
+      io.adapter(createAdapter(adapterPubClient, adapterSubClient));
+      logger.info('[Socket.IO] Redis cluster pub/sub adapter attached successfully');
+    } catch (err: any) {
+      logger.warn({ err: err.message }, '[Socket.IO] Failed to attach Redis adapter; using default in-memory adapter');
     }
+  } else {
+    logger.info('[Socket.IO] Running with default in-memory adapter');
   }
 
   // JWT Authentication middleware for incoming connections
@@ -247,6 +271,14 @@ export const getIO = (): Server | null => {
 };
 
 export const closeSocketGateway = async (): Promise<void> => {
+  if (adapterPubClient) {
+    try { await adapterPubClient.quit(); } catch { adapterPubClient.disconnect(); }
+    adapterPubClient = null;
+  }
+  if (adapterSubClient) {
+    try { await adapterSubClient.quit(); } catch { adapterSubClient.disconnect(); }
+    adapterSubClient = null;
+  }
   if (io) {
     await new Promise<void>((resolve) => {
       io!.close(() => {
