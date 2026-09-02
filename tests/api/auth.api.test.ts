@@ -2,6 +2,7 @@ import request from 'supertest';
 import app from '../../src/app';
 import jwt from 'jsonwebtoken';
 import { TestMongoContainer } from '../helpers/mongoContainer';
+import { AuthService } from '../../src/modules/auth/auth.service';
 
 describe('API: Auth Endpoints Supertest with Real MongoDB Container', () => {
   beforeAll(async () => {
@@ -220,14 +221,21 @@ describe('API: Auth Endpoints Supertest with Real MongoDB Container', () => {
 
   describe('POST /api/v1/auth/google', () => {
     it('should authenticate user with valid Google credential token', async () => {
-      const mockGoogleToken = jwt.sign(
-        { email: 'google.supertest@example.com', name: 'Google Supertest User', picture: 'https://cdn.example.com/p.jpg' },
-        'test_secret'
-      );
+      const mockClient = {
+        verifyIdToken: jest.fn().mockResolvedValue({
+          getPayload: () => ({
+            email: 'google.supertest@example.com',
+            email_verified: true,
+            name: 'Google Supertest User',
+            picture: 'https://cdn.example.com/p.jpg',
+          }),
+        }),
+      };
+      jest.spyOn(AuthService, 'getGoogleClient').mockReturnValue(mockClient as any);
 
       const response = await request(app)
         .post('/api/v1/auth/google')
-        .send({ credential: mockGoogleToken });
+        .send({ credential: 'mock.verified.google.jwt.token' });
 
       expect(response.status).toBe(200);
       expect(response.body.success).toBe(true);

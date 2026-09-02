@@ -146,13 +146,16 @@ describe('API: AI Endpoints Supertest with Real MongoDB Container', () => {
   });
 
   it('POST /api/v1/ai/negotiation-insights - deal negotiation insights', async () => {
-    const res = await request(app).post('/api/v1/ai/negotiation-insights').send({
-      listingPrice: 25000000,
-      locality: 'Gachibowli',
-      city: 'Hyderabad',
-      daysOnMarket: 60,
-      conditionRating: 4,
-    });
+    const res = await request(app)
+      .post('/api/v1/ai/negotiation-insights')
+      .set('Authorization', `Bearer ${authToken}`)
+      .send({
+        listingPrice: 25000000,
+        locality: 'Gachibowli',
+        city: 'Hyderabad',
+        daysOnMarket: 60,
+        conditionRating: 4,
+      });
 
     expect(res.status).toBe(200);
     expect(res.body.success).toBe(true);
@@ -162,13 +165,16 @@ describe('API: AI Endpoints Supertest with Real MongoDB Container', () => {
   });
 
   it('POST /api/v1/ai/valuation - property valuation', async () => {
-    const res = await request(app).post('/api/v1/ai/valuation').send({
-      locality: 'Gachibowli',
-      city: 'Hyderabad',
-      areaSqFt: 1500,
-      bedrooms: 3,
-      propertyType: 'apartment',
-    });
+    const res = await request(app)
+      .post('/api/v1/ai/valuation')
+      .set('Authorization', `Bearer ${authToken}`)
+      .send({
+        locality: 'Gachibowli',
+        city: 'Hyderabad',
+        areaSqFt: 1500,
+        bedrooms: 3,
+        propertyType: 'apartment',
+      });
 
     expect(res.status).toBe(200);
     expect(res.body.success).toBe(true);
@@ -178,6 +184,7 @@ describe('API: AI Endpoints Supertest with Real MongoDB Container', () => {
   it('GET /api/v1/ai/market-trends - market trends for locality', async () => {
     const res = await request(app)
       .get('/api/v1/ai/market-trends')
+      .set('Authorization', `Bearer ${authToken}`)
       .query({ locality: 'Gachibowli', city: 'Hyderabad' });
 
     expect(res.status).toBe(200);
@@ -186,13 +193,16 @@ describe('API: AI Endpoints Supertest with Real MongoDB Container', () => {
   });
 
   it('POST /api/v1/ai/generate-description - property copy generator', async () => {
-    const res = await request(app).post('/api/v1/ai/generate-description').send({
-      title: 'Luxury 3BHK Apartment in HITEC City',
-      propertyType: 'apartment',
-      locality: 'HITEC City',
-      city: 'Hyderabad',
-      bedrooms: 3,
-    });
+    const res = await request(app)
+      .post('/api/v1/ai/generate-description')
+      .set('Authorization', `Bearer ${authToken}`)
+      .send({
+        title: 'Luxury 3BHK Apartment in HITEC City',
+        propertyType: 'apartment',
+        locality: 'HITEC City',
+        city: 'Hyderabad',
+        bedrooms: 3,
+      });
 
     expect(res.status).toBe(200);
     expect(res.body.success).toBe(true);
@@ -200,10 +210,13 @@ describe('API: AI Endpoints Supertest with Real MongoDB Container', () => {
   });
 
   it('POST /api/v1/ai/chat - interactive AI real estate assistant', async () => {
-    const res = await request(app).post('/api/v1/ai/chat').send({
-      message: 'What should I verify before purchasing an apartment in Gachibowli?',
-      propertyId: samplePropertyId,
-    });
+    const res = await request(app)
+      .post('/api/v1/ai/chat')
+      .set('Authorization', `Bearer ${authToken}`)
+      .send({
+        message: 'What should I verify before purchasing an apartment in Gachibowli?',
+        propertyId: samplePropertyId,
+      });
 
     expect(res.status).toBe(200);
     expect(res.body.success).toBe(true);
@@ -212,12 +225,15 @@ describe('API: AI Endpoints Supertest with Real MongoDB Container', () => {
   });
 
   it('POST /api/v1/ai/recommendations - smart AI property recommendations', async () => {
-    const res = await request(app).post('/api/v1/ai/recommendations').send({
-      city: 'Hyderabad',
-      locality: 'Gachibowli',
-      budget: 30000000,
-      limit: 5,
-    });
+    const res = await request(app)
+      .post('/api/v1/ai/recommendations')
+      .set('Authorization', `Bearer ${authToken}`)
+      .send({
+        city: 'Hyderabad',
+        locality: 'Gachibowli',
+        budget: 30000000,
+        limit: 5,
+      });
 
     expect(res.status).toBe(200);
     expect(res.body.success).toBe(true);
@@ -243,7 +259,9 @@ describe('API: AI Endpoints Supertest with Real MongoDB Container', () => {
   });
 
   it('GET /api/v1/ai/project-report/:id - AI project report', async () => {
-    const res = await request(app).get(`/api/v1/ai/project-report/${sampleProjectId}`);
+    const res = await request(app)
+      .get(`/api/v1/ai/project-report/${sampleProjectId}`)
+      .set('Authorization', `Bearer ${authToken}`);
 
     expect(res.status).toBe(200);
     expect(res.body.success).toBe(true);
@@ -254,6 +272,7 @@ describe('API: AI Endpoints Supertest with Real MongoDB Container', () => {
   it('GET /api/v1/ai/emi-calculator - EMI calculation', async () => {
     const res = await request(app)
       .get('/api/v1/ai/emi-calculator')
+      .set('Authorization', `Bearer ${authToken}`)
       .query({ principal: 6000000, rateOfInterest: 8.5, tenureYears: 20 });
 
     expect(res.status).toBe(200);
