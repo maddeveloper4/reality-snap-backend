@@ -173,4 +173,62 @@ describe('API: Auction Endpoints Supertest with Real MongoDB Container', () => {
     expect(response.status).toBe(200);
     expect(response.body.data.currentHighestBid).toBe(20500000);
   });
+
+  it('PATCH /api/v1/auctions/:id/complete - unauthorized user cannot complete auction', async () => {
+    const response = await request(app)
+      .patch(`/api/v1/auctions/${auctionId}/complete`)
+      .set('Authorization', `Bearer ${bidderToken}`);
+
+    expect(response.status).toBe(403);
+  });
+
+  it('PATCH /api/v1/auctions/:id/complete - owner can complete auction and declare winner', async () => {
+    const response = await request(app)
+      .patch(`/api/v1/auctions/${auctionId}/complete`)
+      .set('Authorization', `Bearer ${ownerToken}`);
+
+    expect(response.status).toBe(200);
+    expect(response.body.data.status).toBe('completed');
+    expect(response.body.data.winnerId).toBe(bidderUserId);
+    expect(response.body.data.winningBidAmount).toBe(20500000);
+    expect(response.body.data.completedAt).toBeDefined();
+  });
+
+  it("GET /api/v1/auctions/won - winning bidder can fetch their won auctions", async () => {
+    const response = await request(app)
+      .get('/api/v1/auctions/won')
+      .set('Authorization', `Bearer ${bidderToken}`);
+
+    expect(response.status).toBe(200);
+    expect(response.body.success).toBe(true);
+    expect(Array.isArray(response.body.data)).toBe(true);
+    expect(response.body.data.length).toBe(1);
+
+    const wonItem = response.body.data[0];
+    expect(wonItem.auctionId).toBe(auctionId);
+    expect(wonItem.property).toBeDefined();
+    expect(wonItem.property.title).toBe('Luxury Villa for Live Auction Event');
+    expect(wonItem.property.image).toBe('https://example.com/auction-villa.jpg');
+    expect(wonItem.property.location).toBe('Jubilee Hills, Hyderabad, Telangana');
+    expect(wonItem.winningBid).toBe(20500000);
+    expect(wonItem.completedAt).toBeDefined();
+    expect(wonItem.nextSteps).toBe('Awaiting contract generation');
+
+    expect(response.body.pagination).toBeDefined();
+    expect(response.body.pagination.total).toBe(1);
+    expect(response.body.pagination.page).toBe(1);
+  });
+
+  it("GET /api/v1/auctions/won - non-winner gets empty list", async () => {
+    const response = await request(app)
+      .get('/api/v1/auctions/won')
+      .set('Authorization', `Bearer ${ownerToken}`);
+
+    expect(response.status).toBe(200);
+    expect(response.body.success).toBe(true);
+    expect(Array.isArray(response.body.data)).toBe(true);
+    expect(response.body.data.length).toBe(0);
+    expect(response.body.pagination.total).toBe(0);
+  });
 });
+

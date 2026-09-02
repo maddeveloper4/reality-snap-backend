@@ -1,8 +1,10 @@
 import { Server as HttpServer } from 'http';
 import { Server, Socket } from 'socket.io';
+import { createAdapter } from '@socket.io/redis-adapter';
 import jwt from 'jsonwebtoken';
 import { Types } from 'mongoose';
 import { config, socketCorsOptions } from '../config';
+import { getRedis, isRedisHealthy } from '../config/redis.config';
 import { Auction } from '../modules/auction/auction.model';
 import { AuctionRegistration } from '../modules/auction/auction-registration.model';
 import { Conversation } from '../modules/chat/chat.model';
@@ -24,6 +26,18 @@ export const initSocketGateway = (httpServer: HttpServer): Server => {
     cors: socketCorsOptions,
     path: '/socket.io',
   });
+
+  // Attach Redis pub/sub adapter for horizontal cluster scaling when Redis is enabled
+  const redis = getRedis();
+  if (redis && isRedisHealthy()) {
+    try {
+      const pubClient = redis.duplicate();
+      const subClient = redis.duplicate();
+      io.adapter(createAdapter(pubClient, subClient));
+    } catch {
+      // Gracefully fall back to default in-memory adapter
+    }
+  }
 
   // JWT Authentication middleware for incoming connections
   io.use((socket: Socket, next) => {

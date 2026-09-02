@@ -14,6 +14,8 @@ import {
   downloadAuctionBrochureController,
   addAuctionDocumentController,
   deleteAuctionDocumentController,
+  getWonAuctionsController,
+  completeAuctionController,
 } from './auction.controller';
 import { Auction } from './auction.model';
 import { createLeadController } from '../lead/lead.controller';
@@ -42,6 +44,7 @@ router.get(
   getAuctionsController
 );
 router.get('/my-auctions', authenticate, getMyAuctionsController);
+router.get('/won', authenticate, getWonAuctionsController);
 router.get('/', cacheResponse('auction:list', 60), validateRequest({ query: auctionQuerySchema }), getAuctionsController);
 router.get('/:id', cacheResponse('auction:detail', 30), getAuctionByIdController);
 router.get('/:id/brochure', downloadAuctionBrochureController);
@@ -59,6 +62,9 @@ router.put(
   validateRequest({ body: updateAuctionSchema }),
   updateAuctionController
 );
+
+router.patch('/:id/complete', authenticate, completeAuctionController);
+router.post('/:id/complete', authenticate, completeAuctionController);
 
 // --- Auction Document Management ---
 router.post(

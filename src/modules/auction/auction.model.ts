@@ -26,6 +26,9 @@ export interface IAuctionDocument extends Document<Types.ObjectId> {
   minBidIncrement: number;
   currentHighestBid: number;
   highestBidder?: Types.ObjectId;
+  winnerId?: Types.ObjectId;
+  winningBidAmount?: number;
+  completedAt?: Date;
   status: AuctionStatus;
   startTime: Date;
   endTime: Date;
@@ -46,6 +49,9 @@ const auctionSchema = new Schema<IAuctionDocument>(
     minBidIncrement: { type: Number, required: true, min: 100 },
     currentHighestBid: { type: Number, default: 0, min: 0 },
     highestBidder: { type: Schema.Types.ObjectId, ref: 'User', sparse: true },
+    winnerId: { type: Schema.Types.ObjectId, ref: 'User', default: null, index: true },
+    winningBidAmount: { type: Number, default: null },
+    completedAt: { type: Date, default: null },
     status: {
       type: String,
       enum: ['upcoming', 'active', 'completed', 'cancelled'],

@@ -9,6 +9,7 @@ import {
   VerifyPaymentInput,
   VerifyStripePaymentInput,
   UpgradeListingInput,
+  VerifyUpgradePaymentInput,
   ApplyCouponInput,
 } from './payment.validator';
 import {
@@ -675,54 +676,147 @@ export class PaymentService {
     };
   }
 
-  static async upgradeListingTier(userId: string, input: UpgradeListingInput) {
+  /**
+   * Creates a checkout payment order for promoting/upgrading a property listing tier.
+   */
+  static async createUpgradeOrder(userId: string, input: UpgradeListingInput) {
     const property = await Property.findOne({ _id: input.propertyId, owner: userId });
     if (!property) {
       throw new AppError('Property not found or unauthorized to promote', 404);
     }
 
     const price = input.tier === 'premium' ? 1499 : 499;
-    const mockOrderId = `order_upgrade_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
+    const invoiceNumber = this.generateInvoiceNumber();
+    const gstBreakdown = this.calculateGstBreakdown(price);
 
-    await Transaction.create({
+    let razorpayOrderId: string;
+    const razorpay = getRazorpayClient();
+
+    if (razorpay && !config.isTest) {
+      try {
+        const rzpOrder = await razorpay.orders.create({
+          amount: Math.round(price * 100),
+          currency: 'INR',
+          receipt: invoiceNumber,
+          notes: {
+            userId,
+            propertyId: input.propertyId,
+            tier: input.tier,
+            purpose: 'listing_upgrade',
+          },
+        });
+        razorpayOrderId = rzpOrder.id;
+      } catch (err: any) {
+        logger.error({ err: err.message }, '[PaymentService] Razorpay upgrade order creation failed');
+        throw new AppError(`Razorpay order initialization failed: ${err.message}`, 502);
+      }
+    } else {
+      razorpayOrderId = `order_upgrade_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
+    }
+
+    const transaction = await Transaction.create({
       user: new Types.ObjectId(userId),
       amount: price,
       currency: 'INR',
-      razorpayOrderId: mockOrderId,
-      status: 'success',
+      gateway: 'razorpay',
+      razorpayOrderId,
+      status: 'pending',
       purpose: 'listing_upgrade',
-      invoiceNumber: this.generateInvoiceNumber(),
-      gstBreakdown: this.calculateGstBreakdown(price),
+      invoiceNumber,
+      gstBreakdown,
     });
 
-    property.isFeatured = true;
-    await property.save();
-
-    // Send listing upgraded email notification to owner
-    User.findById(userId).then((user) => {
-      if (user && user.email) {
-        const emailData = getListingTierUpgradedEmail({
-          ownerName: user.name,
-          propertyTitle: property.title,
-          propertyId: property._id.toString(),
-          tier: input.tier,
-        });
-
-        sendEmail({
-          to: user.email,
-          subject: emailData.subject,
-          text: emailData.text,
-          html: emailData.html,
-        }).catch(() => {});
-      }
-    }).catch(() => {});
-
     return {
+      orderId: razorpayOrderId,
+      razorpayOrderId,
+      amount: price,
+      currency: 'INR',
       propertyId: property._id,
       tier: input.tier,
-      isFeatured: property.isFeatured,
-      cost: price,
+      key: config.payment.razorpay.keyId,
     };
+  }
+
+  /**
+   * Verifies cryptographic payment signature and activates featured status on listing.
+   */
+  static async verifyUpgradePayment(userId: string, input: VerifyUpgradePaymentInput) {
+    const transaction = await Transaction.findOne({
+      razorpayOrderId: input.razorpayOrderId,
+      user: new Types.ObjectId(userId),
+      purpose: 'listing_upgrade',
+    });
+
+    if (!transaction) {
+      throw new AppError('Listing upgrade transaction not found', 404);
+    }
+
+    if (transaction.status === 'success') {
+      const property = await Property.findById(input.propertyId);
+      return {
+        propertyId: input.propertyId,
+        tier: input.tier || 'featured',
+        isFeatured: property?.isFeatured ?? true,
+        transaction,
+      };
+    }
+
+    if (isRazorpayConfigured() && !config.isTest) {
+      const generatedSignature = crypto
+        .createHmac('sha256', config.payment.razorpay.keySecret!)
+        .update(`${input.razorpayOrderId}|${input.razorpayPaymentId}`)
+        .digest('hex');
+
+      if (generatedSignature !== input.razorpaySignature) {
+        transaction.status = 'failed';
+        await transaction.save();
+        throw new AppError('Invalid Razorpay signature', 400);
+      }
+    }
+
+    transaction.status = 'success';
+    transaction.razorpayPaymentId = input.razorpayPaymentId;
+    transaction.razorpaySignature = input.razorpaySignature;
+    await transaction.save();
+
+    const property = await Property.findOne({ _id: input.propertyId, owner: userId });
+    if (property) {
+      property.isFeatured = true;
+      await property.save();
+
+      // Send listing upgraded email notification to owner
+      User.findById(userId).then((user) => {
+        if (user && user.email) {
+          const emailData = getListingTierUpgradedEmail({
+            ownerName: user.name,
+            propertyTitle: property.title,
+            propertyId: property._id.toString(),
+            tier: input.tier || 'featured',
+          });
+
+          sendEmail({
+            to: user.email,
+            subject: emailData.subject,
+            text: emailData.text,
+            html: emailData.html,
+          }).catch(() => {});
+        }
+      }).catch(() => {});
+    }
+
+    return {
+      propertyId: input.propertyId,
+      tier: input.tier || 'featured',
+      isFeatured: true,
+      transaction,
+    };
+  }
+
+  /**
+   * Backwards compatible listing upgrade endpoint that creates a checkout order.
+   */
+  static async upgradeListingTier(userId: string, input: UpgradeListingInput) {
+    return this.createUpgradeOrder(userId, input);
   }
 
 
@@ -761,9 +855,26 @@ export class PaymentService {
     return { message: 'Subscription cancelled successfully' };
   }
 
-  static async handleWebhook(event: string, payload: any, signature?: string) {
-    if (signature && isRazorpayConfigured() && !config.isTest) {
-      const isValid = validateRazorpayWebhookSignature(payload, signature);
+  static async handleWebhook(
+    event: string,
+    payload: any,
+    signature?: string,
+    rawBody?: string | object
+  ) {
+    const isVerificationEnforced = isRazorpayConfigured() || config.isProduction || Boolean(config.payment.razorpay.webhookSecret);
+
+    if (isVerificationEnforced && !config.isTest) {
+      if (!signature) {
+        throw new AppError('Razorpay webhook signature header (x-razorpay-signature) is required', 400);
+      }
+      const bodyToVerify = rawBody || payload;
+      const isValid = validateRazorpayWebhookSignature(bodyToVerify, signature);
+      if (!isValid) {
+        throw new AppError('Invalid Razorpay webhook signature', 400);
+      }
+    } else if (signature) {
+      const bodyToVerify = rawBody || payload;
+      const isValid = validateRazorpayWebhookSignature(bodyToVerify, signature);
       if (!isValid) {
         throw new AppError('Invalid Razorpay webhook signature', 400);
       }

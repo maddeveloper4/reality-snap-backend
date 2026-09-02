@@ -88,12 +88,14 @@ const envSchema = z.object({
   OPENAI_API_KEY: z.string().optional(),
   OPENAI_MODEL: z.string().default('gpt-4o'),
 
+  GOOGLE_CLIENT_ID: z.string().optional(),
   GOOGLE_MAPS_API_KEY: z.string().optional(),
 
   BACKUP_ENABLED: z.coerce.boolean().default(true),
   BACKUP_CRON: z.string().default('0 2 * * 0'),
   BACKUP_BUCKET: z.string().optional(),
   BACKUP_TEMP_PATH: z.string().default('./temp/backups'),
+  BACKUP_STORAGE_PATH: z.string().default('./storage/backups'),
   BACKUP_DOWNLOAD_EXPIRY_SECONDS: z.coerce.number().default(300),
 }).superRefine((data, ctx) => {
   // Only enforce strict secret validation in production
@@ -165,6 +167,10 @@ export const config = {
     refreshSecret: envData.JWT_REFRESH_SECRET,
     expiresIn: envData.JWT_EXPIRES_IN,
     refreshExpiresIn: envData.JWT_REFRESH_EXPIRES_IN,
+  },
+
+  auth: {
+    googleClientId: envData.GOOGLE_CLIENT_ID,
   },
 
   security: {
@@ -279,6 +285,7 @@ export const config = {
     cron: envData.BACKUP_CRON,
     bucket: envData.BACKUP_BUCKET || envData.AWS_S3_BUCKET || 'reality-snap-db-backups',
     tempPath: envData.BACKUP_TEMP_PATH,
+    storagePath: envData.BACKUP_STORAGE_PATH,
     downloadExpirySeconds: envData.BACKUP_DOWNLOAD_EXPIRY_SECONDS,
   },
 };

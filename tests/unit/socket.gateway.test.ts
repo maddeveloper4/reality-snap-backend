@@ -244,4 +244,23 @@ describe('Socket.IO Gateway Unit Tests', () => {
       }, 50);
     });
   });
+
+  describe('Horizontal Clustering with Redis Adapter (HIGH-01)', () => {
+    it('should initialize socket gateway with redis adapter when redis is healthy', () => {
+      const mockDuplicate = jest.fn().mockReturnValue({});
+      const mockRedis = {
+        duplicate: mockDuplicate,
+      };
+
+      const testHttpServer = http.createServer();
+      const redisConfig = require('../../src/config/redis.config');
+      jest.spyOn(redisConfig, 'getRedis').mockReturnValue(mockRedis as any);
+      jest.spyOn(redisConfig, 'isRedisHealthy').mockReturnValue(true);
+
+      const gateway = initSocketGateway(testHttpServer);
+      expect(gateway).toBeDefined();
+      expect(mockDuplicate).toHaveBeenCalledTimes(2);
+    });
+  });
 });
+

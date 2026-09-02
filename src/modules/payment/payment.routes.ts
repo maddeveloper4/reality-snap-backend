@@ -8,6 +8,8 @@ import {
   getTaxInvoiceController,
   renewSubscriptionController,
   requestRefundController,
+  createUpgradeOrderController,
+  verifyUpgradePaymentController,
   upgradeListingTierController,
   getMySubscriptionController,
   getBillingHistoryController,
@@ -22,6 +24,7 @@ import {
   verifyPaymentSchema,
   verifyStripePaymentSchema,
   upgradeListingSchema,
+  verifyUpgradePaymentSchema,
   applyCouponSchema,
   refundRequestSchema,
 } from './payment.validator';
@@ -71,11 +74,21 @@ router.post(
 // 5. Download / View GST Tax Invoice
 router.get('/invoice/:transactionId', getTaxInvoiceController);
 
-// 6. Promote / Upgrade Listing Tier
+// 6. Promote / Upgrade Listing Tier (2-Step Verified Checkout)
 router.post(
   '/upgrade-listing',
   validateRequest({ body: upgradeListingSchema }),
-  upgradeListingTierController
+  createUpgradeOrderController
+);
+router.post(
+  '/upgrade-listing/order',
+  validateRequest({ body: upgradeListingSchema }),
+  createUpgradeOrderController
+);
+router.post(
+  '/upgrade-listing/verify',
+  validateRequest({ body: verifyUpgradePaymentSchema }),
+  verifyUpgradePaymentController
 );
 
 // 7. Subscription Management

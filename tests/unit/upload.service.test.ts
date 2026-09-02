@@ -1,8 +1,12 @@
 import { UploadService } from '../../src/modules/upload/upload.service';
 import { detectWatermarkOrOverlay, validateImageQuality } from '../../src/utils/image-quality.util';
+import { Upload } from '../../src/modules/upload/upload.model';
 import { AppError } from '../../src/utils';
+import { Types } from 'mongoose';
 import fs from 'fs';
 import path from 'path';
+
+jest.mock('../../src/modules/upload/upload.model');
 
 // Helper to create valid mock PNG buffer
 function createMockPng(width: number, height: number, customMetadata?: string): Buffer {
@@ -20,6 +24,13 @@ function createMockPng(width: number, height: number, customMetadata?: string): 
 }
 
 describe('Unit: UploadService & Watermark Detection', () => {
+  const ownerUserId = new Types.ObjectId().toString();
+  const otherUserId = new Types.ObjectId().toString();
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+  });
+
   describe('Watermark Detection', () => {
     it('should detect competitor watermark in image buffer', () => {
       const watermarkedBuffer = createMockPng(1920, 1080, 'Copyright (c) 99acres Portal Photo');
@@ -106,22 +117,83 @@ describe('Unit: UploadService & Watermark Detection', () => {
     });
   });
 
-  describe('File Deletion & Path Traversal Protection', () => {
+  describe('File Deletion & IDOR Protection (CRIT-05)', () => {
     it('should reject invalid keys with path traversal attempts', async () => {
       await expect(UploadService.deleteFile('../../../etc/passwd')).rejects.toThrow(AppError);
       await expect(UploadService.deleteFile('/root/secret.key')).rejects.toThrow(AppError);
     });
 
-    it('should safely delete existing local file', async () => {
-      const tempFilename = `test-del-${Date.now()}.txt`;
+    it('should block deletion of protected system keys and database backups', async () => {
+      await expect(
+        UploadService.deleteFile('backups/production/dump.gz', { id: ownerUserId, role: 'buyer' })
+      ).rejects.toThrow(new AppError('Unauthorized: Access to protected system asset is prohibited', 403));
+
+      await expect(
+        UploadService.deleteFile('.env', { id: ownerUserId, role: 'buyer' })
+      ).rejects.toThrow(new AppError('Unauthorized: Access to protected system asset is prohibited', 403));
+    });
+
+    it('should allow file owner to delete their own uploaded file', async () => {
+      const tempFilename = `owner-del-${Date.now()}.txt`;
       const uploadDir = path.join(process.cwd(), 'uploads');
       if (!fs.existsSync(uploadDir)) {
         fs.mkdirSync(uploadDir, { recursive: true });
       }
-      fs.writeFileSync(path.join(uploadDir, tempFilename), 'dummy content');
+      fs.writeFileSync(path.join(uploadDir, tempFilename), 'owner file');
 
-      const result = await UploadService.deleteFile(tempFilename);
+      const mockUploadDoc = {
+        _id: new Types.ObjectId(),
+        key: tempFilename,
+        uploadedBy: new Types.ObjectId(ownerUserId),
+      };
+
+      (Upload.findOne as jest.Mock).mockResolvedValue(mockUploadDoc);
+      (Upload.findByIdAndDelete as jest.Mock).mockResolvedValue(mockUploadDoc);
+
+      const result = await UploadService.deleteFile(tempFilename, { id: ownerUserId, role: 'buyer' });
+
       expect(result.message).toContain('deleted successfully');
+      expect(Upload.findByIdAndDelete).toHaveBeenCalledWith(mockUploadDoc._id);
+    });
+
+    it('should reject non-owner user attempting to delete another user file with 403 Forbidden', async () => {
+      const tempFilename = `other-del-${Date.now()}.txt`;
+
+      const mockUploadDoc = {
+        _id: new Types.ObjectId(),
+        key: tempFilename,
+        uploadedBy: new Types.ObjectId(ownerUserId),
+      };
+
+      (Upload.findOne as jest.Mock).mockResolvedValue(mockUploadDoc);
+
+      await expect(
+        UploadService.deleteFile(tempFilename, { id: otherUserId, role: 'buyer' })
+      ).rejects.toThrow(new AppError('Forbidden: You do not have permission to delete this file', 403));
+    });
+
+    it('should allow admin user to delete any user uploaded file', async () => {
+      const tempFilename = `admin-del-${Date.now()}.txt`;
+      const uploadDir = path.join(process.cwd(), 'uploads');
+      if (!fs.existsSync(uploadDir)) {
+        fs.mkdirSync(uploadDir, { recursive: true });
+      }
+      fs.writeFileSync(path.join(uploadDir, tempFilename), 'admin delete test');
+
+      const mockUploadDoc = {
+        _id: new Types.ObjectId(),
+        key: tempFilename,
+        uploadedBy: new Types.ObjectId(ownerUserId),
+      };
+
+      (Upload.findOne as jest.Mock).mockResolvedValue(mockUploadDoc);
+      (Upload.findByIdAndDelete as jest.Mock).mockResolvedValue(mockUploadDoc);
+
+      const result = await UploadService.deleteFile(tempFilename, { id: otherUserId, role: 'admin' });
+
+      expect(result.message).toContain('deleted successfully');
+      expect(Upload.findByIdAndDelete).toHaveBeenCalledWith(mockUploadDoc._id);
     });
   });
 });
+

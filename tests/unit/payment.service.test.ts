@@ -219,8 +219,8 @@ describe('Unit: PaymentService Comprehensive Test Suite', () => {
     });
   });
 
-  describe('upgradeListingTier', () => {
-    it('should upgrade property listing tier to featured', async () => {
+  describe('Listing Promotion & Upgrade Checkout (CRIT-04)', () => {
+    it('should create upgrade order with pending transaction without prematurely featuring property', async () => {
       const mockProperty = {
         _id: validPropertyId,
         owner: validUserId,
@@ -230,14 +230,83 @@ describe('Unit: PaymentService Comprehensive Test Suite', () => {
       (Property.findOne as jest.Mock).mockResolvedValue(mockProperty);
       (Transaction.create as jest.Mock).mockResolvedValue({});
 
-      const result = await PaymentService.upgradeListingTier(validUserId, {
+      const result = await PaymentService.createUpgradeOrder(validUserId, {
         propertyId: validPropertyId,
         tier: 'featured',
       });
 
+      expect(result.amount).toBe(499);
+      expect(result.tier).toBe('featured');
+      expect(result.orderId).toBeDefined();
+      expect(Transaction.create).toHaveBeenCalledWith(
+        expect.objectContaining({
+          status: 'pending',
+          purpose: 'listing_upgrade',
+          amount: 499,
+        })
+      );
+      expect(mockProperty.save).not.toHaveBeenCalled();
+    });
+
+    it('should verify upgrade payment and activate featured status on property', async () => {
+      const mockTrans: any = {
+        _id: validTransId,
+        user: validUserId,
+        razorpayOrderId: mockOrderId,
+        status: 'pending',
+        save: jest.fn().mockResolvedValue(true),
+      };
+
+      const mockProperty = {
+        _id: validPropertyId,
+        owner: validUserId,
+        isFeatured: false,
+        save: jest.fn().mockResolvedValue(true),
+      };
+
+      (Transaction.findOne as jest.Mock).mockResolvedValue(mockTrans);
+      (Property.findOne as jest.Mock).mockResolvedValue(mockProperty);
+
+      const result = await PaymentService.verifyUpgradePayment(validUserId, {
+        propertyId: validPropertyId,
+        razorpayOrderId: mockOrderId,
+        razorpayPaymentId: mockPaymentId,
+        razorpaySignature: 'mock_valid_sig',
+        tier: 'featured',
+      });
+
       expect(result.isFeatured).toBe(true);
-      expect(result.cost).toBe(499);
+      expect(mockTrans.status).toBe('success');
+      expect(mockTrans.razorpayPaymentId).toBe(mockPaymentId);
+      expect(mockTrans.save).toHaveBeenCalled();
+      expect(mockProperty.isFeatured).toBe(true);
       expect(mockProperty.save).toHaveBeenCalled();
+    });
+
+    it('should throw 404 when creating upgrade order for non-existent or unowned property', async () => {
+      (Property.findOne as jest.Mock).mockResolvedValue(null);
+
+      await expect(
+        PaymentService.createUpgradeOrder(validUserId, {
+          propertyId: validPropertyId,
+          tier: 'featured',
+        })
+      ).rejects.toThrow(new AppError('Property not found or unauthorized to promote', 404));
+    });
+
+    it('should throw 404 when verifying payment for non-existent upgrade order', async () => {
+      (Transaction.findOne as jest.Mock).mockResolvedValue(null);
+
+      await expect(
+        PaymentService.verifyUpgradePayment(validUserId, {
+          propertyId: validPropertyId,
+          razorpayOrderId: 'non_existent_order',
+          razorpayPaymentId: mockPaymentId,
+          razorpaySignature: 'mock_valid_sig',
+          tier: 'featured',
+        })
+      ).rejects.toThrow(new AppError('Listing upgrade transaction not found', 404));
     });
   });
 });
+
