@@ -94,6 +94,7 @@ const envSchema = z.object({
   BACKUP_CRON: z.string().default('0 2 * * 0'),
   BACKUP_BUCKET: z.string().optional(),
   BACKUP_TEMP_PATH: z.string().default('./temp/backups'),
+  BACKUP_STORAGE_PATH: z.string().default('./storage/backups'),
   BACKUP_DOWNLOAD_EXPIRY_SECONDS: z.coerce.number().default(300),
 }).superRefine((data, ctx) => {
   // Only enforce strict secret validation in production
@@ -279,6 +280,7 @@ export const config = {
     cron: envData.BACKUP_CRON,
     bucket: envData.BACKUP_BUCKET || envData.AWS_S3_BUCKET || 'reality-snap-db-backups',
     tempPath: envData.BACKUP_TEMP_PATH,
+    storagePath: envData.BACKUP_STORAGE_PATH,
     downloadExpirySeconds: envData.BACKUP_DOWNLOAD_EXPIRY_SECONDS,
   },
 };

@@ -54,6 +54,17 @@ export const downloadBackupController = asyncHandler(async (req: Request, res: R
 });
 
 /**
+ * Stream backup archive file directly to authenticated Admin (Admin Only)
+ * GET /api/v1/admin/backups/:id/download-file
+ */
+export const downloadBackupFileController = asyncHandler(async (req: Request, res: Response) => {
+  const { id } = req.params;
+  const { filePath, filename } = await BackupService.getLocalBackupFilePath(id);
+
+  return res.download(filePath, filename);
+});
+
+/**
  * Validate and trigger restoration process for a backup archive (Admin Only)
  * POST /api/v1/admin/backups/:id/restore
  */
@@ -74,3 +85,4 @@ export const deleteBackupController = asyncHandler(async (req: Request, res: Res
 
   return sendSuccess(res, 200, 'Backup archive and database record deleted successfully');
 });
+

@@ -72,6 +72,26 @@ export class BackupService {
   }
 
   /**
+   * Ensure private backup storage directory exists on local disk (isolated from public uploads)
+   */
+  public static ensureStorageDir(): string {
+    const storageDir = path.resolve(process.cwd(), config.backup.storagePath || './storage/backups');
+    if (!fs.existsSync(storageDir)) {
+      fs.mkdirSync(storageDir, { recursive: true });
+    }
+    return storageDir;
+  }
+
+  /**
+   * Get safe resolved absolute local path for a backup key
+   */
+  public static getLocalFilePath(key: string): string {
+    const normalizedKey = key.replace(/\\/g, '/');
+    const storageDir = path.resolve(process.cwd(), config.backup.storagePath || './storage/backups');
+    return path.join(storageDir, normalizedKey);
+  }
+
+  /**
    * Universal native MongoDB dump engine using Node.js streaming & gzip.
    * Works reliably across all operating systems without requiring external mongodump CLI.
    */
@@ -215,8 +235,8 @@ export class BackupService {
       }
     }
 
-    // Local Disk Fallback
-    const targetPath = path.join(process.cwd(), config.storage.uploadDir, 'backups', normalizedKey);
+    // Local Disk Fallback (stored in private directory outside public uploads)
+    const targetPath = BackupService.getLocalFilePath(normalizedKey);
     const dir = path.dirname(targetPath);
     if (!fs.existsSync(dir)) {
       fs.mkdirSync(dir, { recursive: true });
@@ -252,9 +272,9 @@ export class BackupService {
       }
     }
 
-    // Local Disk Copy
-    const srcPath = path.join(process.cwd(), config.storage.uploadDir, 'backups', normSource);
-    const dstPath = path.join(process.cwd(), config.storage.uploadDir, 'backups', normDest);
+    // Local Disk Copy (inside private storage directory)
+    const srcPath = BackupService.getLocalFilePath(normSource);
+    const dstPath = BackupService.getLocalFilePath(normDest);
     if (fs.existsSync(srcPath)) {
       const dir = path.dirname(dstPath);
       if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
@@ -452,7 +472,7 @@ export class BackupService {
 
     const backup = await Backup.findById(id);
     if (!backup) {
-      throw new AppError('Backup not found', 404);
+      throw new AppError('Backup record not found', 404);
     }
 
     const normalizedKey = backup.s3Key.replace(/\\/g, '/');
@@ -476,15 +496,43 @@ export class BackupService {
       }
     }
 
-    // Local download URL pointing to static server uploads
+    // Local download URL pointing to secure authenticated admin streaming endpoint
     const baseUrl = config.app.backendUrl || `http://localhost:${config.app.port}`;
-    const downloadUrl = `${baseUrl}/${config.storage.uploadDir}/backups/${normalizedKey}`;
+    const downloadUrl = `${baseUrl}/api/v1/admin/backups/${backup._id}/download-file`;
 
     return {
       downloadUrl,
       filename: backup.filename,
       expiresInSeconds: expiresIn,
       storageDriver: 'local',
+    };
+  }
+
+  /**
+   * Retrieve validated local file path and filename for secure authenticated streaming
+   */
+  public static async getLocalBackupFilePath(id: string): Promise<{ filePath: string; filename: string }> {
+    if (!id || !mongoose.isValidObjectId(id)) {
+      throw new AppError('Invalid backup ID format', 400);
+    }
+
+    const backup = await Backup.findById(id);
+    if (!backup) {
+      throw new AppError('Backup record not found', 404);
+    }
+
+    if (backup.status !== 'success') {
+      throw new AppError('Cannot download an incomplete or failed backup archive', 400);
+    }
+
+    const localPath = BackupService.getLocalFilePath(backup.s3Key);
+    if (!fs.existsSync(localPath)) {
+      throw new AppError('Backup file not found on local storage disk', 404);
+    }
+
+    return {
+      filePath: localPath,
+      filename: backup.filename,
     };
   }
 
@@ -517,8 +565,8 @@ export class BackupService {
       }
     }
 
-    // 2. Delete from local disk
-    const localPath = path.join(process.cwd(), config.storage.uploadDir, 'backups', normalizedKey);
+    // 2. Delete from local private storage disk
+    const localPath = BackupService.getLocalFilePath(normalizedKey);
     if (fs.existsSync(localPath)) {
       try {
         fs.unlinkSync(localPath);

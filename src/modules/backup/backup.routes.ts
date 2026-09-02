@@ -4,6 +4,7 @@ import {
   listBackupsController,
   getBackupController,
   downloadBackupController,
+  downloadBackupFileController,
   restoreBackupController,
   deleteBackupController,
 } from './backup.controller';
@@ -20,6 +21,7 @@ router.post('/', runBackupController);
 router.post('/run', runBackupController);
 router.get('/:id', getBackupController);
 router.get('/:id/download', downloadBackupController);
+router.get('/:id/download-file', downloadBackupFileController);
 router.post('/:id/restore', restoreBackupController);
 router.delete('/:id', deleteBackupController);
 
