@@ -179,7 +179,7 @@ export class BackupService {
       try {
         const mongoUri = config.db.mongoUri;
         const child = spawn('mongodump', [`--uri=${mongoUri}`, `--archive=${outputPath}`, '--gzip'], {
-          shell: true,
+          shell: false,
         });
 
         child.on('error', () => {
