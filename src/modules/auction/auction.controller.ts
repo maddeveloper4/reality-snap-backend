@@ -118,3 +118,23 @@ export const deleteAuctionDocumentController = asyncHandler(async (req: Request,
   return sendSuccess(res, 200, result.message);
 });
 
+export const getWonAuctionsController = asyncHandler(async (req: Request, res: Response) => {
+  const result = await AuctionService.getWonAuctions(req.user!.id, req.query as any);
+  return res.status(200).json({
+    success: true,
+    data: result.data,
+    pagination: result.pagination,
+  });
+});
+
+export const completeAuctionController = asyncHandler(async (req: Request, res: Response) => {
+  const auction = await AuctionService.completeAuction(
+    req.params.id,
+    req.user!.id,
+    req.user!.role
+  );
+  await cacheInvalidateNamespace(CACHE_KEYS.auctionList);
+  await cacheInvalidateNamespace(CACHE_KEYS.auctionDetail);
+  return sendSuccess(res, 200, 'Auction completed successfully', auction);
+});
+

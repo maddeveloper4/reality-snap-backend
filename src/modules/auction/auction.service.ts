@@ -10,7 +10,15 @@ import {
   AuctionQueryInput,
   AddAuctionDocumentInput,
 } from './auction.validator';
-import { AppError, sendEmail, getAuctionOutbidEmail, getAuctionRegistrationApprovedEmail } from '../../utils';
+import {
+  AppError,
+  sendEmail,
+  getAuctionOutbidEmail,
+  getAuctionRegistrationApprovedEmail,
+  getAuctionWinnerSettlementEmail,
+  getAuctionOwnerConcludedEmail,
+} from '../../utils';
+import { NotificationService } from '../notification/notification.service';
 import { Types } from 'mongoose';
 import { emitAuctionBid } from '../../socket';
 
@@ -666,5 +674,200 @@ ${400 + streamLength}
       message: `EMD escrow settlement completed with status: ${registration.escrowStatus}`,
       registration,
     };
+  }
+
+  static async getWonAuctions(userId: string, query: { page?: number | string; limit?: number | string } = {}) {
+    if (!userId) {
+      throw new AppError('User authentication required', 401);
+    }
+
+    const page = Math.max(Number(query.page) || 1, 1);
+    const limit = Math.min(Math.max(Number(query.limit) || 10, 1), 100);
+    const skip = (page - 1) * limit;
+
+    const userObjectId = new Types.ObjectId(userId);
+    const filter = {
+      status: 'completed',
+      $or: [
+        { winnerId: userObjectId },
+        { highestBidder: userObjectId },
+      ],
+    };
+
+    const [auctions, total] = await Promise.all([
+      Auction.find(filter)
+        .populate({
+          path: 'property',
+          select: 'title price address media location owner',
+        })
+        .sort({ completedAt: -1, updatedAt: -1 })
+        .skip(skip)
+        .limit(limit)
+        .lean(),
+      Auction.countDocuments(filter),
+    ]);
+
+    const formattedData = auctions.map((auction: any) => {
+      const prop = auction.property || {};
+      const propertyImage =
+        (Array.isArray(prop.media) && prop.media[0]?.url) ||
+        (Array.isArray(auction.images) && auction.images[0]) ||
+        '';
+
+      const locParts = [prop.address?.locality, prop.address?.city, prop.address?.state].filter(Boolean);
+      const propertyLocation = locParts.length > 0 ? locParts.join(', ') : (prop.address?.city || '');
+
+      return {
+        auctionId: auction._id.toString(),
+        property: {
+          id: prop._id ? prop._id.toString() : '',
+          title: prop.title || auction.title,
+          image: propertyImage,
+          location: propertyLocation,
+        },
+        winningBid: auction.winningBidAmount ?? auction.currentHighestBid ?? 0,
+        completedAt: auction.completedAt || auction.updatedAt || new Date(),
+        nextSteps: 'Awaiting contract generation',
+      };
+    });
+
+    const totalPages = Math.ceil(total / limit) || 1;
+
+    return {
+      data: formattedData,
+      pagination: {
+        total,
+        page,
+        limit,
+        totalPages,
+      },
+    };
+  }
+
+  static async completeAuction(auctionId: string, userId: string, userRole: string) {
+    const auction = await Auction.findById(auctionId).populate('property');
+    if (!auction) {
+      throw new AppError('Auction not found', 404);
+    }
+
+    const propertyOwner = (auction.property as any)?.owner?.toString();
+    if (propertyOwner !== userId && userRole !== 'admin') {
+      throw new AppError('Unauthorized: Only the property owner or an admin can mark this auction as complete', 403);
+    }
+
+    if (auction.status === 'completed') {
+      return auction;
+    }
+
+    if (auction.status === 'cancelled') {
+      throw new AppError('Cannot complete a cancelled auction', 400);
+    }
+
+    const completedAt = new Date();
+    auction.status = 'completed';
+    auction.completedAt = completedAt;
+
+    if (auction.highestBidder) {
+      auction.winnerId = auction.highestBidder;
+      auction.winningBidAmount = auction.currentHighestBid;
+    }
+
+    await auction.save();
+
+    const prop = auction.property as any;
+    if (prop && prop._id) {
+      await Property.updateOne(
+        { _id: prop._id, status: 'in-auction' },
+        { $set: { status: auction.winnerId ? 'sold' : 'available' } }
+      ).catch(() => {});
+    }
+
+    // Trigger Notifications
+    if (auction.winnerId) {
+      const winnerIdStr = auction.winnerId.toString();
+
+      // 1. Send "You won!" in-app notification to the winner
+      NotificationService.createNotification(winnerIdStr, {
+        title: 'Auction Won!',
+        message: `Congratulations! You won the auction for "${auction.title}" with a winning bid of ₹${(auction.winningBidAmount || auction.currentHighestBid).toLocaleString('en-IN')}.`,
+        type: 'auction',
+      }).catch(() => {});
+
+      // 2. Send branded winning email
+      User.findById(winnerIdStr).then((winner) => {
+        if (winner && winner.email) {
+          const emailData = getAuctionWinnerSettlementEmail({
+            winnerName: winner.name,
+            auctionTitle: auction.title,
+            auctionId: auction._id.toString(),
+            winningBid: auction.winningBidAmount || auction.currentHighestBid,
+            reservePrice: auction.reservePrice,
+          });
+
+          sendEmail({
+            to: winner.email,
+            subject: emailData.subject,
+            text: emailData.text,
+            html: emailData.html,
+          }).catch(() => {});
+        }
+      }).catch(() => {});
+
+      // 3. Mark winner's registration record as approved
+      await AuctionRegistration.updateOne(
+        { auction: auction._id, user: auction.winnerId },
+        { $set: { status: 'approved' } }
+      ).catch(() => {});
+    }
+
+    // 4. Send "Auction closed" notifications to all other registered participants
+    try {
+      const registrations = await AuctionRegistration.find({
+        auction: auction._id,
+        ...(auction.winnerId ? { user: { $ne: auction.winnerId } } : {}),
+      }).select('user');
+
+      for (const reg of registrations) {
+        if (reg.user) {
+          NotificationService.createNotification(reg.user.toString(), {
+            title: 'Auction Closed',
+            message: `The auction for "${auction.title}" has been concluded by the owner.`,
+            type: 'auction',
+          }).catch(() => {});
+        }
+      }
+    } catch {
+      // Continue even if participant notification batch fails
+    }
+
+    // 5. Notify Property Owner (In-App & Email)
+    if (propertyOwner) {
+      NotificationService.createNotification(propertyOwner, {
+        title: 'Auction Concluded',
+        message: `Your auction for "${auction.title}" has concluded with a winning bid of ₹${(auction.winningBidAmount || auction.currentHighestBid).toLocaleString('en-IN')}.`,
+        type: 'system',
+      }).catch(() => {});
+
+      User.findById(propertyOwner).then((owner) => {
+        if (owner && owner.email) {
+          const emailData = getAuctionOwnerConcludedEmail({
+            ownerName: owner.name,
+            auctionTitle: auction.title,
+            auctionId: auction._id.toString(),
+            winningBid: auction.winningBidAmount || auction.currentHighestBid,
+            status: 'completed',
+          });
+
+          sendEmail({
+            to: owner.email,
+            subject: emailData.subject,
+            text: emailData.text,
+            html: emailData.html,
+          }).catch(() => {});
+        }
+      }).catch(() => {});
+    }
+
+    return auction;
   }
 }
