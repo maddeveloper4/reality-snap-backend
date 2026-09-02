@@ -17,6 +17,7 @@ import {
   sendEmail,
   getPaymentReceiptInvoiceEmail,
   getListingTierUpgradedEmail,
+  withTransaction,
 } from '../../utils';
 import {
   config,
@@ -406,30 +407,39 @@ export class PaymentService {
       }
     }
 
-    transaction.status = 'success';
-    transaction.razorpayPaymentId = input.razorpayPaymentId;
-    transaction.razorpaySignature = input.razorpaySignature;
-    await transaction.save();
+    const { subscription } = await withTransaction(async (session) => {
+      transaction.status = 'success';
+      transaction.razorpayPaymentId = input.razorpayPaymentId;
+      transaction.razorpaySignature = input.razorpaySignature;
+      await transaction.save({ session });
 
-    const startDate = new Date();
-    const endDate = new Date();
-    if (input.billingCycle === 'monthly') {
-      endDate.setMonth(endDate.getMonth() + 1);
-    } else {
-      endDate.setFullYear(endDate.getFullYear() + 1);
-    }
+      const startDate = new Date();
+      const endDate = new Date();
+      if (input.billingCycle === 'monthly') {
+        endDate.setMonth(endDate.getMonth() + 1);
+      } else {
+        endDate.setFullYear(endDate.getFullYear() + 1);
+      }
 
-    const subscription = await Subscription.create({
-      user: new Types.ObjectId(userId),
-      plan: input.plan,
-      billingCycle: input.billingCycle,
-      status: 'active',
-      gateway: 'razorpay',
-      razorpayOrderId: input.razorpayOrderId,
-      razorpayPaymentId: input.razorpayPaymentId,
-      appliedCoupon: transaction.couponCode,
-      startDate,
-      endDate,
+      const createdSubs = await Subscription.create(
+        [
+          {
+            user: new Types.ObjectId(userId),
+            plan: input.plan,
+            billingCycle: input.billingCycle,
+            status: 'active',
+            gateway: 'razorpay',
+            razorpayOrderId: input.razorpayOrderId,
+            razorpayPaymentId: input.razorpayPaymentId,
+            appliedCoupon: transaction.couponCode,
+            startDate,
+            endDate,
+          },
+        ],
+        { session }
+      );
+
+      return { subscription: createdSubs[0] || (createdSubs as any) };
     });
 
     // Send GST Tax Invoice & Payment Receipt Email
@@ -488,27 +498,36 @@ export class PaymentService {
       }
     }
 
-    transaction.status = 'success';
-    await transaction.save();
+    const { subscription } = await withTransaction(async (session) => {
+      transaction.status = 'success';
+      await transaction.save({ session });
 
-    const startDate = new Date();
-    const endDate = new Date();
-    if (input.billingCycle === 'monthly') {
-      endDate.setMonth(endDate.getMonth() + 1);
-    } else {
-      endDate.setFullYear(endDate.getFullYear() + 1);
-    }
+      const startDate = new Date();
+      const endDate = new Date();
+      if (input.billingCycle === 'monthly') {
+        endDate.setMonth(endDate.getMonth() + 1);
+      } else {
+        endDate.setFullYear(endDate.getFullYear() + 1);
+      }
 
-    const subscription = await Subscription.create({
-      user: new Types.ObjectId(userId),
-      plan: input.plan,
-      billingCycle: input.billingCycle,
-      status: 'active',
-      gateway: 'stripe',
-      stripePaymentIntentId: input.paymentIntentId,
-      appliedCoupon: transaction.couponCode,
-      startDate,
-      endDate,
+      const createdSubs = await Subscription.create(
+        [
+          {
+            user: new Types.ObjectId(userId),
+            plan: input.plan,
+            billingCycle: input.billingCycle,
+            status: 'active',
+            gateway: 'stripe',
+            stripePaymentIntentId: input.paymentIntentId,
+            appliedCoupon: transaction.couponCode,
+            startDate,
+            endDate,
+          },
+        ],
+        { session }
+      );
+
+      return { subscription: createdSubs[0] || (createdSubs as any) };
     });
 
     // Send GST Tax Invoice & Payment Receipt Email
@@ -774,16 +793,28 @@ export class PaymentService {
       }
     }
 
-    transaction.status = 'success';
-    transaction.razorpayPaymentId = input.razorpayPaymentId;
-    transaction.razorpaySignature = input.razorpaySignature;
-    await transaction.save();
+    let property: any = null;
+    await withTransaction(async (session) => {
+      transaction.status = 'success';
+      transaction.razorpayPaymentId = input.razorpayPaymentId;
+      transaction.razorpaySignature = input.razorpaySignature;
+      await transaction.save({ session });
 
-    const property = await Property.findOne({ _id: input.propertyId, owner: userId });
+      property = await Property.findOne(
+        { _id: input.propertyId, owner: userId },
+        null,
+        session ? { session } : undefined
+      );
+      if (property) {
+        property.isFeatured = true;
+        if (input.tier) {
+          property.featuredTier = input.tier;
+        }
+        await property.save({ session });
+      }
+    });
+
     if (property) {
-      property.isFeatured = true;
-      await property.save();
-
       // Send listing upgraded email notification to owner
       User.findById(userId).then((user) => {
         if (user && user.email) {
@@ -890,26 +921,28 @@ export class PaymentService {
 
       const transaction = await Transaction.findOne({ razorpayOrderId: orderId });
       if (transaction && transaction.status !== 'success') {
-        transaction.status = 'success';
-        transaction.razorpayPaymentId = paymentEntity?.id;
-        await transaction.save();
+        await withTransaction(async (session) => {
+          transaction.status = 'success';
+          transaction.razorpayPaymentId = paymentEntity?.id;
+          await transaction.save({ session });
 
-        const startDate = new Date();
-        const endDate = new Date();
-        endDate.setMonth(endDate.getMonth() + 1);
+          const startDate = new Date();
+          const endDate = new Date();
+          endDate.setMonth(endDate.getMonth() + 1);
 
-        await Subscription.findOneAndUpdate(
-          { razorpayOrderId: orderId },
-          {
-            user: transaction.user,
-            plan: 'gold',
-            billingCycle: 'monthly',
-            status: 'active',
-            startDate,
-            endDate,
-          },
-          { upsert: true, new: true }
-        );
+          await Subscription.findOneAndUpdate(
+            { razorpayOrderId: orderId },
+            {
+              user: transaction.user,
+              plan: 'gold',
+              billingCycle: 'monthly',
+              status: 'active',
+              startDate,
+              endDate,
+            },
+            { upsert: true, new: true, session }
+          );
+        });
       }
     } else if (event === 'payment.failed') {
       const paymentEntity = payload.payment?.entity || payload.entity;
