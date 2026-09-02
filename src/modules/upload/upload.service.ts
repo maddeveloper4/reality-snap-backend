@@ -59,25 +59,81 @@ export class UploadService {
         const safeExt = ext.length > 0 ? ext : '.bin';
         const filename = `${Date.now()}-${Math.round(Math.random() * 1e9)}${safeExt}`;
         const key = `${config.storage.uploadDir}/${filename}`;
-        const sha256 = this.computeSha256(file.buffer);
 
-        if (config.storage.driver === 's3') {
-          if (!this.s3Client || !config.storage.aws.bucket) {
-            throw new AppError('S3 storage is not configured', 500);
+        const fileBuffer = file.buffer || (file.path && fs.existsSync(file.path) ? await fs.promises.readFile(file.path) : Buffer.alloc(0));
+        const sha256 = this.computeSha256(fileBuffer);
+
+        try {
+          if (config.storage.driver === 's3') {
+            if (!this.s3Client || !config.storage.aws.bucket) {
+              throw new AppError('S3 storage is not configured', 500);
+            }
+
+            await this.s3Client.send(
+              new PutObjectCommand({
+                Bucket: config.storage.aws.bucket,
+                Key: key,
+                Body: fileBuffer,
+                ContentType: file.mimetype,
+              })
+            );
+
+            const resultItem = {
+              url: this.buildPublicUrl(key),
+              key,
+              originalname: file.originalname,
+              size: file.size,
+              mimetype: file.mimetype,
+              sha256,
+              ...(file.imageMetadata
+                ? {
+                    dimensions: {
+                      width: file.imageMetadata.width,
+                      height: file.imageMetadata.height,
+                    },
+                    aspectRatio: file.imageMetadata.aspectRatio,
+                    qualityScore: file.imageMetadata.qualityScore,
+                    isWatermarked: file.imageMetadata.isWatermarked || false,
+                  }
+                : {}),
+            };
+
+            if (userId && mongoose.isValidObjectId(userId)) {
+              try {
+                await Upload.create({
+                  key,
+                  originalName: file.originalname,
+                  mimeType: file.mimetype,
+                  size: file.size,
+                  sha256,
+                  storageDriver: 's3',
+                  url: resultItem.url,
+                  uploadedBy: new Types.ObjectId(userId),
+                });
+              } catch {
+                // Ignore duplicate key or logging in test
+              }
+            }
+
+            return resultItem;
           }
 
-          await this.s3Client.send(
-            new PutObjectCommand({
-              Bucket: config.storage.aws.bucket,
-              Key: key,
-              Body: file.buffer,
-              ContentType: file.mimetype,
-            })
-          );
+          // Local Disk Storage Driver
+          const uploadDir = path.join(process.cwd(), config.storage.uploadDir);
+          if (!fs.existsSync(uploadDir)) {
+            await fs.promises.mkdir(uploadDir, { recursive: true });
+          }
+
+          const filePath = path.join(uploadDir, filename);
+          if (file.path && fs.existsSync(file.path)) {
+            await fs.promises.copyFile(file.path, filePath);
+          } else {
+            await fs.promises.writeFile(filePath, fileBuffer);
+          }
 
           const resultItem = {
-            url: this.buildPublicUrl(key),
-            key,
+            url: `/${config.storage.uploadDir}/${filename}`,
+            key: filename,
             originalname: file.originalname,
             size: file.size,
             mimetype: file.mimetype,
@@ -98,12 +154,12 @@ export class UploadService {
           if (userId && mongoose.isValidObjectId(userId)) {
             try {
               await Upload.create({
-                key,
+                key: filename,
                 originalName: file.originalname,
                 mimeType: file.mimetype,
                 size: file.size,
                 sha256,
-                storageDriver: 's3',
+                storageDriver: 'local',
                 url: resultItem.url,
                 uploadedBy: new Types.ObjectId(userId),
               });
@@ -113,55 +169,14 @@ export class UploadService {
           }
 
           return resultItem;
-        }
-
-        // Local Disk Storage Driver
-        const uploadDir = path.join(process.cwd(), config.storage.uploadDir);
-        if (!fs.existsSync(uploadDir)) {
-          await fs.promises.mkdir(uploadDir, { recursive: true });
-        }
-
-        const filePath = path.join(uploadDir, filename);
-        await fs.promises.writeFile(filePath, file.buffer);
-
-        const resultItem = {
-          url: `/${config.storage.uploadDir}/${filename}`,
-          key: filename,
-          originalname: file.originalname,
-          size: file.size,
-          mimetype: file.mimetype,
-          sha256,
-          ...(file.imageMetadata
-            ? {
-                dimensions: {
-                  width: file.imageMetadata.width,
-                  height: file.imageMetadata.height,
-                },
-                aspectRatio: file.imageMetadata.aspectRatio,
-                qualityScore: file.imageMetadata.qualityScore,
-                isWatermarked: file.imageMetadata.isWatermarked || false,
-              }
-            : {}),
-        };
-
-        if (userId && mongoose.isValidObjectId(userId)) {
-          try {
-            await Upload.create({
-              key: filename,
-              originalName: file.originalname,
-              mimeType: file.mimetype,
-              size: file.size,
-              sha256,
-              storageDriver: 'local',
-              url: resultItem.url,
-              uploadedBy: new Types.ObjectId(userId),
-            });
-          } catch {
-            // Ignore duplicate key or logging in test
+        } finally {
+          // Clean up temporary disk spool file if present
+          if (file.path && fs.existsSync(file.path)) {
+            try {
+              await fs.promises.unlink(file.path);
+            } catch {}
           }
         }
-
-        return resultItem;
       })
     );
 
