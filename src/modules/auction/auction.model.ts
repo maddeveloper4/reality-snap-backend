@@ -18,7 +18,16 @@ export interface IAuctionDocumentAttachment {
   uploadedAt?: Date;
 }
 
+export interface IBankDetails {
+  name?: string;
+  branch?: string;
+  contactPerson?: string;
+  phone?: string;
+  email?: string;
+}
+
 export interface IAuctionDocument extends Document<Types.ObjectId> {
+  auctionId?: string;
   property: Types.ObjectId;
   title: string;
   startingBid: number;
@@ -36,12 +45,15 @@ export interface IAuctionDocument extends Document<Types.ObjectId> {
   brochureUrl?: string;
   images?: string[];
   documents?: IAuctionDocumentAttachment[];
+  bankDetails?: IBankDetails;
+  emdAmount?: number;
   createdAt: Date;
   updatedAt: Date;
 }
 
 const auctionSchema = new Schema<IAuctionDocument>(
   {
+    auctionId: { type: String, trim: true, sparse: true, index: true },
     property: { type: Schema.Types.ObjectId, ref: 'Property', required: true, index: true },
     title: { type: String, required: true, trim: true, minlength: 5, maxlength: 150 },
     startingBid: { type: Number, required: true, min: 0 },
@@ -63,6 +75,14 @@ const auctionSchema = new Schema<IAuctionDocument>(
     terms: { type: String, trim: true, maxlength: 3000 },
     brochureUrl: { type: String, trim: true },
     images: [{ type: String, trim: true }],
+    bankDetails: {
+      name: { type: String, trim: true },
+      branch: { type: String, trim: true },
+      contactPerson: { type: String, trim: true },
+      phone: { type: String, trim: true },
+      email: { type: String, trim: true },
+    },
+    emdAmount: { type: Number, min: 0 },
     documents: [
       {
         name: { type: String, required: true },

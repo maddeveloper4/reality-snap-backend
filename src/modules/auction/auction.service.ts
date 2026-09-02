@@ -57,6 +57,9 @@ export class AuctionService {
 
     const auction = await Auction.create({
       ...input,
+      auctionId: input.auctionId?.trim() || undefined,
+      bankDetails: input.bankDetails,
+      emdAmount: input.emdAmount,
       property: new Types.ObjectId(input.property),
       currentHighestBid: input.startingBid,
       status: (input as any).status || derivedStatus,
@@ -232,6 +235,10 @@ export class AuctionService {
       }
     }
 
+    if (query.auctionId) {
+      filter.auctionId = { $regex: query.auctionId.trim(), $options: 'i' };
+    }
+
     if (query.property) {
       filter.property = new Types.ObjectId(query.property);
     }
@@ -264,9 +271,15 @@ export class AuctionService {
   }
 
   static async getAuctionById(id: string) {
-    const auction = await Auction.findById(id)
-      .populate('property')
-      .populate('highestBidder', 'name avatar');
+    const isObjectId = Types.ObjectId.isValid(id);
+    const auction = isObjectId
+      ? await Auction.findById(id)
+          .populate('property')
+          .populate('highestBidder', 'name avatar')
+      : await Auction.findOne({ auctionId: id.trim() })
+          .populate('property')
+          .populate('highestBidder', 'name avatar');
+
     if (!auction) {
       throw new AppError('Auction not found', 404);
     }
@@ -329,6 +342,7 @@ export class AuctionService {
       }
     }
 
+    if (input.auctionId !== undefined) auction.auctionId = input.auctionId.trim();
     if (input.title !== undefined) auction.title = input.title;
     if (input.startingBid !== undefined && !hasBids) auction.startingBid = input.startingBid;
     if (input.reservePrice !== undefined) auction.reservePrice = input.reservePrice;
@@ -339,6 +353,8 @@ export class AuctionService {
     if (input.brochureUrl !== undefined) auction.brochureUrl = input.brochureUrl;
     if (input.images !== undefined) auction.images = input.images;
     if (input.documents !== undefined) auction.documents = input.documents;
+    if (input.bankDetails !== undefined) auction.bankDetails = input.bankDetails;
+    if (input.emdAmount !== undefined) auction.emdAmount = input.emdAmount;
     if (input.status !== undefined) {
       auction.status = input.status;
       if (input.status === 'cancelled') {
