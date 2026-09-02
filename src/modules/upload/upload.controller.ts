@@ -15,7 +15,8 @@ export const handleFileUploadController = asyncHandler(async (req: Request, res:
     throw new AppError('No files uploaded', 400);
   }
 
-  const result = await UploadService.saveFiles(files);
+  const userId = req.user?.id || (req.user as any)?._id;
+  const result = await UploadService.saveFiles(files, userId ? String(userId) : undefined);
   return sendSuccess(res, 200, 'Files uploaded successfully', result);
 });
 
@@ -30,7 +31,12 @@ export const deleteUploadedFileController = asyncHandler(async (req: Request, re
     throw new AppError('File key parameter is required', 400);
   }
 
-  const result = await UploadService.deleteFile(key);
+  const userId = req.user?.id || (req.user as any)?._id;
+  const userRole = req.user?.role;
+  const result = await UploadService.deleteFile(key, {
+    id: userId ? String(userId) : undefined,
+    role: userRole,
+  });
   return sendSuccess(res, 200, result.message, { key: result.key });
 });
 

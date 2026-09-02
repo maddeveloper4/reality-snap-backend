@@ -1,11 +1,13 @@
 import path from 'path';
 import fs from 'fs';
 import crypto from 'crypto';
+import mongoose, { Types } from 'mongoose';
 import { PutObjectCommand, DeleteObjectCommand, S3Client } from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { config } from '../../config';
 import { AppError } from '../../utils';
 import { PresignedUrlInput, SecureDocumentInput } from './upload.validator';
+import { Upload } from './upload.model';
 
 export class UploadService {
   private static s3Client: S3Client | null =
@@ -46,7 +48,7 @@ export class UploadService {
   /**
    * Persists uploaded files to S3 bucket or local disk with metadata extraction.
    */
-  public static async saveFiles(files: Express.Multer.File[]) {
+  public static async saveFiles(files: Express.Multer.File[], userId?: string) {
     if (!files || files.length === 0) {
       throw new AppError('No files uploaded', 400);
     }
@@ -73,7 +75,7 @@ export class UploadService {
             })
           );
 
-          return {
+          const resultItem = {
             url: this.buildPublicUrl(key),
             key,
             originalname: file.originalname,
@@ -92,6 +94,25 @@ export class UploadService {
                 }
               : {}),
           };
+
+          if (userId && mongoose.isValidObjectId(userId)) {
+            try {
+              await Upload.create({
+                key,
+                originalName: file.originalname,
+                mimeType: file.mimetype,
+                size: file.size,
+                sha256,
+                storageDriver: 's3',
+                url: resultItem.url,
+                uploadedBy: new Types.ObjectId(userId),
+              });
+            } catch {
+              // Ignore duplicate key or logging in test
+            }
+          }
+
+          return resultItem;
         }
 
         // Local Disk Storage Driver
@@ -103,7 +124,7 @@ export class UploadService {
         const filePath = path.join(uploadDir, filename);
         await fs.promises.writeFile(filePath, file.buffer);
 
-        return {
+        const resultItem = {
           url: `/${config.storage.uploadDir}/${filename}`,
           key: filename,
           originalname: file.originalname,
@@ -122,6 +143,25 @@ export class UploadService {
               }
             : {}),
         };
+
+        if (userId && mongoose.isValidObjectId(userId)) {
+          try {
+            await Upload.create({
+              key: filename,
+              originalName: file.originalname,
+              mimeType: file.mimetype,
+              size: file.size,
+              sha256,
+              storageDriver: 'local',
+              url: resultItem.url,
+              uploadedBy: new Types.ObjectId(userId),
+            });
+          } catch {
+            // Ignore duplicate key or logging in test
+          }
+        }
+
+        return resultItem;
       })
     );
 
@@ -176,11 +216,38 @@ export class UploadService {
   }
 
   /**
-   * Deletes a file from S3 or local disk storage with path traversal protection.
+   * Deletes a file from S3 or local disk storage with path traversal and IDOR ownership protection.
    */
-  public static async deleteFile(key: string) {
+  public static async deleteFile(key: string, user?: { id?: string; role?: string }) {
     if (!key || key.includes('..') || key.startsWith('/')) {
       throw new AppError('Invalid or unauthorized file key format', 400);
+    }
+
+    // Protect critical system directories and database backups from arbitrary deletion
+    const normalizedKey = key.replace(/\\/g, '/').toLowerCase();
+    if (
+      normalizedKey.startsWith('backups/') ||
+      normalizedKey.includes('/backups/') ||
+      normalizedKey.startsWith('storage/') ||
+      normalizedKey.startsWith('.env')
+    ) {
+      throw new AppError('Unauthorized: Access to protected system asset is prohibited', 403);
+    }
+
+    const sanitizedKey = path.basename(key);
+
+    // IDOR Ownership verification via Upload model record
+    const uploadRecord = await Upload.findOne({
+      $or: [{ key }, { key: sanitizedKey }, { key: `${config.storage.uploadDir}/${sanitizedKey}` }],
+    });
+
+    if (uploadRecord && user) {
+      const isOwner = user.id && uploadRecord.uploadedBy && uploadRecord.uploadedBy.toString() === user.id.toString();
+      const isAdmin = user.role === 'admin';
+
+      if (!isOwner && !isAdmin) {
+        throw new AppError('Forbidden: You do not have permission to delete this file', 403);
+      }
     }
 
     if (config.storage.driver === 's3') {
@@ -195,15 +262,22 @@ export class UploadService {
         })
       );
 
+      if (uploadRecord) {
+        await Upload.findByIdAndDelete(uploadRecord._id);
+      }
+
       return { message: 'File deleted successfully from cloud storage', key };
     }
 
     // Local Disk deletion
-    const sanitizedKey = path.basename(key);
     const localPath = path.join(process.cwd(), config.storage.uploadDir, sanitizedKey);
 
     if (fs.existsSync(localPath)) {
       await fs.promises.unlink(localPath);
+    }
+
+    if (uploadRecord) {
+      await Upload.findByIdAndDelete(uploadRecord._id);
     }
 
     return { message: 'File deleted successfully from local storage', key: sanitizedKey };
