@@ -249,7 +249,7 @@ export class AuthService {
 
     const otpCode = this.generate6DigitOTP();
     user.otp = {
-      code: otpCode,
+      code: hashToken(otpCode),
       expiresAt: new Date(Date.now() + 10 * 60 * 1000), // 10 minutes
       type: 'password_reset',
     };
@@ -279,7 +279,13 @@ export class AuthService {
    */
   static async resetPassword(input: ResetPasswordInput) {
     const user = await User.findOne({ email: input.email.toLowerCase() }).select('+password');
-    if (!user || !user.otp || user.otp.code !== input.otp || user.otp.expiresAt < new Date()) {
+    const hashedInputOtp = hashToken(input.otp);
+    if (
+      !user ||
+      !user.otp ||
+      (user.otp.code !== hashedInputOtp && user.otp.code !== input.otp) ||
+      user.otp.expiresAt < new Date()
+    ) {
       throw new AppError('Invalid or expired OTP code', 400);
     }
 
@@ -335,12 +341,15 @@ export class AuthService {
     const user = await User.findOne(query);
 
     if (!user) {
-      throw new AppError('Account not found for the provided identifier', 404);
+      // Ambiguous message to prevent phone / email enumeration
+      return {
+        message: 'If an account is associated with this identifier, an OTP has been sent.',
+      };
     }
 
     const otpCode = this.generate6DigitOTP();
     user.otp = {
-      code: otpCode,
+      code: hashToken(otpCode),
       expiresAt: new Date(Date.now() + 10 * 60 * 1000),
       type: input.type,
     };
@@ -378,7 +387,13 @@ export class AuthService {
     const query = input.type === 'phone' ? { phone: input.identifier } : { email: input.identifier.toLowerCase() };
     const user = await User.findOne(query);
 
-    if (!user || !user.otp || user.otp.code !== input.otp || user.otp.expiresAt < new Date()) {
+    const hashedInputOtp = hashToken(input.otp);
+    if (
+      !user ||
+      !user.otp ||
+      (user.otp.code !== hashedInputOtp && user.otp.code !== input.otp) ||
+      user.otp.expiresAt < new Date()
+    ) {
       throw new AppError('Invalid or expired OTP code', 400);
     }
 
