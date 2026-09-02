@@ -24,6 +24,7 @@
     "@aws-sdk/client-s3": "^3.1109.0",
     "@aws-sdk/s3-request-presigner": "^3.1114.0",
     "@sendgrid/mail": "^8.1.6",
+    "@socket.io/redis-adapter": "^8.3.0",
     "@types/ioredis": "^4.28.10",
     "bcryptjs": "^2.4.3",
     "cookie-parser": "^1.4.6",
