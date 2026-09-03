@@ -153,3 +153,51 @@ The Review API manages ratings, comments, and reviews for properties, projects, 
   }
 }
 ```
+
+---
+
+### 5. Update Review (`PATCH` / `PUT /api/v1/reviews/:id`)
+- **Authentication**: `Bearer <token>` (Required - Review Author or Admin)
+- **Validation (`updateReviewSchema`)**:
+  - `rating` *(integer, 1-5, optional)*
+  - `comment` *(string, max 2000 chars, optional)*
+  - `photos` *(array of URLs, optional)*
+- **Behavior**: Automatically recalculates average rating on target entity upon update.
+
+#### Request Body
+```json
+{
+  "rating": 5,
+  "comment": "Updated review: Outstanding construction quality and timely possession."
+}
+```
+
+#### Response `200 OK`
+```json
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Review updated successfully",
+  "data": {
+    "_id": "650000000000000000000099",
+    "rating": 5,
+    "comment": "Updated review: Outstanding construction quality and timely possession."
+  }
+}
+```
+
+---
+
+### 6. Delete Review (`DELETE /api/v1/reviews/:id`)
+- **Authentication**: `Bearer <token>` (Required - Review Author or Admin)
+- **Behavior**: Permanently deletes review record and recalculates rating/reviewCount on target entity.
+
+#### Response `200 OK`
+```json
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Review deleted successfully"
+}
+```
+

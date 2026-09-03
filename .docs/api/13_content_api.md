@@ -84,3 +84,48 @@ The Content & Magazine API powers the digital magazine engine, real estate marke
 
 ### 9. Publish Article (`POST /api/v1/content/:id/publish`)
 - **Authentication**: `Bearer <token>` (`admin` only)
+- Transitions article status to `published` and updates `publishedAt` timestamp.
+
+---
+
+### 10. Update Article (`PATCH` / `PUT /api/v1/content/:id`)
+- **Authentication**: `Bearer <token>` (`admin` only)
+- **Validation (`updateArticleSchema`)**:
+  - `title` *(string, optional)*
+  - `summary` *(string, optional)*
+  - `content` *(string, optional)*
+  - `category` *(enum, optional)*
+  - `coverImage` *(URL, optional)*
+  - `isFeatured` *(boolean, optional)*
+  - `status` *(enum: `draft` | `published`, optional)*
+
+#### Response `200 OK`
+```json
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Article updated successfully",
+  "data": {
+    "_id": "650000000000000000000011",
+    "title": "Hyderabad Real Estate Market Trends 2026",
+    "slug": "hyderabad-real-estate-market-trends-2026",
+    "status": "published"
+  }
+}
+```
+
+---
+
+### 11. Delete Article (`DELETE /api/v1/content/:id`)
+- **Authentication**: `Bearer <token>` (`admin` only)
+- Permanently removes the article and invalidates content caches.
+
+#### Response `200 OK`
+```json
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Article deleted successfully"
+}
+```
+

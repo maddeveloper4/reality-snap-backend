@@ -172,8 +172,15 @@ The Auction API manages property bidding events, participant registrations with 
 
 ### 11. EMD Escrow & Verified Bidder Management
 
-#### 11.1. Lock EMD Escrow Deposit (`POST /api/v1/auctions/:id/emd/lock`)
-- **Authentication**: `Bearer <token>` (Authenticated)
+#### 11.1. Lock EMD Escrow Deposit (`POST /api/v1/auctions/:id/emd/lock` & `POST /api/v1/auctions/:id/lock-emd`)
+- **Authentication**: `Bearer <token>` (Authenticated User)
+- **Request Body (`lockEmdSchema`)**:
+  ```json
+  {
+    "depositAmount": 500000,
+    "depositTransactionId": "txn_emd_lock_12345"
+  }
+  ```
 
 #### 11.2. Get My Registration & Bidder Badge (`GET /api/v1/auctions/:id/my-registration`)
 - **Authentication**: `Bearer <token>` (Authenticated)
@@ -181,5 +188,62 @@ The Auction API manages property bidding events, participant registrations with 
 #### 11.3. List Auction Registrations (`GET /api/v1/auctions/:id/registrations`)
 - **Authentication**: `Bearer <token>` (Property Owner or Admin only)
 
-#### 11.4. Settle Escrow Refund / Release (`POST /api/v1/auctions/:id/emd/settle/:registrationId`)
+#### 11.4. Settle Escrow Refund / Release (`POST /api/v1/auctions/:id/emd/settle/:registrationId` & `POST /api/v1/auctions/:id/registrations/:registrationId/settle`)
 - **Authentication**: `Bearer <token>` (Property Owner or Admin only)
+- **Request Body (`settleEscrowSchema`)**:
+  ```json
+  {
+    "decision": "refund",
+    "refundTransactionId": "txn_settle_refund_99887"
+  }
+  ```
+
+---
+
+### 12. Won Auctions (`GET /api/v1/auctions/won`)
+Retrieves all property auctions successfully won by the authenticated bidder.
+
+- **Method**: `GET`
+- **Path**: `/api/v1/auctions/won`
+- **Authentication**: `Bearer <token>` (Required)
+
+---
+
+### 13. Top Auction Lending Banks Aggregation (`GET /api/v1/auctions/top-banks`)
+Aggregates and ranks institutional banking partners offering SARFAESI and distressed asset auction loan underwriting.
+
+- **Method**: `GET`
+- **Path**: `/api/v1/auctions/top-banks`
+- **Authentication**: None (Public)
+- **Caching**: 120s TTL (`auction:top-banks`)
+- **Query Parameters**:
+  - `limit` (*optional*, `number`, default `20`)
+  - `status` (*optional*, `enum`): `upcoming` | `active` | `completed` | `cancelled` | `all`
+
+---
+
+### 14. Complete Auction (`PATCH` / `POST /api/v1/auctions/:id/complete`)
+Completes a live auction event, determines and records the final winning bidder, and settles reserve price thresholds.
+
+- **Method**: `PATCH` / `POST`
+- **Path**: `/api/v1/auctions/:id/complete`
+- **Authentication**: `Bearer <token>` (Auction Owner or Admin)
+
+---
+
+### 15. Inquire on Auction Property (`POST /api/v1/auctions/:id/inquire`)
+Submits a prospective buyer lead inquiry specifically for an auction listing.
+
+- **Method**: `POST`
+- **Path**: `/api/v1/auctions/:id/inquire`
+- **Authentication**: Optional (Guest or Authenticated)
+- **Request Body**:
+  ```json
+  {
+    "name": "Vikram Seth",
+    "email": "vikram.seth@example.com",
+    "phone": "+919876543212",
+    "message": "Inquiry regarding SARFAESI legal clearances and physical possession timeline."
+  }
+  ```
+

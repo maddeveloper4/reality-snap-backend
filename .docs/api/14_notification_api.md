@@ -86,7 +86,8 @@ The Notification API provides in-app alert tracking, unread counters, FCM multi-
 
 ---
 
-### 6. Update Notification Preferences (`PUT /api/v1/notifications/preferences`)
+### 6. Update Notification Preferences (`PUT` / `PATCH /api/v1/notifications/preferences`)
+- **Method**: `PUT` or `PATCH`
 - **Request Body**:
 ```json
 {
@@ -104,7 +105,7 @@ The Notification API provides in-app alert tracking, unread counters, FCM multi-
 
 ---
 
-### 7. Register FCM Push Device Token (`POST /api/v1/notifications/push-token`)
+### 7. Register FCM Push Device Token (`POST /api/v1/notifications/push-token` & `/fcm-token`)
 - **Request Body**:
 ```json
 {

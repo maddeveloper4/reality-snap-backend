@@ -101,3 +101,4 @@ All API endpoints return JSON conforming to the `ApiResponse<T>` contract:
 | 22 | **Chat** | `/chat` | Chat Threads & HTTP Message History | [22_chat_api.md](file:///e:/Workspace/MAD/Reality-Snap/server/.docs/api/22_chat_api.md) |
 | 23 | **WebSocket** | `Socket.io Gateway` | Real-time Chat, Auctions & Push Notifications | [23_websocket_api.md](file:///e:/Workspace/MAD/Reality-Snap/server/.docs/api/23_websocket_api.md) |
 | 24 | **Ad & Monetization** | `/ads` | Banner Ads, Placement Slot Serving & Click Tracking | [24_ad_api.md](file:///e:/Workspace/MAD/Reality-Snap/server/.docs/api/24_ad_api.md) |
+| 25 | **Backup & Disaster Recovery** | `/admin/backups` (alias `/backups`) | Database Snapshots, S3 Archives, Streaming Downloads & Point-in-time Restore | [25_backup_api.md](file:///e:/Workspace/MAD/Reality-Snap/server/.docs/api/25_backup_api.md) |

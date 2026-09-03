@@ -241,10 +241,62 @@ The **Payment & Billing API** handles checkout order generation, multi-gateway f
       "totalRevenue": 485000,
       "totalDiscountGiven": 34000,
       "estimatedGst": 73983,
-      "totalSuccessfulTransactions": 64,
-      "totalTransactions": 72
+---
+
+### 6. Promote / Upgrade Listing Tier Checkout
+
+Enables property owners, builders, and agents to elevate listings to `featured` or `premium` status through a two-step verified checkout.
+
+#### 6.1 Create Listing Upgrade Order (`POST /api/v1/payments/upgrade-listing` or `POST /api/v1/payments/upgrade-listing/order`)
+- **Authentication**: `Bearer <token>` (Required)
+- **Request Body (`upgradeListingSchema`)**:
+  ```json
+  {
+    "propertyId": "650000000000000000000002",
+    "tier": "featured"
+  }
+  ```
+- **Response `201 Created`**:
+  ```json
+  {
+    "success": true,
+    "statusCode": 201,
+    "message": "Listing upgrade order created",
+    "data": {
+      "gateway": "razorpay",
+      "orderId": "order_upgrade_1723980000",
+      "amount": 999,
+      "currency": "INR",
+      "propertyId": "650000000000000000000002",
+      "tier": "featured"
     }
   }
-}
-```
+  ```
+
+#### 6.2 Verify Listing Upgrade Payment (`POST /api/v1/payments/upgrade-listing/verify`)
+- **Authentication**: `Bearer <token>` (Required)
+- **Request Body (`verifyUpgradePaymentSchema`)**:
+  ```json
+  {
+    "propertyId": "650000000000000000000002",
+    "razorpayOrderId": "order_upgrade_1723980000",
+    "razorpayPaymentId": "pay_upgrade_987654321",
+    "razorpaySignature": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+    "tier": "featured"
+  }
+  ```
+- **Response `200 OK`**:
+  ```json
+  {
+    "success": true,
+    "statusCode": 200,
+    "message": "Listing upgraded successfully",
+    "data": {
+      "propertyId": "650000000000000000000002",
+      "listingTier": "featured",
+      "upgradedAt": "2026-09-03T12:00:00.000Z"
+    }
+  }
+  ```
+
 

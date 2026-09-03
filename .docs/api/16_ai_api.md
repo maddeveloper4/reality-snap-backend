@@ -21,7 +21,7 @@ The **AI API** leverages OpenAI models (GPT-4o & DALL-E 3) alongside real estate
 | `GET` | `/api/v1/ai/vastu-analysis/:propertyId` | Vastu Shastra directional alignment score, quadrant analysis, and remedies |
 | `GET` | `/api/v1/ai/rental-forecast/:propertyId` | Gross/net rental yields, monthly rent range, and 3-year cashflow projections |
 | `GET` | `/api/v1/ai/neighborhood-score/:propertyId` | Property neighborhood lifestyle, transit, safety & school ratings |
-| `GET` | `/api/v1/ai/neighborhood-score` | Locality-level lifestyle, transit, safety & school ratings |
+| `GET/POST` | `/api/v1/ai/neighborhood-score` | Locality-level lifestyle, transit, safety & school ratings (query or JSON body) |
 | `POST` | `/api/v1/ai/negotiation-insights` | Target initial offer price, maximum walkaway price, and leverage tactics |
 | `POST` | `/api/v1/ai/valuation` | Fair market value estimate, price range, and confidence score |
 | `GET` | `/api/v1/ai/market-trends` | Average sq.ft rates, YoY appreciation, and inventory velocity |
