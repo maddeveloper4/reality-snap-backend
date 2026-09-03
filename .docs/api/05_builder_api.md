@@ -254,4 +254,34 @@ Enables developers to showcase verified industry memberships (e.g. CREDAI, RERA,
     }
     ```
 
+---
+
+### 11. Builder Q&A & Developer Advisory
+
+Enables home seekers and prospective buyers to ask questions directly to real estate developers regarding construction updates, RERA approvals, payment schedules, and maintenance policies.
+
+#### 11.1. List Builder Questions (`GET /api/v1/builders/:id/questions`)
+- **Authentication**: None (Public / 120s TTL cache)
+- **Query Parameters**: `category`, `status`, `isPinned`, `search`, `sortBy`, `page`, `limit`
+- **Response**: Paginated list of questions with answers thread.
+
+#### 11.2. Ask Builder a Question (`POST /api/v1/builders/:id/questions`)
+- **Authentication**: `Bearer <token>` (`authenticate`)
+- **Request Body**:
+  ```json
+  {
+    "title": "When is possession expected for Tower C?",
+    "content": "Can you provide clarity on the expected delivery milestone for Tower C in Phase 2? Has RERA approved the extension?",
+    "category": "possession_timeline",
+    "project": "650000000000000000000004",
+    "isPrivate": false,
+    "tags": ["rera", "possession", "tower-c"]
+  }
+  ```
+
+#### 11.3. Get Builder Q&A Statistics (`GET /api/v1/builders/:id/qa-stats`)
+- **Authentication**: None (Public / 300s TTL cache)
+- **Response `200 OK`**: Returns total questions, answered ratio, official replies count, and category breakdown.
+
+
 

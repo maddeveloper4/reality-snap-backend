@@ -37,7 +37,8 @@ server/.docs/
 │   ├── 22_chat_api.md                  <- Chat Messaging HTTP Endpoints
 │   ├── 23_websocket_api.md             <- Real-time Socket.io Gateway Events
 │   ├── 24_ad_api.md                    <- Banner Advertisements & Monetization
-│   └── 25_backup_api.md                <- Database Snapshots, Cloud Backups & Point-in-time Restore
+│   ├── 25_backup_api.md                <- Database Snapshots, Cloud Backups & Point-in-time Restore
+│   └── 26_qa_api.md                    <- Community Q&A, Builder & Agent Inquiries, FAQs & Verified Answers
 ├── flow/                               <- Process & Architectural Flow Diagrams
 │   ├── README.md                       <- Overview of System Workflows & Mermaid Notation
 │   ├── 01_architecture_overview.md     <- System Monolith Architecture & Request Lifecycle
@@ -49,7 +50,9 @@ server/.docs/
 │   ├── 07_payment_and_transaction_flow.md <- Order Initialization, Webhooks & Subscriptions
 │   ├── 08_ai_recommendation_and_valuation_flow.md <- OpenAI Prompt Engine & Valuation Pipeline
 │   ├── 09_background_jobs_and_scheduled_tasks.md <- Scheduled Cron Maintenance & Stats Aggregations
-│   └── 10_ad_and_monetization_flow.md  <- Banner Ad Serving, Lead Marketplace & Subscription Flows
+│   ├── 10_ad_and_monetization_flow.md  <- Banner Ad Serving, Lead Marketplace & Subscription Flows
+│   └── 11_community_qa_and_advisory_flow.md <- Question Routing, Official Developer Badges & Best Answer Flow
+
 └── guidance/                           <- Developer & Operational Guidance Playbooks
     ├── README.md                       <- Guidance Index & Operational Summary
     ├── 01_getting_started_and_setup.md <- Local Development Setup & Environment Config

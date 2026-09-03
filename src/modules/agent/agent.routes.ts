@@ -12,7 +12,7 @@ import {
   updateTeamMemberController,
   removeTeamMemberController,
 } from './agent.controller';
-import { authenticate, authorizeRoles, validateRequest, cacheResponse } from '../../middlewares';
+import { authenticate, optionalAuth, authorizeRoles, validateRequest, cacheResponse, writeRateLimiter } from '../../middlewares';
 import {
   createAgentSchema,
   updateAgentSchema,
@@ -21,6 +21,7 @@ import {
   addTeamMemberSchema,
   updateTeamMemberSchema,
 } from './agent.validator';
+import { getQuestionsController, createQuestionController, getQAStatsController } from '../qa';
 
 const router = Router();
 
@@ -28,6 +29,26 @@ router.get('/', cacheResponse('agent:list', 300), validateRequest({ query: agent
 router.get('/:id', cacheResponse('agent:detail', 300), getAgentByIdController);
 router.get('/:id/stats', cacheResponse('agent:stats', 300), getAgentStatsController);
 router.get('/:id/team', cacheResponse('agent:detail', 300), getTeamMembersController);
+
+// --- Agent Q&A Integration ---
+router.get('/:id/questions', optionalAuth, cacheResponse('qa:list', 120), (req, res, next) => {
+  req.query.targetType = 'agent';
+  req.query.targetId = req.params.id;
+  return getQuestionsController(req, res, next);
+});
+
+router.post('/:id/questions', authenticate, writeRateLimiter, (req, res, next) => {
+  req.body.targetType = 'agent';
+  req.body.targetId = req.params.id;
+  return createQuestionController(req, res, next);
+});
+
+router.get('/:id/qa-stats', cacheResponse('qa:stats', 300), (req, res, next) => {
+  req.params.targetType = 'agent';
+  req.params.targetId = req.params.id;
+  return getQAStatsController(req, res, next);
+});
+
 
 router.post(
   '/',

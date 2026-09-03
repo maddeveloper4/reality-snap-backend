@@ -25,6 +25,7 @@ import { supportRoutes } from '../modules/support';
 import { chatRoutes } from '../modules/chat';
 import { adRoutes } from '../modules/ad/ad.routes';
 import { backupRoutes } from '../modules/backup/backup.routes';
+import { qaRoutes } from '../modules/qa';
 
 const apiRouter = Router();
 
@@ -40,6 +41,7 @@ apiRouter.use('/leads', leadRoutes);
 apiRouter.use('/auctions', auctionRoutes);
 apiRouter.use('/payments', paymentRoutes);
 apiRouter.use('/reviews', reviewRoutes);
+apiRouter.use('/qa', qaRoutes);
 apiRouter.use('/content', contentRoutes);
 apiRouter.use('/magazine', contentRoutes);
 apiRouter.use('/notifications', notificationRoutes);
@@ -61,3 +63,4 @@ apiRouter.use('/ads', adRoutes);
 apiRouter.use('/backups', backupRoutes);
 
 export const router = apiRouter;
+
