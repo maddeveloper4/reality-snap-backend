@@ -23,6 +23,7 @@ export interface IAgentDocument extends Document<Types.ObjectId> {
   licenseNumber?: string;
   experienceYears?: number;
   agencyName?: string;
+  specialization?: string;
   teamName?: string;
   logo?: string;
   coverImage?: string;
@@ -74,6 +75,7 @@ const agentSchema = new Schema<IAgentDocument>(
     licenseNumber: { type: String, trim: true },
     experienceYears: { type: Number, min: 0, default: 0 },
     agencyName: { type: String, trim: true },
+    specialization: { type: String, trim: true, default: 'Residential Sales' },
     teamName: { type: String, trim: true },
     logo: { type: String, trim: true },
     coverImage: { type: String, trim: true },

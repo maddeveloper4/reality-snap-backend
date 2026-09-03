@@ -53,6 +53,13 @@ export const getLocalityStatsController = asyncHandler(async (req: Request, res:
   return sendSuccess(res, 200, 'Locality analytics stats retrieved', stats);
 });
 
+export const getTopBanksController = asyncHandler(async (req: Request, res: Response) => {
+  const limit = req.query.limit ? Number(req.query.limit) : 20;
+  const status = req.query.status as string | undefined;
+  const topBanks = await PropertyService.getTopBanks(limit, status);
+  return sendSuccess(res, 200, 'Top banks retrieved successfully', topBanks);
+});
+
 export const getMyListingsController = asyncHandler(async (req: Request, res: Response) => {
   const properties = await PropertyService.getMyListings(req.user!.id);
   return sendSuccess(res, 200, 'My listings retrieved', properties);

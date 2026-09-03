@@ -1,5 +1,6 @@
 import { PropertyService } from '../../src/modules/property/property.service';
 import { Property } from '../../src/modules/property/property.model';
+import { User } from '../../src/modules/user/user.model';
 import { Project } from '../../src/modules/project/project.model';
 import { Builder } from '../../src/modules/builder/builder.model';
 import { Auction } from '../../src/modules/auction/auction.model';
@@ -263,6 +264,119 @@ describe('Unit: PropertyService', () => {
       expect(fakeProp.status).toBe('sold');
       expect(fakeProp.save).toHaveBeenCalled();
       expect(updated.status).toBe('sold');
+    });
+  });
+
+  describe('getSavedProperties', () => {
+    const userId = '507f1f77bcf86cd799439011';
+    const propId1 = '507f1f77bcf86cd799439012';
+    const propId2 = '507f1f77bcf86cd799439013';
+
+    it('should return empty list and zero stats if user has no saved properties', async () => {
+      (User.findById as jest.Mock).mockReturnValue({
+        select: jest.fn().mockReturnValue({
+          lean: jest.fn().mockResolvedValue({ savedProperties: [] }),
+        }),
+      });
+
+      const result = await PropertyService.getSavedProperties(userId, { page: 1, limit: 10, category: 'all', sortBy: 'newest' });
+      expect(result.properties).toEqual([]);
+      expect(result.stats).toEqual({ total: 0, buy: 0, rent: 0, newProjects: 0, commercial: 0 });
+      expect(result.meta.total).toBe(0);
+    });
+
+    it('should filter saved properties by category buy and expose top-level bedrooms, bathrooms, and propertyType', async () => {
+      (User.findById as jest.Mock).mockReturnValue({
+        select: jest.fn().mockReturnValue({
+          lean: jest.fn().mockResolvedValue({ savedProperties: [propId1, propId2] }),
+        }),
+      });
+
+      const allSavedDocs = [
+        { _id: propId1, listingType: 'sale', propertyType: 'villa', project: 'proj1' },
+        { _id: propId2, listingType: 'rent', propertyType: 'apartment' },
+      ];
+
+      // Mock Property.find for stats calculation
+      (Property.find as jest.Mock).mockReturnValueOnce({
+        select: jest.fn().mockReturnValue({
+          lean: jest.fn().mockResolvedValue(allSavedDocs),
+        }),
+      });
+
+      // Mock Property.find for filtered paginated query
+      const matchingDoc = {
+        _id: propId1,
+        title: 'Luxurious Serenity Villa',
+        price: 37500000,
+        listingType: 'sale',
+        propertyType: 'villa',
+        features: {
+          bedrooms: 4,
+          bathrooms: 3,
+          areaSqFt: 3500,
+        },
+        address: { locality: 'Mega Hills', city: 'Hyderabad' },
+        media: [{ url: 'https://example.com/img.jpg' }],
+        toObject: () => ({
+          _id: propId1,
+          title: 'Luxurious Serenity Villa',
+          price: 37500000,
+          listingType: 'sale',
+          propertyType: 'villa',
+          features: {
+            bedrooms: 4,
+            bathrooms: 3,
+            areaSqFt: 3500,
+          },
+          address: { locality: 'Mega Hills', city: 'Hyderabad' },
+          media: [{ url: 'https://example.com/img.jpg' }],
+        }),
+      };
+
+      const queryChain = {
+        populate: jest.fn().mockReturnThis(),
+        sort: jest.fn().mockReturnThis(),
+        skip: jest.fn().mockReturnThis(),
+        limit: jest.fn().mockResolvedValue([matchingDoc]),
+      };
+      (Property.find as jest.Mock).mockReturnValueOnce(queryChain);
+      (Property.countDocuments as jest.Mock).mockResolvedValue(1);
+
+      const result = await PropertyService.getSavedProperties(userId, {
+        page: 1,
+        limit: 12,
+        category: 'buy',
+        sortBy: 'newest',
+      });
+
+      // Verify category filter includes sale/buy and does not exclude properties with project
+      expect(Property.find).toHaveBeenNthCalledWith(
+        2,
+        expect.objectContaining({
+          _id: expect.anything(),
+          listingType: { $in: ['sale', 'buy'] },
+          propertyType: expect.objectContaining({ $nin: expect.any(Array) }),
+        })
+      );
+
+      // Verify stats
+      expect(result.stats).toEqual({
+        total: 2,
+        buy: 1,
+        rent: 1,
+        newProjects: 1,
+        commercial: 0,
+      });
+
+      // Verify top-level fields
+      expect(result.properties.length).toBe(1);
+      const prop = result.properties[0];
+      expect(prop._id).toBe(propId1);
+      expect(prop.isSaved).toBe(true);
+      expect(prop.bedrooms).toBe(4);
+      expect(prop.bathrooms).toBe(3);
+      expect(prop.propertyType).toBe('villa');
     });
   });
 });

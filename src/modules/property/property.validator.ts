@@ -23,7 +23,7 @@ export const createPropertySchema = z.object({
   title: z.string().min(5, 'Title must be at least 5 characters').max(160),
   description: z.string().min(10, 'Description must be at least 10 characters').max(6000),
   price: z.number().positive('Price must be greater than 0'),
-  listingType: z.enum(['sale', 'rent', 'lease']),
+  listingType: z.enum(['sale', 'rent', 'lease', 'buy']),
   propertyType: z.enum(PROPERTY_TYPES),
   propertySubType: z.string().optional(),
   address: z.object({
@@ -94,7 +94,7 @@ export const propertyQuerySchema = z.object({
   status: z.enum(['available', 'sold', 'rented', 'pending', 'in-auction', 'all']).optional(),
   city: z.string().optional(),
   locality: z.string().optional(),
-  listingType: z.enum(['sale', 'rent', 'lease']).optional(),
+  listingType: z.enum(['sale', 'rent', 'lease', 'buy']).optional(),
   propertyType: z.enum(PROPERTY_TYPES).optional(),
   propertySubType: z.string().optional(),
   furnishing: z.enum(['unfurnished', 'semi-furnished', 'fully-furnished', 'furnished']).optional(),
@@ -124,7 +124,7 @@ export const polygonSearchSchema = z.object({
   polygon: z.any({ required_error: 'Polygon coordinates or GeoJSON geometry object is required' }),
   city: z.string().optional(),
   locality: z.string().optional(),
-  listingType: z.enum(['sale', 'rent', 'lease']).optional(),
+  listingType: z.enum(['sale', 'rent', 'lease', 'buy']).optional(),
   propertyType: z.enum(PROPERTY_TYPES).optional(),
   furnishing: z.enum(['unfurnished', 'semi-furnished', 'fully-furnished', 'furnished']).optional(),
   possessionStatus: z.string().optional(),
@@ -178,7 +178,7 @@ export const savedPropertiesQuerySchema = z.object({
   page: z.coerce.number().min(1).default(1),
   limit: z.coerce.number().min(1).max(100).default(10),
   search: z.string().optional(),
-  category: z.enum(['all', 'buy', 'rent', 'new_projects', 'commercial']).default('all'),
+  category: z.enum(['all', 'buy', 'sale', 'rent', 'lease', 'new_projects', 'newProjects', 'commercial']).default('all'),
   sortBy: z.enum(['newest', 'price_asc', 'price_desc', 'views']).default('newest'),
 });
 

@@ -3,6 +3,7 @@ import { User } from '../user/user.model';
 import { Project } from '../project/project.model';
 import { Builder } from '../builder/builder.model';
 import { Auction } from '../auction/auction.model';
+import { AuctionService } from '../auction/auction.service';
 import { Advertisement } from '../ad/ad.model';
 import { SavedSearch } from '../search/saved-search.model';
 import { NotificationService } from '../notification/notification.service';
@@ -52,6 +53,10 @@ export class PropertyService {
     return properties.map((prop) => {
       const doc = typeof prop.toObject === 'function' ? prop.toObject() : { ...prop };
       doc.isSaved = savedIdSet.has(doc._id.toString());
+      if (doc.features) {
+        if (doc.bedrooms === undefined && doc.features.bedrooms !== undefined) doc.bedrooms = doc.features.bedrooms;
+        if (doc.bathrooms === undefined && doc.features.bathrooms !== undefined) doc.bathrooms = doc.features.bathrooms;
+      }
       return doc;
     });
   }
@@ -62,6 +67,10 @@ export class PropertyService {
   ): any {
     const doc = typeof property.toObject === 'function' ? property.toObject() : { ...property };
     doc.isSaved = savedIdSet.has(doc._id.toString());
+    if (doc.features) {
+      if (doc.bedrooms === undefined && doc.features.bedrooms !== undefined) doc.bedrooms = doc.features.bedrooms;
+      if (doc.bathrooms === undefined && doc.features.bathrooms !== undefined) doc.bathrooms = doc.features.bathrooms;
+    }
     return doc;
   }
 
@@ -715,7 +724,7 @@ export class PropertyService {
 
     // 1. Compute category stats across ALL saved properties
     const allSavedDocs = await Property.find({ _id: { $in: rawSavedIds } })
-      .select('_id listingType propertyType project builder')
+      .select('_id listingType propertyType project builder propertySubType')
       .lean();
 
     let buyCount = 0;
@@ -724,8 +733,12 @@ export class PropertyService {
     let commercialCount = 0;
 
     for (const doc of allSavedDocs) {
-      const isCommercial = commercialTypes.includes(doc.propertyType);
-      const isProject = Boolean(doc.project || doc.builder);
+      const lType = String(doc.listingType || '').toLowerCase();
+      const pType = String(doc.propertyType || '').toLowerCase();
+      const isCommercial = commercialTypes.includes(pType);
+      const isProject = Boolean(doc.project || doc.builder || doc.propertySubType === 'new_launch');
+      const isRent = lType === 'rent' || lType === 'lease';
+      const isBuy = (lType === 'sale' || lType === 'buy') && !isCommercial;
 
       if (isCommercial) {
         commercialCount++;
@@ -733,10 +746,10 @@ export class PropertyService {
       if (isProject) {
         newProjectsCount++;
       }
-      if (doc.listingType === 'rent') {
+      if (isRent) {
         rentCount++;
       }
-      if (doc.listingType === 'sale' && !isCommercial && !doc.project) {
+      if (isBuy) {
         buyCount++;
       }
     }
@@ -754,15 +767,19 @@ export class PropertyService {
       _id: { $in: rawSavedIds },
     };
 
-    if (category === 'buy') {
-      filter.listingType = 'sale';
+    const cat = (category || 'all').toLowerCase();
+    if (cat === 'buy' || cat === 'sale') {
+      filter.listingType = { $in: ['sale', 'buy'] };
       filter.propertyType = { $nin: commercialTypes };
-      filter.project = { $exists: false };
-    } else if (category === 'rent') {
-      filter.listingType = 'rent';
-    } else if (category === 'new_projects') {
-      filter.$or = [{ project: { $ne: null } }, { builder: { $ne: null } }];
-    } else if (category === 'commercial') {
+    } else if (cat === 'rent' || cat === 'lease') {
+      filter.listingType = { $in: ['rent', 'lease'] };
+    } else if (cat === 'new_projects' || cat === 'newprojects') {
+      filter.$or = [
+        { project: { $ne: null } },
+        { builder: { $ne: null } },
+        { propertySubType: 'new_launch' },
+      ];
+    } else if (cat === 'commercial') {
       filter.propertyType = { $in: commercialTypes };
     }
 
@@ -805,6 +822,9 @@ export class PropertyService {
     const enrichedProperties = matchingProperties.map((p: any) => {
       const doc = typeof p.toObject === 'function' ? p.toObject() : { ...p };
       doc.isSaved = true;
+      doc.bedrooms = doc.bedrooms ?? doc.features?.bedrooms ?? 0;
+      doc.bathrooms = doc.bathrooms ?? doc.features?.bathrooms ?? 0;
+      doc.propertyType = doc.propertyType || doc.propertySubType || 'property';
       return doc;
     });
 
@@ -977,5 +997,9 @@ export class PropertyService {
     }
 
     await Property.deleteOne({ _id: id });
+  }
+
+  static async getTopBanks(limit?: number, status?: string) {
+    return AuctionService.getTopBanks(limit, status);
   }
 }

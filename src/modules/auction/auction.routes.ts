@@ -16,6 +16,7 @@ import {
   deleteAuctionDocumentController,
   getWonAuctionsController,
   completeAuctionController,
+  getTopBanksController,
 } from './auction.controller';
 import { Auction } from './auction.model';
 import { createLeadController } from '../lead/lead.controller';
@@ -26,6 +27,7 @@ import {
   updateAuctionSchema,
   placeBidSchema,
   auctionQuerySchema,
+  topBanksQuerySchema,
   lockEmdSchema,
   settleEscrowSchema,
   addAuctionDocumentSchema,
@@ -45,6 +47,12 @@ router.get(
 );
 router.get('/my-auctions', authenticate, getMyAuctionsController);
 router.get('/won', authenticate, getWonAuctionsController);
+router.get(
+  '/top-banks',
+  cacheResponse('auction:top-banks', 120),
+  validateRequest({ query: topBanksQuerySchema }),
+  getTopBanksController
+);
 router.get('/', cacheResponse('auction:list', 60), validateRequest({ query: auctionQuerySchema }), getAuctionsController);
 router.get('/:id', cacheResponse('auction:detail', 30), getAuctionByIdController);
 router.get('/:id/brochure', downloadAuctionBrochureController);

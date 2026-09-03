@@ -84,10 +84,10 @@ export class AgentService {
     const propertiesCount = await Property.countDocuments({ owner: agent.user });
     return {
       activeListings: propertiesCount,
-      experienceYears: agent.experienceYears || 5,
-      rating: agent.rating || 4.8,
-      dealsClosed: agent.dealsClosed || 24,
-      reviewCount: agent.reviewCount || 12,
+      experienceYears: agent.experienceYears || 0,
+      rating: agent.rating || 0,
+      dealsClosed: agent.dealsClosed || 0,
+      reviewCount: agent.reviewCount || 0,
     };
   }
 

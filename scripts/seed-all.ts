@@ -317,6 +317,7 @@ async function seedAll() {
       brochureUrl: a.brochureUrl,
       images: a.images,
       documents: a.documents,
+      bankDetails: a.bankDetails,
       updatedAt: new Date(),
     };
 
@@ -345,6 +346,7 @@ async function seedAll() {
       licenseNumber: ag.licenseNumber,
       experienceYears: ag.experienceYears,
       agencyName: ag.agencyName,
+      specialization: ag.specialization || 'Residential Sales',
       teamName: ag.teamName,
       isAgencyLead: ag.isAgencyLead,
       city: ag.city,

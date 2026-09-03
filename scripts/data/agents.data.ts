@@ -3,6 +3,7 @@ export interface IAgentData {
   licenseNumber: string;
   experienceYears: number;
   agencyName: string;
+  specialization?: string;
   teamName: string;
   isAgencyLead: boolean;
   city: string;
@@ -28,6 +29,7 @@ export const AGENTS_DATA: IAgentData[] = [
     licenseNumber: 'RERA-TS-AGT-2022-0941',
     experienceYears: 12,
     agencyName: 'RealitySnap Premier Realty',
+    specialization: 'Residential Sales',
     teamName: 'Sharma Luxury Residential Desk',
     isAgencyLead: true,
     city: 'Hyderabad',
@@ -60,6 +62,7 @@ export const AGENTS_DATA: IAgentData[] = [
     licenseNumber: 'RERA-TS-AGT-2022-0941',
     experienceYears: 12,
     agencyName: 'RealitySnap Premier Realty',
+    specialization: 'Residential Sales',
     teamName: 'Sharma Luxury Residential Desk',
     isAgencyLead: true,
     city: 'Hyderabad',
@@ -86,6 +89,7 @@ export const AGENTS_DATA: IAgentData[] = [
     licenseNumber: 'RERA-TS-AGT-2020-0412',
     experienceYears: 10,
     agencyName: 'Shaw International Properties',
+    specialization: 'Luxury Villas & Penthouses',
     teamName: 'Gated Villa & Penthouse Group',
     isAgencyLead: true,
     city: 'Hyderabad',
@@ -112,6 +116,7 @@ export const AGENTS_DATA: IAgentData[] = [
     licenseNumber: 'RERA-TS-AGT-2019-0188',
     experienceYears: 14,
     agencyName: 'Apex Capital Advisory',
+    specialization: 'Commercial & Institutional',
     teamName: 'Commercial & Institutional Desk',
     isAgencyLead: true,
     city: 'Hyderabad',
@@ -129,6 +134,7 @@ export const AGENTS_DATA: IAgentData[] = [
     licenseNumber: 'RERA-TS-AGT-2021-0655',
     experienceYears: 8,
     agencyName: 'Joseph Real Estate Solutions',
+    specialization: 'Urban High-Rise Living',
     teamName: 'Urban High-Rise Living Team',
     isAgencyLead: true,
     city: 'Hyderabad',
@@ -146,6 +152,7 @@ export const AGENTS_DATA: IAgentData[] = [
     licenseNumber: 'RERA-TS-AGT-2018-0321',
     experienceYears: 15,
     agencyName: 'Nelson & Associates Asset Partners',
+    specialization: 'Auctions & Distressed Assets',
     teamName: 'Auctions & Foreclosures Advisory',
     isAgencyLead: true,
     city: 'Hyderabad',
@@ -163,6 +170,7 @@ export const AGENTS_DATA: IAgentData[] = [
     licenseNumber: 'RERA-TS-AGT-2020-0789',
     experienceYears: 11,
     agencyName: 'Murphy Plot & Land Consultants',
+    specialization: 'Plots & Land Acquisition',
     teamName: 'Land & Development Acquisition Desk',
     isAgencyLead: true,
     city: 'Hyderabad',
@@ -180,6 +188,7 @@ export const AGENTS_DATA: IAgentData[] = [
     licenseNumber: 'RERA-TS-AGT-2022-1102',
     experienceYears: 7,
     agencyName: 'Gaurav Realty Advisory',
+    specialization: 'Corporate Relocations & Rentals',
     teamName: 'Corporate Rental & Relocation Specialist',
     isAgencyLead: true,
     city: 'Hyderabad',
@@ -197,6 +206,7 @@ export const AGENTS_DATA: IAgentData[] = [
     licenseNumber: 'RERA-TS-AGT-2023-0144',
     experienceYears: 6,
     agencyName: 'Singh Luxury Portfolios',
+    specialization: 'Luxury New Developments',
     teamName: 'New Developments & Pre-Launch Desk',
     isAgencyLead: true,
     city: 'Hyderabad',

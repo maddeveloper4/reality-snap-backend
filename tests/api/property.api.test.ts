@@ -251,6 +251,9 @@ describe('API: Property Endpoints Supertest with Real MongoDB Container', () => 
     expect(savedRes.body.data.length).toBe(1);
     expect(savedRes.body.data[0]._id).toBe(propertyId1);
     expect(savedRes.body.data[0].isSaved).toBe(true);
+    expect(savedRes.body.data[0].bedrooms).toBe(3);
+    expect(savedRes.body.data[0].bathrooms).toBe(3);
+    expect(savedRes.body.data[0].propertyType).toBe('apartment');
 
     expect(savedRes.body).toHaveProperty('stats');
     expect(savedRes.body.stats).toHaveProperty('total', 1);
@@ -262,6 +265,29 @@ describe('API: Property Endpoints Supertest with Real MongoDB Container', () => 
     expect(savedRes.body).toHaveProperty('meta');
     expect(savedRes.body.meta).toHaveProperty('page', 1);
     expect(savedRes.body.meta).toHaveProperty('total', 1);
+  });
+
+  it('GET /api/v1/properties/saved?category=buy - filter saved properties by buy category', async () => {
+    const buyRes = await request(app)
+      .get('/api/v1/properties/saved?category=buy&page=1&limit=12')
+      .set('Authorization', `Bearer ${token}`);
+
+    expect(buyRes.status).toBe(200);
+    expect(buyRes.body.data).toBeInstanceOf(Array);
+    expect(buyRes.body.data.length).toBe(1);
+    expect(buyRes.body.data[0]._id).toBe(propertyId1);
+    expect(buyRes.body.data[0].bedrooms).toBe(3);
+    expect(buyRes.body.data[0].bathrooms).toBe(3);
+    expect(buyRes.body.data[0].propertyType).toBe('apartment');
+
+    // Filter by rent when no rent property is saved should return 0 items
+    const rentRes = await request(app)
+      .get('/api/v1/properties/saved?category=rent&page=1&limit=12')
+      .set('Authorization', `Bearer ${token}`);
+
+    expect(rentRes.status).toBe(200);
+    expect(rentRes.body.data).toEqual([]);
+    expect(rentRes.body.meta.total).toBe(0);
   });
 });
 
