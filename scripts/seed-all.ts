@@ -346,6 +346,7 @@ async function seedAll() {
       licenseNumber: ag.licenseNumber,
       experienceYears: ag.experienceYears,
       agencyName: ag.agencyName,
+      specialization: ag.specialization || 'Residential Sales',
       teamName: ag.teamName,
       isAgencyLead: ag.isAgencyLead,
       city: ag.city,

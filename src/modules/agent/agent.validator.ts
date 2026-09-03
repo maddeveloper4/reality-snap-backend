@@ -4,6 +4,7 @@ export const createAgentSchema = z.object({
   licenseNumber: z.string().optional(),
   experienceYears: z.number().min(0).optional(),
   agencyName: z.string().optional(),
+  specialization: z.string().trim().max(120).optional(),
   teamName: z.string().optional(),
   logo: z.string().optional().or(z.literal('')),
   coverImage: z.string().optional().or(z.literal('')),

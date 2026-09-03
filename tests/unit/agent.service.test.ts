@@ -34,11 +34,18 @@ describe('Unit: AgentService', () => {
       const agent = await AgentService.createAgent(validUserId, {
         city: 'Hyderabad',
         agencyName: 'Prime Properties',
+        specialization: 'Commercial Leasing',
         operatingLocalities: ['Gachibowli'],
       });
 
       expect(agent.city).toBe('Hyderabad');
-      expect(Agent.create).toHaveBeenCalled();
+      expect(Agent.create).toHaveBeenCalledWith(
+        expect.objectContaining({
+          city: 'Hyderabad',
+          agencyName: 'Prime Properties',
+          specialization: 'Commercial Leasing',
+        })
+      );
     });
   });
 
