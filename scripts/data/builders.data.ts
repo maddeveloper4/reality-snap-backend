@@ -10,6 +10,7 @@ export interface IBuilderData {
   completedProjects: number;
   ongoingProjects: number;
   rating: number;
+  reviewCount?: number;
   contactEmail: string;
   contactPhone: string;
   website: string;
@@ -42,6 +43,7 @@ export const BUILDERS_DATA: IBuilderData[] = [
     completedProjects: 118,
     ongoingProjects: 24,
     rating: 4.8,
+    reviewCount: 42,
     contactEmail: 'prestige.contact@mailinator.com',
     contactPhone: '+919999900005',
     website: 'https://www.prestigeconstructions.com',
@@ -82,6 +84,7 @@ export const BUILDERS_DATA: IBuilderData[] = [
     completedProjects: 92,
     ongoingProjects: 18,
     rating: 4.9,
+    reviewCount: 36,
     contactEmail: 'shobha.projects@mailinator.com',
     contactPhone: '+919999900006',
     website: 'https://www.sobha.com',
@@ -116,6 +119,7 @@ export const BUILDERS_DATA: IBuilderData[] = [
     completedProjects: 105,
     ongoingProjects: 25,
     rating: 4.8,
+    reviewCount: 58,
     contactEmail: 'lodha.luxury@mailinator.com',
     contactPhone: '+919999900007',
     website: 'https://www.lodhagroup.in',
@@ -149,6 +153,7 @@ export const BUILDERS_DATA: IBuilderData[] = [
     completedProjects: 72,
     ongoingProjects: 13,
     rating: 4.7,
+    reviewCount: 29,
     contactEmail: 'purva.sales@mailinator.com',
     contactPhone: '+919999900008',
     website: 'https://www.puravankara.com',
@@ -182,6 +187,7 @@ export const BUILDERS_DATA: IBuilderData[] = [
     completedProjects: 32,
     ongoingProjects: 6,
     rating: 4.8,
+    reviewCount: 18,
     contactEmail: 'sunshine.homes@mailinator.com',
     contactPhone: '+919999900009',
     website: 'https://www.sunshinehomes.in',
@@ -215,6 +221,7 @@ export const BUILDERS_DATA: IBuilderData[] = [
     completedProjects: 19,
     ongoingProjects: 5,
     rating: 4.7,
+    reviewCount: 15,
     contactEmail: 'prestige.flats@mailinator.com',
     contactPhone: '+919999900010',
     website: 'https://www.prestigeflats.in',

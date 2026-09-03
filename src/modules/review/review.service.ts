@@ -22,7 +22,7 @@ export class ReviewService {
     const count = stats.length > 0 ? stats[0].count : 0;
 
     if (targetType === 'builder') {
-      await Builder.updateOne({ _id: targetId }, { rating: avgRating });
+      await Builder.updateOne({ _id: targetId }, { rating: avgRating, reviewCount: count });
     } else if (targetType === 'vendor') {
       await Vendor.updateOne({ _id: targetId }, { rating: avgRating, reviewCount: count });
     } else if (targetType === 'agent') {

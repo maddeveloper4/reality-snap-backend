@@ -147,6 +147,7 @@ async function seedAll() {
       completedProjects: b.completedProjects,
       ongoingProjects: b.ongoingProjects,
       rating: b.rating,
+      reviewCount: b.reviewCount || 0,
       contactEmail: b.contactEmail,
       contactPhone: b.contactPhone,
       website: b.website,

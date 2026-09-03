@@ -8,10 +8,12 @@ export type DocumentCategory = 'brochure' | 'floor_plan' | 'rera_certificate' | 
 
 export interface IProjectDocument extends Document<Types.ObjectId> {
   name: string;
+  title?: string;
   slug: string;
   builder: Types.ObjectId;
   description: string;
   projectType: ProjectType;
+  propertyType?: ProjectType;
   status: ProjectStatus;
   possessionDate?: Date;
   reraNumber?: string;
@@ -306,8 +308,20 @@ const projectSchema = new Schema<IProjectDocument>(
     reviewCount: { type: Number, default: 0, min: 0 },
     isFeatured: { type: Boolean, default: false, index: true },
   },
-  { timestamps: true }
+  {
+    timestamps: true,
+    toJSON: { virtuals: true },
+    toObject: { virtuals: true },
+  }
 );
+
+projectSchema.virtual('title').get(function (this: IProjectDocument) {
+  return this.name;
+});
+
+projectSchema.virtual('propertyType').get(function (this: IProjectDocument) {
+  return this.projectType;
+});
 
 projectSchema.index({ location: '2dsphere' }, { sparse: true });
 projectSchema.index({ parcelPolygon: '2dsphere' }, { sparse: true });

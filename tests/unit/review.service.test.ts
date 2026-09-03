@@ -141,6 +141,10 @@ describe('Unit: ReviewService', () => {
       });
 
       expect(Review.create).toHaveBeenCalled();
+      expect(Builder.updateOne).toHaveBeenCalledWith(
+        { _id: new Types.ObjectId(builderId) },
+        { rating: 4.2, reviewCount: 8 }
+      );
       expect(review).toBeDefined();
     });
 
@@ -169,6 +173,10 @@ describe('Unit: ReviewService', () => {
       );
       expect(review.project).toBe('Prestige High Fields');
       expect(review.completedDate).toBe('March 2024');
+      expect(Builder.updateOne).toHaveBeenCalledWith(
+        { _id: new Types.ObjectId(builderId) },
+        { rating: 4.5, reviewCount: 10 }
+      );
     });
 
     it('should create review for vendor and recalculate vendor rating and reviewCount', async () => {
