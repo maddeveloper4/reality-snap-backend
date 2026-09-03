@@ -70,9 +70,8 @@ export class ForecastService {
         avgPricePerSqFt = Math.round(avgPrice / 1450);
       }
     } else {
-      // Sensible market defaults if brand new or unlisted locality
-      avgPrice = 8500000;
-      avgPricePerSqFt = 6500;
+      avgPrice = 0;
+      avgPricePerSqFt = 0;
     }
 
     // Measure lead interest for demand velocity
@@ -85,7 +84,7 @@ export class ForecastService {
     const demandVelocity =
       totalListings > 0
         ? Math.round((totalLeads / totalListings) * 10) / 10
-        : 2.0;
+        : 0;
 
     // Appreciation rate computation
     const baseAppreciation = 0.075; // 7.5% baseline inflation & natural growth

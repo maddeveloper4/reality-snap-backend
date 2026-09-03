@@ -420,10 +420,32 @@ Return JSON:
   static async forecastRentalYield(property: any) {
     const cacheKey = `ai:rental-forecast:${property._id || property.id}`;
     return cacheRemember(cacheKey, 86400, async () => {
-      const price = property.price || 10000000;
-      const locality = property.address?.locality || 'Hyderabad';
-      const city = property.address?.city || 'Hyderabad';
-      const bedrooms = property.features?.bedrooms || 3;
+      const price = property.price || 0;
+      const locality = property.address?.locality || property.locality || '';
+      const city = property.address?.city || property.city || '';
+      const bedrooms = property.features?.bedrooms || property.bedrooms || 0;
+
+      if (price <= 0) {
+        return {
+          propertyId: property._id || property.id,
+          price: 0,
+          locality,
+          city,
+          grossAnnualRent: 0,
+          grossRentalYieldPercentage: 0,
+          netRentalYieldPercentage: 0,
+          estimatedMonthlyRent: 0,
+          rentRange: { min: 0, max: 0 },
+          threeYearCashflowForecast: [
+            { year: 1, projectedMonthlyRent: 0, annualGrossRent: 0, expectedYield: 0 },
+            { year: 2, projectedMonthlyRent: 0, annualGrossRent: 0, expectedYield: 0 },
+            { year: 3, projectedMonthlyRent: 0, annualGrossRent: 0, expectedYield: 0 },
+          ],
+          tenantDemandScore: 0,
+          targetTenantProfile: 'Pricing not specified',
+          vacancyRiskScore: 'Not available without listing price',
+        };
+      }
 
       // Base gross yield for residential in major Indian metros is ~3.5% - 4.5%
       const grossYieldPct = 4.2;

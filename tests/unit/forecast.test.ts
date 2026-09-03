@@ -53,7 +53,7 @@ describe('Unit: Locality Appreciation Forecast Service', () => {
 
     expect(forecast.locality).toBe('NewCorridor');
     expect(forecast.currentMarket.totalListings).toBe(0);
-    expect(forecast.currentMarket.avgPricePerSqFt).toBe(6500);
+    expect(forecast.currentMarket.avgPricePerSqFt).toBe(0);
     expect(forecast.metrics.confidenceScore).toBe('moderate');
     expect(forecast.projections).toHaveLength(3);
   });

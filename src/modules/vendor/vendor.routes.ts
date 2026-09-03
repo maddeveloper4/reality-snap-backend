@@ -22,7 +22,7 @@ import {
 import { createLeadController, getLeadsController } from '../lead/lead.controller';
 import { submitKYCController } from '../user/user.controller';
 import { submitKYCSchema } from '../user/user.validator';
-import { authenticate, authorizeRoles, validateRequest, cacheResponse, authRateLimiter } from '../../middlewares';
+import { authenticate, optionalAuth, authorizeRoles, validateRequest, cacheResponse, authRateLimiter } from '../../middlewares';
 import { asyncHandler } from '../../utils';
 import {
   createVendorSchema,
@@ -80,11 +80,12 @@ router.get('/:id', cacheResponse('vendor:detail', 300), getVendorByIdController)
 
 router.post(
   '/:id/quote',
+  optionalAuth,
   asyncHandler(async (req, _res, next) => {
     req.body = {
-      name: req.body.name || 'Vendor Quote Request',
-      email: req.body.email || 'customer@example.com',
-      phone: req.body.phone || '9999999999',
+      name: req.body.name || (req as any).user?.name || 'Vendor Quote Request',
+      email: req.body.email || (req as any).user?.email,
+      phone: req.body.phone || (req as any).user?.phone,
       message: req.body.message || `Quote requested for vendor ${req.params.id}`,
       isMarketplaceEligible: req.body.isMarketplaceEligible ?? true,
       ...req.body,
