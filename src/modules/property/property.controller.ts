@@ -86,6 +86,7 @@ export const updateListingStatusController = asyncHandler(async (req: Request, r
     req.body
   );
   await cacheInvalidateNamespace(CACHE_KEYS.propertyList);
+  await cacheInvalidateNamespace(CACHE_KEYS.propertyDetail);
   return sendSuccess(res, 200, 'Listing status updated successfully', property);
 });
 
@@ -97,6 +98,7 @@ export const upgradeListingController = asyncHandler(async (req: Request, res: R
     req.body
   );
   await cacheInvalidateNamespace(CACHE_KEYS.propertyList);
+  await cacheInvalidateNamespace(CACHE_KEYS.propertyDetail);
   return sendSuccess(res, 200, 'Listing tier upgraded successfully', property);
 });
 
@@ -118,11 +120,13 @@ export const updatePropertyController = asyncHandler(async (req: Request, res: R
     req.body
   );
   await cacheInvalidateNamespace(CACHE_KEYS.propertyList);
+  await cacheInvalidateNamespace(CACHE_KEYS.propertyDetail);
   return sendSuccess(res, 200, 'Property listing updated successfully', property);
 });
 
 export const deletePropertyController = asyncHandler(async (req: Request, res: Response) => {
   await PropertyService.deleteProperty(req.params.id, req.user!.id, req.user!.role);
   await cacheInvalidateNamespace(CACHE_KEYS.propertyList);
+  await cacheInvalidateNamespace(CACHE_KEYS.propertyDetail);
   return sendSuccess(res, 200, 'Property listing deleted successfully');
 });
