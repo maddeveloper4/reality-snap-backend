@@ -341,13 +341,13 @@ export class LeadService {
     }
 
     // Create an audit transaction record
-    const amount = updatedLead.price || 499;
-    const mockOrderId = `lead_unlock_${updatedLead._id}_${Date.now()}`;
+    const amount = updatedLead.price || 0;
+    const orderId = `lead_unlock_${updatedLead._id}_${Date.now()}`;
     await Transaction.create({
       user: new Types.ObjectId(userId),
       amount,
       currency: 'INR',
-      razorpayOrderId: mockOrderId,
+      razorpayOrderId: orderId,
       status: 'success',
       purpose: 'lead_purchase',
     });

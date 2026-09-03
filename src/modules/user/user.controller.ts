@@ -27,6 +27,7 @@ export const toggleSavePropertyController = asyncHandler(async (req: Request, re
   const { propertyId } = req.params;
   const result = await UserService.toggleSaveProperty(req.user!.id, propertyId);
   await cacheInvalidateNamespace(CACHE_KEYS.propertyList);
+  await cacheInvalidateNamespace(CACHE_KEYS.propertyDetail);
   const msg = result.isSaved ? 'Property saved to favorites' : 'Property removed from favorites';
   return sendSuccess(res, 200, msg, result);
 });

@@ -20,7 +20,7 @@ import {
 } from './auction.controller';
 import { Auction } from './auction.model';
 import { createLeadController } from '../lead/lead.controller';
-import { authenticate, validateRequest, cacheResponse } from '../../middlewares';
+import { authenticate, optionalAuth, validateRequest, cacheResponse } from '../../middlewares';
 import { asyncHandler } from '../../utils';
 import {
   createAuctionSchema,
@@ -107,13 +107,14 @@ router.post(
 
 router.post(
   '/:id/inquire',
+  optionalAuth,
   asyncHandler(async (req, _res, next) => {
     const auction = await Auction.findById(req.params.id);
     req.body = {
       property: auction?.property?.toString() || undefined,
-      name: req.body.name || 'Auction Inquiry',
-      email: req.body.email || 'bidder@example.com',
-      phone: req.body.phone || '9999999999',
+      name: req.body.name || (req as any).user?.name || 'Auction Inquiry',
+      email: req.body.email || (req as any).user?.email,
+      phone: req.body.phone || (req as any).user?.phone,
       message: req.body.message || `Inquiry for Auction ${req.params.id}`,
       ...req.body,
     };

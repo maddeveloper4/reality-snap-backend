@@ -10,6 +10,8 @@ export interface IReviewDocument extends Document<Types.ObjectId> {
   comment?: string;
   photos?: string[];
   isVerifiedBuyer: boolean;
+  project?: string;
+  completedDate?: string;
   helpfulCount: number;
   helpfulUsers: Types.ObjectId[];
   reply?: {
@@ -33,6 +35,8 @@ const reviewSchema = new Schema<IReviewDocument>(
     targetId: { type: Schema.Types.ObjectId, required: true, index: true },
     rating: { type: Number, required: true, min: 1, max: 5 },
     comment: { type: String, trim: true, maxlength: 2000 },
+    project: { type: String, trim: true, maxlength: 200 },
+    completedDate: { type: String, trim: true },
     photos: [{ type: String, trim: true }],
     isVerifiedBuyer: { type: Boolean, default: false, index: true },
     helpfulCount: { type: Number, default: 0, min: 0 },

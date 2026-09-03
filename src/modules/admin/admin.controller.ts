@@ -1,6 +1,15 @@
 import { Request, Response } from 'express';
 import { AdminService } from './admin.service';
-import { sendSuccess, asyncHandler, AppError, sendEmail, getKycApprovedEmail, getKycRejectedEmail } from '../../utils';
+import {
+  sendSuccess,
+  asyncHandler,
+  AppError,
+  sendEmail,
+  getKycApprovedEmail,
+  getKycRejectedEmail,
+  cacheInvalidateNamespace,
+  CACHE_KEYS,
+} from '../../utils';
 import { KYCSubmission } from '../user/kyc.model';
 import { User } from '../user/user.model';
 import { Subscription } from '../payment/subscription.model';
@@ -28,6 +37,8 @@ export const verifyPropertyController = asyncHandler(async (req: Request, res: R
   }
   const reason = req.body.reason;
   const property = await AdminService.verifyProperty(propertyId, Boolean(isVerified), req.user!.id, reason);
+  await cacheInvalidateNamespace(CACHE_KEYS.propertyList);
+  await cacheInvalidateNamespace(CACHE_KEYS.propertyDetail);
   return sendSuccess(res, 200, 'Property verification updated', property);
 });
 
@@ -41,6 +52,8 @@ export const toggleVerifyBadgeController = asyncHandler(async (req: Request, res
 export const bulkApprovePropertiesController = asyncHandler(async (req: Request, res: Response) => {
   const { propertyIds } = req.body;
   const result = await AdminService.bulkApproveProperties(propertyIds, req.user!.id);
+  await cacheInvalidateNamespace(CACHE_KEYS.propertyList);
+  await cacheInvalidateNamespace(CACHE_KEYS.propertyDetail);
   return sendSuccess(res, 200, result.message);
 });
 

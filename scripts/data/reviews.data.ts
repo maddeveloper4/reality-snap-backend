@@ -6,6 +6,8 @@ export interface IReviewData {
   targetSlug: string; // Identifier for relational resolution
   rating: number;
   comment: string;
+  project?: string;
+  completedDate?: string;
   photos?: string[];
   isVerifiedBuyer: boolean;
   helpfulCount: number;
@@ -70,6 +72,8 @@ export const REVIEWS_DATA: IReviewData[] = [
     rating: 5,
     comment:
       'Prestige Group developments represent benchmark construction quality and landscaping. Transparent paperwork and prompt handover schedule.',
+    project: 'Prestige High Fields',
+    completedDate: 'March 2024',
     isVerifiedBuyer: true,
     helpfulCount: 19,
   },

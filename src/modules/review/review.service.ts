@@ -22,7 +22,7 @@ export class ReviewService {
     const count = stats.length > 0 ? stats[0].count : 0;
 
     if (targetType === 'builder') {
-      await Builder.updateOne({ _id: targetId }, { rating: avgRating });
+      await Builder.updateOne({ _id: targetId }, { rating: avgRating, reviewCount: count });
     } else if (targetType === 'vendor') {
       await Vendor.updateOne({ _id: targetId }, { rating: avgRating, reviewCount: count });
     } else if (targetType === 'agent') {
@@ -248,6 +248,8 @@ export class ReviewService {
 
     if (input.rating !== undefined) review.rating = input.rating;
     if (input.comment !== undefined) review.comment = input.comment;
+    if (input.project !== undefined) review.project = input.project;
+    if (input.completedDate !== undefined) review.completedDate = input.completedDate;
     if (input.photos !== undefined) review.photos = input.photos;
 
     await review.save();

@@ -55,6 +55,7 @@ describe('Unit: Cache Service & Redis Integration', () => {
 
     it('cacheInvalidateNamespace should run without throwing', async () => {
       await expect(cacheInvalidateNamespace(CACHE_KEYS.propertyList)).resolves.not.toThrow();
+      await expect(cacheInvalidateNamespace(CACHE_KEYS.propertyDetail)).resolves.not.toThrow();
     });
 
     it('cacheDelete should run without throwing', async () => {
