@@ -4,6 +4,7 @@ import {
   getAgentsController,
   getAgentByIdController,
   getAgentStatsController,
+  getAgentPropertiesController,
   updateAgentController,
   deleteAgentController,
   verifyAgentController,
@@ -18,16 +19,49 @@ import {
   updateAgentSchema,
   verifyAgentSchema,
   agentQuerySchema,
+  agentPropertiesQuerySchema,
   addTeamMemberSchema,
   updateTeamMemberSchema,
 } from './agent.validator';
 import { getQuestionsController, createQuestionController, getQAStatsController } from '../qa';
+import { createLeadController } from '../lead/lead.controller';
+import { Agent } from './agent.model';
+import { asyncHandler } from '../../utils';
 
 const router = Router();
 
 router.get('/', cacheResponse('agent:list', 300), validateRequest({ query: agentQuerySchema }), getAgentsController);
 router.get('/:id', cacheResponse('agent:detail', 300), getAgentByIdController);
 router.get('/:id/stats', cacheResponse('agent:stats', 300), getAgentStatsController);
+router.get(
+  '/:id/properties',
+  optionalAuth,
+  cacheResponse('agent:properties', 120),
+  validateRequest({ query: agentPropertiesQuerySchema }),
+  getAgentPropertiesController
+);
+
+router.post(
+  '/:id/inquire',
+  optionalAuth,
+  writeRateLimiter,
+  asyncHandler(async (req, _res, next) => {
+    const agent = await Agent.findById(req.params.id);
+    req.body = {
+      agent: req.params.id,
+      assignedTo: agent?.user?.toString(),
+      name: req.body.name || (req as any).user?.name || 'Agent Inquiry',
+      email: req.body.email || (req as any).user?.email,
+      phone: req.body.phone || (req as any).user?.phone,
+      message: req.body.message || `Inquiry for agent ${agent?.agencyName || req.params.id}`,
+      isMarketplaceEligible: req.body.isMarketplaceEligible ?? false,
+      ...req.body,
+    };
+    next();
+  }),
+  createLeadController
+);
+
 router.get('/:id/team', cacheResponse('agent:detail', 300), getTeamMembersController);
 
 // --- Agent Q&A Integration ---

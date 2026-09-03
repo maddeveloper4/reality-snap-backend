@@ -7,7 +7,14 @@ export type VendorCategory =
   | 'home_loans'
   | 'cleaning'
   | 'packers_movers'
-  | 'general_maintenance';
+  | 'general_maintenance'
+  | 'electrical'
+  | 'plumbing'
+  | 'furniture'
+  | 'renovation'
+  | 'home_vastu'
+  | 'property_management'
+  | 'landscaping';
 
 export interface IVendorBookingSlot {
   _id?: Types.ObjectId;
@@ -97,6 +104,13 @@ const vendorSchema = new Schema<IVendorDocument>(
         'cleaning',
         'packers_movers',
         'general_maintenance',
+        'electrical',
+        'plumbing',
+        'furniture',
+        'renovation',
+        'home_vastu',
+        'property_management',
+        'landscaping',
       ],
       required: true,
       index: true,

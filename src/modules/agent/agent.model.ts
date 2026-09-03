@@ -28,6 +28,7 @@ export interface IAgentDocument extends Document<Types.ObjectId> {
   logo?: string;
   coverImage?: string;
   description?: string;
+  whyChooseMe?: string[];
   serviceAreas?: string[];
   languages?: string[];
   socialLinks?: {
@@ -80,6 +81,7 @@ const agentSchema = new Schema<IAgentDocument>(
     logo: { type: String, trim: true },
     coverImage: { type: String, trim: true },
     description: { type: String, trim: true, maxlength: 5000 },
+    whyChooseMe: [{ type: String, trim: true }],
     serviceAreas: [{ type: String, trim: true }],
     languages: [{ type: String, trim: true }],
     socialLinks: {

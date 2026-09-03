@@ -8,6 +8,8 @@ export const createLeadSchema = z
   .object({
     property: z.string().regex(OBJECT_ID_REGEX, 'Invalid property ObjectId format').optional(),
     project: z.string().regex(OBJECT_ID_REGEX, 'Invalid project ObjectId format').optional(),
+    agent: z.string().regex(OBJECT_ID_REGEX, 'Invalid agent ObjectId format').optional(),
+    builder: z.string().regex(OBJECT_ID_REGEX, 'Invalid builder ObjectId format').optional(),
     name: z.string().min(2, 'Name must be at least 2 characters').max(120),
     email: z.string().email('Invalid email address format'),
     phone: z.string().min(5, 'Phone number must be at least 5 digits').max(20),
@@ -17,8 +19,8 @@ export const createLeadSchema = z
     isMarketplaceEligible: z.boolean().optional(),
     price: z.number().min(0).optional(),
   })
-  .refine((data) => data.property || data.project || data.isMarketplaceEligible, {
-    message: 'Lead inquiry must specify either a property, a project, or be marked for the marketplace',
+  .refine((data) => data.property || data.project || data.agent || data.builder || data.isMarketplaceEligible, {
+    message: 'Lead inquiry must specify either a property, a project, an agent, a builder, or be marked for the marketplace',
     path: ['property'],
   });
 
@@ -47,6 +49,8 @@ export const leadQuerySchema = z.preprocess((val: any) => {
   status: z.enum(LEAD_STATUSES).optional(),
   property: z.string().regex(OBJECT_ID_REGEX, 'Invalid property ObjectId format').optional(),
   project: z.string().regex(OBJECT_ID_REGEX, 'Invalid project ObjectId format').optional(),
+  agent: z.string().regex(OBJECT_ID_REGEX, 'Invalid agent ObjectId format').optional(),
+  builder: z.string().regex(OBJECT_ID_REGEX, 'Invalid builder ObjectId format').optional(),
   city: z.string().optional(),
   search: z.string().optional(),
   type: z.string().optional(),

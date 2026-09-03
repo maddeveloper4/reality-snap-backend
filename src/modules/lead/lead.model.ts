@@ -5,6 +5,8 @@ export type LeadStatus = 'new' | 'contacted' | 'qualified' | 'closed' | 'rejecte
 export interface ILeadDocument extends Document<Types.ObjectId> {
   property?: Types.ObjectId;
   project?: Types.ObjectId;
+  agent?: Types.ObjectId;
+  builder?: Types.ObjectId;
   buyer?: Types.ObjectId;
   name: string;
   email: string;
@@ -27,6 +29,8 @@ const leadSchema = new Schema<ILeadDocument>(
   {
     property: { type: Schema.Types.ObjectId, ref: 'Property', sparse: true, index: true },
     project: { type: Schema.Types.ObjectId, ref: 'Project', sparse: true, index: true },
+    agent: { type: Schema.Types.ObjectId, ref: 'Agent', sparse: true, index: true },
+    builder: { type: Schema.Types.ObjectId, ref: 'Builder', sparse: true, index: true },
     buyer: { type: Schema.Types.ObjectId, ref: 'User', sparse: true, index: true },
     name: { type: String, required: true, trim: true, minlength: 2, maxlength: 120 },
     email: { type: String, required: true, trim: true, lowercase: true },

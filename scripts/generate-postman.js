@@ -771,6 +771,19 @@ const builderModule = {
       pathVars: [{ key: "id", value: "{{builderId}}", description: "Builder ID or Slug" }]
     }),
     createRequestItem({
+      name: "Direct Builder Inquiry",
+      method: "POST",
+      urlPath: "builders/:id/inquire",
+      auth: { type: "noauth" },
+      pathVars: [{ key: "id", value: "{{builderId}}", description: "Builder ID or Slug" }],
+      body: {
+        name: "Rahul Verma",
+        email: "rahul.verma@example.com",
+        phone: "+919123456780",
+        message: "Hello, I am interested in your ongoing projects in Hyderabad. Please share current pricing and brochures."
+      }
+    }),
+    createRequestItem({
       name: "Get Projects by Builder",
       method: "GET",
       urlPath: "builders/:id/projects",
@@ -1162,6 +1175,32 @@ const agentModule = {
       urlPath: "agents/:id",
       auth: { type: "noauth" },
       pathVars: [{ key: "id", value: "{{agentId}}", description: "Agent ID" }]
+    }),
+    createRequestItem({
+      name: "Get Agent Active Listings",
+      method: "GET",
+      urlPath: "agents/:id/properties",
+      auth: { type: "noauth" },
+      pathVars: [{ key: "id", value: "{{agentId}}", description: "Agent ID" }],
+      query: [
+        { key: "listingType", value: "sale", description: "Filter by listing type (sale, rent, lease, buy)" },
+        { key: "status", value: "available", description: "Filter by status" },
+        { key: "page", value: "1", description: "Page number" },
+        { key: "limit", value: "10", description: "Items per page" }
+      ]
+    }),
+    createRequestItem({
+      name: "Direct Agent Inquiry",
+      method: "POST",
+      urlPath: "agents/:id/inquire",
+      auth: { type: "noauth" },
+      pathVars: [{ key: "id", value: "{{agentId}}", description: "Agent ID" }],
+      body: {
+        name: "Priya Sharma",
+        email: "priya.sharma@example.com",
+        phone: "+919876543210",
+        message: "Hi Neha, I am looking for a 3BHK villa in Gachibowli under 2.5 Cr. Please connect with me."
+      }
     }),
     createRequestItem({
       name: "Create Agent Profile",

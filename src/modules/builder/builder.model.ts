@@ -31,6 +31,8 @@ export interface IBuilderDocument extends Document<Types.ObjectId> {
   totalProjects: number;
   completedProjects: number;
   ongoingProjects: number;
+  happyCustomers?: number;
+  services?: string[];
   rating: number;
   reviewCount: number;
   contactEmail?: string;
@@ -79,6 +81,8 @@ const builderSchema = new Schema<IBuilderDocument>(
     totalProjects: { type: Number, default: 0, min: 0 },
     completedProjects: { type: Number, default: 0, min: 0 },
     ongoingProjects: { type: Number, default: 0, min: 0 },
+    happyCustomers: { type: Number, default: 0, min: 0 },
+    services: [{ type: String, trim: true }],
     rating: { type: Number, default: 0, min: 0, max: 5 },
     reviewCount: { type: Number, default: 0, min: 0 },
     contactEmail: { type: String, trim: true, lowercase: true },

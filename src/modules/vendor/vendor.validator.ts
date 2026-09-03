@@ -8,11 +8,42 @@ export const VENDOR_CATEGORIES = [
   'cleaning',
   'packers_movers',
   'general_maintenance',
+  'electrical',
+  'plumbing',
+  'furniture',
+  'renovation',
+  'home_vastu',
+  'property_management',
+  'landscaping',
 ] as const;
+
+export const VENDOR_CATEGORY_ALIASES: Record<string, typeof VENDOR_CATEGORIES[number]> = {
+  interiors: 'interior_design',
+  interior: 'interior_design',
+  vastu: 'home_vastu',
+  vaastu: 'home_vastu',
+  home_vaastu: 'home_vastu',
+  loans: 'home_loans',
+  loan: 'home_loans',
+  maintenance: 'general_maintenance',
+  packers: 'packers_movers',
+  legal: 'legal_advisory',
+  electrician: 'electrical',
+  plumber: 'plumbing',
+};
+
+export const normalizeVendorCategory = (cat?: string): typeof VENDOR_CATEGORIES[number] | undefined => {
+  if (!cat) return undefined;
+  const normalized = cat.toLowerCase().trim().replace(/-/g, '_');
+  if (VENDOR_CATEGORY_ALIASES[normalized]) {
+    return VENDOR_CATEGORY_ALIASES[normalized];
+  }
+  return VENDOR_CATEGORIES.includes(normalized as any) ? (normalized as typeof VENDOR_CATEGORIES[number]) : undefined;
+};
 
 export const createVendorSchema = z.object({
   name: z.string().min(2).max(150),
-  category: z.enum(VENDOR_CATEGORIES),
+  category: z.preprocess((val: any) => (typeof val === 'string' ? normalizeVendorCategory(val) || val : val), z.enum(VENDOR_CATEGORIES)),
   description: z.string().max(3000).optional(),
   phone: z.string().min(5),
   email: z.string().email(),
@@ -52,7 +83,15 @@ export const verifyVendorSchema = z.object({
   isVerified: z.boolean().default(true),
 });
 
-export const vendorQuerySchema = z.object({
+export const vendorQuerySchema = z.preprocess((val: any) => {
+  if (val && typeof val === 'object' && typeof val.category === 'string') {
+    const normalized = normalizeVendorCategory(val.category);
+    if (normalized) {
+      return { ...val, category: normalized };
+    }
+  }
+  return val;
+}, z.object({
   category: z.enum(VENDOR_CATEGORIES).optional(),
   city: z.string().optional(),
   search: z.string().optional(),
@@ -63,7 +102,7 @@ export const vendorQuerySchema = z.object({
   specializations: z.union([z.string(), z.array(z.string())]).optional(),
   page: z.coerce.number().min(1).default(1),
   limit: z.coerce.number().min(1).max(100).default(10),
-});
+}));
 
 export const addBookingSlotsSchema = z.object({
   slots: z.array(
