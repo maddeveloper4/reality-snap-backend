@@ -3,6 +3,7 @@ import { User } from '../user/user.model';
 import { Project } from '../project/project.model';
 import { Builder } from '../builder/builder.model';
 import { Auction } from '../auction/auction.model';
+import { AuctionService } from '../auction/auction.service';
 import { Advertisement } from '../ad/ad.model';
 import { SavedSearch } from '../search/saved-search.model';
 import { NotificationService } from '../notification/notification.service';
@@ -996,5 +997,9 @@ export class PropertyService {
     }
 
     await Property.deleteOne({ _id: id });
+  }
+
+  static async getTopBanks(limit?: number, status?: string) {
+    return AuctionService.getTopBanks(limit, status);
   }
 }

@@ -250,6 +250,7 @@ async function seedProperties() {
       brochureUrl: a.brochureUrl,
       images: a.images,
       documents: a.documents,
+      bankDetails: a.bankDetails,
       updatedAt: new Date(),
     };
 

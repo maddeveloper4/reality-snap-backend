@@ -9,6 +9,7 @@ import {
   PlaceBidInput,
   AuctionQueryInput,
   AddAuctionDocumentInput,
+  TopBanksQueryInput,
 } from './auction.validator';
 import {
   AppError,
@@ -21,6 +22,35 @@ import {
 import { NotificationService } from '../notification/notification.service';
 import { Types } from 'mongoose';
 import { emitAuctionBid } from '../../socket';
+
+export interface TopBankItem {
+  bankName: string;
+  propertyCount: number;
+  logoUrl?: string;
+  domain?: string;
+}
+
+const KNOWN_BANK_METADATA: Record<string, { logoUrl?: string; domain?: string }> = {
+  'state bank of india': { domain: 'onlinesbi.sbi', logoUrl: '/images/banks/sbi-logo.png' },
+  'sbi': { domain: 'onlinesbi.sbi', logoUrl: '/images/banks/sbi-logo.png' },
+  'bank of baroda': { domain: 'bankofbaroda.in', logoUrl: 'https://www.google.com/s2/favicons?sz=128&domain=bankofbaroda.in' },
+  'canara bank': { domain: 'canarabank.com', logoUrl: 'https://www.google.com/s2/favicons?sz=128&domain=canarabank.com' },
+  'axis bank': { domain: 'axisbank.com', logoUrl: 'https://www.google.com/s2/favicons?sz=128&domain=axisbank.com' },
+  'icici bank': { domain: 'icicibank.com', logoUrl: 'https://www.google.com/s2/favicons?sz=128&domain=icicibank.com' },
+  'hdfc bank': { domain: 'hdfcbank.com', logoUrl: 'https://www.google.com/s2/favicons?sz=128&domain=hdfcbank.com' },
+  'punjab national bank': { domain: 'pnbindia.in', logoUrl: 'https://www.google.com/s2/favicons?sz=128&domain=pnbindia.in' },
+  'pnb': { domain: 'pnbindia.in', logoUrl: 'https://www.google.com/s2/favicons?sz=128&domain=pnbindia.in' },
+  'kotak mahindra bank': { domain: 'kotak.com', logoUrl: 'https://www.google.com/s2/favicons?sz=128&domain=kotak.com' },
+  'kotak bank': { domain: 'kotak.com', logoUrl: 'https://www.google.com/s2/favicons?sz=128&domain=kotak.com' },
+  'union bank of india': { domain: 'unionbankofindia.co.in', logoUrl: 'https://www.google.com/s2/favicons?sz=128&domain=unionbankofindia.co.in' },
+  'bank of india': { domain: 'bankofindia.co.in', logoUrl: 'https://www.google.com/s2/favicons?sz=128&domain=bankofindia.co.in' },
+  'indian bank': { domain: 'indianbank.in', logoUrl: 'https://www.google.com/s2/favicons?sz=128&domain=indianbank.in' },
+  'central bank of india': { domain: 'centralbankofindia.co.in', logoUrl: 'https://www.google.com/s2/favicons?sz=128&domain=centralbankofindia.co.in' },
+  'idbi bank': { domain: 'idbibank.in', logoUrl: 'https://www.google.com/s2/favicons?sz=128&domain=idbibank.in' },
+  'yes bank': { domain: 'yesbank.in', logoUrl: 'https://www.google.com/s2/favicons?sz=128&domain=yesbank.in' },
+  'federal bank': { domain: 'federalbank.co.in', logoUrl: 'https://www.google.com/s2/favicons?sz=128&domain=federalbank.co.in' },
+  'indusind bank': { domain: 'indusind.com', logoUrl: 'https://www.google.com/s2/favicons?sz=128&domain=indusind.com' },
+};
 
 
 export class AuctionService {
@@ -885,5 +915,71 @@ ${400 + streamLength}
     }
 
     return auction;
+  }
+
+  static async getTopBanks(limitInput?: number, statusInput?: string): Promise<TopBankItem[]> {
+    const limit = Math.min(Math.max(Number(limitInput) || 20, 1), 100);
+
+    const matchCondition: Record<string, any> = {
+      'bankDetails.name': { $exists: true, $ne: null },
+    };
+
+    if (statusInput === 'all') {
+      matchCondition.status = { $ne: 'cancelled' };
+    } else if (statusInput) {
+      matchCondition.status = statusInput;
+    } else {
+      // Default: active/upcoming auction properties
+      matchCondition.status = { $in: ['upcoming', 'active'] };
+    }
+
+    const pipeline: any[] = [
+      { $match: matchCondition },
+      {
+        $project: {
+          trimmedBankName: { $trim: { input: '$bankDetails.name' } },
+        },
+      },
+      {
+        $match: {
+          trimmedBankName: { $ne: '' },
+        },
+      },
+      {
+        $group: {
+          _id: '$trimmedBankName',
+          propertyCount: { $sum: 1 },
+        },
+      },
+      {
+        $sort: {
+          propertyCount: -1,
+          _id: 1,
+        },
+      },
+      {
+        $limit: limit,
+      },
+      {
+        $project: {
+          _id: 0,
+          bankName: '$_id',
+          propertyCount: 1,
+        },
+      },
+    ];
+
+    const results = await Auction.aggregate(pipeline);
+
+    return results.map((item) => {
+      const normalized = (item.bankName || '').trim().toLowerCase();
+      const meta = KNOWN_BANK_METADATA[normalized];
+      return {
+        bankName: item.bankName,
+        propertyCount: item.propertyCount,
+        ...(meta?.logoUrl ? { logoUrl: meta.logoUrl } : {}),
+        ...(meta?.domain ? { domain: meta.domain } : {}),
+      };
+    });
   }
 }

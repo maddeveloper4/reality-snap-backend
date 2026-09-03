@@ -34,6 +34,13 @@ export const getAuctionsController = asyncHandler(async (req: Request, res: Resp
   return sendSuccess(res, 200, 'Auctions list retrieved', auctions, meta);
 });
 
+export const getTopBanksController = asyncHandler(async (req: Request, res: Response) => {
+  const limit = req.query.limit ? Number(req.query.limit) : 20;
+  const status = req.query.status as string | undefined;
+  const topBanks = await AuctionService.getTopBanks(limit, status);
+  return sendSuccess(res, 200, 'Top banks retrieved successfully', topBanks);
+});
+
 export const getAuctionByIdController = asyncHandler(async (req: Request, res: Response) => {
   const auction = await AuctionService.getAuctionById(req.params.id);
   return sendSuccess(res, 200, 'Auction details retrieved', auction);

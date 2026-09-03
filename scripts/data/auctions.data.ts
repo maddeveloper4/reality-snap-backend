@@ -13,6 +13,13 @@ export interface IAuctionData {
   brochureUrl: string;
   images: string[];
   documents: Array<{ name: string; url: string }>;
+  bankDetails?: {
+    name: string;
+    branch?: string;
+    contactPerson?: string;
+    phone?: string;
+    email?: string;
+  };
 }
 
 const now = new Date();
@@ -40,6 +47,13 @@ export const AUCTIONS_DATA: IAuctionData[] = [
       { name: 'SARFAESI Auction Notice', url: 'https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf' },
       { name: 'Legal Title Clear Certificate', url: 'https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf' },
     ],
+    bankDetails: {
+      name: 'State Bank of India',
+      branch: 'Secunderabad Circle',
+      contactPerson: 'Mr. Rajesh Kumar',
+      phone: '+91 40 2789 1234',
+      email: 'recovery.hyd@statebankofindia.com',
+    },
   },
 
   // 2. Upcoming E-Auction: 2 BHK Apartment Gachibowli
@@ -60,6 +74,13 @@ export const AUCTIONS_DATA: IAuctionData[] = [
       { name: 'Auction Rulebook & Bidding Guide', url: 'https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf' },
       { name: 'DRT Verification Certificate', url: 'https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf' },
     ],
+    bankDetails: {
+      name: 'Bank of Baroda',
+      branch: 'Gachibowli Financial District',
+      contactPerson: 'Ms. Anita Sharma',
+      phone: '+91 40 2311 5678',
+      email: 'sam.hyd@bankofbaroda.com',
+    },
   },
 
   // 3. Institutional Land Auction: Residential Plot Shankarpally
@@ -80,5 +101,12 @@ export const AUCTIONS_DATA: IAuctionData[] = [
       { name: 'Asset Valuation Report', url: 'https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf' },
       { name: 'Title Search 30-Year Report', url: 'https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf' },
     ],
+    bankDetails: {
+      name: 'Canara Bank',
+      branch: 'Banjara Hills Recovery Hub',
+      contactPerson: 'Mr. P. Venkat Rao',
+      phone: '+91 40 2335 9012',
+      email: 'cbhyd.recovery@canarabank.com',
+    },
   },
 ];

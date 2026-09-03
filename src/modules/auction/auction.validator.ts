@@ -58,6 +58,11 @@ export const auctionQuerySchema = z.object({
   limit: z.coerce.number().min(1).max(100).default(10),
 });
 
+export const topBanksQuerySchema = z.object({
+  limit: z.coerce.number().min(1).max(100).default(20).optional(),
+  status: z.enum(['upcoming', 'active', 'completed', 'cancelled', 'all']).optional(),
+});
+
 export const lockEmdSchema = z.object({
   depositAmount: z.number().positive('Deposit amount must be positive'),
   depositTransactionId: z.string().optional(),
@@ -92,3 +97,4 @@ export type AuctionQueryInput = z.infer<typeof auctionQuerySchema>;
 export type LockEmdInput = z.infer<typeof lockEmdSchema>;
 export type SettleEscrowInput = z.infer<typeof settleEscrowSchema>;
 export type AddAuctionDocumentInput = z.infer<typeof addAuctionDocumentSchema>;
+export type TopBanksQueryInput = z.infer<typeof topBanksQuerySchema>;

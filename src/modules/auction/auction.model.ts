@@ -99,4 +99,6 @@ const auctionSchema = new Schema<IAuctionDocument>(
   { timestamps: true }
 );
 
+auctionSchema.index({ status: 1, 'bankDetails.name': 1 });
+
 export const Auction = model<IAuctionDocument>('Auction', auctionSchema);

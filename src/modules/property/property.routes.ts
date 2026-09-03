@@ -18,8 +18,10 @@ import {
   getPropertyByIdController,
   updatePropertyController,
   deletePropertyController,
+  getTopBanksController,
 } from './property.controller';
 import { getLocalityHotspotsController } from '../analytics/analytics.controller';
+import { topBanksQuerySchema } from '../auction/auction.validator';
 import { authenticate, optionalAuth, authorizeRoles, validateRequest, cacheResponse, writeRateLimiter } from '../../middlewares';
 import {
   createPropertySchema,
@@ -67,6 +69,15 @@ router.get('/in-auction', optionalAuth, cacheResponse('property:list', 120), (re
   req.query.status = 'in-auction';
   return getPropertiesController(req, res, next);
 });
+
+// Top banks aggregation endpoint
+router.get(
+  '/top-banks',
+  optionalAuth,
+  cacheResponse('property:top-banks', 120),
+  validateRequest({ query: topBanksQuerySchema }),
+  getTopBanksController
+);
 
 // Literal routes must be declared before `/:id`
 router.get('/:id', optionalAuth, cacheResponse('property:detail', 120), getPropertyByIdController);
