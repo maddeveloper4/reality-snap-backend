@@ -83,3 +83,32 @@ Allows agency leads to build and manage associate sub-agent rosters and team sal
 
 #### D. Remove Team Member (`DELETE /api/v1/agents/:id/team/:memberId`)
 - **Authentication**: Bearer Token (`agent` profile owner or `admin`)
+
+---
+
+### 4. Agent Q&A & Locality Advisory
+
+Enables property buyers, sellers, and tenants to seek expert advice from licensed agents regarding locality trends, legal documentation, stamp duty, property valuation, and loan financing.
+
+#### 4.1. List Agent Questions (`GET /api/v1/agents/:id/questions`)
+- **Authentication**: None (Public / 120s TTL cache)
+- **Query Parameters**: `category`, `status`, `isPinned`, `search`, `sortBy`, `page`, `limit`
+- **Response**: Paginated list of questions with answers thread.
+
+#### 4.2. Ask Agent a Question (`POST /api/v1/agents/:id/questions`)
+- **Authentication**: `Bearer <token>` (`authenticate`)
+- **Request Body**:
+  ```json
+  {
+    "title": "What are the registration and stamp duty charges in Whitefield?",
+    "content": "I am purchasing a resale 3BHK flat in Whitefield. Can you outline the total government registration fees, stamp duty percentages, and standard advocate vetting charges?",
+    "category": "legal_and_documentation",
+    "isPrivate": false,
+    "tags": ["stamp-duty", "registration", "whitefield"]
+  }
+  ```
+
+#### 4.3. Get Agent Q&A Statistics (`GET /api/v1/agents/:id/qa-stats`)
+- **Authentication**: None (Public / 300s TTL cache)
+- **Response `200 OK`**: Returns total questions, answered ratio, official agent replies count, and category breakdown.
+

@@ -1,6 +1,6 @@
 import { Schema, model, Document, Types } from 'mongoose';
 
-export type NotificationType = 'lead' | 'property_update' | 'auction' | 'system';
+export type NotificationType = 'lead' | 'property_update' | 'auction' | 'system' | 'qa';
 
 export interface INotificationDocument extends Document<Types.ObjectId> {
   user: Types.ObjectId;
@@ -20,7 +20,7 @@ const notificationSchema = new Schema<INotificationDocument>(
     message: { type: String, required: true, trim: true },
     type: {
       type: String,
-      enum: ['lead', 'property_update', 'auction', 'system'],
+      enum: ['lead', 'property_update', 'auction', 'system', 'qa'],
       default: 'system',
     },
     isRead: { type: Boolean, default: false, index: true },

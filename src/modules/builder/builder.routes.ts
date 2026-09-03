@@ -15,7 +15,7 @@ import {
   removeBuilderAccreditationController,
   verifyBuilderAccreditationController,
 } from './builder.controller';
-import { authenticate, authorizeRoles, validateRequest, cacheResponse } from '../../middlewares';
+import { authenticate, optionalAuth, authorizeRoles, validateRequest, cacheResponse, writeRateLimiter } from '../../middlewares';
 import {
   createBuilderSchema,
   updateBuilderSchema,
@@ -26,6 +26,7 @@ import {
   addBuilderAccreditationSchema,
   verifyBuilderAccreditationSchema,
 } from './builder.validator';
+import { getQuestionsController, createQuestionController, getQAStatsController } from '../qa';
 
 const router = Router();
 
@@ -33,6 +34,25 @@ router.get('/my-profile', authenticate, getMyBuilderProfileController);
 router.get('/', cacheResponse('builder:list', 300), validateRequest({ query: builderQuerySchema }), getBuildersController);
 router.get('/:id', cacheResponse('builder:detail', 300), getBuilderByIdController);
 router.get('/:id/projects', cacheResponse('builder:projects', 300), getProjectsByBuilderController);
+
+// --- Builder Q&A Integration ---
+router.get('/:id/questions', optionalAuth, cacheResponse('qa:list', 120), (req, res, next) => {
+  req.query.targetType = 'builder';
+  req.query.targetId = req.params.id;
+  return getQuestionsController(req, res, next);
+});
+
+router.post('/:id/questions', authenticate, writeRateLimiter, (req, res, next) => {
+  req.body.targetType = 'builder';
+  req.body.targetId = req.params.id;
+  return createQuestionController(req, res, next);
+});
+
+router.get('/:id/qa-stats', cacheResponse('qa:stats', 300), (req, res, next) => {
+  req.params.targetType = 'builder';
+  req.params.targetId = req.params.id;
+  return getQAStatsController(req, res, next);
+});
 
 router.post(
   '/',
