@@ -488,6 +488,8 @@ async function seedAll() {
       targetId: targetId,
       rating: rev.rating,
       comment: rev.comment,
+      project: rev.project,
+      completedDate: rev.completedDate,
       photos: rev.photos || [],
       isVerifiedBuyer: rev.isVerifiedBuyer,
       helpfulCount: rev.helpfulCount,

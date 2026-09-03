@@ -5,6 +5,8 @@ export const createReviewSchema = z.object({
   targetId: z.string().min(1, 'Target ID is required'),
   rating: z.number().int().min(1).max(5),
   comment: z.string().max(2000).optional(),
+  project: z.string().trim().max(200).optional(),
+  completedDate: z.string().trim().optional(),
   photos: z.array(z.string().url()).optional(),
   isVerifiedBuyer: z.boolean().optional(),
 });
@@ -16,6 +18,8 @@ export const replyReviewSchema = z.object({
 export const updateReviewSchema = z.object({
   rating: z.number().int().min(1).max(5).optional(),
   comment: z.string().max(2000).optional(),
+  project: z.string().trim().max(200).optional(),
+  completedDate: z.string().trim().optional(),
   photos: z.array(z.string().url()).optional(),
 });
 

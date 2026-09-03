@@ -144,6 +144,33 @@ describe('Unit: ReviewService', () => {
       expect(review).toBeDefined();
     });
 
+    it('should create review with project and completedDate for builder', async () => {
+      (Builder.findById as jest.Mock).mockResolvedValue({ _id: builderId });
+      (Review.findOne as jest.Mock).mockResolvedValue(null);
+      (Review.create as jest.Mock).mockImplementation((payload) => Promise.resolve({ _id: reviewId, ...payload }));
+      (Review.aggregate as jest.Mock).mockResolvedValue([
+        { _id: new Types.ObjectId(builderId), avgRating: 4.5, count: 10 },
+      ]);
+      (Builder.updateOne as jest.Mock).mockResolvedValue({ modifiedCount: 1 });
+
+      const review = await ReviewService.createReview(userId, {
+        targetType: 'builder',
+        targetId: builderId,
+        rating: 5,
+        project: 'Prestige High Fields',
+        completedDate: 'March 2024',
+      });
+
+      expect(Review.create).toHaveBeenCalledWith(
+        expect.objectContaining({
+          project: 'Prestige High Fields',
+          completedDate: 'March 2024',
+        })
+      );
+      expect(review.project).toBe('Prestige High Fields');
+      expect(review.completedDate).toBe('March 2024');
+    });
+
     it('should create review for vendor and recalculate vendor rating and reviewCount', async () => {
       (Vendor.findById as jest.Mock).mockResolvedValue({ _id: vendorId });
       (Review.findOne as jest.Mock).mockResolvedValue(null);
@@ -232,6 +259,32 @@ describe('Unit: ReviewService', () => {
       expect(mockReview.reply.message).toBe('Thank you for your feedback!');
       expect(mockReview.save).toHaveBeenCalled();
       expect(result).toBe(mockReview);
+    });
+  });
+
+  describe('updateReview', () => {
+    it('should update review with project and completedDate', async () => {
+      const mockReview: any = {
+        _id: reviewId,
+        user: userId,
+        targetType: 'builder',
+        targetId: builderId,
+        save: jest.fn().mockResolvedValue(true),
+      };
+      (Review.findById as jest.Mock).mockResolvedValue(mockReview);
+      (Review.aggregate as jest.Mock).mockResolvedValue([
+        { _id: new Types.ObjectId(builderId), avgRating: 4.5, count: 1 },
+      ]);
+      (Builder.updateOne as jest.Mock).mockResolvedValue({ modifiedCount: 1 });
+
+      await ReviewService.updateReview(reviewId, userId, 'user', {
+        project: 'Prestige High Fields Phase 2',
+        completedDate: 'June 2025',
+      });
+
+      expect(mockReview.project).toBe('Prestige High Fields Phase 2');
+      expect(mockReview.completedDate).toBe('June 2025');
+      expect(mockReview.save).toHaveBeenCalled();
     });
   });
 });

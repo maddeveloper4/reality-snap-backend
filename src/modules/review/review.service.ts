@@ -248,6 +248,8 @@ export class ReviewService {
 
     if (input.rating !== undefined) review.rating = input.rating;
     if (input.comment !== undefined) review.comment = input.comment;
+    if (input.project !== undefined) review.project = input.project;
+    if (input.completedDate !== undefined) review.completedDate = input.completedDate;
     if (input.photos !== undefined) review.photos = input.photos;
 
     await review.save();
