@@ -36,7 +36,8 @@ server/.docs/
 │   ├── 21_support_api.md               <- Support Ticketing System
 │   ├── 22_chat_api.md                  <- Chat Messaging HTTP Endpoints
 │   ├── 23_websocket_api.md             <- Real-time Socket.io Gateway Events
-│   └── 24_ad_api.md                    <- Banner Advertisements & Monetization
+│   ├── 24_ad_api.md                    <- Banner Advertisements & Monetization
+│   └── 25_backup_api.md                <- Database Snapshots, Cloud Backups & Point-in-time Restore
 ├── flow/                               <- Process & Architectural Flow Diagrams
 │   ├── README.md                       <- Overview of System Workflows & Mermaid Notation
 │   ├── 01_architecture_overview.md     <- System Monolith Architecture & Request Lifecycle

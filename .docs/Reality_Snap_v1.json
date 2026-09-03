@@ -2594,6 +2594,52 @@
               }
             }
           ]
+        },
+        {
+          "name": "Update User Profile (Full Replace)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/users/profile",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "profile"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "description": "Completely replaces or updates the authenticated user profile information",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{authToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"John Doe Updated\",\n  \"phone\": \"+919876543210\",\n  \"avatar\": \"https://example.com/avatar.jpg\",\n  \"city\": \"Hyderabad\",\n  \"bio\": \"Active property investor looking for residential and commercial assets in Telangana.\",\n  \"preferences\": {\n    \"propertyTypes\": [\n      \"apartment\",\n      \"villa\"\n    ],\n    \"preferredCities\": [\n      \"Hyderabad\",\n      \"Bangalore\"\n    ],\n    \"priceRange\": {\n      \"min\": 5000000,\n      \"max\": 25000000\n    }\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
         }
       ]
     },
@@ -3522,6 +3568,47 @@
               }
             }
           ]
+        },
+        {
+          "name": "Get Top Lending Banks for Properties",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/properties/top-banks?limit=20&status=active",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "properties",
+                "top-banks"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "20",
+                  "description": "Maximum number of banks to return"
+                },
+                {
+                  "key": "status",
+                  "value": "active",
+                  "description": "Listing status filter: upcoming, active, completed, all"
+                }
+              ],
+              "variable": []
+            },
+            "description": "Retrieves ranked institutional banks and pre-approved lending partners across verified property listings",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
         }
       ]
     },
@@ -3962,6 +4049,300 @@
               "variable": []
             }
           }
+        },
+        {
+          "name": "Add Builder Award",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/builders/{{builderId}}/awards",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "builders",
+                "{{builderId}}",
+                "awards"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "description": "Adds an industry award or recognition to the builder profile",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{builderToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Excellence in Sustainable Architecture 2026\",\n  \"issuedBy\": \"Indian Green Building Council (IGBC)\",\n  \"year\": 2026,\n  \"category\": \"sustainability\",\n  \"certificateUrl\": \"https://example.com/certificates/igbc_2026.pdf\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Remove Builder Award",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/builders/{{builderId}}/awards/:awardId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "builders",
+                "{{builderId}}",
+                "awards",
+                ":awardId"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "awardId",
+                  "value": "650000000000000000000050",
+                  "description": "Award ID"
+                }
+              ]
+            },
+            "description": "Deletes an award entry from the builder profile",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{builderToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Verify Builder Award (Admin)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/builders/{{builderId}}/awards/:awardId/verify",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "builders",
+                "{{builderId}}",
+                "awards",
+                ":awardId",
+                "verify"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "awardId",
+                  "value": "650000000000000000000050",
+                  "description": "Award ID"
+                }
+              ]
+            },
+            "description": "Verifies an award entry submitted by builder",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"isVerified\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Add Builder Accreditation",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/builders/{{builderId}}/accreditations",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "builders",
+                "{{builderId}}",
+                "accreditations"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "description": "Appends a certified industry accreditation to the builder profile",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{builderToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"ISO 9001:2015 Quality Management\",\n  \"body\": \"International Organization for Standardization\",\n  \"certificateUrl\": \"https://example.com/certificates/iso9001.pdf\",\n  \"validUntil\": \"2028-12-31T23:59:59.999Z\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Remove Builder Accreditation",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/builders/{{builderId}}/accreditations/:accreditationId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "builders",
+                "{{builderId}}",
+                "accreditations",
+                ":accreditationId"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "accreditationId",
+                  "value": "650000000000000000000051",
+                  "description": "Accreditation ID"
+                }
+              ]
+            },
+            "description": "Deletes an accreditation entry from the builder profile",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{builderToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Verify Builder Accreditation (Admin)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/builders/{{builderId}}/accreditations/:accreditationId/verify",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "builders",
+                "{{builderId}}",
+                "accreditations",
+                ":accreditationId",
+                "verify"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "accreditationId",
+                  "value": "650000000000000000000051",
+                  "description": "Accreditation ID"
+                }
+              ]
+            },
+            "description": "Verifies a builder accreditation record",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"isVerified\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
         }
       ]
     },
@@ -4965,6 +5346,138 @@
               }
             }
           ]
+        },
+        {
+          "name": "Book Project Site Visit",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/projects/{{projectId}}/site-visit",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "projects",
+                "{{projectId}}",
+                "site-visit"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "description": "Schedules an in-person or guided site visit for prospective buyers",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Rahul Sharma\",\n  \"email\": \"rahul.sharma@example.com\",\n  \"phone\": \"+919876543210\",\n  \"preferredDate\": \"2026-09-15T10:00:00.000Z\",\n  \"preferredTimeSlot\": \"10:00 AM - 12:00 PM\",\n  \"attendeesCount\": 2,\n  \"notes\": \"Interested in exploring 3BHK East-facing units in Tower B.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Project Site Visits (Builder/Admin)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/projects/{{projectId}}/site-visits",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "projects",
+                "{{projectId}}",
+                "site-visits"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "description": "Lists all scheduled customer site visits for the project",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{builderToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update Site Visit Status",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/projects/{{projectId}}/site-visits/:visitId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "projects",
+                "{{projectId}}",
+                "site-visits",
+                ":visitId"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "visitId",
+                  "value": "650000000000000000000052",
+                  "description": "Site Visit ID"
+                }
+              ]
+            },
+            "description": "Updates confirmation status of a customer site visit",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{builderToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"completed\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
         }
       ]
     },
@@ -5749,6 +6262,448 @@
             },
             "description": "Retrieves complete portfolio, pricing tiers, and rating breakdown for a vendor service."
           }
+        },
+        {
+          "name": "Vendor Login",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/vendors/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "vendors",
+                "login"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "description": "Authenticates vendor account and returns JWT credentials",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"vendor@demo.com\",\n  \"password\": \"VendorPassword@123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Submit Vendor KYC",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/vendors/kyc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "vendors",
+                "kyc"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "description": "Submits statutory verification documents (GST, PAN, Trade License) for vendor",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{vendorToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"documentType\": \"gst\",\n  \"documentNumber\": \"36AAAAA0000A1Z5\",\n  \"documentUrl\": \"https://example.com/kyc/vendor_gst.pdf\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Request Vendor Quote (Lead)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/vendors/{{vendorId}}/quote",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "vendors",
+                "{{vendorId}}",
+                "quote"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "description": "Submits a direct inquiry / quote request for vendor services",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Jane Doe\",\n  \"email\": \"jane@example.com\",\n  \"phone\": \"+919876543211\",\n  \"message\": \"Need turnkey interior design estimation for 3BHK flat in Gachibowli.\",\n  \"isMarketplaceEligible\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update Vendor Profile (Full Replace)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/vendors/{{vendorId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "vendors",
+                "{{vendorId}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "description": "Full replacement update of vendor profile",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{vendorToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"businessName\": \"Elite Interiors Pvt Ltd\",\n  \"category\": \"interior_design\",\n  \"description\": \"Premium turnkey residential interiors, modular carpentry and lighting.\",\n  \"services\": [\n    \"Modular Kitchen\",\n    \"False Ceiling\",\n    \"Custom Wardrobes\",\n    \"Home Automation\"\n  ],\n  \"experienceYears\": 12,\n  \"website\": \"https://eliteinteriors.com\",\n  \"serviceAreas\": [\n    \"Hyderabad\",\n    \"Secunderabad\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update Vendor Listing (Alias)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/vendors/listings/{{vendorId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "vendors",
+                "listings",
+                "{{vendorId}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "description": "Partially updates vendor listing through listings alias path",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{vendorToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"businessName\": \"Elite Interiors & Architecture Studio\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Vendor Consultation Slots",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/vendors/{{vendorId}}/slots",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "vendors",
+                "{{vendorId}}",
+                "slots"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "description": "Retrieves available consultation calendar slots for vendor",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Add Consultation Slots (Vendor)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/vendors/{{vendorId}}/slots",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "vendors",
+                "{{vendorId}}",
+                "slots"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "description": "Defines available consultation time slots for customer bookings",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{vendorToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"date\": \"2026-09-20T00:00:00.000Z\",\n  \"slots\": [\n    {\n      \"startTime\": \"10:00\",\n      \"endTime\": \"11:00\",\n      \"maxCapacity\": 1\n    },\n    {\n      \"startTime\": \"11:00\",\n      \"endTime\": \"12:00\",\n      \"maxCapacity\": 1\n    },\n    {\n      \"startTime\": \"14:00\",\n      \"endTime\": \"15:00\",\n      \"maxCapacity\": 1\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Book Vendor Consultation Slot",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/vendors/{{vendorId}}/book-slot",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "vendors",
+                "{{vendorId}}",
+                "book-slot"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "description": "Reserves an open consultation time slot with the vendor",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{authToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"slotId\": \"650000000000000000000060\",\n  \"notes\": \"Initial consultation on residential renovation budget and timeline.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update Vendor Slot Status",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/vendors/{{vendorId}}/slots/:slotId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "vendors",
+                "{{vendorId}}",
+                "slots",
+                ":slotId"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "slotId",
+                  "value": "650000000000000000000060",
+                  "description": "Slot ID"
+                }
+              ]
+            },
+            "description": "Toggles availability or status of a consultation slot",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{vendorToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"isAvailable\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Vendor Consultation Slot",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/vendors/{{vendorId}}/slots/:slotId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "vendors",
+                "{{vendorId}}",
+                "slots",
+                ":slotId"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "slotId",
+                  "value": "650000000000000000000060",
+                  "description": "Slot ID"
+                }
+              ]
+            },
+            "description": "Removes a consultation slot from vendor schedule",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{vendorToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
         }
       ]
     },
@@ -6168,6 +7123,51 @@
             },
             "description": "Aggregates total active listings, closed deals, verified badges, and client satisfaction score."
           }
+        },
+        {
+          "name": "Remove Agent Team Member",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/agents/{{agentId}}/team/:memberId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "agents",
+                "{{agentId}}",
+                "team",
+                ":memberId"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "memberId",
+                  "value": "650000000000000000000070",
+                  "description": "Team Member ID"
+                }
+              ]
+            },
+            "description": "Removes an associate agent or sales representative from the agency team",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{agentToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
         }
       ]
     },
@@ -6609,6 +7609,54 @@
               "variable": []
             }
           }
+        },
+        {
+          "name": "Get My Inquired Leads",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/leads/my-leads?page=1&limit=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "leads",
+                "my-leads"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "Pagination page"
+                },
+                {
+                  "key": "limit",
+                  "value": "20",
+                  "description": "Page limit"
+                }
+              ],
+              "variable": []
+            },
+            "description": "Retrieves all leads submitted by the authenticated customer",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{authToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
         }
       ]
     },
@@ -7139,6 +8187,264 @@
               ]
             },
             "description": "Removes an attached document from an auction listing (owner or admin only)"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Won Auctions",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auctions/won",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auctions",
+                "won"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "description": "Lists all property auctions won by the authenticated bidder",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{authToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Top Auction Lending Banks",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auctions/top-banks?limit=20&status=active",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auctions",
+                "top-banks"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "20",
+                  "description": "Max bank records"
+                },
+                {
+                  "key": "status",
+                  "value": "active",
+                  "description": "Filter auction status: upcoming, active, completed, all"
+                }
+              ],
+              "variable": []
+            },
+            "description": "Returns institutional bank partners offering SARFAESI and stressed asset auction financing",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Complete Auction (Settle Winner)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auctions/{{auctionId}}/complete",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auctions",
+                "{{auctionId}}",
+                "complete"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "description": "Marks auction as complete, freezes bidding, and locks winning bid",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{authToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Lock EMD Deposit",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auctions/{{auctionId}}/lock-emd",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auctions",
+                "{{auctionId}}",
+                "lock-emd"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "description": "Locks Earnest Money Deposit (EMD) required to participate in live auction",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{authToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"depositAmount\": 500000,\n  \"depositTransactionId\": \"txn_emd_lock_12345\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Settle Bidder Registration Escrow",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auctions/{{auctionId}}/registrations/:registrationId/settle",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auctions",
+                "{{auctionId}}",
+                "registrations",
+                ":registrationId",
+                "settle"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "registrationId",
+                  "value": "650000000000000000000080",
+                  "description": "Registration ID"
+                }
+              ]
+            },
+            "description": "Settles EMD escrow balance for bidder (refund, release to seller, or forfeit)",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{authToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"decision\": \"refund\",\n  \"refundTransactionId\": \"txn_settle_refund_99887\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Inquire on Auction Property",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auctions/{{auctionId}}/inquire",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auctions",
+                "{{auctionId}}",
+                "inquire"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "description": "Submits lead inquiry regarding bank auction terms, inspection, or legal documents",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Vikram Seth\",\n  \"email\": \"vikram.seth@example.com\",\n  \"phone\": \"+919876543212\",\n  \"message\": \"Requesting clarification on possession status and outstanding municipal dues.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
           },
           "response": []
         }
@@ -7733,6 +9039,100 @@
             },
             "description": "Retrieves administrative analytics including active subscriber counts, MRR, ARR, and gross GST tax revenue."
           }
+        },
+        {
+          "name": "Create Listing Upgrade Order",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/payments/upgrade-listing/order",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "payments",
+                "upgrade-listing",
+                "order"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "description": "Creates Razorpay payment order for upgrading property listing visibility tier",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{authToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"propertyId\": \"{{propertyId}}\",\n  \"tier\": \"featured\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Verify Listing Upgrade Payment",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/payments/upgrade-listing/verify",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "payments",
+                "upgrade-listing",
+                "verify"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "description": "Verifies HMAC signature of Razorpay checkout for listing upgrade and promotes tier",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{authToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"propertyId\": \"{{propertyId}}\",\n  \"razorpayOrderId\": \"order_upgrade_123456\",\n  \"razorpayPaymentId\": \"pay_upgrade_654321\",\n  \"razorpaySignature\": \"razorpay_sig_test_abcdef123456\",\n  \"tier\": \"featured\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
         }
       ]
     },
@@ -8026,6 +9426,58 @@
                   "type": "string"
                 }
               ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update Review (Partial)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/reviews/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reviews",
+                ":id"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "650000000000000000000090",
+                  "description": "Review ID"
+                }
+              ]
+            },
+            "description": "Partially updates an existing user review and rating",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{authToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rating\": 5,\n  \"comment\": \"Updated review: Excellent construction quality, proactive maintenance, and timely possession.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             }
           },
           "response": []
@@ -8500,6 +9952,58 @@
             },
             "description": "Retrieves list of content taxomony categories."
           }
+        },
+        {
+          "name": "Replace Content Article (Full Replace)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/content/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "content",
+                ":id"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{articleId}}",
+                  "description": "Article ID"
+                }
+              ]
+            },
+            "description": "Full update/replacement of CMS article record",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Hyderabad Real Estate Market Trends 2026\",\n  \"slug\": \"hyderabad-real-estate-market-trends-2026\",\n  \"category\": \"market_trends\",\n  \"summary\": \"In-depth quarterly review of Hyderabad micro-markets, IT corridor absorption rates and price appreciation.\",\n  \"content\": \"# Real Estate Outlook 2026\\nHyderabad continues to demonstrate robust capital appreciation in suburban corridors...\",\n  \"coverImage\": \"https://example.com/magazine/hyderabad-2026.jpg\",\n  \"tags\": [\n    \"hyderabad\",\n    \"investment\",\n    \"commercial\"\n  ],\n  \"isPublished\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
         }
       ]
     },
@@ -8886,6 +10390,52 @@
             },
             "description": "Deletes all in-app notifications from the user inbox."
           }
+        },
+        {
+          "name": "Update Notification Preferences (Partial)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/notifications/preferences",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "notifications",
+                "preferences"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "description": "Partially updates user communication notification channel toggles",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{authToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"emailNotifications\": true,\n  \"smsNotifications\": false,\n  \"pushNotifications\": true,\n  \"priceDropAlerts\": true,\n  \"savedSearchAlerts\": true,\n  \"marketingEmails\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
         }
       ]
     },
@@ -10332,6 +11882,45 @@
               ]
             }
           }
+        },
+        {
+          "name": "Get Locality Neighborhood Score (POST Body)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/ai/neighborhood-score",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "ai",
+                "neighborhood-score"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "description": "Generates neighborhood livability, connectivity, and safety score via JSON payload",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"city\": \"Hyderabad\",\n  \"locality\": \"Gachibowli\",\n  \"latitude\": 17.4401,\n  \"longitude\": 78.3489\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
         }
       ]
     },
@@ -11187,6 +12776,51 @@
               ]
             }
           }
+        },
+        {
+          "name": "Delete Uploaded Asset (By Key in Body)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/uploads",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "uploads"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "description": "Deletes an uploaded media asset from storage using JSON payload",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{authToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"key\": \"property-images/prop-1029-highres.webp\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
         }
       ]
     },
@@ -12499,6 +14133,315 @@
               }
             }
           ]
+        }
+      ]
+    },
+    {
+      "name": "26. Backup Management",
+      "item": [
+        {
+          "name": "List Backups & Storage Metrics",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/backups?env=production",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "backups"
+              ],
+              "query": [
+                {
+                  "key": "env",
+                  "value": "production",
+                  "description": "Environment filter: development, production"
+                }
+              ],
+              "variable": []
+            },
+            "description": "Lists all recorded MongoDB database backup archives, timestamps, storage size, and cloud destinations",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Trigger Manual Database Backup",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/backups/run",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "backups",
+                "run"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "description": "Immediately executes mongodump snapshot, creates gzip archive, hashes checksum, and uploads to storage driver (local/S3)",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Backup Details",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/backups/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "backups",
+                ":id"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "650000000000000000000099",
+                  "description": "Backup ID"
+                }
+              ]
+            },
+            "description": "Fetches metadata, checksum, file size, and verification status for a specific backup record",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Signed Backup Download URL",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/backups/:id/download",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "backups",
+                ":id",
+                "download"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "650000000000000000000099",
+                  "description": "Backup ID"
+                }
+              ]
+            },
+            "description": "Generates secure temporary pre-signed download URL for the encrypted backup archive",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Download Backup Archive File (Stream)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/backups/:id/download-file",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "backups",
+                ":id",
+                "download-file"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "650000000000000000000099",
+                  "description": "Backup ID"
+                }
+              ]
+            },
+            "description": "Streams the backup gzip tarball directly to authenticated administrator",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Restore Database from Backup",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/backups/:id/restore",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "backups",
+                ":id",
+                "restore"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "650000000000000000000099",
+                  "description": "Backup ID"
+                }
+              ]
+            },
+            "description": "Triggers mongorestore verification and restores database collections from the specified archive",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Backup Archive",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/backups/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "backups",
+                ":id"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "650000000000000000000099",
+                  "description": "Backup ID"
+                }
+              ]
+            },
+            "description": "Permanently removes backup archive from disk/S3 and deletes metadata record",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
         }
       ]
     }

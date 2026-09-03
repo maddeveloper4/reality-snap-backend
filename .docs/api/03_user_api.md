@@ -41,12 +41,32 @@ The User API manages account profiles, preferences, saved property bookmarks, ad
 
 ---
 
-### 2. Update Profile (`PATCH /api/v1/users/profile`)
+### 2. Update Profile (`PATCH` / `PUT /api/v1/users/profile`)
+- **Method**: `PATCH` (partial update) or `PUT` (full replacement)
 - **Authentication**: `Bearer <token>` (Required)
 - **Validation**:
   - `name` *(string, 2-120 chars, optional)*
   - `phone` *(string, optional)*
   - `avatar` *(string or null, optional)*
+  - `city` *(string, optional)*
+  - `bio` *(string, optional)*
+  - `preferences` *(object, optional)*: `propertyTypes`, `preferredCities`, `priceRange`
+
+#### Response `200 OK`
+```json
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "User profile updated successfully",
+  "data": {
+    "_id": "650000000000000000000001",
+    "name": "Jane Doe Updated",
+    "email": "jane.doe@example.com",
+    "phone": "+919876543210",
+    "role": "buyer"
+  }
+}
+```
 
 ---
 

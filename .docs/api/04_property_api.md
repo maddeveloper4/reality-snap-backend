@@ -259,3 +259,46 @@ Retrieves a consolidated high-performance bundle of featured properties, top dev
 - **Authentication**: None (Public)
 - **Caching**: 180s TTL (`property:explore`)
 
+---
+
+### 9. Top Lending Banks Aggregation
+Retrieves ranked institutional banking partners and pre-approved home loan lenders across active and verified property listings. Aggregates bank loan approval metrics, loan-to-value (LTV) ratios, and active listings count per institution.
+
+- **Method**: `GET`
+- **Path**: `/api/v1/properties/top-banks`
+- **Authentication**: Optional
+- **Caching**: 120s TTL (`property:top-banks`)
+- **Query Parameters**:
+  - `limit` (*optional*, `number`, default `20`, max `100`): Maximum number of banks to return
+  - `status` (*optional*, `enum`): Filter by listing status (`upcoming`, `active`, `completed`, `cancelled`, `all`)
+
+#### Response `200 OK`
+```json
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Top banks retrieved successfully",
+  "data": [
+    {
+      "bankName": "State Bank of India",
+      "bankCode": "SBI",
+      "logoUrl": "https://cdn.realitysnap.com/banks/sbi.png",
+      "activeListingsCount": 42,
+      "maxLtvRatio": 80,
+      "interestRateMin": 8.5,
+      "preApproved": true
+    },
+    {
+      "bankName": "HDFC Bank",
+      "bankCode": "HDFC",
+      "logoUrl": "https://cdn.realitysnap.com/banks/hdfc.png",
+      "activeListingsCount": 38,
+      "maxLtvRatio": 85,
+      "interestRateMin": 8.7,
+      "preApproved": true
+    }
+  ]
+}
+```
+
+
