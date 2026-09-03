@@ -23,6 +23,16 @@ export const getAgentStatsController = asyncHandler(async (req: Request, res: Re
   return sendSuccess(res, 200, 'Agent statistics retrieved', stats);
 });
 
+export const getAgentPropertiesController = asyncHandler(async (req: Request, res: Response) => {
+  const currentUserId = (req as any).user?.id;
+  const { properties, meta } = await AgentService.getAgentProperties(
+    req.params.id,
+    req.query as any,
+    currentUserId
+  );
+  return sendSuccess(res, 200, 'Agent active listings retrieved', properties, meta);
+});
+
 export const updateAgentController = asyncHandler(async (req: Request, res: Response) => {
   const agent = await AgentService.updateAgent(
     req.params.id,

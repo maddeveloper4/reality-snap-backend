@@ -10,6 +10,8 @@ export const createBuilderSchema = z.object({
   contactPhone: z.string().optional(),
   website: z.string().url().optional(),
   city: z.string().min(1, 'City is required'),
+  happyCustomers: z.coerce.number().min(0).optional(),
+  services: z.array(z.string()).optional(),
   reviewCount: z.number().int().min(0).optional(),
 });
 

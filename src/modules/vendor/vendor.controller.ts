@@ -1,6 +1,6 @@
 import { Request, Response } from 'express';
 import { VendorService } from './vendor.service';
-import { VENDOR_CATEGORIES } from './vendor.validator';
+import { VENDOR_CATEGORIES, normalizeVendorCategory } from './vendor.validator';
 import { AuthService } from '../auth/auth.service';
 import { sendSuccess, asyncHandler, cacheInvalidateNamespace, CACHE_KEYS } from '../../utils';
 
@@ -75,9 +75,10 @@ export const getVendorsController = asyncHandler(async (req: Request, res: Respo
 });
 
 export const getVendorsByCategoryController = asyncHandler(async (req: Request, res: Response) => {
+  const normalizedCategory = normalizeVendorCategory(req.params.category) || req.params.category;
   const { vendors, meta } = await VendorService.getVendors({
     ...req.query,
-    category: req.params.category as any,
+    category: normalizedCategory as any,
   } as any);
   return sendSuccess(res, 200, `Vendors for category ${req.params.category}`, vendors, meta);
 });

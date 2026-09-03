@@ -27,6 +27,9 @@ import {
   verifyBuilderAccreditationSchema,
 } from './builder.validator';
 import { getQuestionsController, createQuestionController, getQAStatsController } from '../qa';
+import { createLeadController } from '../lead/lead.controller';
+import { Builder } from './builder.model';
+import { asyncHandler } from '../../utils';
 
 const router = Router();
 
@@ -34,6 +37,27 @@ router.get('/my-profile', authenticate, getMyBuilderProfileController);
 router.get('/', cacheResponse('builder:list', 300), validateRequest({ query: builderQuerySchema }), getBuildersController);
 router.get('/:id', cacheResponse('builder:detail', 300), getBuilderByIdController);
 router.get('/:id/projects', cacheResponse('builder:projects', 300), getProjectsByBuilderController);
+
+router.post(
+  '/:id/inquire',
+  optionalAuth,
+  writeRateLimiter,
+  asyncHandler(async (req, _res, next) => {
+    const builder = await Builder.findById(req.params.id);
+    req.body = {
+      builder: req.params.id,
+      assignedTo: builder?.owner?.toString(),
+      name: req.body.name || (req as any).user?.name || 'Builder Inquiry',
+      email: req.body.email || (req as any).user?.email,
+      phone: req.body.phone || (req as any).user?.phone,
+      message: req.body.message || `Inquiry for builder ${builder?.name || req.params.id}`,
+      isMarketplaceEligible: req.body.isMarketplaceEligible ?? false,
+      ...req.body,
+    };
+    next();
+  }),
+  createLeadController
+);
 
 // --- Builder Q&A Integration ---
 router.get('/:id/questions', optionalAuth, cacheResponse('qa:list', 120), (req, res, next) => {

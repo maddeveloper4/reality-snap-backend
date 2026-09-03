@@ -9,6 +9,7 @@ export const createAgentSchema = z.object({
   logo: z.string().optional().or(z.literal('')),
   coverImage: z.string().optional().or(z.literal('')),
   description: z.string().max(5000).optional(),
+  whyChooseMe: z.array(z.string()).optional(),
   serviceAreas: z.array(z.string()).optional(),
   languages: z.array(z.string()).optional(),
   socialLinks: z
@@ -53,9 +54,19 @@ export const agentQuerySchema = z.object({
   limit: z.coerce.number().min(1).max(100).default(10),
 });
 
+export const agentPropertiesQuerySchema = z.object({
+  listingType: z.enum(['sale', 'rent', 'lease', 'buy']).optional(),
+  status: z.enum(['available', 'sold', 'rented', 'all']).default('available'),
+  page: z.coerce.number().min(1).default(1),
+  limit: z.coerce.number().min(1).max(100).default(10),
+  sort: z.enum(['newest', 'price_asc', 'price_desc', 'views']).default('newest'),
+});
+
 export type CreateAgentInput = z.infer<typeof createAgentSchema>;
 export type UpdateAgentInput = z.infer<typeof updateAgentSchema>;
 export type VerifyAgentInput = z.infer<typeof verifyAgentSchema>;
 export type AddTeamMemberInput = z.infer<typeof addTeamMemberSchema>;
 export type UpdateTeamMemberInput = z.infer<typeof updateTeamMemberSchema>;
 export type AgentQueryInput = z.infer<typeof agentQuerySchema>;
+export type AgentPropertiesQueryInput = z.infer<typeof agentPropertiesQuerySchema>;
+

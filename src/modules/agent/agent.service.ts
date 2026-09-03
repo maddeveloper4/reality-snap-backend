@@ -1,7 +1,7 @@
 import { Agent } from './agent.model';
 import { Property } from '../property/property.model';
 import { User } from '../user/user.model';
-import { CreateAgentInput, UpdateAgentInput, AgentQueryInput } from './agent.validator';
+import { CreateAgentInput, UpdateAgentInput, AgentQueryInput, AgentPropertiesQueryInput } from './agent.validator';
 import { AppError, createSafeSearchRegExp, sendEmail, getAgentApprovedEmail, getAgentRejectedEmail } from '../../utils';
 import { Types } from 'mongoose';
 
@@ -74,6 +74,87 @@ export class AgentService {
       throw new AppError('Agent profile not found', 404);
     }
     return agent;
+  }
+
+  static async getAgentProperties(
+    id: string,
+    query: AgentPropertiesQueryInput,
+    currentUserId?: string
+  ) {
+    const agent = await Agent.findById(id);
+    if (!agent) {
+      throw new AppError('Agent profile not found', 404);
+    }
+
+    const filter: Record<string, any> = {
+      owner: agent.user,
+    };
+
+    if (query.status && query.status !== 'all') {
+      filter.status = query.status;
+    } else if (!query.status) {
+      filter.status = 'available';
+    }
+
+    if (query.listingType) {
+      filter.listingType = query.listingType;
+    }
+
+    const sortOption: Record<string, any> = {};
+    switch (query.sort) {
+      case 'price_asc':
+        sortOption.price = 1;
+        break;
+      case 'price_desc':
+        sortOption.price = -1;
+        break;
+      case 'views':
+        sortOption.views = -1;
+        break;
+      case 'newest':
+      default:
+        sortOption.createdAt = -1;
+        break;
+    }
+
+    const skip = (query.page - 1) * query.limit;
+
+    let savedPropertyIds = new Set<string>();
+    if (currentUserId) {
+      try {
+        const user = await User.findById(currentUserId).select('savedProperties').lean();
+        if (user && Array.isArray(user.savedProperties)) {
+          savedPropertyIds = new Set(user.savedProperties.map((pid: any) => pid.toString()));
+        }
+      } catch {
+        // ignore lookup error
+      }
+    }
+
+    const [properties, total] = await Promise.all([
+      Property.find(filter)
+        .populate('owner', 'name email phone avatar')
+        .sort(sortOption)
+        .skip(skip)
+        .limit(query.limit)
+        .lean(),
+      Property.countDocuments(filter),
+    ]);
+
+    const enrichedProperties = properties.map((prop: any) => ({
+      ...prop,
+      isSaved: savedPropertyIds.has(prop._id.toString()),
+    }));
+
+    return {
+      properties: enrichedProperties,
+      meta: {
+        page: query.page,
+        limit: query.limit,
+        total,
+        totalPages: Math.ceil(total / query.limit),
+      },
+    };
   }
 
   static async getAgentStats(id: string) {

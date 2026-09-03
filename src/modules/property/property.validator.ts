@@ -107,6 +107,7 @@ export const propertyQuerySchema = z.object({
     }, z.boolean().optional()),
   project: z.string().optional(),
   builder: z.string().optional(),
+  agentId: z.string().optional(),
   minPrice: z.coerce.number().optional(),
   maxPrice: z.coerce.number().optional(),
   bedrooms: z.coerce.number().optional(),

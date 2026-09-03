@@ -1,5 +1,5 @@
 import { Vendor } from './vendor.model';
-import { CreateVendorInput, UpdateVendorInput, VendorQueryInput } from './vendor.validator';
+import { CreateVendorInput, UpdateVendorInput, VendorQueryInput, normalizeVendorCategory } from './vendor.validator';
 import { AppError, createSafeSearchRegExp } from '../../utils';
 import { Types } from 'mongoose';
 import { KYCSubmission } from '../user/kyc.model';
@@ -38,7 +38,7 @@ export class VendorService {
     const filter: Record<string, any> = {};
 
     if (query.category) {
-      filter.category = query.category;
+      filter.category = normalizeVendorCategory(query.category) || query.category;
     }
 
     if (query.city) {

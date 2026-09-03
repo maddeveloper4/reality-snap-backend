@@ -2,6 +2,7 @@ import { Property, IPropertyDocument } from './property.model';
 import { User } from '../user/user.model';
 import { Project } from '../project/project.model';
 import { Builder } from '../builder/builder.model';
+import { Agent } from '../agent/agent.model';
 import { Auction } from '../auction/auction.model';
 import { AuctionService } from '../auction/auction.service';
 import { Advertisement } from '../ad/ad.model';
@@ -271,6 +272,17 @@ export class PropertyService {
 
     if (query.builder) {
       filter.builder = new Types.ObjectId(query.builder);
+    }
+
+    if (query.agentId) {
+      if (Types.ObjectId.isValid(query.agentId)) {
+        const agentDoc = await Agent.findById(query.agentId).select('user');
+        if (agentDoc && agentDoc.user) {
+          filter.owner = agentDoc.user;
+        } else {
+          filter.owner = new Types.ObjectId(query.agentId);
+        }
+      }
     }
 
     if (query.bedrooms !== undefined) {

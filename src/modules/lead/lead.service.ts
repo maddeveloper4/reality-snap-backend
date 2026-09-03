@@ -2,6 +2,8 @@ import { Lead } from './lead.model';
 import { LeadWebhook } from './lead-webhook.model';
 import { Property } from '../property/property.model';
 import { Project } from '../project/project.model';
+import { Agent } from '../agent/agent.model';
+import { Builder } from '../builder/builder.model';
 import { Subscription } from '../payment/subscription.model';
 import { Transaction } from '../payment/transaction.model';
 import { User } from '../user/user.model';
@@ -30,8 +32,8 @@ export class LeadService {
    * Submits a new lead inquiry for a property, project, or marketplace general pool.
    */
   static async createLead(buyerId: string | undefined, input: CreateLeadInput) {
-    if (!input.property && !input.project && !input.isMarketplaceEligible) {
-      throw new AppError('Lead must specify either a property, project, or marketplace eligibility', 400);
+    if (!input.property && !input.project && !input.agent && !input.builder && !input.isMarketplaceEligible) {
+      throw new AppError('Lead must specify either a property, project, agent, builder, or marketplace eligibility', 400);
     }
 
     let assignedOwnerId: Types.ObjectId | undefined;
@@ -62,6 +64,28 @@ export class LeadService {
       }
       if (!city && project.address?.city) city = project.address.city;
       if (!locality && project.address?.locality) locality = project.address.locality;
+    } else if (input.agent) {
+      if (!Types.ObjectId.isValid(input.agent)) {
+        throw new AppError('Invalid agent ID format', 400);
+      }
+      const agentDoc = await Agent.findById(input.agent);
+      if (!agentDoc) {
+        throw new AppError('Associated agent not found', 404);
+      }
+      assignedOwnerId = agentDoc.user;
+      if (!city && agentDoc.city) city = agentDoc.city;
+    } else if (input.builder) {
+      if (!Types.ObjectId.isValid(input.builder)) {
+        throw new AppError('Invalid builder ID format', 400);
+      }
+      const builderDoc = await Builder.findById(input.builder);
+      if (!builderDoc) {
+        throw new AppError('Associated builder not found', 404);
+      }
+      if (builderDoc.owner) {
+        assignedOwnerId = builderDoc.owner;
+      }
+      if (!city && builderDoc.city) city = builderDoc.city;
     }
 
     const lead = await Lead.create({
@@ -71,6 +95,8 @@ export class LeadService {
       buyer: buyerId && Types.ObjectId.isValid(buyerId) ? new Types.ObjectId(buyerId) : undefined,
       property: input.property ? new Types.ObjectId(input.property) : undefined,
       project: input.project ? new Types.ObjectId(input.project) : undefined,
+      agent: input.agent ? new Types.ObjectId(input.agent) : undefined,
+      builder: input.builder ? new Types.ObjectId(input.builder) : undefined,
       assignedTo: assignedOwnerId,
     });
 
@@ -141,6 +167,14 @@ export class LeadService {
 
     if (query.project) {
       filter.project = new Types.ObjectId(query.project);
+    }
+
+    if (query.agent) {
+      filter.agent = new Types.ObjectId(query.agent);
+    }
+
+    if (query.builder) {
+      filter.builder = new Types.ObjectId(query.builder);
     }
 
     if (query.city) {
@@ -222,6 +256,8 @@ export class LeadService {
     const lead = await Lead.findById(leadId)
       .populate('property', 'title price listingType address')
       .populate('project', 'name projectType status address')
+      .populate('agent', 'agencyName city specialization')
+      .populate('builder', 'name city logo')
       .populate('buyer', 'name email phone')
       .populate('assignedTo', 'name email role')
       .populate('purchasedBy', 'name email role');
