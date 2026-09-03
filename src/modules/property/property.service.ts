@@ -52,9 +52,10 @@ export class PropertyService {
     return properties.map((prop) => {
       const doc = typeof prop.toObject === 'function' ? prop.toObject() : { ...prop };
       doc.isSaved = savedIdSet.has(doc._id.toString());
-      doc.bedrooms = doc.bedrooms ?? doc.features?.bedrooms ?? 0;
-      doc.bathrooms = doc.bathrooms ?? doc.features?.bathrooms ?? 0;
-      doc.propertyType = doc.propertyType || doc.propertySubType || 'property';
+      if (doc.features) {
+        if (doc.bedrooms === undefined && doc.features.bedrooms !== undefined) doc.bedrooms = doc.features.bedrooms;
+        if (doc.bathrooms === undefined && doc.features.bathrooms !== undefined) doc.bathrooms = doc.features.bathrooms;
+      }
       return doc;
     });
   }
@@ -65,9 +66,10 @@ export class PropertyService {
   ): any {
     const doc = typeof property.toObject === 'function' ? property.toObject() : { ...property };
     doc.isSaved = savedIdSet.has(doc._id.toString());
-    doc.bedrooms = doc.bedrooms ?? doc.features?.bedrooms ?? 0;
-    doc.bathrooms = doc.bathrooms ?? doc.features?.bathrooms ?? 0;
-    doc.propertyType = doc.propertyType || doc.propertySubType || 'property';
+    if (doc.features) {
+      if (doc.bedrooms === undefined && doc.features.bedrooms !== undefined) doc.bedrooms = doc.features.bedrooms;
+      if (doc.bathrooms === undefined && doc.features.bathrooms !== undefined) doc.bathrooms = doc.features.bathrooms;
+    }
     return doc;
   }
 
@@ -766,10 +768,10 @@ export class PropertyService {
 
     const cat = (category || 'all').toLowerCase();
     if (cat === 'buy' || cat === 'sale') {
-      filter.listingType = { $in: ['sale', 'buy', 'Sale', 'Buy'] };
+      filter.listingType = { $in: ['sale', 'buy'] };
       filter.propertyType = { $nin: commercialTypes };
     } else if (cat === 'rent' || cat === 'lease') {
-      filter.listingType = { $in: ['rent', 'lease', 'Rent', 'Lease'] };
+      filter.listingType = { $in: ['rent', 'lease'] };
     } else if (cat === 'new_projects' || cat === 'newprojects') {
       filter.$or = [
         { project: { $ne: null } },
