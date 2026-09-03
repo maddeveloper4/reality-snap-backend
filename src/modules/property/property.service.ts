@@ -52,10 +52,9 @@ export class PropertyService {
     return properties.map((prop) => {
       const doc = typeof prop.toObject === 'function' ? prop.toObject() : { ...prop };
       doc.isSaved = savedIdSet.has(doc._id.toString());
-      if (doc.features) {
-        if (doc.bedrooms === undefined && doc.features.bedrooms !== undefined) doc.bedrooms = doc.features.bedrooms;
-        if (doc.bathrooms === undefined && doc.features.bathrooms !== undefined) doc.bathrooms = doc.features.bathrooms;
-      }
+      doc.bedrooms = doc.bedrooms ?? doc.features?.bedrooms ?? 0;
+      doc.bathrooms = doc.bathrooms ?? doc.features?.bathrooms ?? 0;
+      doc.propertyType = doc.propertyType || doc.propertySubType || 'property';
       return doc;
     });
   }
@@ -66,10 +65,9 @@ export class PropertyService {
   ): any {
     const doc = typeof property.toObject === 'function' ? property.toObject() : { ...property };
     doc.isSaved = savedIdSet.has(doc._id.toString());
-    if (doc.features) {
-      if (doc.bedrooms === undefined && doc.features.bedrooms !== undefined) doc.bedrooms = doc.features.bedrooms;
-      if (doc.bathrooms === undefined && doc.features.bathrooms !== undefined) doc.bathrooms = doc.features.bathrooms;
-    }
+    doc.bedrooms = doc.bedrooms ?? doc.features?.bedrooms ?? 0;
+    doc.bathrooms = doc.bathrooms ?? doc.features?.bathrooms ?? 0;
+    doc.propertyType = doc.propertyType || doc.propertySubType || 'property';
     return doc;
   }
 
@@ -732,10 +730,12 @@ export class PropertyService {
     let commercialCount = 0;
 
     for (const doc of allSavedDocs) {
-      const isCommercial = commercialTypes.includes(doc.propertyType);
+      const lType = String(doc.listingType || '').toLowerCase();
+      const pType = String(doc.propertyType || '').toLowerCase();
+      const isCommercial = commercialTypes.includes(pType);
       const isProject = Boolean(doc.project || doc.builder || doc.propertySubType === 'new_launch');
-      const isRent = doc.listingType === 'rent' || doc.listingType === 'lease';
-      const isBuy = (doc.listingType === 'sale' || doc.listingType === 'buy') && !isCommercial;
+      const isRent = lType === 'rent' || lType === 'lease';
+      const isBuy = (lType === 'sale' || lType === 'buy') && !isCommercial;
 
       if (isCommercial) {
         commercialCount++;
@@ -764,18 +764,19 @@ export class PropertyService {
       _id: { $in: rawSavedIds },
     };
 
-    if (category === 'buy') {
-      filter.listingType = { $in: ['sale', 'buy'] };
+    const cat = (category || 'all').toLowerCase();
+    if (cat === 'buy' || cat === 'sale') {
+      filter.listingType = { $in: ['sale', 'buy', 'Sale', 'Buy'] };
       filter.propertyType = { $nin: commercialTypes };
-    } else if (category === 'rent') {
-      filter.listingType = { $in: ['rent', 'lease'] };
-    } else if (category === 'new_projects' || category === 'newProjects') {
+    } else if (cat === 'rent' || cat === 'lease') {
+      filter.listingType = { $in: ['rent', 'lease', 'Rent', 'Lease'] };
+    } else if (cat === 'new_projects' || cat === 'newprojects') {
       filter.$or = [
         { project: { $ne: null } },
         { builder: { $ne: null } },
         { propertySubType: 'new_launch' },
       ];
-    } else if (category === 'commercial') {
+    } else if (cat === 'commercial') {
       filter.propertyType = { $in: commercialTypes };
     }
 
@@ -818,10 +819,9 @@ export class PropertyService {
     const enrichedProperties = matchingProperties.map((p: any) => {
       const doc = typeof p.toObject === 'function' ? p.toObject() : { ...p };
       doc.isSaved = true;
-      if (doc.features) {
-        if (doc.bedrooms === undefined && doc.features.bedrooms !== undefined) doc.bedrooms = doc.features.bedrooms;
-        if (doc.bathrooms === undefined && doc.features.bathrooms !== undefined) doc.bathrooms = doc.features.bathrooms;
-      }
+      doc.bedrooms = doc.bedrooms ?? doc.features?.bedrooms ?? 0;
+      doc.bathrooms = doc.bathrooms ?? doc.features?.bathrooms ?? 0;
+      doc.propertyType = doc.propertyType || doc.propertySubType || 'property';
       return doc;
     });
 

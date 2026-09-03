@@ -1,7 +1,7 @@
 
 import { Schema, model, Document, Types } from 'mongoose';
 
-export type ListingType = 'sale' | 'rent' | 'lease';
+export type ListingType = 'sale' | 'rent' | 'lease' | 'buy';
 export type PropertyType =
   | 'apartment'
   | 'villa'
@@ -98,7 +98,7 @@ const propertySchema = new Schema<IPropertyDocument>(
     price: { type: Number, required: true, min: 0, index: true },
     listingType: {
       type: String,
-      enum: ['sale', 'rent', 'lease'],
+      enum: ['sale', 'rent', 'lease', 'buy'],
       required: true,
       index: true,
     },
