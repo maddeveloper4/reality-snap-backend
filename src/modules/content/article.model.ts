@@ -1,6 +1,13 @@
 import { Schema, model, Document, Types } from 'mongoose';
 
-export type ArticleCategory = 'news' | 'buying_guide' | 'market_trends' | 'magazine_edition';
+export type ArticleCategory =
+  | 'news'
+  | 'buying_guide'
+  | 'market_trends'
+  | 'magazine_edition'
+  | 'market_reports'
+  | 'investment_tips'
+  | 'area_insights';
 export type ArticleStatus = 'draft' | 'published';
 
 export interface IArticleDocument extends Document<Types.ObjectId> {
@@ -14,6 +21,10 @@ export interface IArticleDocument extends Document<Types.ObjectId> {
   status: ArticleStatus;
   isFeatured: boolean;
   views: number;
+  pdfUrl?: string;
+  digitalEditionUrl?: string;
+  totalPages?: number;
+  edition?: string;
   publishedAt?: Date;
   createdAt: Date;
   updatedAt: Date;
@@ -28,7 +39,15 @@ const articleSchema = new Schema<IArticleDocument>(
     coverImage: { type: String, trim: true },
     category: {
       type: String,
-      enum: ['news', 'buying_guide', 'market_trends', 'magazine_edition'],
+      enum: [
+        'news',
+        'buying_guide',
+        'market_trends',
+        'magazine_edition',
+        'market_reports',
+        'investment_tips',
+        'area_insights',
+      ],
       default: 'news',
       index: true,
     },
@@ -41,6 +60,10 @@ const articleSchema = new Schema<IArticleDocument>(
     },
     isFeatured: { type: Boolean, default: false, index: true },
     views: { type: Number, default: 0, min: 0 },
+    pdfUrl: { type: String, trim: true },
+    digitalEditionUrl: { type: String, trim: true },
+    totalPages: { type: Number, min: 1 },
+    edition: { type: String, trim: true },
     publishedAt: { type: Date },
   },
   { timestamps: true }

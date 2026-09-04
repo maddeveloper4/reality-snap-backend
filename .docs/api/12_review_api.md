@@ -57,27 +57,45 @@ The Review API manages ratings, comments, and reviews for properties, projects, 
 ---
 
 ### 2. Submit Review & Rating (`POST /api/v1/reviews`)
-- **Authentication**: `Bearer <token>` (Required)
+- **Authentication**: `Bearer <token>` (Optional — supports both logged-in users and guest reviews)
 - **Validation**:
   - `targetType` *(enum, required)*: `property` | `project` | `builder` | `vendor` | `agent`
   - `targetId` *(string, required)*: Target entity ID (must exist in DB)
   - `rating` *(integer, required, min: 1, max: 5)*: Star rating
+  - `title` *(string, optional, min 2, max 150 chars)*: Review title headline
   - `comment` *(string, optional, max 2000 chars)*: Review feedback
+  - `reviewerName` *(string, required for guest reviews, 2-100 chars)*: Guest reviewer display name
+  - `reviewerEmail` *(string, required for guest reviews, valid email)*: Guest reviewer email address
   - `photos` *(array of string URLs, optional)*: Attached photo evidence
   - `isVerifiedBuyer` *(boolean, optional)*: Verified purchaser badge
 - **Behavior**:
-  - Rejects duplicate reviews from the same user with `409 Conflict`.
-  - Validates target entity existence and returns `404 Not Found` if the entity is missing.
-  - Automatically updates aggregated `rating` (and `reviewCount` where applicable) on `Project`, `Builder`, `Vendor`, and `Agent` records.
+  - For logged-in users: records `user: req.user._id`, `isGuest: false`. Rejects duplicate reviews for the same target with `409 Conflict`.
+  - For guest reviewers: records `isGuest: true`, `reviewerName`, and `reviewerEmail`.
+  - Validates target entity existence and returns `404 Not Found` if missing.
+  - Automatically updates aggregated `rating` and `reviewCount` on `Project`, `Builder`, `Vendor`, and `Agent` records.
 
-#### Request Body
+#### Request Body — Authenticated User
 ```json
 {
   "targetType": "project",
   "targetId": "650000000000000000000006",
   "rating": 5,
+  "title": "Unmatched Quality & Transparent Delivery",
   "comment": "Outstanding construction progress and clubhouse facilities!",
   "isVerifiedBuyer": true
+}
+```
+
+#### Request Body — Guest Reviewer (Unauthenticated)
+```json
+{
+  "targetType": "agent",
+  "targetId": "650000000000000000000008",
+  "rating": 5,
+  "title": "Found My Dream Apartment with Neha",
+  "comment": "Very patient, showed 8 properties in one day and closed negotiation smoothly.",
+  "reviewerName": "Rahul Sharma",
+  "reviewerEmail": "rahul.sharma@example.com"
 }
 ```
 
@@ -89,11 +107,12 @@ The Review API manages ratings, comments, and reviews for properties, projects, 
   "message": "Review submitted successfully",
   "data": {
     "_id": "650000000000000000000099",
-    "user": "650000000000000000000001",
     "targetType": "project",
     "targetId": "650000000000000000000006",
     "rating": 5,
+    "title": "Unmatched Quality & Transparent Delivery",
     "comment": "Outstanding construction progress and clubhouse facilities!",
+    "isGuest": false,
     "isVerifiedBuyer": true,
     "helpfulCount": 0,
     "createdAt": "2026-08-18T10:00:00.000Z",

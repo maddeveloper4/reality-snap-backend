@@ -1532,7 +1532,23 @@ const reviewModule = {
         targetType: "agent",
         targetId: "{{agentId}}",
         rating: 5,
+        title: "Outstanding Support & Professionalism",
         comment: "Excellent support, highly professional guidance throughout the process!"
+      }
+    }),
+    createRequestItem({
+      name: "Post Guest Review & Rating",
+      method: "POST",
+      urlPath: "reviews",
+      auth: { type: "noauth" },
+      body: {
+        targetType: "agent",
+        targetId: "{{agentId}}",
+        rating: 5,
+        title: "Smooth Deal Closing with Neha",
+        comment: "Found a wonderful apartment in Jubilee Hills. Very responsive and polite!",
+        reviewerName: "Rahul Sharma",
+        reviewerEmail: "rahul.sharma@example.com"
       }
     }),
     createRequestItem({
@@ -1571,12 +1587,18 @@ const contentModule = {
       auth: { type: "noauth" }
     }),
     createRequestItem({
+      name: "Get Magazine Categories",
+      method: "GET",
+      urlPath: "content/categories",
+      auth: { type: "noauth" }
+    }),
+    createRequestItem({
       name: "Get Articles List",
       method: "GET",
       urlPath: "content",
       auth: { type: "noauth" },
       query: [
-        { key: "category", value: "market_trends", description: "news | buying_guide | market_trends | magazine_edition" },
+        { key: "category", value: "market_trends", description: "news | buying_guide | market_trends | magazine_edition | market_reports | investment_tips | area_insights" },
         { key: "search", value: "Hyderabad", description: "Search keyword" },
         { key: "page", value: "1", description: "Page" },
         { key: "limit", value: "10", description: "Limit" }
@@ -1598,8 +1620,12 @@ const contentModule = {
         content: "Detailed analysis on price appreciation across Financial District, Neopolis, and Kokapet...",
         summary: "Discover top performing localities in Hyderabad real estate market.",
         coverImage: "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab",
-        category: "market_trends",
-        status: "published"
+        category: "magazine_edition",
+        status: "published",
+        pdfUrl: "https://example.com/editions/reality-snap-issue-42.pdf",
+        digitalEditionUrl: "https://example.com/flipbook/issue-42",
+        totalPages: 48,
+        edition: "Issue #42 — Q3 2026"
       },
       testScripts: [
         "pm.test('Article created', function () {",

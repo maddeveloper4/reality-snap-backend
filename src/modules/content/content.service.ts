@@ -9,6 +9,9 @@ const DEFAULT_CATEGORY_COVERS: Record<string, string> = {
   buying_guide: 'https://images.unsplash.com/photo-1450133064473-71024230f91b?auto=format&fit=crop&w=1600&q=80',
   market_trends: 'https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=1600&q=80',
   magazine_edition: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1600&q=80',
+  market_reports: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=1600&q=80',
+  investment_tips: 'https://images.unsplash.com/photo-1559526324-4b87b5e36e44?auto=format&fit=crop&w=1600&q=80',
+  area_insights: 'https://images.unsplash.com/photo-1477959858617-67f30bc75b82?auto=format&fit=crop&w=1600&q=80',
 };
 
 const DEFAULT_COVER = 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1600&q=80';
@@ -122,6 +125,9 @@ export class ContentService {
       { key: 'buying_guide', label: 'Home Buying Guides', description: 'Comprehensive guides for first-time buyers and investors' },
       { key: 'market_trends', label: 'Market Trends & Analytics', description: 'Price trends, rental yield data, and locality insights' },
       { key: 'magazine_edition', label: 'Magazine Editions', description: 'Monthly digital print editions and exclusive features' },
+      { key: 'market_reports', label: 'Market Reports', description: 'In-depth market research and quarterly price movements' },
+      { key: 'investment_tips', label: 'Investment Tips', description: 'Smart property investment strategies and high-yield opportunities' },
+      { key: 'area_insights', label: 'Area Insights', description: 'Neighborhood spotlights, infrastructure, and livability scores' },
     ];
 
     const counts = await Article.aggregate([

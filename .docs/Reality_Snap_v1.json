@@ -3903,7 +3903,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"property\": \"{{propertyId}}\",\n  \"title\": \"Prime Commercial Land Auction - Gachibowli\",\n  \"startingBid\": 25000000,\n  \"reservePrice\": 30000000,\n  \"minBidIncrement\": 500000,\n  \"startTime\": \"2026-09-04T13:00:27.534Z\",\n  \"endTime\": \"2026-09-06T13:00:27.534Z\",\n  \"terms\": \"10% earnest money deposit required before bidding. Balance in 30 days.\"\n}",
+              "raw": "{\n  \"property\": \"{{propertyId}}\",\n  \"title\": \"Prime Commercial Land Auction - Gachibowli\",\n  \"startingBid\": 25000000,\n  \"reservePrice\": 30000000,\n  \"minBidIncrement\": 500000,\n  \"startTime\": \"2026-09-05T08:21:55.780Z\",\n  \"endTime\": \"2026-09-07T08:21:55.780Z\",\n  \"terms\": \"10% earnest money deposit required before bidding. Balance in 30 days.\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -4325,7 +4325,43 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"targetType\": \"agent\",\n  \"targetId\": \"{{agentId}}\",\n  \"rating\": 5,\n  \"comment\": \"Excellent support, highly professional guidance throughout the process!\"\n}",
+              "raw": "{\n  \"targetType\": \"agent\",\n  \"targetId\": \"{{agentId}}\",\n  \"rating\": 5,\n  \"title\": \"Outstanding Support & Professionalism\",\n  \"comment\": \"Excellent support, highly professional guidance throughout the process!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Post Guest Review & Rating",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/reviews",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reviews"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"targetType\": \"agent\",\n  \"targetId\": \"{{agentId}}\",\n  \"rating\": 5,\n  \"title\": \"Smooth Deal Closing with Neha\",\n  \"comment\": \"Found a wonderful apartment in Jubilee Hills. Very responsive and polite!\",\n  \"reviewerName\": \"Rahul Sharma\",\n  \"reviewerEmail\": \"rahul.sharma@example.com\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -4435,6 +4471,28 @@
           }
         },
         {
+          "name": "Get Magazine Categories",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/content/categories",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "content",
+                "categories"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
           "name": "Get Articles List",
           "request": {
             "method": "GET",
@@ -4451,7 +4509,7 @@
                 {
                   "key": "category",
                   "value": "market_trends",
-                  "description": "news | buying_guide | market_trends | magazine_edition",
+                  "description": "news | buying_guide | market_trends | magazine_edition | market_reports | investment_tips | area_insights",
                   "disabled": false
                 },
                 {
@@ -4532,7 +4590,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"title\": \"Hyderabad Real Estate Market Forecast 2026\",\n  \"content\": \"Detailed analysis on price appreciation across Financial District, Neopolis, and Kokapet...\",\n  \"summary\": \"Discover top performing localities in Hyderabad real estate market.\",\n  \"coverImage\": \"https://images.unsplash.com/photo-1486406146926-c627a92ad1ab\",\n  \"category\": \"market_trends\",\n  \"status\": \"published\"\n}",
+              "raw": "{\n  \"title\": \"Hyderabad Real Estate Market Forecast 2026\",\n  \"content\": \"Detailed analysis on price appreciation across Financial District, Neopolis, and Kokapet...\",\n  \"summary\": \"Discover top performing localities in Hyderabad real estate market.\",\n  \"coverImage\": \"https://images.unsplash.com/photo-1486406146926-c627a92ad1ab\",\n  \"category\": \"magazine_edition\",\n  \"status\": \"published\",\n  \"pdfUrl\": \"https://example.com/editions/reality-snap-issue-42.pdf\",\n  \"digitalEditionUrl\": \"https://example.com/flipbook/issue-42\",\n  \"totalPages\": 48,\n  \"edition\": \"Issue #42 — Q3 2026\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
