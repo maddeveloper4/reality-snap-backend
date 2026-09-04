@@ -247,7 +247,10 @@ describe('Socket.IO Gateway Unit Tests', () => {
 
   describe('Horizontal Clustering with Redis Adapter (HIGH-01)', () => {
     it('should initialize socket gateway with redis adapter when redis is healthy', () => {
-      const mockDuplicate = jest.fn().mockReturnValue({});
+      const mockDuplicate = jest.fn().mockReturnValue({
+        quit: jest.fn().mockResolvedValue(true),
+        disconnect: jest.fn(),
+      });
       const mockRedis = {
         duplicate: mockDuplicate,
       };

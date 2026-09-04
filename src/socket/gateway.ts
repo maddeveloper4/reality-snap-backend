@@ -272,11 +272,19 @@ export const getIO = (): Server | null => {
 
 export const closeSocketGateway = async (): Promise<void> => {
   if (adapterPubClient) {
-    try { await adapterPubClient.quit(); } catch { adapterPubClient.disconnect(); }
+    try {
+      if (typeof adapterPubClient.quit === 'function') await adapterPubClient.quit();
+    } catch {
+      if (typeof adapterPubClient.disconnect === 'function') adapterPubClient.disconnect();
+    }
     adapterPubClient = null;
   }
   if (adapterSubClient) {
-    try { await adapterSubClient.quit(); } catch { adapterSubClient.disconnect(); }
+    try {
+      if (typeof adapterSubClient.quit === 'function') await adapterSubClient.quit();
+    } catch {
+      if (typeof adapterSubClient.disconnect === 'function') adapterSubClient.disconnect();
+    }
     adapterSubClient = null;
   }
   if (io) {

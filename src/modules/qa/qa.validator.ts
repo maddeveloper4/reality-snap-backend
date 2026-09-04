@@ -109,6 +109,11 @@ export const reportQASchema = z.object({
     .trim(),
 });
 
+export const qaStatsParamsSchema = z.object({
+  targetType: targetTypeEnum,
+  targetId: z.string().regex(objectIdRegex, 'Invalid targetId format'),
+});
+
 export type CreateQuestionInput = z.infer<typeof createQuestionSchema>;
 export type UpdateQuestionInput = z.infer<typeof updateQuestionSchema>;
 export type QuestionQueryInput = z.infer<typeof questionQuerySchema>;
@@ -117,3 +122,4 @@ export type UpdateAnswerInput = z.infer<typeof updateAnswerSchema>;
 export type PinQuestionInput = z.infer<typeof pinQuestionSchema>;
 export type UpdateQAStatusInput = z.infer<typeof updateQAStatusSchema>;
 export type ReportQAInput = z.infer<typeof reportQASchema>;
+export type QAStatsParamsInput = z.infer<typeof qaStatsParamsSchema>;

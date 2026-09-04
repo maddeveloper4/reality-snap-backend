@@ -35,6 +35,7 @@ import {
   pinQuestionSchema,
   updateQAStatusSchema,
   reportQASchema,
+  qaStatsParamsSchema,
 } from './qa.validator';
 
 const router = Router();
@@ -44,7 +45,12 @@ router.get('/my-questions', authenticate, getMyQuestionsController);
 router.get('/my-assigned', authenticate, getMyAssignedQuestionsController);
 
 // --- Aggregate Statistics ---
-router.get('/stats/:targetType/:targetId', cacheResponse('qa:stats', 300), getQAStatsController);
+router.get(
+  '/stats/:targetType/:targetId',
+  validateRequest({ params: qaStatsParamsSchema }),
+  cacheResponse('qa:stats', 300),
+  getQAStatsController
+);
 
 // --- Questions Browsing ---
 router.get(

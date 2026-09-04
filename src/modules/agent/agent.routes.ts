@@ -23,10 +23,11 @@ import {
   addTeamMemberSchema,
   updateTeamMemberSchema,
 } from './agent.validator';
+import { Types } from 'mongoose';
 import { getQuestionsController, createQuestionController, getQAStatsController } from '../qa';
 import { createLeadController } from '../lead/lead.controller';
 import { Agent } from './agent.model';
-import { asyncHandler } from '../../utils';
+import { asyncHandler, AppError } from '../../utils';
 
 const router = Router();
 
@@ -46,16 +47,22 @@ router.post(
   optionalAuth,
   writeRateLimiter,
   asyncHandler(async (req, _res, next) => {
+    if (!Types.ObjectId.isValid(req.params.id)) {
+      throw new AppError('Invalid agent ID format', 400);
+    }
     const agent = await Agent.findById(req.params.id);
+    if (!agent) {
+      throw new AppError('Agent not found', 404);
+    }
     req.body = {
-      agent: req.params.id,
-      assignedTo: agent?.user?.toString(),
-      name: req.body.name || (req as any).user?.name || 'Agent Inquiry',
-      email: req.body.email || (req as any).user?.email,
-      phone: req.body.phone || (req as any).user?.phone,
-      message: req.body.message || `Inquiry for agent ${agent?.agencyName || req.params.id}`,
-      isMarketplaceEligible: req.body.isMarketplaceEligible ?? false,
+      name: (req as any).user?.name || 'Agent Inquiry',
+      email: (req as any).user?.email,
+      phone: (req as any).user?.phone,
+      message: `Inquiry for agent ${agent?.agencyName || req.params.id}`,
+      isMarketplaceEligible: false,
       ...req.body,
+      agent: req.params.id,
+      assignedTo: agent.user ? agent.user.toString() : undefined,
     };
     next();
   }),

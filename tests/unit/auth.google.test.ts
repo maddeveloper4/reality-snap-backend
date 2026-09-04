@@ -9,6 +9,20 @@ jest.mock('../../src/modules/auth/session.model');
 describe('Unit: AuthService.googleLogin', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+
+    jest.spyOn(AuthService, 'getGoogleClient').mockReturnValue({
+      verifyIdToken: jest.fn().mockImplementation(async ({ idToken }) => {
+        const decoded: any = jwt.decode(idToken);
+        return {
+          getPayload: () => ({
+            email: decoded?.email || 'existing.google@example.com',
+            email_verified: true,
+            name: decoded?.name || 'Google User',
+            picture: decoded?.picture || 'https://cdn.example.com/avatar.jpg',
+          }),
+        };
+      }),
+    } as any);
   });
 
   it('should authenticate existing user via Google credential', async () => {
