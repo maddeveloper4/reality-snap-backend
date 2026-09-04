@@ -143,7 +143,11 @@ export class ReviewService {
       }
     };
 
-    sendNotification().catch(() => {});
+    if (process.env.NODE_ENV === 'test') {
+      await sendNotification().catch(() => {});
+    } else {
+      sendNotification().catch(() => {});
+    }
 
     return review;
   }
