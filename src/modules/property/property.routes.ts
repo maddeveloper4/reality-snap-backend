@@ -19,6 +19,8 @@ import {
   updatePropertyController,
   deletePropertyController,
   getTopBanksController,
+  getSimilarPropertiesController,
+  downloadPropertyBrochureController,
 } from './property.controller';
 import { getLocalityHotspotsController } from '../analytics/analytics.controller';
 import { topBanksQuerySchema } from '../auction/auction.validator';
@@ -79,7 +81,10 @@ router.get(
   getTopBanksController
 );
 
-// Literal routes must be declared before `/:id`
+// Sub-routes must be declared before `/:id`
+router.get('/:id/similar', optionalAuth, cacheResponse('property:similar', 120), getSimilarPropertiesController);
+router.get('/:id/brochure', downloadPropertyBrochureController);
+
 router.get('/:id', optionalAuth, cacheResponse('property:detail', 120), getPropertyByIdController);
 
 router.post(

@@ -1310,7 +1310,7 @@
                 {
                   "key": "propertyType",
                   "value": "apartment",
-                  "description": "apartment | villa | plot | commercial | office | land | house",
+                  "description": "apartment | villa | plot | commercial | office | land | house | factory | industrial_plot | cold_storage | hotel_resort | serviced_apartment | builder_floor",
                   "disabled": false
                 },
                 {
@@ -1940,6 +1940,71 @@
                   "language": "json"
                 }
               }
+            }
+          }
+        },
+        {
+          "name": "Get Similar Properties",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/properties/:id/similar?limit=6",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "properties",
+                ":id",
+                "similar"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "6",
+                  "description": "Number of similar properties to return",
+                  "disabled": false
+                }
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{propertyId}}",
+                  "description": "Property ID or slug"
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "Download Property Brochure (PDF)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/properties/:id/brochure",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "properties",
+                ":id",
+                "brochure"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{propertyId}}",
+                  "description": "Property ID or slug"
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth"
             }
           }
         }
@@ -3903,7 +3968,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"property\": \"{{propertyId}}\",\n  \"title\": \"Prime Commercial Land Auction - Gachibowli\",\n  \"startingBid\": 25000000,\n  \"reservePrice\": 30000000,\n  \"minBidIncrement\": 500000,\n  \"startTime\": \"2026-09-05T08:21:55.780Z\",\n  \"endTime\": \"2026-09-07T08:21:55.780Z\",\n  \"terms\": \"10% earnest money deposit required before bidding. Balance in 30 days.\"\n}",
+              "raw": "{\n  \"property\": \"{{propertyId}}\",\n  \"title\": \"Prime Commercial Land Auction - Gachibowli\",\n  \"startingBid\": 25000000,\n  \"reservePrice\": 30000000,\n  \"minBidIncrement\": 500000,\n  \"startTime\": \"2026-09-05T08:32:57.379Z\",\n  \"endTime\": \"2026-09-07T08:32:57.380Z\",\n  \"terms\": \"10% earnest money deposit required before bidding. Balance in 30 days.\"\n}",
               "options": {
                 "raw": {
                   "language": "json"

@@ -515,7 +515,7 @@ const propertyModule = {
         { key: "city", value: "Hyderabad", description: "City filter" },
         { key: "locality", value: "Gachibowli", description: "Locality filter" },
         { key: "listingType", value: "sale", description: "sale | rent | lease" },
-        { key: "propertyType", value: "apartment", description: "apartment | villa | plot | commercial | office | land | house" },
+        { key: "propertyType", value: "apartment", description: "apartment | villa | plot | commercial | office | land | house | factory | industrial_plot | cold_storage | hotel_resort | serviced_apartment | builder_floor" },
         { key: "minPrice", value: "5000000", description: "Minimum price in INR" },
         { key: "maxPrice", value: "25000000", description: "Maximum price in INR" },
         { key: "bedrooms", value: "3", description: "BHK bedroom count" },
@@ -725,6 +725,23 @@ const propertyModule = {
         reason: "Incorrect price information",
         description: "The quoted price is different from actual site visit quote."
       }
+    }),
+    createRequestItem({
+      name: "Get Similar Properties",
+      method: "GET",
+      urlPath: "properties/:id/similar",
+      auth: { type: "noauth" },
+      pathVars: [{ key: "id", value: "{{propertyId}}", description: "Property ID or slug" }],
+      query: [
+        { key: "limit", value: "6", description: "Number of similar properties to return" }
+      ]
+    }),
+    createRequestItem({
+      name: "Download Property Brochure (PDF)",
+      method: "GET",
+      urlPath: "properties/:id/brochure",
+      auth: { type: "noauth" },
+      pathVars: [{ key: "id", value: "{{propertyId}}", description: "Property ID or slug" }]
     })
   ]
 };

@@ -17,6 +17,12 @@ export const PROPERTY_TYPES = [
   'commercial_plot',
   'agricultural_land',
   'residential',
+  'factory',
+  'industrial_plot',
+  'cold_storage',
+  'hotel_resort',
+  'serviced_apartment',
+  'builder_floor',
 ] as const;
 
 export const createPropertySchema = z.object({

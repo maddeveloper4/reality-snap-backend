@@ -1014,4 +1014,193 @@ export class PropertyService {
   static async getTopBanks(limit?: number, status?: string) {
     return AuctionService.getTopBanks(limit, status);
   }
+
+  static async getSimilarProperties(idOrSlug: string, limit = 6, currentUserId?: string) {
+    const isObjectId = Types.ObjectId.isValid(idOrSlug);
+    const targetQuery = isObjectId ? { _id: idOrSlug } : { slug: idOrSlug.toLowerCase() };
+    const target = await Property.findOne(targetQuery);
+
+    if (!target) {
+      throw new AppError('Target property not found', 404);
+    }
+
+    const maxResults = Math.min(Math.max(Number(limit) || 6, 1), 20);
+
+    // Criteria: same city, same listingType, available status, excluding target property
+    const baseFilter: Record<string, any> = {
+      _id: { $ne: target._id },
+      status: 'available',
+      listingType: target.listingType,
+      'address.city': target.address.city,
+    };
+
+    // Primary search: matching propertyType and +/- 30% price range
+    const primaryFilter = {
+      ...baseFilter,
+      propertyType: target.propertyType,
+      price: {
+        $gte: Math.round(target.price * 0.7),
+        $lte: Math.round(target.price * 1.3),
+      },
+    };
+
+    let properties = await Property.find(primaryFilter)
+      .sort({ listingTier: -1, views: -1, createdAt: -1 })
+      .limit(maxResults)
+      .populate('owner', 'name email phone avatar')
+      .populate('builder', 'name slug logo')
+      .populate('project', 'name slug');
+
+    // Fallback: If fewer than 3 properties found, relax price constraint
+    if (properties.length < 3) {
+      const existingIds = properties.map((p) => p._id);
+      const relaxedFilter = {
+        ...baseFilter,
+        _id: { $nin: [target._id, ...existingIds] },
+        propertyType: target.propertyType,
+      };
+
+      const additional = await Property.find(relaxedFilter)
+        .sort({ views: -1, createdAt: -1 })
+        .limit(maxResults - properties.length)
+        .populate('owner', 'name email phone avatar')
+        .populate('builder', 'name slug logo')
+        .populate('project', 'name slug');
+
+      properties = [...properties, ...additional];
+    }
+
+    // Secondary fallback: If still fewer than 3, relax propertyType to same city
+    if (properties.length < 3) {
+      const existingIds = properties.map((p) => p._id);
+      const cityFilter = {
+        ...baseFilter,
+        _id: { $nin: [target._id, ...existingIds] },
+      };
+
+      const additional = await Property.find(cityFilter)
+        .sort({ views: -1, createdAt: -1 })
+        .limit(maxResults - properties.length)
+        .populate('owner', 'name email phone avatar')
+        .populate('builder', 'name slug logo')
+        .populate('project', 'name slug');
+
+      properties = [...properties, ...additional];
+    }
+
+    const savedSet = await this.getSavedPropertyIdSet(currentUserId);
+    return this.enrichPropertiesWithSaved(properties, savedSet);
+  }
+
+  static async generateBrochure(idOrSlug: string): Promise<{ buffer: Buffer; filename: string }> {
+    const isObjectId = Types.ObjectId.isValid(idOrSlug);
+    const query = isObjectId ? { _id: idOrSlug } : { slug: idOrSlug.toLowerCase() };
+
+    const property = await Property.findOne(query)
+      .populate('owner', 'name email phone')
+      .populate('builder', 'name')
+      .populate('project', 'name');
+
+    if (!property) {
+      throw new AppError('Property not found for brochure generation', 404);
+    }
+
+    const cleanTitle = property.title.replace(/[^a-zA-Z0-9 ]/g, '');
+    const filename = `${property.slug || cleanTitle.toLowerCase().replace(/\s+/g, '_')}_brochure.pdf`;
+
+    const ownerName = (property.owner as any)?.name || (property.builder as any)?.name || 'Verified Property Owner';
+    const ownerContact = (property.owner as any)?.phone || (property.owner as any)?.email || 'Available via Reality Snap';
+
+    const lines: string[] = [
+      `============================================================`,
+      `REALITY SNAP -- OFFICIAL PROPERTY BROCHURE`,
+      `============================================================`,
+      ``,
+      `TITLE: ${property.title.toUpperCase()}`,
+      `PRICE: INR ${property.price.toLocaleString('en-IN')}`,
+      `LISTING TYPE: ${property.listingType.toUpperCase()}`,
+      `PROPERTY TYPE: ${property.propertyType.toUpperCase().replace('_', ' ')}`,
+      `STATUS: ${property.status.toUpperCase().replace('_', ' ')}`,
+      `LISTING TIER: ${property.listingTier.toUpperCase()}`,
+      `LOCATION: ${property.address.locality}, ${property.address.city}, ${property.address.state} (${property.address.pincode || 'N/A'})`,
+      ``,
+      `------------------------------------------------------------`,
+      `PROPERTY SPECIFICATIONS & CONFIGURATION`,
+      `------------------------------------------------------------`,
+      `* Bedrooms: ${property.features?.bedrooms ?? 'N/A'} | Bathrooms: ${property.features?.bathrooms ?? 'N/A'} | Balconies: ${property.features?.balconies ?? 'N/A'}`,
+      `* Built-up / Super Area: ${property.features?.areaSqFt ? `${property.features.areaSqFt} sq.ft` : 'N/A'}`,
+      `* Furnishing Status: ${(property.features?.furnishing || 'Unfurnished').toUpperCase().replace('_', ' ')}`,
+      `* Floor / Total Floors: ${property.features?.floorNumber !== undefined ? property.features.floorNumber : 'N/A'} of ${property.features?.totalFloors !== undefined ? property.features.totalFloors : 'N/A'}`,
+      `* Facing: ${(property.features?.facing || 'N/A').toUpperCase()}`,
+      ``,
+      `------------------------------------------------------------`,
+      `PROPERTY DESCRIPTION`,
+      `------------------------------------------------------------`,
+      `${(property.description || '').slice(0, 500)}...`,
+      ``,
+      `------------------------------------------------------------`,
+      `AMENITIES & HIGHLIGHTS`,
+      `------------------------------------------------------------`,
+      property.amenities && property.amenities.length > 0
+        ? property.amenities.join(', ')
+        : 'Car Parking, Power Backup, 24x7 Water Supply, Gated Security, Rainwater Harvesting',
+      ``,
+      `------------------------------------------------------------`,
+      `LISTED BY / CONTACT INFORMATION`,
+      `------------------------------------------------------------`,
+      `* Name: ${ownerName}`,
+      `* Contact: ${ownerContact}`,
+      `* Platform Reference ID: ${property._id.toString()}`,
+      ``,
+      `------------------------------------------------------------`,
+      `DISCLAIMER`,
+      `------------------------------------------------------------`,
+      `Generated dynamically via Reality Snap Platform. Details are provided by the lister and subject to physical verification.`,
+    ];
+
+    // Build PDF 1.4 stream
+    const streamContent = `BT\n/F1 10 Tf\n40 750 Td\n14 TL\n` +
+      lines.map((l) => `(${l.replace(/[\(\)\\]/g, '')}) '`).join('\n') +
+      `\nET`;
+
+    const streamLength = Buffer.byteLength(streamContent);
+
+    const pdfData = `%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>
+endobj
+4 0 obj
+<< /Length ${streamLength} >>
+stream
+${streamContent}
+endstream
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000234 00000 n 
+0000000350 00000 n 
+trailer
+<< /Size 6 /Root 1 0 R >>
+startxref
+430
+%%EOF`;
+
+    return {
+      buffer: Buffer.from(pdfData, 'utf-8'),
+      filename,
+    };
+  }
 }

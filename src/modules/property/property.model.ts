@@ -18,7 +18,13 @@ export type PropertyType =
   | 'residential_plot'
   | 'commercial_plot'
   | 'agricultural_land'
-  | 'residential';
+  | 'residential'
+  | 'factory'
+  | 'industrial_plot'
+  | 'cold_storage'
+  | 'hotel_resort'
+  | 'serviced_apartment'
+  | 'builder_floor';
 export type PropertyStatus = 'available' | 'sold' | 'rented' | 'pending' | 'in-auction';
 export type ListingTier = 'basic' | 'featured' | 'premium';
 
@@ -121,6 +127,12 @@ const propertySchema = new Schema<IPropertyDocument>(
         'commercial_plot',
         'agricultural_land',
         'residential',
+        'factory',
+        'industrial_plot',
+        'cold_storage',
+        'hotel_resort',
+        'serviced_apartment',
+        'builder_floor',
       ],
       required: true,
       index: true,

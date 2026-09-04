@@ -24,7 +24,7 @@ Retrieves listings based on status, location, price, property type, sub-types, a
 | `city` | string | - | City name (e.g. `Hyderabad`) |
 | `locality` | string | - | Locality / neighborhood name |
 | `listingType` | string | - | `sale`, `rent`, `lease` |
-| `propertyType` | string | - | `apartment`, `villa`, `plot`, `commercial`, `office`, `land`, `house`, `independent_house`, `penthouse`, `studio`, `shop`, `warehouse`, `residential_plot`, `commercial_plot`, `agricultural_land`, `residential` |
+| `propertyType` | string | - | `apartment`, `villa`, `plot`, `commercial`, `office`, `land`, `house`, `independent_house`, `penthouse`, `studio`, `shop`, `warehouse`, `residential_plot`, `commercial_plot`, `agricultural_land`, `residential`, `factory`, `industrial_plot`, `cold_storage`, `hotel_resort`, `serviced_apartment`, `builder_floor` |
 | `propertySubType` | string | - | Granular sub-type filter (e.g. `penthouse`, `studio`) |
 | `furnishing` | string | - | `unfurnished`, `semi-furnished`, `fully-furnished`, `furnished` |
 | `possessionStatus` | string | - | Possession status (e.g. `ready_to_move`, `under_construction`) |
@@ -300,5 +300,61 @@ Retrieves ranked institutional banking partners and pre-approved home loan lende
   ]
 }
 ```
+
+---
+
+### 16. Get Similar Properties
+Retrieves comparable properties matching the same city, listing type, and property type within a balanced price bracket, powering the Figma "You might be interested in" section.
+
+- **Method**: `GET`
+- **Path**: `/api/v1/properties/:id/similar`
+- **Authentication**: None (Public)
+- **Caching**: 120s TTL (`property:similar`)
+
+#### Query Parameters
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `limit` | number | 6 | Maximum number of similar properties to return (1-20) |
+
+#### Response `200 OK`
+```json
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Similar properties retrieved",
+  "data": [
+    {
+      "_id": "650000000000000000000002",
+      "title": "Contemporary 3BHK Apartment in Financial District",
+      "slug": "contemporary-3bhk-apartment-in-financial-district",
+      "price": 17500000,
+      "propertyType": "apartment",
+      "listingType": "sale",
+      "status": "available",
+      "address": {
+        "locality": "Financial District",
+        "city": "Hyderabad",
+        "state": "Telangana"
+      },
+      "features": {
+        "bedrooms": 3,
+        "bathrooms": 3,
+        "areaSqFt": 2100
+      }
+    }
+  ]
+}
+```
+
+---
+
+### 17. Download Property Brochure (PDF)
+Generates and downloads a dynamic, clean, print-ready PDF 1.4 brochure for the property listing with specifications, amenities, and owner contact details.
+
+- **Method**: `GET`
+- **Path**: `/api/v1/properties/:id/brochure`
+- **Authentication**: None (Public)
+- **Response**: Binary PDF stream (`Content-Type: application/pdf`, `Content-Disposition: attachment; filename="<slug>_brochure.pdf"`)
+
 
 
