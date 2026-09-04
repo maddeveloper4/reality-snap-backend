@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { Types } from 'mongoose';
 import {
   createAuctionController,
   registerAuctionController,
@@ -21,7 +22,7 @@ import {
 import { Auction } from './auction.model';
 import { createLeadController } from '../lead/lead.controller';
 import { authenticate, optionalAuth, validateRequest, cacheResponse } from '../../middlewares';
-import { asyncHandler } from '../../utils';
+import { asyncHandler, AppError } from '../../utils';
 import {
   createAuctionSchema,
   updateAuctionSchema,
@@ -109,13 +110,19 @@ router.post(
   '/:id/inquire',
   optionalAuth,
   asyncHandler(async (req, _res, next) => {
+    if (!Types.ObjectId.isValid(req.params.id)) {
+      throw new AppError('Invalid auction ID format', 400);
+    }
     const auction = await Auction.findById(req.params.id);
+    if (!auction) {
+      throw new AppError('Auction not found', 404);
+    }
     req.body = {
       property: auction?.property?.toString() || undefined,
       name: req.body.name || (req as any).user?.name || 'Auction Inquiry',
       email: req.body.email || (req as any).user?.email,
       phone: req.body.phone || (req as any).user?.phone,
-      message: req.body.message || `Inquiry for Auction ${req.params.id}`,
+      message: req.body.message || `Inquiry for Auction ${auction.title || req.params.id}`,
       ...req.body,
     };
     next();

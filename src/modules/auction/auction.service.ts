@@ -104,6 +104,9 @@ export class AuctionService {
 
 
   static async registerForAuction(auctionId: string, userId: string, depositTransactionId?: string) {
+    if (!Types.ObjectId.isValid(auctionId)) {
+      throw new AppError('Invalid auction ID format', 400);
+    }
     const auction = await Auction.findById(auctionId);
     if (!auction) {
       throw new AppError('Auction listing not found', 404);
@@ -172,6 +175,9 @@ export class AuctionService {
 
 
   static async placeBid(auctionId: string, userId: string, input: PlaceBidInput) {
+    if (!Types.ObjectId.isValid(auctionId)) {
+      throw new AppError('Invalid auction ID format', 400);
+    }
     const auction = await Auction.findById(auctionId);
     if (!auction) {
       throw new AppError('Auction listing not found', 404);
@@ -791,6 +797,9 @@ ${400 + streamLength}
   }
 
   static async completeAuction(auctionId: string, userId: string, userRole: string) {
+    if (!Types.ObjectId.isValid(auctionId)) {
+      throw new AppError('Invalid auction ID format', 400);
+    }
     const auction = await Auction.findById(auctionId).populate('property');
     if (!auction) {
       throw new AppError('Auction not found', 404);

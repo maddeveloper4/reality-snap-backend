@@ -7,7 +7,7 @@ import {
   deleteReviewController,
   markHelpfulController,
 } from './review.controller';
-import { authenticate, validateRequest } from '../../middlewares';
+import { authenticate, optionalAuth, validateRequest } from '../../middlewares';
 import {
   createReviewSchema,
   updateReviewSchema,
@@ -21,7 +21,7 @@ router.get('/', validateRequest({ query: reviewQuerySchema }), getReviewsControl
 
 router.post(
   '/',
-  authenticate,
+  optionalAuth,
   validateRequest({ body: createReviewSchema }),
   createReviewController
 );

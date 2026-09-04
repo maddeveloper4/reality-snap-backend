@@ -4,7 +4,10 @@ export const createReviewSchema = z.object({
   targetType: z.enum(['property', 'project', 'builder', 'vendor', 'agent']),
   targetId: z.string().min(1, 'Target ID is required'),
   rating: z.number().int().min(1).max(5),
+  title: z.string().trim().min(2).max(150).optional(),
   comment: z.string().max(2000).optional(),
+  reviewerName: z.string().trim().min(2, 'Reviewer name must be at least 2 characters').max(100).optional(),
+  reviewerEmail: z.string().trim().email('Invalid reviewer email address').optional(),
   project: z.string().trim().max(200).optional(),
   completedDate: z.string().trim().optional(),
   photos: z.array(z.string().url()).optional(),
@@ -17,6 +20,7 @@ export const replyReviewSchema = z.object({
 
 export const updateReviewSchema = z.object({
   rating: z.number().int().min(1).max(5).optional(),
+  title: z.string().trim().min(2).max(150).optional(),
   comment: z.string().max(2000).optional(),
   project: z.string().trim().max(200).optional(),
   completedDate: z.string().trim().optional(),

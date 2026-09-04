@@ -32,7 +32,7 @@ export class ReviewService {
     }
   }
 
-  static async createReview(userId: string, input: CreateReviewInput) {
+  static async createReview(userId: string | undefined, input: CreateReviewInput) {
     const targetObjId = new Types.ObjectId(input.targetId);
 
     // Validate target entity existence
@@ -53,75 +53,101 @@ export class ReviewService {
       if (!exists) throw new AppError('Agent not found', 404);
     }
 
-    const existing = await Review.findOne({
-      user: userId,
-      targetType: input.targetType,
-      targetId: targetObjId,
-    });
+    if (userId) {
+      const existing = await Review.findOne({
+        user: userId,
+        targetType: input.targetType,
+        targetId: targetObjId,
+      });
 
-    if (existing) {
-      throw new AppError('You have already submitted a review for this entity', 409);
+      if (existing) {
+        throw new AppError('You have already submitted a review for this entity', 409);
+      }
     }
 
-    const review = await Review.create({
+    const reviewData: any = {
       ...input,
-      user: new Types.ObjectId(userId),
       targetId: targetObjId,
       isVerifiedBuyer: input.isVerifiedBuyer || false,
-    });
+    };
+
+    if (userId) {
+      reviewData.user = new Types.ObjectId(userId);
+      reviewData.isGuest = false;
+    } else {
+      reviewData.isGuest = true;
+      reviewData.reviewerName = input.reviewerName?.trim();
+      reviewData.reviewerEmail = input.reviewerEmail?.trim().toLowerCase();
+    }
+
+    const review = await Review.create(reviewData);
 
     await this.recalculateTargetRating(input.targetType, targetObjId);
 
     // Asynchronously dispatch branded notification email to review target
-    User.findById(userId).then(async (reviewer) => {
-      let recipientEmail: string | undefined;
-      let recipientName: string | undefined;
-      let targetName: string = input.targetType;
+    const sendNotification = async () => {
+      try {
+        let reviewerName = input.reviewerName || 'Customer';
+        if (userId) {
+          const reviewer = await User.findById(userId).select('name');
+          if (reviewer?.name) reviewerName = reviewer.name;
+        }
 
+        let recipientEmail: string | undefined;
+        let recipientName: string | undefined;
+        let targetName: string = input.targetType;
 
-      if (input.targetType === 'property') {
-        const prop = await Property.findById(targetObjId).populate('owner', 'name email');
-        if (prop && (prop.owner as any)?.email) {
-          recipientEmail = (prop.owner as any).email;
-          recipientName = (prop.owner as any).name;
-          targetName = prop.title;
+        if (input.targetType === 'property') {
+          const prop = await Property.findById(targetObjId).populate('owner', 'name email');
+          if (prop && (prop.owner as any)?.email) {
+            recipientEmail = (prop.owner as any).email;
+            recipientName = (prop.owner as any).name;
+            targetName = prop.title;
+          }
+        } else if (input.targetType === 'agent') {
+          const ag = await Agent.findById(targetObjId).populate('user', 'name email');
+          if (ag && (ag.user as any)?.email) {
+            recipientEmail = (ag.user as any).email;
+            recipientName = (ag.user as any).name;
+            targetName = ag.agencyName || 'Agent Profile';
+          }
+        } else if (input.targetType === 'vendor') {
+          const ven = await Vendor.findById(targetObjId).populate('owner', 'name email');
+          if (ven && (ven.owner as any)?.email) {
+            recipientEmail = (ven.owner as any).email;
+            recipientName = (ven.owner as any).name;
+            targetName = ven.name;
+          }
         }
-      } else if (input.targetType === 'agent') {
-        const ag = await Agent.findById(targetObjId).populate('user', 'name email');
-        if (ag && (ag.user as any)?.email) {
-          recipientEmail = (ag.user as any).email;
-          recipientName = (ag.user as any).name;
-          targetName = ag.agencyName || 'Agent Profile';
+
+        if (recipientEmail) {
+          const emailData = getNewReviewReceivedEmail({
+            recipientName,
+            reviewerName,
+            rating: input.rating,
+            comment: input.comment || input.title || 'New review submitted',
+            targetType: input.targetType,
+            targetName,
+            reviewId: review._id.toString(),
+          });
+
+          await sendEmail({
+            to: recipientEmail,
+            subject: emailData.subject,
+            text: emailData.text,
+            html: emailData.html,
+          });
         }
-      } else if (input.targetType === 'vendor') {
-        const ven = await Vendor.findById(targetObjId).populate('owner', 'name email');
-        if (ven && (ven.owner as any)?.email) {
-          recipientEmail = (ven.owner as any).email;
-          recipientName = (ven.owner as any).name;
-          targetName = ven.name;
-        }
+      } catch {
+        // Silently catch notification errors
       }
+    };
 
-      if (recipientEmail) {
-        const emailData = getNewReviewReceivedEmail({
-          recipientName,
-          reviewerName: reviewer?.name || 'Verified Customer',
-          rating: input.rating,
-          comment: input.comment || 'New review submitted',
-          targetType: input.targetType,
-          targetName,
-          reviewId: review._id.toString(),
-        });
-
-        sendEmail({
-          to: recipientEmail,
-          subject: emailData.subject,
-          text: emailData.text,
-          html: emailData.html,
-        }).catch(() => {});
-      }
-
-    }).catch(() => {});
+    if (process.env.NODE_ENV === 'test') {
+      await sendNotification().catch(() => {});
+    } else {
+      sendNotification().catch(() => {});
+    }
 
     return review;
   }
@@ -242,10 +268,11 @@ export class ReviewService {
     const review = await Review.findById(reviewId);
     if (!review) throw new AppError('Review not found', 404);
 
-    if (review.user.toString() !== userId && userRole !== 'admin') {
+    if (review.user?.toString() !== userId && userRole !== 'admin') {
       throw new AppError('Unauthorized: You can only edit your own reviews', 403);
     }
 
+    if (input.title !== undefined) review.title = input.title;
     if (input.rating !== undefined) review.rating = input.rating;
     if (input.comment !== undefined) review.comment = input.comment;
     if (input.project !== undefined) review.project = input.project;
@@ -266,7 +293,7 @@ export class ReviewService {
     const review = await Review.findById(reviewId);
     if (!review) throw new AppError('Review not found', 404);
 
-    if (review.user.toString() !== userId && userRole !== 'admin') {
+    if (review.user?.toString() !== userId && userRole !== 'admin') {
       throw new AppError('Unauthorized: You can only delete your own reviews', 403);
     }
 

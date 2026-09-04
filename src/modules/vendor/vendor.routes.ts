@@ -1,4 +1,6 @@
 import { Router } from 'express';
+import { Types } from 'mongoose';
+import { Vendor } from './vendor.model';
 import {
   createVendorController,
   getMyListingsController,
@@ -23,7 +25,7 @@ import { createLeadController, getLeadsController } from '../lead/lead.controlle
 import { submitKYCController } from '../user/user.controller';
 import { submitKYCSchema } from '../user/user.validator';
 import { authenticate, optionalAuth, authorizeRoles, validateRequest, cacheResponse, authRateLimiter } from '../../middlewares';
-import { asyncHandler } from '../../utils';
+import { asyncHandler, AppError } from '../../utils';
 import {
   createVendorSchema,
   updateVendorSchema,
@@ -82,13 +84,22 @@ router.post(
   '/:id/quote',
   optionalAuth,
   asyncHandler(async (req, _res, next) => {
+    if (!Types.ObjectId.isValid(req.params.id)) {
+      throw new AppError('Invalid vendor ID format', 400);
+    }
+    const vendor = await Vendor.findById(req.params.id);
+    if (!vendor) {
+      throw new AppError('Vendor not found', 404);
+    }
     req.body = {
       name: req.body.name || (req as any).user?.name || 'Vendor Quote Request',
       email: req.body.email || (req as any).user?.email,
       phone: req.body.phone || (req as any).user?.phone,
-      message: req.body.message || `Quote requested for vendor ${req.params.id}`,
-      isMarketplaceEligible: req.body.isMarketplaceEligible ?? true,
+      message: req.body.message || `Quote requested for vendor ${vendor.name || req.params.id}`,
+      isMarketplaceEligible: req.body.isMarketplaceEligible ?? false,
       ...req.body,
+      vendor: req.params.id,
+      assignedTo: vendor.owner ? vendor.owner.toString() : undefined,
     };
     next();
   }),

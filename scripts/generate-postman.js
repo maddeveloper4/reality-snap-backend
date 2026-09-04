@@ -515,7 +515,7 @@ const propertyModule = {
         { key: "city", value: "Hyderabad", description: "City filter" },
         { key: "locality", value: "Gachibowli", description: "Locality filter" },
         { key: "listingType", value: "sale", description: "sale | rent | lease" },
-        { key: "propertyType", value: "apartment", description: "apartment | villa | plot | commercial | office | land | house" },
+        { key: "propertyType", value: "apartment", description: "apartment | villa | plot | commercial | office | land | house | factory | industrial_plot | cold_storage | hotel_resort | serviced_apartment | builder_floor" },
         { key: "minPrice", value: "5000000", description: "Minimum price in INR" },
         { key: "maxPrice", value: "25000000", description: "Maximum price in INR" },
         { key: "bedrooms", value: "3", description: "BHK bedroom count" },
@@ -725,6 +725,23 @@ const propertyModule = {
         reason: "Incorrect price information",
         description: "The quoted price is different from actual site visit quote."
       }
+    }),
+    createRequestItem({
+      name: "Get Similar Properties",
+      method: "GET",
+      urlPath: "properties/:id/similar",
+      auth: { type: "noauth" },
+      pathVars: [{ key: "id", value: "{{propertyId}}", description: "Property ID or slug" }],
+      query: [
+        { key: "limit", value: "6", description: "Number of similar properties to return" }
+      ]
+    }),
+    createRequestItem({
+      name: "Download Property Brochure (PDF)",
+      method: "GET",
+      urlPath: "properties/:id/brochure",
+      auth: { type: "noauth" },
+      pathVars: [{ key: "id", value: "{{propertyId}}", description: "Property ID or slug" }]
     })
   ]
 };
@@ -1532,7 +1549,23 @@ const reviewModule = {
         targetType: "agent",
         targetId: "{{agentId}}",
         rating: 5,
+        title: "Outstanding Support & Professionalism",
         comment: "Excellent support, highly professional guidance throughout the process!"
+      }
+    }),
+    createRequestItem({
+      name: "Post Guest Review & Rating",
+      method: "POST",
+      urlPath: "reviews",
+      auth: { type: "noauth" },
+      body: {
+        targetType: "agent",
+        targetId: "{{agentId}}",
+        rating: 5,
+        title: "Smooth Deal Closing with Neha",
+        comment: "Found a wonderful apartment in Jubilee Hills. Very responsive and polite!",
+        reviewerName: "Rahul Sharma",
+        reviewerEmail: "rahul.sharma@example.com"
       }
     }),
     createRequestItem({
@@ -1571,12 +1604,18 @@ const contentModule = {
       auth: { type: "noauth" }
     }),
     createRequestItem({
+      name: "Get Magazine Categories",
+      method: "GET",
+      urlPath: "content/categories",
+      auth: { type: "noauth" }
+    }),
+    createRequestItem({
       name: "Get Articles List",
       method: "GET",
       urlPath: "content",
       auth: { type: "noauth" },
       query: [
-        { key: "category", value: "market_trends", description: "news | buying_guide | market_trends | magazine_edition" },
+        { key: "category", value: "market_trends", description: "news | buying_guide | market_trends | magazine_edition | market_reports | investment_tips | area_insights" },
         { key: "search", value: "Hyderabad", description: "Search keyword" },
         { key: "page", value: "1", description: "Page" },
         { key: "limit", value: "10", description: "Limit" }
@@ -1598,8 +1637,12 @@ const contentModule = {
         content: "Detailed analysis on price appreciation across Financial District, Neopolis, and Kokapet...",
         summary: "Discover top performing localities in Hyderabad real estate market.",
         coverImage: "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab",
-        category: "market_trends",
-        status: "published"
+        category: "magazine_edition",
+        status: "published",
+        pdfUrl: "https://example.com/editions/reality-snap-issue-42.pdf",
+        digitalEditionUrl: "https://example.com/flipbook/issue-42",
+        totalPages: 48,
+        edition: "Issue #42 — Q3 2026"
       },
       testScripts: [
         "pm.test('Article created', function () {",

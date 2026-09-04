@@ -14,7 +14,7 @@ The Content & Magazine API powers the digital magazine engine, real estate marke
 - **Authentication**: None (Public)
 - **Caching**: 300s TTL (`content:article`)
 - **Query Parameters**:
-  - `category` *(string, optional)*: `news` | `buying_guide` | `market_trends` | `magazine_edition`
+  - `category` *(string, optional)*: `news` | `buying_guide` | `market_trends` | `magazine_edition` | `market_reports` | `investment_tips` | `area_insights`
   - `search` *(string, optional, sanitized via `createSafeSearchRegExp`)*
   - `page` *(number, default: 1)*
   - `limit` *(number, default: 10)*
@@ -45,6 +45,9 @@ The Content & Magazine API powers the digital magazine engine, real estate marke
   - `buying_guide` (Home Buying Guides)
   - `market_trends` (Market Trends & Analytics)
   - `magazine_edition` (Magazine Editions)
+  - `market_reports` (Market Reports & Research)
+  - `investment_tips` (Investment Tips & Strategies)
+  - `area_insights` (Area & Locality Insights)
 
 ---
 
@@ -75,10 +78,14 @@ The Content & Magazine API powers the digital magazine engine, real estate marke
   - `title` *(string, 5-200 chars, required)*
   - `summary` *(string, max 1000 chars, optional)*
   - `content` *(string, min 20 chars, required)*
-  - `category` *(enum, required)*: `news` | `buying_guide` | `market_trends` | `magazine_edition`
+  - `category` *(enum, required)*: `news` | `buying_guide` | `market_trends` | `magazine_edition` | `market_reports` | `investment_tips` | `area_insights`
   - `coverImage` *(URL, optional)*
   - `isFeatured` *(boolean, optional)*
   - `status` *(enum, optional)*: `draft` | `published`
+  - `pdfUrl` *(URL, optional)*: Downloadable or viewable issue PDF
+  - `digitalEditionUrl` *(URL, optional)*: Digital Flipbook / HTML5 viewer link
+  - `totalPages` *(integer, optional)*: Number of pages in digital edition
+  - `edition` *(string, optional)*: Edition title or volume label (e.g. `Issue #42 — Q3 2026`)
 
 ---
 
@@ -98,6 +105,10 @@ The Content & Magazine API powers the digital magazine engine, real estate marke
   - `coverImage` *(URL, optional)*
   - `isFeatured` *(boolean, optional)*
   - `status` *(enum: `draft` | `published`, optional)*
+  - `pdfUrl` *(URL, optional)*
+  - `digitalEditionUrl` *(URL, optional)*
+  - `totalPages` *(integer, optional)*
+  - `edition` *(string, optional)*
 
 #### Response `200 OK`
 ```json

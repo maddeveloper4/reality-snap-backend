@@ -4,6 +4,7 @@ import { Property } from '../property/property.model';
 import { Project } from '../project/project.model';
 import { Agent } from '../agent/agent.model';
 import { Builder } from '../builder/builder.model';
+import { Vendor } from '../vendor/vendor.model';
 import { Subscription } from '../payment/subscription.model';
 import { Transaction } from '../payment/transaction.model';
 import { User } from '../user/user.model';
@@ -32,8 +33,8 @@ export class LeadService {
    * Submits a new lead inquiry for a property, project, or marketplace general pool.
    */
   static async createLead(buyerId: string | undefined, input: CreateLeadInput) {
-    if (!input.property && !input.project && !input.agent && !input.builder && !input.isMarketplaceEligible) {
-      throw new AppError('Lead must specify either a property, project, agent, builder, or marketplace eligibility', 400);
+    if (!input.property && !input.project && !input.agent && !input.builder && !input.vendor && !input.isMarketplaceEligible) {
+      throw new AppError('Lead must specify either a property, project, agent, builder, vendor, or marketplace eligibility', 400);
     }
 
     let assignedOwnerId: Types.ObjectId | undefined;
@@ -86,6 +87,18 @@ export class LeadService {
         assignedOwnerId = builderDoc.owner;
       }
       if (!city && builderDoc.city) city = builderDoc.city;
+    } else if (input.vendor) {
+      if (!Types.ObjectId.isValid(input.vendor)) {
+        throw new AppError('Invalid vendor ID format', 400);
+      }
+      const vendorDoc = await Vendor.findById(input.vendor);
+      if (!vendorDoc) {
+        throw new AppError('Associated vendor not found', 404);
+      }
+      if (vendorDoc.owner) {
+        assignedOwnerId = vendorDoc.owner;
+      }
+      if (!city && vendorDoc.city) city = vendorDoc.city;
     }
 
     const lead = await Lead.create({
@@ -97,6 +110,7 @@ export class LeadService {
       project: input.project ? new Types.ObjectId(input.project) : undefined,
       agent: input.agent ? new Types.ObjectId(input.agent) : undefined,
       builder: input.builder ? new Types.ObjectId(input.builder) : undefined,
+      vendor: input.vendor ? new Types.ObjectId(input.vendor) : undefined,
       assignedTo: assignedOwnerId,
     });
 
@@ -177,6 +191,10 @@ export class LeadService {
       filter.builder = new Types.ObjectId(query.builder);
     }
 
+    if (query.vendor) {
+      filter.vendor = new Types.ObjectId(query.vendor);
+    }
+
     if (query.city) {
       filter.city = createSafeSearchRegExp(query.city.trim());
     }
@@ -225,6 +243,7 @@ export class LeadService {
       Lead.find(filter)
         .populate('property', 'title price listingType address')
         .populate('project', 'name projectType status address')
+        .populate('vendor', 'name category address phone')
         .populate('buyer', 'name email phone')
         .sort({ createdAt: -1 })
         .skip(skip)

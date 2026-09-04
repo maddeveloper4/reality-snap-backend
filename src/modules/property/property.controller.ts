@@ -130,3 +130,21 @@ export const deletePropertyController = asyncHandler(async (req: Request, res: R
   await cacheInvalidateNamespace(CACHE_KEYS.propertyDetail);
   return sendSuccess(res, 200, 'Property listing deleted successfully');
 });
+
+export const getSimilarPropertiesController = asyncHandler(async (req: Request, res: Response) => {
+  const limit = req.query.limit ? Number(req.query.limit) : 6;
+  const properties = await PropertyService.getSimilarProperties(
+    req.params.id,
+    limit,
+    req.user?.id
+  );
+  return sendSuccess(res, 200, 'Similar properties retrieved', properties);
+});
+
+export const downloadPropertyBrochureController = asyncHandler(async (req: Request, res: Response) => {
+  const { buffer, filename } = await PropertyService.generateBrochure(req.params.id);
+  res.setHeader('Content-Type', 'application/pdf');
+  res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
+  res.setHeader('Content-Length', buffer.length);
+  return res.send(buffer);
+});

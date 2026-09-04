@@ -1,9 +1,12 @@
 import { Request, Response } from 'express';
 import { ReviewService } from './review.service';
-import { sendSuccess, asyncHandler } from '../../utils';
+import { AppError, sendSuccess, asyncHandler } from '../../utils';
 
 export const createReviewController = asyncHandler(async (req: Request, res: Response) => {
-  const review = await ReviewService.createReview(req.user!.id, req.body);
+  if (!req.user && (!req.body.reviewerName || !req.body.reviewerEmail)) {
+    throw new AppError('Guest reviews require reviewerName and reviewerEmail', 400);
+  }
+  const review = await ReviewService.createReview(req.user?.id, req.body);
   return sendSuccess(res, 201, 'Review submitted successfully', review);
 });
 

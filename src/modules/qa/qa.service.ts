@@ -21,6 +21,7 @@ import {
   getNewQuestionReceivedEmail,
   getQuestionAnsweredEmail,
 } from '../../utils';
+import { logger } from '../../config/logger.config';
 
 export class QAService {
   /**
@@ -125,6 +126,8 @@ export class QAService {
             // Email failure should not disrupt API flow
           }
         }
+      }).catch((err) => {
+        logger.error({ err }, '[QA] Failed to dispatch new question notifications');
       });
     }
 
@@ -570,6 +573,9 @@ export class QAService {
    * Get Q&A aggregate statistics for a builder or agent
    */
   static async getQAStats(targetType: QATargetType, targetId: string) {
+    if (!Types.ObjectId.isValid(targetId)) {
+      throw new AppError('Invalid target ObjectId format', 400);
+    }
     const targetObjId = new Types.ObjectId(targetId);
     await this.getTargetEntity(targetType, targetObjId);
 
