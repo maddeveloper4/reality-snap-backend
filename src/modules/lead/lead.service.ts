@@ -33,8 +33,8 @@ export class LeadService {
    * Submits a new lead inquiry for a property, project, or marketplace general pool.
    */
   static async createLead(buyerId: string | undefined, input: CreateLeadInput) {
-    if (!input.property && !input.project && !input.agent && !input.builder && !input.isMarketplaceEligible) {
-      throw new AppError('Lead must specify either a property, project, agent, builder, or marketplace eligibility', 400);
+    if (!input.property && !input.project && !input.agent && !input.builder && !input.vendor && !input.isMarketplaceEligible) {
+      throw new AppError('Lead must specify either a property, project, agent, builder, vendor, or marketplace eligibility', 400);
     }
 
     let assignedOwnerId: Types.ObjectId | undefined;
