@@ -3,6 +3,7 @@ import { StartConversationInput, SendMessageInput, ConversationQueryInput, Messa
 import { AppError } from '../../utils';
 import mongoose, { Types } from 'mongoose';
 import { UploadService } from '../upload/upload.service';
+import { emitChatMessage } from '../../socket/gateway';
 
 export class ChatService {
   static async startConversation(senderId: string, data: StartConversationInput) {
@@ -79,6 +80,10 @@ export class ChatService {
       if (typeof conversation.save === 'function') {
         await conversation.save();
       }
+
+      try {
+        emitChatMessage(conversation._id.toString(), message);
+      } catch {}
     }
 
     if (typeof conversation.populate === 'function') {
@@ -220,11 +225,16 @@ export class ChatService {
       await conversation.save();
     }
 
-    if (typeof message.populate === 'function') {
-      return message.populate('sender', 'name avatar');
-    }
+    const finalMessage =
+      typeof message.populate === 'function'
+        ? await message.populate('sender', 'name avatar')
+        : message;
 
-    return message;
+    try {
+      emitChatMessage(conversationId, finalMessage);
+    } catch {}
+
+    return finalMessage;
   }
 
 
@@ -307,11 +317,16 @@ export class ChatService {
       await conversation.save();
     }
 
-    if (typeof message.populate === 'function') {
-      return message.populate('sender', 'name avatar');
-    }
+    const finalMessage =
+      typeof message.populate === 'function'
+        ? await message.populate('sender', 'name avatar')
+        : message;
 
-    return message;
+    try {
+      emitChatMessage(conversationId, finalMessage);
+    } catch {}
+
+    return finalMessage;
   }
 }
 

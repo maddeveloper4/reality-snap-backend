@@ -249,6 +249,10 @@ export class UploadService {
       throw new AppError('Unauthorized: Access to protected system asset is prohibited', 403);
     }
 
+    if (!user?.id && user?.role !== 'admin') {
+      throw new AppError('Unauthorized: Authentication required to delete files', 401);
+    }
+
     const sanitizedKey = path.basename(key);
 
     // IDOR Ownership verification via Upload model record
@@ -256,13 +260,15 @@ export class UploadService {
       $or: [{ key }, { key: sanitizedKey }, { key: `${config.storage.uploadDir}/${sanitizedKey}` }],
     });
 
-    if (uploadRecord && user) {
+    if (uploadRecord) {
       const isOwner = user.id && uploadRecord.uploadedBy && uploadRecord.uploadedBy.toString() === user.id.toString();
       const isAdmin = user.role === 'admin';
 
       if (!isOwner && !isAdmin) {
         throw new AppError('Forbidden: You do not have permission to delete this file', 403);
       }
+    } else if (user.role !== 'admin') {
+      throw new AppError('File record not found or unauthorized to delete', 404);
     }
 
     if (config.storage.driver === 's3') {

@@ -283,6 +283,7 @@ export class AuthService {
     if (
       !user ||
       !user.otp ||
+      user.otp.type !== 'password_reset' ||
       (user.otp.code !== hashedInputOtp && user.otp.code !== input.otp) ||
       user.otp.expiresAt < new Date()
     ) {
@@ -414,7 +415,13 @@ export class AuthService {
    */
   static async verifyEmail(userId: string, otp: string) {
     const user = await User.findById(userId);
-    if (!user || !user.otp || user.otp.code !== otp || user.otp.expiresAt < new Date()) {
+    const hashedInputOtp = hashToken(otp);
+    if (
+      !user ||
+      !user.otp ||
+      (user.otp.code !== hashedInputOtp && user.otp.code !== otp) ||
+      user.otp.expiresAt < new Date()
+    ) {
       throw new AppError('Invalid or expired OTP code', 400);
     }
 

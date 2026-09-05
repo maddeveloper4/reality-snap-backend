@@ -24,6 +24,7 @@ export interface ITransactionDocument extends Document<Types.ObjectId> {
   discountAmount?: number;
   couponCode?: string;
   gstBreakdown?: IGstBreakdown;
+  metadata?: Record<string, any>;
   refundStatus?: 'none' | 'requested' | 'refunded' | 'rejected';
   refundReason?: string;
   refundedAt?: Date;
@@ -59,6 +60,7 @@ const transactionSchema = new Schema<ITransactionDocument>(
     discountAmount: { type: Number, default: 0 },
     couponCode: { type: String },
     gstBreakdown: { type: gstBreakdownSchema },
+    metadata: { type: Schema.Types.Mixed },
     refundStatus: { type: String, enum: ['none', 'requested', 'refunded', 'rejected'], default: 'none' },
     refundReason: { type: String },
     refundedAt: { type: Date },

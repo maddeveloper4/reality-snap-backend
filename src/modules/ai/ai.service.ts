@@ -893,7 +893,7 @@ Return JSON:
     if (criteria.city) query['address.city'] = new RegExp(criteria.city, 'i');
     if (criteria.locality) query['address.locality'] = new RegExp(criteria.locality, 'i');
     if (criteria.propertyType) query.propertyType = criteria.propertyType;
-    if (criteria.bedrooms) query.bedrooms = criteria.bedrooms;
+    if (criteria.bedrooms) query['features.bedrooms'] = criteria.bedrooms;
     if (criteria.budget) query.price = { $lte: criteria.budget };
 
     const limit = criteria.limit || 5;

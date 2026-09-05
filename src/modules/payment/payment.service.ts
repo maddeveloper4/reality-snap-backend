@@ -307,6 +307,10 @@ export class PaymentService {
         discountAmount,
         couponCode: appliedCoupon,
         gstBreakdown,
+        metadata: {
+          plan: input.plan,
+          billingCycle: input.billingCycle,
+        },
       });
 
       return {
@@ -362,6 +366,10 @@ export class PaymentService {
       discountAmount,
       couponCode: appliedCoupon,
       gstBreakdown,
+      metadata: {
+        plan: input.plan,
+        billingCycle: input.billingCycle,
+      },
     });
 
     return {
@@ -386,6 +394,10 @@ export class PaymentService {
     const transaction = await Transaction.findOne({ razorpayOrderId: input.razorpayOrderId });
     if (!transaction) {
       throw new AppError('Transaction order not found', 404);
+    }
+
+    if (transaction.user && transaction.user.toString() !== userId) {
+      throw new AppError('Unauthorized access to transaction', 403);
     }
 
     // Idempotency check: return existing subscription if already processed
@@ -478,6 +490,10 @@ export class PaymentService {
     const transaction = await Transaction.findOne({ stripePaymentIntentId: input.paymentIntentId });
     if (!transaction) {
       throw new AppError('Stripe payment transaction not found', 404);
+    }
+
+    if (transaction.user && transaction.user.toString() !== userId) {
+      throw new AppError('Unauthorized access to transaction', 403);
     }
 
     const existingSubscription = await Subscription.findOne({ stripePaymentIntentId: input.paymentIntentId });
@@ -743,6 +759,10 @@ export class PaymentService {
       purpose: 'listing_upgrade',
       invoiceNumber,
       gstBreakdown,
+      metadata: {
+        propertyId: input.propertyId,
+        tier: input.tier,
+      },
     });
 
     return {
@@ -926,22 +946,40 @@ export class PaymentService {
           transaction.razorpayPaymentId = paymentEntity?.id;
           await transaction.save({ session });
 
-          const startDate = new Date();
-          const endDate = new Date();
-          endDate.setMonth(endDate.getMonth() + 1);
+          if (transaction.purpose === 'listing_upgrade') {
+            const propertyId = transaction.metadata?.propertyId || paymentEntity?.notes?.propertyId;
+            const tier = transaction.metadata?.tier || paymentEntity?.notes?.tier || 'featured';
+            if (propertyId) {
+              await Property.updateOne(
+                { _id: propertyId },
+                { $set: { isFeatured: true, featuredTier: tier } },
+                session ? { session } : undefined
+              );
+            }
+          } else {
+            const plan = transaction.metadata?.plan || paymentEntity?.notes?.plan || 'gold';
+            const billingCycle = transaction.metadata?.billingCycle || paymentEntity?.notes?.billingCycle || 'monthly';
+            const startDate = new Date();
+            const endDate = new Date();
+            if (billingCycle === 'yearly') {
+              endDate.setFullYear(endDate.getFullYear() + 1);
+            } else {
+              endDate.setMonth(endDate.getMonth() + 1);
+            }
 
-          await Subscription.findOneAndUpdate(
-            { razorpayOrderId: orderId },
-            {
-              user: transaction.user,
-              plan: 'gold',
-              billingCycle: 'monthly',
-              status: 'active',
-              startDate,
-              endDate,
-            },
-            { upsert: true, new: true, session }
-          );
+            await Subscription.findOneAndUpdate(
+              { razorpayOrderId: orderId },
+              {
+                user: transaction.user,
+                plan,
+                billingCycle,
+                status: 'active',
+                startDate,
+                endDate,
+              },
+              { upsert: true, new: true, session }
+            );
+          }
         });
       }
     } else if (event === 'payment.failed') {

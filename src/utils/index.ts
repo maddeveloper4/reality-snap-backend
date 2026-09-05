@@ -11,3 +11,4 @@ export * from './image-quality.util';
 export * from './geo-polygon.util';
 export * from './email-templates';
 export * from './transaction.util';
+export * from './pdf.util';

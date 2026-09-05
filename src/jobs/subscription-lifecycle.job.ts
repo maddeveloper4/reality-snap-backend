@@ -56,10 +56,10 @@ export const processSubscriptionLifecycle = async (): Promise<{ expiredCount: nu
       }
     }
 
-    // Demote premium / featured property listings to standard tier
+    // Demote premium / featured property listings to basic tier
     const demoted = await Property.updateMany(
       { owner: { $in: expiredUserIds }, listingTier: { $in: ['featured', 'premium'] } },
-      { $set: { listingTier: 'standard', isFeatured: false } }
+      { $set: { listingTier: 'basic', isFeatured: false } }
     );
 
     if (demoted.modifiedCount > 0) {

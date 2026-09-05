@@ -25,6 +25,7 @@ import {
 import { getLocalityHotspotsController } from '../analytics/analytics.controller';
 import { topBanksQuerySchema } from '../auction/auction.validator';
 import { authenticate, optionalAuth, authorizeRoles, validateRequest, cacheResponse, writeRateLimiter } from '../../middlewares';
+import { enforceListingQuota } from '../../middlewares/subscription.middleware';
 import {
   createPropertySchema,
   updatePropertySchema,
@@ -90,6 +91,7 @@ router.get('/:id', optionalAuth, cacheResponse('property:detail', 120), getPrope
 router.post(
   '/',
   authenticate,
+  enforceListingQuota(),
   writeRateLimiter,
   validateRequest({ body: createPropertySchema }),
   createPropertyController
