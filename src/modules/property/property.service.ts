@@ -23,6 +23,7 @@ import {
 import {
   AppError,
   createSafeSearchRegExp,
+  buildPdf14Document,
   validateClosedPolygonRing,
   calculateParcelMetrics,
   normalizePolygonCoordinates,
@@ -363,13 +364,23 @@ export class PropertyService {
 
     const skip = (query.page - 1) * query.limit;
 
+    const countFilter: any = { ...filter };
+    if (countFilter.location && (countFilter.location as any).$near) {
+      const radiusInRadians = (query.radiusKm || 10) / 6378.1;
+      countFilter.location = {
+        $geoWithin: {
+          $centerSphere: [[query.nearLng, query.nearLat], radiusInRadians],
+        },
+      };
+    }
+
     const [properties, total, savedSet] = await Promise.all([
       Property.find(filter)
         .populate('owner', 'name email phone avatar')
         .sort(sortOption)
         .skip(skip)
         .limit(query.limit),
-      Property.countDocuments(filter),
+      Property.countDocuments(countFilter),
       this.getSavedPropertyIdSet(currentUserId),
     ]);
 
@@ -1158,48 +1169,10 @@ export class PropertyService {
       `Generated dynamically via Reality Snap Platform. Details are provided by the lister and subject to physical verification.`,
     ];
 
-    // Build PDF 1.4 stream
-    const streamContent = `BT\n/F1 10 Tf\n40 750 Td\n14 TL\n` +
-      lines.map((l) => `(${l.replace(/[\(\)\\]/g, '')}) '`).join('\n') +
-      `\nET`;
-
-    const streamLength = Buffer.byteLength(streamContent);
-
-    const pdfData = `%PDF-1.4
-1 0 obj
-<< /Type /Catalog /Pages 2 0 R >>
-endobj
-2 0 obj
-<< /Type /Pages /Kids [3 0 R] /Count 1 >>
-endobj
-3 0 obj
-<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>
-endobj
-4 0 obj
-<< /Length ${streamLength} >>
-stream
-${streamContent}
-endstream
-endobj
-5 0 obj
-<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
-endobj
-xref
-0 6
-0000000000 65535 f 
-0000000009 00000 n 
-0000000058 00000 n 
-0000000115 00000 n 
-0000000234 00000 n 
-0000000350 00000 n 
-trailer
-<< /Size 6 /Root 1 0 R >>
-startxref
-430
-%%EOF`;
+    const buffer = buildPdf14Document(lines);
 
     return {
-      buffer: Buffer.from(pdfData, 'utf-8'),
+      buffer,
       filename,
     };
   }

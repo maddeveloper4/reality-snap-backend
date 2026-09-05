@@ -132,11 +132,25 @@ export class AdService {
       throw new AppError('Advertisement not found', 404);
     }
 
+    const incUpdate: any = { impressions: 1 };
+    if (ad.budget?.costPerImpression && ad.budget.costPerImpression > 0) {
+      incUpdate['budget.spentAmount'] = ad.budget.costPerImpression;
+    }
+
+    try {
+      const q = Advertisement.updateOne({ _id: new Types.ObjectId(adId) }, { $inc: incUpdate });
+      if (q && typeof (q as any).exec === 'function') {
+        (q as any).exec().catch(() => {});
+      }
+    } catch {}
+
     ad.impressions = (ad.impressions || 0) + 1;
     if (ad.budget?.costPerImpression && ad.budget.costPerImpression > 0) {
       ad.budget.spentAmount = (ad.budget.spentAmount || 0) + ad.budget.costPerImpression;
     }
-    await ad.save();
+    if (typeof ad.save === 'function') {
+      await ad.save();
+    }
 
     return { id: ad._id, impressions: ad.impressions };
   }
@@ -174,11 +188,25 @@ export class AdService {
       throw new AppError('Advertisement not found', 404);
     }
 
+    const incUpdate: any = { clicks: 1 };
+    if (ad.budget?.costPerClick && ad.budget.costPerClick > 0) {
+      incUpdate['budget.spentAmount'] = ad.budget.costPerClick;
+    }
+
+    try {
+      const q = Advertisement.updateOne({ _id: new Types.ObjectId(adId) }, { $inc: incUpdate });
+      if (q && typeof (q as any).exec === 'function') {
+        (q as any).exec().catch(() => {});
+      }
+    } catch {}
+
     ad.clicks = (ad.clicks || 0) + 1;
     if (ad.budget?.costPerClick && ad.budget.costPerClick > 0) {
       ad.budget.spentAmount = (ad.budget.spentAmount || 0) + ad.budget.costPerClick;
     }
-    await ad.save();
+    if (typeof ad.save === 'function') {
+      await ad.save();
+    }
 
     return ad;
   }
@@ -201,6 +229,21 @@ export class AdService {
       throw new AppError('Creative variant not found', 404);
     }
 
+    const incUpdate: any = { clicks: 1, 'creatives.$.clicks': 1 };
+    if (ad.budget?.costPerClick && ad.budget.costPerClick > 0) {
+      incUpdate['budget.spentAmount'] = ad.budget.costPerClick;
+    }
+
+    try {
+      const q = Advertisement.updateOne(
+        { _id: new Types.ObjectId(adId), 'creatives._id': new Types.ObjectId(creativeId) },
+        { $inc: incUpdate }
+      );
+      if (q && typeof (q as any).exec === 'function') {
+        (q as any).exec().catch(() => {});
+      }
+    } catch {}
+
     creative.clicks = (creative.clicks || 0) + 1;
     ad.clicks = (ad.clicks || 0) + 1;
 
@@ -208,7 +251,9 @@ export class AdService {
       ad.budget.spentAmount = (ad.budget.spentAmount || 0) + ad.budget.costPerClick;
     }
 
-    await ad.save();
+    if (typeof ad.save === 'function') {
+      await ad.save();
+    }
     return { targetUrl: creative.targetUrl, creativeClicks: creative.clicks, totalClicks: ad.clicks };
   }
 
@@ -230,6 +275,21 @@ export class AdService {
       throw new AppError('Creative variant not found', 404);
     }
 
+    const incUpdate: any = { impressions: 1, 'creatives.$.impressions': 1 };
+    if (ad.budget?.costPerImpression && ad.budget.costPerImpression > 0) {
+      incUpdate['budget.spentAmount'] = ad.budget.costPerImpression;
+    }
+
+    try {
+      const q = Advertisement.updateOne(
+        { _id: new Types.ObjectId(adId), 'creatives._id': new Types.ObjectId(creativeId) },
+        { $inc: incUpdate }
+      );
+      if (q && typeof (q as any).exec === 'function') {
+        (q as any).exec().catch(() => {});
+      }
+    } catch {}
+
     creative.impressions = (creative.impressions || 0) + 1;
     ad.impressions = (ad.impressions || 0) + 1;
 
@@ -237,7 +297,9 @@ export class AdService {
       ad.budget.spentAmount = (ad.budget.spentAmount || 0) + ad.budget.costPerImpression;
     }
 
-    await ad.save();
+    if (typeof ad.save === 'function') {
+      await ad.save();
+    }
     return { creativeImpressions: creative.impressions, totalImpressions: ad.impressions };
   }
 

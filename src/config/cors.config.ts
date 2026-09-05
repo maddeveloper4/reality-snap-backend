@@ -7,6 +7,29 @@ import { config } from './env.config';
 const getAllowedOrigins = (): (string | RegExp)[] | boolean => {
   const originSetting = config?.security?.corsOrigin;
 
+  if (config.isProduction) {
+    const origins: (string | RegExp)[] = [];
+    if (originSetting && originSetting !== '*') {
+      origins.push(...originSetting.split(',').map((origin) => origin.trim()).filter(Boolean));
+    }
+    if (config.app.frontendUrl && !origins.includes(config.app.frontendUrl)) {
+      origins.push(config.app.frontendUrl);
+    }
+    if (config.app.adminUrl) {
+      try {
+        const adminOrigin = new URL(config.app.adminUrl).origin;
+        if (!origins.includes(adminOrigin) && !origins.includes(config.app.adminUrl)) {
+          origins.push(adminOrigin);
+        }
+      } catch {
+        if (!origins.includes(config.app.adminUrl)) {
+          origins.push(config.app.adminUrl);
+        }
+      }
+    }
+    return origins.length > 0 ? origins : false;
+  }
+
   if (!originSetting || originSetting === '*') {
     return true;
   }
@@ -22,9 +45,15 @@ const getAllowedOrigins = (): (string | RegExp)[] | boolean => {
   }
 
   if (config.app.adminUrl) {
-    const adminOrigin = new URL(config.app.adminUrl).origin;
-    if (!origins.includes(adminOrigin) && !origins.includes(config.app.adminUrl)) {
-      origins.push(adminOrigin);
+    try {
+      const adminOrigin = new URL(config.app.adminUrl).origin;
+      if (!origins.includes(adminOrigin) && !origins.includes(config.app.adminUrl)) {
+        origins.push(adminOrigin);
+      }
+    } catch {
+      if (!origins.includes(config.app.adminUrl)) {
+        origins.push(config.app.adminUrl);
+      }
     }
   }
 

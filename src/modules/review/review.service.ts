@@ -227,7 +227,7 @@ export class ReviewService {
       } else if (review.targetType === 'project') {
         const project = await Project.findById(review.targetId).populate('builder');
         const builderOwner = (project?.builder as any)?.owner?.toString();
-        if (builderOwner && builderOwner !== userId) {
+        if (!project || !builderOwner || builderOwner !== userId) {
           throw new AppError('Unauthorized: You can only reply to reviews on your own project developments', 403);
         }
       } else if (review.targetType === 'builder') {

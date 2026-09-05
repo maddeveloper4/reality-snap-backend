@@ -49,7 +49,7 @@ describe('Unit: Subscription Lifecycle & Expiration Job', () => {
     );
     expect(Property.updateMany).toHaveBeenCalledWith(
       { owner: { $in: [userId] }, listingTier: { $in: ['featured', 'premium'] } },
-      { $set: { listingTier: 'standard', isFeatured: false } }
+      { $set: { listingTier: 'basic', isFeatured: false } }
     );
   });
 

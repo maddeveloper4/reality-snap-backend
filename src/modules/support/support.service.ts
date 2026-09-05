@@ -35,8 +35,9 @@ export class SupportService {
   }
 
   private static generateTicketId(): string {
-    const randomNum = Math.floor(10000 + Math.random() * 90000);
-    return `TCK-${randomNum}`;
+    const timestamp = Date.now().toString(36).toUpperCase();
+    const randomSuffix = Math.floor(1000 + Math.random() * 9000);
+    return `TCK-${timestamp}-${randomSuffix}`;
   }
 
   private static calculateSlaDue(priority: TicketPriority): Date {

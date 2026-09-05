@@ -1,4 +1,5 @@
 import { User, IUserDocument } from './user.model';
+import { Session } from '../auth/session.model';
 import {
   UpdateProfileInput,
   ChangePasswordInput,
@@ -45,6 +46,7 @@ export class UserService {
     if (!user) {
       throw new AppError('User not found', 404);
     }
+    await Session.deleteMany({ userId: user._id });
     return { message: 'Account deleted successfully' };
   }
 

@@ -154,6 +154,11 @@ export class LeadService {
       }).catch(() => {});
     }
 
+    // 3. Dispatch CRM Webhook
+    if (assignedOwnerId) {
+      LeadService.dispatchLeadWebhook('lead.created', lead.toObject ? lead.toObject() : lead, assignedOwnerId.toString());
+    }
+
     return lead;
   }
 
@@ -405,7 +410,13 @@ export class LeadService {
       razorpayOrderId: orderId,
       status: 'success',
       purpose: 'lead_purchase',
+      metadata: {
+        leadId: updatedLead._id,
+        subscriptionBenefit: userRole !== 'admin',
+      },
     });
+
+    LeadService.dispatchLeadWebhook('lead.purchased', updatedLead.toObject ? updatedLead.toObject() : updatedLead, userId);
 
     // Send lead unlocked email to purchasing agent
     User.findById(userId).then((agentUser) => {
@@ -470,6 +481,10 @@ export class LeadService {
     }
 
     await lead.save();
+
+    const recipientId = lead.assignedTo?.toString() || lead.purchasedBy?.toString() || userId;
+    LeadService.dispatchLeadWebhook('lead.status_updated', lead.toObject ? lead.toObject() : lead, recipientId);
+
     return lead;
   }
 

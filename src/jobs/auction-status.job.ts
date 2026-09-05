@@ -47,8 +47,11 @@ export const syncAuctionStatuses = async (): Promise<void> => {
     for (const auction of endingAuctions) {
       try {
         const completedAt = new Date();
-        const winnerId = auction.highestBidder ? auction.highestBidder.toString() : null;
-        const winningBidAmount = auction.highestBidder ? auction.currentHighestBid : null;
+        const meetsReserve =
+          !auction.reservePrice ||
+          (auction.currentHighestBid !== undefined && auction.currentHighestBid >= auction.reservePrice);
+        const winnerId = (auction.highestBidder && meetsReserve) ? auction.highestBidder.toString() : null;
+        const winningBidAmount = (auction.highestBidder && meetsReserve) ? auction.currentHighestBid : null;
 
         await Auction.updateOne(
           { _id: auction._id },
@@ -56,7 +59,7 @@ export const syncAuctionStatuses = async (): Promise<void> => {
             $set: {
               status: 'completed',
               completedAt,
-              winnerId: auction.highestBidder || null,
+              winnerId: (auction.highestBidder && meetsReserve) ? auction.highestBidder : null,
               winningBidAmount,
             },
           }
