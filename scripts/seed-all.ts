@@ -236,54 +236,61 @@ async function seedAll() {
   // 4. SEED PROPERTIES & LISTINGS
   // ============================================================================
   console.log('\n[4/10] Seeding Properties & Real Estate Listings...');
-  for (const pr of PROPERTIES_DATA) {
-    const ownerId = userMap.get(pr.ownerEmail) || userMap.get('agent@mailinator.com');
-    const projId = pr.projectSlug ? projectMap.get(pr.projectSlug) : undefined;
-    const existing = await PropertyColl.findOne({ slug: pr.slug });
-    let propertyId: mongoose.Types.ObjectId;
-
-    const payload: Record<string, any> = {
-      title: pr.title,
-      slug: pr.slug,
-      description: pr.description,
-      price: pr.price,
-      listingType: pr.listingType,
-      propertyType: pr.propertyType,
-      propertySubType: pr.propertySubType,
-      status: pr.status,
-      listingTier: pr.listingTier,
-      address: pr.address,
-      location: pr.location,
-      parcelPolygon: pr.parcelPolygon,
-      parcelAreaSqFt: pr.parcelAreaSqFt,
-      features: pr.features,
-      amenities: pr.amenities,
-      media: pr.media,
-      videoUrl: pr.videoUrl,
-      videoUrls: pr.videoUrls || (pr.videoUrl ? [pr.videoUrl] : []),
-      virtualTourUrl: pr.virtualTourUrl,
-      owner: ownerId,
-      project: projId,
-      reraNumber: pr.reraNumber,
-      views: pr.views,
-      isVerified: pr.isVerified,
-      isFeatured: pr.isFeatured,
-      updatedAt: new Date(),
-    };
-
-    if (existing) {
-      propertyId = existing._id as mongoose.Types.ObjectId;
-      await PropertyColl.updateOne({ _id: propertyId }, { $set: payload });
-    } else {
-      const res = await PropertyColl.insertOne({
-        ...payload,
-        createdAt: new Date(),
-      });
-      propertyId = res.insertedId as unknown as mongoose.Types.ObjectId;
-    }
-    propertyMap.set(pr.slug, propertyId);
+  const BATCH_SIZE = 250;
+  for (let i = 0; i < PROPERTIES_DATA.length; i += BATCH_SIZE) {
+    const batch = PROPERTIES_DATA.slice(i, i + BATCH_SIZE);
+    const operations = batch.map((pr) => {
+      const ownerId = userMap.get(pr.ownerEmail) || userMap.get('agent@mailinator.com');
+      const projId = pr.projectSlug ? projectMap.get(pr.projectSlug) : undefined;
+      const payload: Record<string, any> = {
+        title: pr.title,
+        slug: pr.slug,
+        description: pr.description,
+        price: pr.price,
+        listingType: pr.listingType,
+        propertyType: pr.propertyType,
+        propertySubType: pr.propertySubType,
+        status: pr.status,
+        listingTier: pr.listingTier,
+        address: pr.address,
+        location: pr.location,
+        parcelPolygon: pr.parcelPolygon,
+        parcelAreaSqFt: pr.parcelAreaSqFt,
+        features: pr.features,
+        amenities: pr.amenities,
+        media: pr.media,
+        videoUrl: pr.videoUrl,
+        videoUrls: pr.videoUrls || (pr.videoUrl ? [pr.videoUrl] : []),
+        virtualTourUrl: pr.virtualTourUrl,
+        owner: ownerId,
+        project: projId,
+        reraNumber: pr.reraNumber,
+        views: pr.views,
+        isVerified: pr.isVerified,
+        isFeatured: pr.isFeatured,
+        updatedAt: new Date(),
+      };
+      return {
+        updateOne: {
+          filter: { slug: pr.slug },
+          update: {
+            $set: payload,
+            $setOnInsert: { createdAt: new Date() },
+          },
+          upsert: true,
+        },
+      };
+    });
+    await PropertyColl.bulkWrite(operations, { ordered: false });
+    process.stdout.write(`  Processed ${Math.min(i + BATCH_SIZE, PROPERTIES_DATA.length)} / ${PROPERTIES_DATA.length} properties...\r`);
   }
-  console.log(`✓ Seeded ${PROPERTIES_DATA.length} verified properties.`);
+  console.log(`\n✓ Seeded ${PROPERTIES_DATA.length} verified properties.`);
+
+  // Populate propertyMap for auctions and buyer saved properties
+  const allProps = await PropertyColl.find({}, { projection: { slug: 1 } }).toArray();
+  for (const p of allProps) {
+    propertyMap.set(p.slug, p._id as mongoose.Types.ObjectId);
+  }
 
   // Link property IDs into buyer's savedProperties
   const buyerId = userMap.get('buyer@mailinator.com');

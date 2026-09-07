@@ -1,4 +1,5 @@
 import { MEDIA_CATALOG } from './media-catalog';
+import { generateMockProperties } from './mock-property-generator';
 
 export interface IPropertyData {
   title: string;
@@ -18,7 +19,17 @@ export interface IPropertyData {
     | 'penthouse'
     | 'studio'
     | 'shop'
-    | 'residential_plot';
+    | 'warehouse'
+    | 'residential_plot'
+    | 'commercial_plot'
+    | 'agricultural_land'
+    | 'residential'
+    | 'factory'
+    | 'industrial_plot'
+    | 'cold_storage'
+    | 'hotel_resort'
+    | 'serviced_apartment'
+    | 'builder_floor';
   propertySubType?: string;
   status: 'available' | 'sold' | 'rented' | 'pending' | 'in-auction';
   listingTier: 'basic' | 'featured' | 'premium';
@@ -69,7 +80,7 @@ export interface IPropertyData {
   isFeatured: boolean;
 }
 
-export const PROPERTIES_DATA: IPropertyData[] = [
+const FLAGSHIP_PROPERTIES_DATA: IPropertyData[] = [
   // ============================================================================
   // RESIDENTIAL / SALE
   // ============================================================================
@@ -955,3 +966,13 @@ export const PROPERTIES_DATA: IPropertyData[] = [
     isFeatured: false,
   },
 ];
+
+const generatedMockProperties = generateMockProperties();
+const flagshipSlugSet = new Set(FLAGSHIP_PROPERTIES_DATA.map((p) => p.slug));
+const uniqueGenerated = generatedMockProperties.filter((p) => !flagshipSlugSet.has(p.slug));
+
+export const PROPERTIES_DATA: IPropertyData[] = [
+  ...FLAGSHIP_PROPERTIES_DATA,
+  ...uniqueGenerated,
+];
+
