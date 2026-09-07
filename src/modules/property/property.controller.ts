@@ -61,8 +61,8 @@ export const getTopBanksController = asyncHandler(async (req: Request, res: Resp
 });
 
 export const getMyListingsController = asyncHandler(async (req: Request, res: Response) => {
-  const properties = await PropertyService.getMyListings(req.user!.id);
-  return sendSuccess(res, 200, 'My listings retrieved', properties);
+  const { properties, meta } = await PropertyService.getMyListings(req.user!.id, req.query);
+  return sendSuccess(res, 200, 'My listings retrieved', properties, meta);
 });
 
 export const getSavedPropertiesController = asyncHandler(async (req: Request, res: Response) => {

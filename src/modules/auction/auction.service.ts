@@ -19,6 +19,9 @@ import {
   getAuctionWinnerSettlementEmail,
   getAuctionOwnerConcludedEmail,
   buildPdf14Document,
+  parsePaginationParams,
+  buildPaginationMeta,
+  buildDeterministicSort,
 } from '../../utils';
 import { NotificationService } from '../notification/notification.service';
 import { Types } from 'mongoose';
@@ -284,11 +287,13 @@ export class AuctionService {
     const limit = Math.min(Math.max(Number(query.limit) || 10, 1), 100);
     const skip = (page - 1) * limit;
 
+    const deterministicSort = buildDeterministicSort({ startTime: 1 });
+
     const [auctions, total] = await Promise.all([
       Auction.find(filter)
         .populate('property', 'title price address media')
         .populate('highestBidder', 'name avatar')
-        .sort({ startTime: 1 })
+        .sort(deterministicSort)
         .skip(skip)
         .limit(limit),
       Auction.countDocuments(filter),
@@ -323,20 +328,33 @@ export class AuctionService {
     return auction;
   }
 
-  static async getMyAuctions(userId: string) {
+  static async getMyAuctions(userId: string, queryParams?: Record<string, any>) {
+    const { page, limit, skip } = parsePaginationParams(queryParams, 10, 50);
+    const sort = buildDeterministicSort({ createdAt: -1 });
+
     const userProperties = await Property.find({ owner: userId }).select('_id');
     const propertyIds = userProperties.map((p) => p._id);
 
     if (propertyIds.length === 0) {
-      return [];
+      return { auctions: [], meta: buildPaginationMeta(page, limit, 0) };
     }
 
-    const auctions = await Auction.find({ property: { $in: propertyIds } })
-      .populate('property', 'title price address media')
-      .populate('highestBidder', 'name avatar')
-      .sort({ createdAt: -1 });
+    const filter = { property: { $in: propertyIds } };
 
-    return auctions;
+    const [auctions, total] = await Promise.all([
+      Auction.find(filter)
+        .populate('property', 'title price address media')
+        .populate('highestBidder', 'name avatar')
+        .sort(sort)
+        .skip(skip)
+        .limit(limit),
+      Auction.countDocuments(filter),
+    ]);
+
+    return {
+      auctions,
+      meta: buildPaginationMeta(page, limit, total),
+    };
   }
 
   static async updateAuction(

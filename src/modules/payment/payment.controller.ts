@@ -69,8 +69,8 @@ export const getMySubscriptionController = asyncHandler(async (req: Request, res
 });
 
 export const getBillingHistoryController = asyncHandler(async (req: Request, res: Response) => {
-  const transactions = await PaymentService.getBillingHistory(req.user!.id);
-  return sendSuccess(res, 200, 'Billing history retrieved', transactions);
+  const { transactions, meta } = await PaymentService.getBillingHistory(req.user!.id, req.query);
+  return sendSuccess(res, 200, 'Billing history retrieved', transactions, meta);
 });
 
 export const cancelSubscriptionController = asyncHandler(async (req: Request, res: Response) => {

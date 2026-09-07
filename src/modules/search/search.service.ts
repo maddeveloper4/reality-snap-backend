@@ -4,15 +4,17 @@ import { Builder } from '../builder/builder.model';
 import { Vendor } from '../vendor/vendor.model';
 import { Agent } from '../agent/agent.model';
 import { SavedSearch } from './saved-search.model';
-import { AppError, createSafeSearchRegExp } from '../../utils';
+import { AppError, createSafeSearchRegExp, parsePaginationParams, buildPaginationMeta, buildDeterministicSort } from '../../utils';
 
 export class SearchService {
-  static async globalSearch(q: string, type?: string) {
+  static async globalSearch(q: string, type?: string, queryParams?: Record<string, any>) {
     const regex = createSafeSearchRegExp(q.trim());
+    const { page, limit, skip } = parsePaginationParams(queryParams, 10, 50);
     const results: Record<string, any> = {};
+    let totalCount = 0;
 
     if (!type || type === 'properties') {
-      results.properties = await Property.find({
+      const filter = {
         status: 'available',
         $or: [
           { title: regex },
@@ -20,14 +22,31 @@ export class SearchService {
           { 'address.locality': regex },
           { 'address.city': regex },
         ],
-      })
-        .select('title slug price address media propertyType listingType features')
-        .populate('owner', 'name avatar')
-        .limit(10);
+      };
+
+      if (type === 'properties') {
+        const [props, count] = await Promise.all([
+          Property.find(filter)
+            .select('title slug price address media propertyType listingType features')
+            .populate('owner', 'name avatar')
+            .sort(buildDeterministicSort({ createdAt: -1 }))
+            .skip(skip)
+            .limit(limit),
+          Property.countDocuments(filter),
+        ]);
+        results.properties = props;
+        totalCount = count;
+      } else {
+        results.properties = await Property.find(filter)
+          .select('title slug price address media propertyType listingType features')
+          .populate('owner', 'name avatar')
+          .sort(buildDeterministicSort({ createdAt: -1 }))
+          .limit(limit);
+      }
     }
 
     if (!type || type === 'projects') {
-      results.projects = await Project.find({
+      const filter = {
         status: { $in: ['upcoming', 'under_construction', 'ready_to_move'] },
         $or: [
           { name: regex },
@@ -35,38 +54,108 @@ export class SearchService {
           { 'address.city': regex },
           { 'address.locality': regex },
         ],
-      })
-        .select('name slug projectType unitConfigurations address media status isFeatured')
-        .populate('builder', 'name slug logo')
-        .limit(10);
+      };
+
+      if (type === 'projects') {
+        const [projs, count] = await Promise.all([
+          Project.find(filter)
+            .select('name slug projectType unitConfigurations address media status isFeatured')
+            .populate('builder', 'name slug logo')
+            .sort(buildDeterministicSort({ createdAt: -1 }))
+            .skip(skip)
+            .limit(limit),
+          Project.countDocuments(filter),
+        ]);
+        results.projects = projs;
+        totalCount = count;
+      } else {
+        results.projects = await Project.find(filter)
+          .select('name slug projectType unitConfigurations address media status isFeatured')
+          .populate('builder', 'name slug logo')
+          .sort(buildDeterministicSort({ createdAt: -1 }))
+          .limit(limit);
+      }
     }
 
     if (!type || type === 'builders') {
-      results.builders = await Builder.find({
+      const filter = {
         $or: [{ name: regex }, { description: regex }, { city: regex }],
-      })
-        .select('name slug logo city rating totalProjects completedProjects ongoingProjects isVerified')
-        .limit(10);
+      };
+
+      if (type === 'builders') {
+        const [blds, count] = await Promise.all([
+          Builder.find(filter)
+            .select('name slug logo city rating totalProjects completedProjects ongoingProjects isVerified')
+            .sort(buildDeterministicSort({ rating: -1 }))
+            .skip(skip)
+            .limit(limit),
+          Builder.countDocuments(filter),
+        ]);
+        results.builders = blds;
+        totalCount = count;
+      } else {
+        results.builders = await Builder.find(filter)
+          .select('name slug logo city rating totalProjects completedProjects ongoingProjects isVerified')
+          .sort(buildDeterministicSort({ rating: -1 }))
+          .limit(limit);
+      }
     }
 
     if (!type || type === 'vendors') {
-      results.vendors = await Vendor.find({
+      const filter = {
         $or: [{ name: regex }, { description: regex }, { city: regex }],
-      })
-        .select('name slug logo category rating city phone email isVerified')
-        .limit(10);
+      };
+
+      if (type === 'vendors') {
+        const [vnds, count] = await Promise.all([
+          Vendor.find(filter)
+            .select('name slug logo category rating city phone email isVerified')
+            .sort(buildDeterministicSort({ rating: -1 }))
+            .skip(skip)
+            .limit(limit),
+          Vendor.countDocuments(filter),
+        ]);
+        results.vendors = vnds;
+        totalCount = count;
+      } else {
+        results.vendors = await Vendor.find(filter)
+          .select('name slug logo category rating city phone email isVerified')
+          .sort(buildDeterministicSort({ rating: -1 }))
+          .limit(limit);
+      }
     }
 
     if (!type || type === 'agents') {
-      results.agents = await Agent.find({
+      const filter = {
         $or: [{ city: regex }, { operatingLocalities: regex }, { serviceAreas: regex }, { agencyName: regex }],
-      })
-        .populate('user', 'name email avatar')
-        .select('agencyName city operatingLocalities serviceAreas rating reviewCount isVerified')
-        .limit(10);
+      };
+
+      if (type === 'agents') {
+        const [agts, count] = await Promise.all([
+          Agent.find(filter)
+            .populate('user', 'name email avatar')
+            .select('agencyName city operatingLocalities serviceAreas rating reviewCount isVerified')
+            .sort(buildDeterministicSort({ rating: -1 }))
+            .skip(skip)
+            .limit(limit),
+          Agent.countDocuments(filter),
+        ]);
+        results.agents = agts;
+        totalCount = count;
+      } else {
+        results.agents = await Agent.find(filter)
+          .populate('user', 'name email avatar')
+          .select('agencyName city operatingLocalities serviceAreas rating reviewCount isVerified')
+          .sort(buildDeterministicSort({ rating: -1 }))
+          .limit(limit);
+      }
     }
 
-    return results;
+    const meta = type
+      ? buildPaginationMeta(page, limit, totalCount)
+      : undefined;
+
+    return { results, meta };
   }
 
   static async autocomplete(q: string) {

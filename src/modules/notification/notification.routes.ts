@@ -11,7 +11,7 @@ import {
   getUnreadCountController,
 } from './notification.controller';
 import { authenticate, validateRequest } from '../../middlewares';
-import { updateNotificationPreferencesSchema } from './notification.validator';
+import { updateNotificationPreferencesSchema, getNotificationsSchema } from './notification.validator';
 
 const router = Router();
 
@@ -34,7 +34,7 @@ router.post('/push-token', registerPushTokenController);
 router.post('/fcm-token', registerPushTokenController);
 router.delete('/push-token', removePushTokenController);
 
-router.get('/', getNotificationsController);
+router.get('/', validateRequest({ query: getNotificationsSchema }), getNotificationsController);
 router.patch('/read-all', markReadController);
 router.put('/read-all', markReadController);
 router.patch('/:id/read', markReadController);

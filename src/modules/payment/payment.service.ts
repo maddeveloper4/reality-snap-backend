@@ -18,6 +18,9 @@ import {
   getPaymentReceiptInvoiceEmail,
   getListingTierUpgradedEmail,
   withTransaction,
+  parsePaginationParams,
+  buildPaginationMeta,
+  buildDeterministicSort,
 } from '../../utils';
 import {
   config,
@@ -881,12 +884,22 @@ export class PaymentService {
     return subscription || null;
   }
 
-  static async getBillingHistory(userId: string) {
-    const transactions = await Transaction.find({ user: new Types.ObjectId(userId) })
-      .sort({ createdAt: -1 })
-      .lean();
+  static async getBillingHistory(userId: string, queryParams?: Record<string, any>) {
+    const { page, limit, skip } = parsePaginationParams(queryParams, 10, 50);
+    const sort = buildDeterministicSort({ createdAt: -1 });
+    const filter = { user: new Types.ObjectId(userId) };
 
-    return transactions;
+    const [transactions, total] = await Promise.all([
+      Transaction.find(filter)
+        .sort(sort)
+        .skip(skip)
+        .limit(limit)
+        .lean(),
+      Transaction.countDocuments(filter),
+    ]);
+
+    const meta = buildPaginationMeta(page, limit, total);
+    return { transactions, meta };
   }
 
   static async cancelSubscription(userId: string, subscriptionId: string) {

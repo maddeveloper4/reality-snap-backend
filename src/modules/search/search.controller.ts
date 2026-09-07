@@ -4,8 +4,8 @@ import { sendSuccess, asyncHandler } from '../../utils';
 
 export const globalSearchController = asyncHandler(async (req: Request, res: Response) => {
   const { q, type } = req.query as { q: string; type?: string };
-  const results = await SearchService.globalSearch(q, type);
-  return sendSuccess(res, 200, 'Search results retrieved', results);
+  const { results, meta } = await SearchService.globalSearch(q, type, req.query);
+  return sendSuccess(res, 200, 'Search results retrieved', results, meta);
 });
 
 export const autocompleteController = asyncHandler(async (req: Request, res: Response) => {

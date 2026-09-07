@@ -3,6 +3,8 @@ import { z } from 'zod';
 export const globalSearchSchema = z.object({
   q: z.string().min(1, 'Search query string is required'),
   type: z.enum(['properties', 'projects', 'builders', 'vendors', 'agents']).optional(),
+  page: z.coerce.number().int().positive().optional(),
+  limit: z.coerce.number().int().positive().max(100).optional(),
 });
 
 export const autocompleteQuerySchema = z.object({
