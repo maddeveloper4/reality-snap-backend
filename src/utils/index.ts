@@ -12,3 +12,4 @@ export * from './geo-polygon.util';
 export * from './email-templates';
 export * from './transaction.util';
 export * from './pdf.util';
+export * from './pagination.utils';

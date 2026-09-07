@@ -30,6 +30,9 @@ import {
   sendEmail,
   getPropertySubmittedEmail,
   getSavedSearchMatchesEmail,
+  parsePaginationParams,
+  buildPaginationMeta,
+  buildDeterministicSort,
 } from '../../utils';
 import { Types } from 'mongoose';
 
@@ -374,10 +377,12 @@ export class PropertyService {
       };
     }
 
+    const deterministicSort = buildDeterministicSort(sortOption);
+
     const [properties, total, savedSet] = await Promise.all([
       Property.find(filter)
         .populate('owner', 'name email phone avatar')
-        .sort(sortOption)
+        .sort(deterministicSort)
         .skip(skip)
         .limit(query.limit),
       Property.countDocuments(countFilter),
@@ -699,9 +704,20 @@ export class PropertyService {
     return stats;
   }
 
-  static async getMyListings(ownerId: string) {
-    const properties = await Property.find({ owner: ownerId }).sort({ createdAt: -1 });
-    return properties;
+  static async getMyListings(ownerId: string, queryParams?: Record<string, any>) {
+    const { page, limit, skip } = parsePaginationParams(queryParams, 10, 50);
+    const sort = buildDeterministicSort({ createdAt: -1 });
+    const filter = { owner: ownerId };
+
+    const [properties, total] = await Promise.all([
+      Property.find(filter).sort(sort).skip(skip).limit(limit),
+      Property.countDocuments(filter),
+    ]);
+
+    return {
+      properties,
+      meta: buildPaginationMeta(page, limit, total),
+    };
   }
 
   static async getSavedProperties(userId: string, query?: SavedPropertiesQueryInput) {

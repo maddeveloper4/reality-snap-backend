@@ -4,6 +4,7 @@ import { Types } from 'mongoose';
 import { emitUserNotification } from '../../socket';
 import { User } from '../user/user.model';
 import { FCMService } from '../../services/fcm.service';
+import { parsePaginationParams, buildPaginationMeta, buildDeterministicSort } from '../../utils';
 
 export class NotificationService {
   static async createNotification(
@@ -23,13 +24,16 @@ export class NotificationService {
       if (data.type === 'lead' && preferences.categories?.leads === false) {
         return null;
       }
+
       if (data.type === 'property_update' && preferences.categories?.propertyAlerts === false) {
         return null;
       }
+
       if (data.type === 'auction' && preferences.categories?.auctionUpdates === false) {
         return null;
       }
-      if (data.type === 'system' && preferences.categories?.marketing === false && (data as any).isMarketing) {
+
+      if (data.type === 'system' && preferences.categories?.marketing === false) {
         return null;
       }
     }
@@ -40,15 +44,20 @@ export class NotificationService {
       message: data.message,
       type: data.type,
       link: data.link,
-      isRead: false,
     });
 
-    emitUserNotification(userId, notification);
+    // Send real-time notification via Socket.IO
+    emitUserNotification(userId, {
+      id: notification._id.toString(),
+      title: notification.title,
+      message: notification.message,
+      type: notification.type,
+      link: notification.link,
+      createdAt: notification.createdAt,
+    });
 
-    // Trigger FCM Push dispatch only if push channel is enabled in preferences
-    const isPushAllowed = !preferences || preferences.channels?.push !== false;
-
-    if (isPushAllowed) {
+    // Send FCM push notification (async, fire-and-forget)
+    if (!preferences || preferences.channels?.push !== false) {
       User.findById(userId)
         .select('deviceTokens preferences')
         .lean()
@@ -69,11 +78,18 @@ export class NotificationService {
     return notification;
   }
 
-  static async getNotifications(userId: string) {
-    const notifications = await Notification.find({ user: new Types.ObjectId(userId) }).sort({
-      createdAt: -1,
-    });
-    return notifications;
+  static async getNotifications(userId: string, queryParams?: Record<string, any>) {
+    const { page, limit, skip } = parsePaginationParams(queryParams, 10, 50);
+    const sort = buildDeterministicSort({ createdAt: -1 });
+    const filter = { user: new Types.ObjectId(userId) };
+
+    const [notifications, total] = await Promise.all([
+      Notification.find(filter).sort(sort).skip(skip).limit(limit),
+      Notification.countDocuments(filter),
+    ]);
+
+    const meta = buildPaginationMeta(page, limit, total);
+    return { notifications, meta };
   }
 
   static async markAsRead(userId: string, notificationId?: string) {

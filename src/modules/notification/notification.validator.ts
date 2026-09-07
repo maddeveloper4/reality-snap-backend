@@ -23,3 +23,10 @@ export const updateNotificationPreferencesSchema = z.object({
 export type UpdateNotificationPreferencesInput = z.infer<
   typeof updateNotificationPreferencesSchema
 >;
+
+export const getNotificationsSchema = z.object({
+  page: z.coerce.number().int().positive().optional(),
+  limit: z.coerce.number().int().positive().max(100).optional(),
+});
+
+export type GetNotificationsQuery = z.infer<typeof getNotificationsSchema>;

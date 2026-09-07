@@ -47,8 +47,8 @@ export const getAuctionByIdController = asyncHandler(async (req: Request, res: R
 });
 
 export const getMyAuctionsController = asyncHandler(async (req: Request, res: Response) => {
-  const auctions = await AuctionService.getMyAuctions(req.user!.id);
-  return sendSuccess(res, 200, 'My auctions retrieved', auctions);
+  const { auctions, meta } = await AuctionService.getMyAuctions(req.user!.id, req.query);
+  return sendSuccess(res, 200, 'My auctions retrieved', auctions, meta);
 });
 
 export const updateAuctionController = asyncHandler(async (req: Request, res: Response) => {

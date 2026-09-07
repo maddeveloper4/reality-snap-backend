@@ -1,6 +1,6 @@
 import { Vendor } from './vendor.model';
 import { CreateVendorInput, UpdateVendorInput, VendorQueryInput, normalizeVendorCategory } from './vendor.validator';
-import { AppError, createSafeSearchRegExp } from '../../utils';
+import { AppError, createSafeSearchRegExp, parsePaginationParams, buildPaginationMeta, buildDeterministicSort } from '../../utils';
 import { Types } from 'mongoose';
 import { KYCSubmission } from '../user/kyc.model';
 
@@ -87,9 +87,10 @@ export class VendorService {
     }
 
     const skip = (query.page - 1) * query.limit;
+    const sort = buildDeterministicSort({ rating: -1, createdAt: -1 });
 
     const [vendors, total] = await Promise.all([
-      Vendor.find(filter).sort({ rating: -1, createdAt: -1 }).skip(skip).limit(query.limit),
+      Vendor.find(filter).sort(sort).skip(skip).limit(query.limit),
       Vendor.countDocuments(filter),
     ]);
 
@@ -106,20 +107,19 @@ export class VendorService {
     };
   }
 
-  static async getMyListings(userId: string) {
+  static async getMyListings(userId: string, queryParams?: Record<string, any>) {
+    const { page, limit, skip } = parsePaginationParams(queryParams, 10, 50);
+    const sort = buildDeterministicSort({ createdAt: -1 });
+    const filter = { owner: new Types.ObjectId(userId) };
+
     const [vendors, total] = await Promise.all([
-      Vendor.find({ owner: new Types.ObjectId(userId) }).sort({ createdAt: -1 }),
-      Vendor.countDocuments({ owner: new Types.ObjectId(userId) }),
+      Vendor.find(filter).sort(sort).skip(skip).limit(limit),
+      Vendor.countDocuments(filter),
     ]);
 
     return {
       vendors,
-      meta: {
-        page: 1,
-        limit: vendors.length,
-        total,
-        totalPages: 1,
-      },
+      meta: buildPaginationMeta(page, limit, total),
     };
   }
 

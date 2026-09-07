@@ -21,6 +21,9 @@ import {
   validateClosedPolygonRing,
   calculateParcelMetrics,
   buildPdf14Document,
+  parsePaginationParams,
+  buildPaginationMeta,
+  buildDeterministicSort,
 } from '../../utils';
 import { Types } from 'mongoose';
 
@@ -203,10 +206,12 @@ export class ProjectService {
 
     const skip = (query.page - 1) * query.limit;
 
+    const deterministicSort = buildDeterministicSort(sortOption);
+
     const [projects, total] = await Promise.all([
       Project.find(filter)
         .populate('builder', 'name slug logo city rating isVerified establishedYear')
-        .sort(sortOption)
+        .sort(deterministicSort)
         .skip(skip)
         .limit(query.limit),
       Project.countDocuments(filter),
@@ -396,22 +401,28 @@ export class ProjectService {
     };
   }
 
-  static async getMyProjects(userId: string) {
+  static async getMyProjects(userId: string, queryParams?: Record<string, any>) {
     const builder = await Builder.findOne({ owner: new Types.ObjectId(userId) });
     if (!builder) {
-      return { projects: [], meta: { page: 1, limit: 50, total: 0, totalPages: 0 } };
+      return { projects: [], meta: buildPaginationMeta(1, 10, 0) };
     }
-    const projects = await Project.find({ builder: builder._id })
-      .populate('builder', 'name slug logo')
-      .sort({ createdAt: -1 });
+
+    const { page, limit, skip } = parsePaginationParams(queryParams, 10, 50);
+    const sort = buildDeterministicSort({ createdAt: -1 });
+    const filter = { builder: builder._id };
+
+    const [projects, total] = await Promise.all([
+      Project.find(filter)
+        .populate('builder', 'name slug logo')
+        .sort(sort)
+        .skip(skip)
+        .limit(limit),
+      Project.countDocuments(filter),
+    ]);
+
     return {
       projects,
-      meta: {
-        page: 1,
-        limit: projects.length,
-        total: projects.length,
-        totalPages: 1,
-      },
+      meta: buildPaginationMeta(page, limit, total),
     };
   }
 

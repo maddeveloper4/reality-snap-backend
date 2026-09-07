@@ -84,7 +84,7 @@ export const getVendorsByCategoryController = asyncHandler(async (req: Request, 
 });
 
 export const getMyListingsController = asyncHandler(async (req: Request, res: Response) => {
-  const { vendors, meta } = await VendorService.getMyListings(req.user!.id);
+  const { vendors, meta } = await VendorService.getMyListings(req.user!.id, req.query);
   return sendSuccess(res, 200, 'My vendor listings retrieved', vendors, meta);
 });
 

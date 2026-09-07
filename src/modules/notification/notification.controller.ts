@@ -3,8 +3,8 @@ import { NotificationService } from './notification.service';
 import { sendSuccess, asyncHandler } from '../../utils';
 
 export const getNotificationsController = asyncHandler(async (req: Request, res: Response) => {
-  const notifications = await NotificationService.getNotifications(req.user!.id);
-  return sendSuccess(res, 200, 'Notifications retrieved', notifications);
+  const { notifications, meta } = await NotificationService.getNotifications(req.user!.id, req.query);
+  return sendSuccess(res, 200, 'Notifications retrieved', notifications, meta);
 });
 
 export const markReadController = asyncHandler(async (req: Request, res: Response) => {

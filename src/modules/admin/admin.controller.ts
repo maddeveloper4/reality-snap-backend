@@ -9,6 +9,9 @@ import {
   getKycRejectedEmail,
   cacheInvalidateNamespace,
   CACHE_KEYS,
+  parsePaginationParams,
+  buildPaginationMeta,
+  buildDeterministicSort,
 } from '../../utils';
 import { KYCSubmission } from '../user/kyc.model';
 import { User } from '../user/user.model';
@@ -76,10 +79,21 @@ export const getAuditLogsController = asyncHandler(async (req: Request, res: Res
 });
 
 export const listPendingKYCController = asyncHandler(async (req: Request, res: Response) => {
-  const pendingKYCs = await KYCSubmission.find({ status: 'pending' })
-    .populate('user', 'name email role phone')
-    .sort({ createdAt: -1 });
-  return sendSuccess(res, 200, 'Pending KYC submissions retrieved', pendingKYCs);
+  const { page, limit, skip } = parsePaginationParams(req.query, 10, 50);
+  const sort = buildDeterministicSort({ createdAt: -1 });
+  const filter = { status: 'pending' };
+
+  const [pendingKYCs, total] = await Promise.all([
+    KYCSubmission.find(filter)
+      .populate('user', 'name email role phone')
+      .sort(sort)
+      .skip(skip)
+      .limit(limit),
+    KYCSubmission.countDocuments(filter),
+  ]);
+
+  const meta = buildPaginationMeta(page, limit, total);
+  return sendSuccess(res, 200, 'Pending KYC submissions retrieved', pendingKYCs, meta);
 });
 
 export const approveKYCController = asyncHandler(async (req: Request, res: Response) => {
@@ -175,11 +189,21 @@ export const deleteEntityController = asyncHandler(async (req: Request, res: Res
   return sendSuccess(res, 200, result.message);
 });
 
-export const getSubscriptionsController = asyncHandler(async (_req: Request, res: Response) => {
-  const subscriptions = await Subscription.find()
-    .populate('user', 'name email role phone avatar')
-    .sort({ endDate: -1, createdAt: -1 });
-  return sendSuccess(res, 200, 'Subscriptions retrieved successfully', subscriptions);
+export const getSubscriptionsController = asyncHandler(async (req: Request, res: Response) => {
+  const { page, limit, skip } = parsePaginationParams(req.query, 10, 50);
+  const sort = buildDeterministicSort({ endDate: -1, createdAt: -1 });
+
+  const [subscriptions, total] = await Promise.all([
+    Subscription.find()
+      .populate('user', 'name email role phone avatar')
+      .sort(sort)
+      .skip(skip)
+      .limit(limit),
+    Subscription.countDocuments(),
+  ]);
+
+  const meta = buildPaginationMeta(page, limit, total);
+  return sendSuccess(res, 200, 'Subscriptions retrieved successfully', subscriptions, meta);
 });
 
 export const manageBannersController = asyncHandler(async (req: Request, res: Response) => {

@@ -54,7 +54,7 @@ export const getProjectPropertiesController = asyncHandler(async (req: Request, 
 });
 
 export const getMyProjectsController = asyncHandler(async (req: Request, res: Response) => {
-  const { projects, meta } = await ProjectService.getMyProjects(req.user!.id);
+  const { projects, meta } = await ProjectService.getMyProjects(req.user!.id, req.query);
   return sendSuccess(res, 200, 'My projects retrieved', projects, meta);
 });
 
