@@ -180,54 +180,61 @@ async function seedProperties() {
 
   // 4. Seed Properties
   console.log('\n[3/4] Seeding Properties & Real Estate Listings...');
-  for (const pr of PROPERTIES_DATA) {
-    const ownerId = userMap.get(pr.ownerEmail) || userMap.get('agent@mailinator.com');
-    const projId = pr.projectSlug ? projectMap.get(pr.projectSlug) : undefined;
-    const existing = await PropertyColl.findOne({ slug: pr.slug });
-    let propertyId: mongoose.Types.ObjectId;
-
-    const payload: Record<string, any> = {
-      title: pr.title,
-      slug: pr.slug,
-      description: pr.description,
-      price: pr.price,
-      listingType: pr.listingType,
-      propertyType: pr.propertyType,
-      propertySubType: pr.propertySubType,
-      status: pr.status,
-      listingTier: pr.listingTier,
-      address: pr.address,
-      location: pr.location,
-      parcelPolygon: pr.parcelPolygon,
-      parcelAreaSqFt: pr.parcelAreaSqFt,
-      features: pr.features,
-      amenities: pr.amenities,
-      media: pr.media,
-      videoUrl: pr.videoUrl,
-      videoUrls: pr.videoUrls || (pr.videoUrl ? [pr.videoUrl] : []),
-      virtualTourUrl: pr.virtualTourUrl,
-      owner: ownerId,
-      project: projId,
-      reraNumber: pr.reraNumber,
-      views: pr.views,
-      isVerified: pr.isVerified,
-      isFeatured: pr.isFeatured,
-      updatedAt: new Date(),
-    };
-
-    if (existing) {
-      propertyId = existing._id as mongoose.Types.ObjectId;
-      await PropertyColl.updateOne({ _id: propertyId }, { $set: payload });
-    } else {
-      const res = await PropertyColl.insertOne({
-        ...payload,
-        createdAt: new Date(),
-      });
-      propertyId = res.insertedId as unknown as mongoose.Types.ObjectId;
-    }
-    propertyMap.set(pr.slug, propertyId);
+  const BATCH_SIZE = 250;
+  for (let i = 0; i < PROPERTIES_DATA.length; i += BATCH_SIZE) {
+    const batch = PROPERTIES_DATA.slice(i, i + BATCH_SIZE);
+    const operations = batch.map((pr) => {
+      const ownerId = userMap.get(pr.ownerEmail) || userMap.get('agent@mailinator.com');
+      const projId = pr.projectSlug ? projectMap.get(pr.projectSlug) : undefined;
+      const payload: Record<string, any> = {
+        title: pr.title,
+        slug: pr.slug,
+        description: pr.description,
+        price: pr.price,
+        listingType: pr.listingType,
+        propertyType: pr.propertyType,
+        propertySubType: pr.propertySubType,
+        status: pr.status,
+        listingTier: pr.listingTier,
+        address: pr.address,
+        location: pr.location,
+        parcelPolygon: pr.parcelPolygon,
+        parcelAreaSqFt: pr.parcelAreaSqFt,
+        features: pr.features,
+        amenities: pr.amenities,
+        media: pr.media,
+        videoUrl: pr.videoUrl,
+        videoUrls: pr.videoUrls || (pr.videoUrl ? [pr.videoUrl] : []),
+        virtualTourUrl: pr.virtualTourUrl,
+        owner: ownerId,
+        project: projId,
+        reraNumber: pr.reraNumber,
+        views: pr.views,
+        isVerified: pr.isVerified,
+        isFeatured: pr.isFeatured,
+        updatedAt: new Date(),
+      };
+      return {
+        updateOne: {
+          filter: { slug: pr.slug },
+          update: {
+            $set: payload,
+            $setOnInsert: { createdAt: new Date() },
+          },
+          upsert: true,
+        },
+      };
+    });
+    await PropertyColl.bulkWrite(operations, { ordered: false });
+    process.stdout.write(`  Processed ${Math.min(i + BATCH_SIZE, PROPERTIES_DATA.length)} / ${PROPERTIES_DATA.length} properties...\r`);
   }
-  console.log(`✓ Seeded ${PROPERTIES_DATA.length} properties successfully.`);
+  console.log(`\n✓ Seeded ${PROPERTIES_DATA.length} properties successfully.`);
+
+  // Populate propertyMap for auctions
+  const allProps = await PropertyColl.find({}, { projection: { slug: 1 } }).toArray();
+  for (const p of allProps) {
+    propertyMap.set(p.slug, p._id as mongoose.Types.ObjectId);
+  }
 
   // 5. Seed Auctions
   console.log('\n[4/4] Seeding E-Auctions...');
@@ -268,17 +275,22 @@ async function seedProperties() {
   console.log('\n================================================================');
   console.log('📋 SUMMARY OF SEEDED PROPERTIES:');
   console.log('================================================================');
-  PROPERTIES_DATA.forEach((p, idx) => {
-    const formattedPrice =
-      p.listingType === 'rent'
-        ? `₹${p.price.toLocaleString('en-IN')}/mo`
-        : p.price >= 10000000
-        ? `₹${(p.price / 10000000).toFixed(2)} Cr`
-        : `₹${(p.price / 100000).toFixed(2)} Lakhs`;
-    console.log(
-      `${(idx + 1).toString().padStart(2, ' ')}. [${p.listingType.toUpperCase()}] ${p.title} | ${p.address.locality}, ${p.address.city} | ${formattedPrice}`
-    );
+  const localityCounts: Record<string, number> = {};
+  const typeCounts: Record<string, number> = {};
+  PROPERTIES_DATA.forEach((p) => {
+    localityCounts[p.address.locality] = (localityCounts[p.address.locality] || 0) + 1;
+    typeCounts[p.propertyType] = (typeCounts[p.propertyType] || 0) + 1;
   });
+
+  console.log('📍 Breakdown by Locality:');
+  Object.entries(localityCounts).forEach(([loc, count]) => {
+    console.log(`   • ${loc.padEnd(22, ' ')}: ${count} properties`);
+  });
+  console.log('\n🏷️  Breakdown by Property Type:');
+  Object.entries(typeCounts).forEach(([type, count]) => {
+    console.log(`   • ${type.padEnd(22, ' ')}: ${count} properties`);
+  });
+  console.log(`\n✨ Total Seeded Properties: ${PROPERTIES_DATA.length}`);
 
   console.log('\n================================================================');
   console.log('🎉 PROPERTIES & AUCTIONS SEED COMPLETED!');
