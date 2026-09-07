@@ -154,29 +154,37 @@ export class ReviewService {
 
 
   static async getReviews(query: ReviewQueryInput) {
-    let targetObjId: Types.ObjectId;
+    const filter: Record<string, any> = {};
 
-    if (Types.ObjectId.isValid(query.targetId)) {
-      targetObjId = new Types.ObjectId(query.targetId);
-    } else {
-      if (query.targetType === 'project') {
-        const project = await Project.findOne({ slug: query.targetId.toLowerCase() });
-        if (!project) throw new AppError('Project not found', 404);
-        targetObjId = project._id as Types.ObjectId;
-      } else if (query.targetType === 'builder') {
-        const builder = await Builder.findOne({ slug: query.targetId.toLowerCase() });
-        if (!builder) throw new AppError('Builder not found', 404);
-        targetObjId = builder._id as Types.ObjectId;
-      } else if (query.targetType === 'vendor') {
-        const vendor = await Vendor.findOne({ slug: query.targetId.toLowerCase() });
-        if (!vendor) throw new AppError('Vendor not found', 404);
-        targetObjId = vendor._id as Types.ObjectId;
-      } else {
-        throw new AppError('Invalid target ID format', 400);
-      }
+    if (query.targetType) {
+      filter.targetType = query.targetType;
     }
 
-    const filter = { targetType: query.targetType, targetId: targetObjId };
+    if (query.targetId) {
+      let targetObjId: Types.ObjectId;
+
+      if (Types.ObjectId.isValid(query.targetId)) {
+        targetObjId = new Types.ObjectId(query.targetId);
+      } else {
+        if (query.targetType === 'project') {
+          const project = await Project.findOne({ slug: query.targetId.toLowerCase() });
+          if (!project) throw new AppError('Project not found', 404);
+          targetObjId = project._id as Types.ObjectId;
+        } else if (query.targetType === 'builder') {
+          const builder = await Builder.findOne({ slug: query.targetId.toLowerCase() });
+          if (!builder) throw new AppError('Builder not found', 404);
+          targetObjId = builder._id as Types.ObjectId;
+        } else if (query.targetType === 'vendor') {
+          const vendor = await Vendor.findOne({ slug: query.targetId.toLowerCase() });
+          if (!vendor) throw new AppError('Vendor not found', 404);
+          targetObjId = vendor._id as Types.ObjectId;
+        } else {
+          throw new AppError('Invalid target ID format', 400);
+        }
+      }
+      filter.targetId = targetObjId;
+    }
+
     const skip = (query.page - 1) * query.limit;
 
     const [reviews, total] = await Promise.all([

@@ -17,7 +17,7 @@ import {
   getRecommendationsController,
   getProjectReportController,
 } from './ai.controller';
-import { authenticate, aiRateLimiter, validateRequest } from '../../middlewares';
+import { authenticate, aiRateLimiter, validateRequest, uploadImageMemory } from '../../middlewares';
 import {
   generateStagingSchema,
   emiCalculationSchema,
@@ -111,6 +111,7 @@ router.post(
   '/staging/:propertyId?',
   authenticate,
   aiRateLimiter,
+  uploadImageMemory.single('image'),
   validateRequest({ body: generateStagingSchema }),
   generateStagingController
 );

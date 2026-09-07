@@ -37,7 +37,16 @@ export const verifyAgentSchema = z.object({
 export const addTeamMemberSchema = z.object({
   name: z.string().min(2, 'Member name must be at least 2 characters'),
   role: z
-    .enum(['associate', 'specialist', 'junior_agent', 'team_lead', 'coordinator'])
+    .enum([
+      'associate',
+      'specialist',
+      'junior_agent',
+      'team_lead',
+      'coordinator',
+      'admin',
+      'editor',
+      'member',
+    ])
     .default('associate'),
   phone: z.string().optional(),
   email: z.string().email('Invalid email address').optional(),
@@ -48,6 +57,8 @@ export const addTeamMemberSchema = z.object({
 export const updateTeamMemberSchema = addTeamMemberSchema.partial();
 
 export const agentQuerySchema = z.object({
+  user: z.string().optional(),
+  userId: z.string().optional(),
   city: z.string().optional(),
   locality: z.string().optional(),
   page: z.coerce.number().min(1).default(1),

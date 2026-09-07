@@ -51,3 +51,8 @@ export const updateNotificationPreferencesController = asyncHandler(async (req: 
   return sendSuccess(res, 200, 'Notification preferences updated successfully', preferences);
 });
 
+export const getUnreadCountController = asyncHandler(async (req: Request, res: Response) => {
+  const result = await NotificationService.getUnreadCount(req.user!.id);
+  return sendSuccess(res, 200, 'Unread notification count retrieved', result);
+});
+

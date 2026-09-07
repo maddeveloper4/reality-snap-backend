@@ -17,11 +17,12 @@ import {
   deleteAuctionDocumentController,
   getWonAuctionsController,
   completeAuctionController,
+  deleteAuctionController,
   getTopBanksController,
 } from './auction.controller';
 import { Auction } from './auction.model';
 import { createLeadController } from '../lead/lead.controller';
-import { authenticate, optionalAuth, validateRequest, cacheResponse } from '../../middlewares';
+import { authenticate, authorize, optionalAuth, validateRequest, cacheResponse } from '../../middlewares';
 import { asyncHandler, AppError } from '../../utils';
 import {
   createAuctionSchema,
@@ -70,6 +71,13 @@ router.put(
   authenticate,
   validateRequest({ body: updateAuctionSchema }),
   updateAuctionController
+);
+
+router.delete(
+  '/:id',
+  authenticate,
+  authorize('admin'),
+  deleteAuctionController
 );
 
 router.patch('/:id/complete', authenticate, completeAuctionController);

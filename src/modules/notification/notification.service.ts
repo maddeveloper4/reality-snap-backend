@@ -202,4 +202,12 @@ export class NotificationService {
     await preferences.save();
     return preferences;
   }
+
+  static async getUnreadCount(userId: string) {
+    const unreadCount = await Notification.countDocuments({
+      user: new Types.ObjectId(userId),
+      isRead: false,
+    });
+    return { unreadCount };
+  }
 }

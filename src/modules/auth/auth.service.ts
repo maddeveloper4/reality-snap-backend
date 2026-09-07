@@ -275,19 +275,44 @@ export class AuthService {
   }
 
   /**
-   * Resets user password using verified OTP code.
+   * Resets user password using verified OTP code or verification token.
    */
   static async resetPassword(input: ResetPasswordInput) {
-    const user = await User.findOne({ email: input.email.toLowerCase() }).select('+password');
-    const hashedInputOtp = hashToken(input.otp);
-    if (
-      !user ||
-      !user.otp ||
-      user.otp.type !== 'password_reset' ||
-      (user.otp.code !== hashedInputOtp && user.otp.code !== input.otp) ||
-      user.otp.expiresAt < new Date()
-    ) {
-      throw new AppError('Invalid or expired OTP code', 400);
+    let user: IUserDocument | null = null;
+
+    if (input.token) {
+      try {
+        const decoded = jwt.verify(input.token, config.jwt.secret) as any;
+        if (decoded?.id) {
+          user = await User.findById(decoded.id).select('+password');
+        } else if (decoded?.email) {
+          user = await User.findOne({ email: decoded.email.toLowerCase() }).select('+password');
+        }
+      } catch (err) {
+        const hashedToken = hashToken(input.token);
+        user = await User.findOne({
+          $or: [{ 'otp.code': hashedToken }, { 'otp.code': input.token }],
+          'otp.expiresAt': { $gt: new Date() },
+        }).select('+password');
+      }
+
+      if (!user) {
+        throw new AppError('Invalid or expired reset token', 400);
+      }
+    } else if (input.email && input.otp) {
+      user = await User.findOne({ email: input.email.toLowerCase() }).select('+password');
+      const hashedInputOtp = hashToken(input.otp);
+      if (
+        !user ||
+        !user.otp ||
+        user.otp.type !== 'password_reset' ||
+        (user.otp.code !== hashedInputOtp && user.otp.code !== input.otp) ||
+        user.otp.expiresAt < new Date()
+      ) {
+        throw new AppError('Invalid or expired OTP code', 400);
+      }
+    } else {
+      throw new AppError('Either reset token or email and OTP must be provided', 400);
     }
 
     user.password = input.newPassword;
@@ -411,18 +436,43 @@ export class AuthService {
   }
 
   /**
-   * Verifies email with OTP for authenticated user.
+   * Verifies email with OTP or verification token.
    */
-  static async verifyEmail(userId: string, otp: string) {
-    const user = await User.findById(userId);
-    const hashedInputOtp = hashToken(otp);
-    if (
-      !user ||
-      !user.otp ||
-      (user.otp.code !== hashedInputOtp && user.otp.code !== otp) ||
-      user.otp.expiresAt < new Date()
-    ) {
-      throw new AppError('Invalid or expired OTP code', 400);
+  static async verifyEmail(userId?: string, otp?: string, token?: string) {
+    let user: IUserDocument | null = null;
+
+    if (token) {
+      try {
+        const decoded = jwt.verify(token, config.jwt.secret) as any;
+        if (decoded?.id) {
+          user = await User.findById(decoded.id);
+        } else if (decoded?.email) {
+          user = await User.findOne({ email: decoded.email.toLowerCase() });
+        }
+      } catch (err) {
+        const hashedToken = hashToken(token);
+        user = await User.findOne({
+          $or: [{ 'otp.code': hashedToken }, { 'otp.code': token }],
+          'otp.expiresAt': { $gt: new Date() },
+        });
+      }
+
+      if (!user) {
+        throw new AppError('Invalid or expired verification token', 400);
+      }
+    } else if (userId && otp) {
+      user = await User.findById(userId);
+      const hashedInputOtp = hashToken(otp);
+      if (
+        !user ||
+        !user.otp ||
+        (user.otp.code !== hashedInputOtp && user.otp.code !== otp) ||
+        user.otp.expiresAt < new Date()
+      ) {
+        throw new AppError('Invalid or expired OTP code', 400);
+      }
+    } else {
+      throw new AppError('Either a verification token or active session with OTP is required', 400);
     }
 
     user.isEmailVerified = true;

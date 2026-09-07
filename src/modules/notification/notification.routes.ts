@@ -8,6 +8,7 @@ import {
   clearAllNotificationsController,
   getNotificationPreferencesController,
   updateNotificationPreferencesController,
+  getUnreadCountController,
 } from './notification.controller';
 import { authenticate, validateRequest } from '../../middlewares';
 import { updateNotificationPreferencesSchema } from './notification.validator';
@@ -16,6 +17,7 @@ const router = Router();
 
 router.use(authenticate);
 
+router.get('/unread-count', getUnreadCountController);
 router.get('/preferences', getNotificationPreferencesController);
 router.put(
   '/preferences',

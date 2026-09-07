@@ -145,3 +145,14 @@ export const completeAuctionController = asyncHandler(async (req: Request, res: 
   return sendSuccess(res, 200, 'Auction completed successfully', auction);
 });
 
+export const deleteAuctionController = asyncHandler(async (req: Request, res: Response) => {
+  const result = await AuctionService.deleteAuction(
+    req.params.id,
+    req.user!.id,
+    req.user!.role
+  );
+  await cacheInvalidateNamespace(CACHE_KEYS.auctionList);
+  await cacheInvalidateNamespace(CACHE_KEYS.auctionDetail);
+  return sendSuccess(res, 200, result.message);
+});
+
