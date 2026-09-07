@@ -18,10 +18,11 @@ import {
   banUserController,
   unbanUserController,
   deleteUserAdminController,
+  createUserAdminController,
   submitKYCController,
   getKYCStatusController,
 } from './user.controller';
-import { authenticate, authorize, validateRequest } from '../../middlewares';
+import { authenticate, authorize, validateRequest, uploadMemory } from '../../middlewares';
 import {
   updateProfileSchema,
   changePasswordSchema,
@@ -31,6 +32,7 @@ import {
   banUserSchema,
   adminUserQuerySchema,
   adminUpdateUserSchema,
+  adminCreateUserSchema,
   submitKYCSchema,
 } from './user.validator';
 
@@ -89,6 +91,10 @@ router.delete('/search-history', clearSearchHistoryController);
 // KYC Endpoints
 router.post(
   '/kyc',
+  uploadMemory.fields([
+    { name: 'idDocument', maxCount: 1 },
+    { name: 'addressProof', maxCount: 1 },
+  ]),
   validateRequest({ body: submitKYCSchema }),
   submitKYCController
 );
@@ -101,6 +107,13 @@ router.get(
   authorize('admin'),
   validateRequest({ query: adminUserQuerySchema }),
   listUsersAdminController
+);
+
+router.post(
+  '/',
+  authorize('admin'),
+  validateRequest({ body: adminCreateUserSchema }),
+  createUserAdminController
 );
 
 router.get('/:id', authorize('admin'), getUserByIdAdminController);

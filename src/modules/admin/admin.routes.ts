@@ -37,6 +37,7 @@ router.use('/backups', backupRoutes);
 
 router.get('/dashboard-stats', getDashboardStatsController);
 router.get('/moderation-queue', getModerationQueueController);
+router.get('/reported-entities', getModerationQueueController);
 router.patch('/properties/:propertyId/verify', verifyPropertyController);
 router.put('/users/:userId/verify-badge', toggleVerifyBadgeController);
 router.post('/bulk-approve', bulkApprovePropertiesController);

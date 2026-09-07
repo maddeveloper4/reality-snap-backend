@@ -2,6 +2,7 @@ import { Request, Response } from 'express';
 import { UserService } from './user.service';
 import { sendSuccess, asyncHandler, cacheInvalidateNamespace, CACHE_KEYS } from '../../utils';
 import { KYCSubmission } from './kyc.model';
+import { UploadService } from '../upload/upload.service';
 
 export const getProfileController = asyncHandler(async (req: Request, res: Response) => {
   const user = await UserService.getUserById(req.user!.id);
@@ -113,15 +114,37 @@ export const deleteUserAdminController = asyncHandler(async (req: Request, res: 
   return sendSuccess(res, 200, result.message);
 });
 
+export const createUserAdminController = asyncHandler(async (req: Request, res: Response) => {
+  const user = await UserService.createUserAdmin(req.body);
+  return sendSuccess(res, 201, 'User created successfully by admin', user);
+});
+
 export const submitKYCController = asyncHandler(async (req: Request, res: Response) => {
   const userId = req.user!.id;
-  const { docType, docNumberMasked, frontImageUrl, backImageUrl } = req.body;
+  let frontImageUrl = req.body.frontImageUrl;
+  let backImageUrl = req.body.backImageUrl;
+
+  if (req.files) {
+    const files = req.files as { [fieldname: string]: Express.Multer.File[] };
+    if (files.idDocument && files.idDocument[0]) {
+      const saved = await UploadService.saveFiles([files.idDocument[0]], userId);
+      frontImageUrl = saved[0]?.url;
+    }
+    if (files.addressProof && files.addressProof[0]) {
+      const saved = await UploadService.saveFiles([files.addressProof[0]], userId);
+      backImageUrl = saved[0]?.url;
+    }
+  }
+
+  const docType = (req.body.docType || req.body.idType || 'aadhaar').toLowerCase();
+  const docNumberMasked = req.body.docNumberMasked || req.body.idNumber || 'XXXX';
+
   const kyc = await KYCSubmission.create({
     user: userId,
     docType,
     docNumberMasked,
-    frontImageUrl,
-    backImageUrl,
+    frontImageUrl: frontImageUrl || '',
+    backImageUrl: backImageUrl || '',
     status: 'pending',
   });
   return sendSuccess(res, 201, 'KYC document submitted for verification', kyc);

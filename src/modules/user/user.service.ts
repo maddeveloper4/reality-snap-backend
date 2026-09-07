@@ -7,6 +7,7 @@ import {
   UpdatePreferencesInput,
   AdminUserQueryInput,
   AdminUpdateUserInput,
+  AdminCreateUserInput,
 } from './user.validator';
 import { AppError, createSafeSearchRegExp } from '../../utils';
 import { Types } from 'mongoose';
@@ -265,5 +266,23 @@ export class UserService {
     const user = await User.findByIdAndDelete(id);
     if (!user) throw new AppError('User not found', 404);
     return { message: 'User deleted successfully by admin' };
+  }
+
+  static async createUserAdmin(input: AdminCreateUserInput) {
+    const existing = await User.findOne({ email: input.email.toLowerCase() });
+    if (existing) {
+      throw new AppError('An account with this email address already exists', 409);
+    }
+    const user = await User.create({
+      name: input.name,
+      email: input.email.toLowerCase(),
+      password: input.password,
+      role: input.role,
+      phone: input.phone,
+      isEmailVerified: input.isEmailVerified ?? true,
+    });
+    const userObj = user.toObject();
+    delete (userObj as any).password;
+    return userObj;
   }
 }

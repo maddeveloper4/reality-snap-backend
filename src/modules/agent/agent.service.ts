@@ -35,6 +35,11 @@ export class AgentService {
   static async getAgents(query: AgentQueryInput) {
     const filter: Record<string, any> = {};
 
+    const userTarget = (query as any).user || (query as any).userId;
+    if (userTarget) {
+      filter.user = userTarget;
+    }
+
     if (query.city) {
       filter.city = createSafeSearchRegExp(query.city);
     }

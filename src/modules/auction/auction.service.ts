@@ -961,4 +961,23 @@ export class AuctionService {
       };
     });
   }
+
+  static async deleteAuction(auctionId: string, userId: string, userRole: string) {
+    const auction = await Auction.findById(auctionId);
+    if (!auction) {
+      throw new AppError('Auction not found', 404);
+    }
+
+    if (userRole !== 'admin') {
+      throw new AppError('Unauthorized: Only administrators can delete auctions', 403);
+    }
+
+    if (auction.property) {
+      const propertyId = (auction.property as any)?._id || auction.property;
+      await Property.updateOne({ _id: propertyId, status: 'in-auction' }, { $set: { status: 'available' } });
+    }
+
+    await Auction.findByIdAndDelete(auctionId);
+    return { message: 'Auction deleted successfully' };
+  }
 }

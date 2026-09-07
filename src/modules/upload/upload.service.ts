@@ -24,18 +24,23 @@ export class UploadService {
       : null;
 
   /**
-   * Constructs the public CDN or S3 URL for a given object key.
+   * Constructs the public CDN, S3, or local backend URL for a given object key.
    */
   public static buildPublicUrl(key: string): string {
+    const cleanKey = key.replace(/^\//, '');
+
     if (config.storage.aws.cloudfrontUrl) {
-      return `${config.storage.aws.cloudfrontUrl.replace(/\/$/, '')}/${key}`;
+      return `${config.storage.aws.cloudfrontUrl.replace(/\/$/, '')}/${cleanKey}`;
     }
 
     if (config.storage.driver === 's3' && config.storage.aws.bucket) {
-      return `https://${config.storage.aws.bucket}.s3.${config.storage.aws.region}.amazonaws.com/${key}`;
+      return `https://${config.storage.aws.bucket}.s3.${config.storage.aws.region}.amazonaws.com/${cleanKey}`;
     }
 
-    return `/${key.replace(/^\//, '')}`;
+    const baseUrl = config.app.backendUrl
+      ? config.app.backendUrl.replace(/\/$/, '')
+      : `http://localhost:${config.app.port || 5001}`;
+    return `${baseUrl}/${cleanKey}`;
   }
 
   /**

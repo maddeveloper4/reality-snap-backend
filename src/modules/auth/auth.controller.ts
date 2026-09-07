@@ -95,8 +95,9 @@ export const verifyOtpController = asyncHandler(async (req: Request, res: Respon
 });
 
 export const verifyEmailController = asyncHandler(async (req: Request, res: Response) => {
-  const userId = req.user!.id;
-  const result = await AuthService.verifyEmail(userId, req.body.otp);
+  const userId = req.user?.id;
+  const { otp, token } = req.body;
+  const result = await AuthService.verifyEmail(userId, otp, token);
   return sendSuccess(res, 200, result.message);
 });
 

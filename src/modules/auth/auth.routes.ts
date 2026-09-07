@@ -21,7 +21,7 @@ import {
 } from './auth.controller';
 import { updateProfileController } from '../user/user.controller';
 import { updateProfileSchema } from '../user/user.validator';
-import { validateRequest, authRateLimiter, otpRateLimiter, authenticate } from '../../middlewares';
+import { validateRequest, authRateLimiter, otpRateLimiter, authenticate, optionalAuth } from '../../middlewares';
 import {
   registerSchema,
   loginSchema,
@@ -129,6 +129,24 @@ router.post(
   verifyOtpController
 );
 
+// Email Verification (Public with optionalAuth for session verification)
+router.post(
+  '/email/verify',
+  authRateLimiter,
+  optionalAuth,
+  validateRequest({ body: verifyEmailSchema }),
+  verifyEmailController
+);
+
+// Alias: /auth/verify-email
+router.post(
+  '/verify-email',
+  authRateLimiter,
+  optionalAuth,
+  validateRequest({ body: verifyEmailSchema }),
+  verifyEmailController
+);
+
 router.post(
   '/refresh',
   validateRequest({ body: refreshTokenSchema }),
@@ -158,19 +176,6 @@ router.put(
   '/change-password',
   validateRequest({ body: changePasswordSchema }),
   changePasswordController
-);
-
-router.post(
-  '/email/verify',
-  validateRequest({ body: verifyEmailSchema }),
-  verifyEmailController
-);
-
-// Alias: /auth/verify-email
-router.post(
-  '/verify-email',
-  validateRequest({ body: verifyEmailSchema }),
-  verifyEmailController
 );
 
 // Alias: /auth/update-profile (PUT & PATCH)

@@ -24,11 +24,16 @@ export const forgotPasswordSchema = z.object({
   email: z.string().email('Invalid email address'),
 });
 
-export const resetPasswordSchema = z.object({
-  email: z.string().email('Invalid email address'),
-  otp: z.string().min(4, 'OTP must be at least 4 characters'),
-  newPassword: z.string().min(6, 'New password must be at least 6 characters'),
-});
+export const resetPasswordSchema = z
+  .object({
+    email: z.string().email('Invalid email address').optional(),
+    otp: z.string().min(4, 'OTP must be at least 4 characters').optional(),
+    token: z.string().optional(),
+    newPassword: z.string().min(6, 'New password must be at least 6 characters'),
+  })
+  .refine((data) => Boolean(data.token || (data.email && data.otp)), {
+    message: 'Either a valid reset token or both email and OTP must be provided',
+  });
 
 export const changePasswordSchema = z.object({
   currentPassword: z.string().min(1, 'Current password is required'),
@@ -66,9 +71,14 @@ export const verifyOtpSchema = z.preprocess((val: any) => {
   type: z.enum(['email', 'phone', 'password_reset']).default('email'),
 }));
 
-export const verifyEmailSchema = z.object({
-  otp: z.string().min(4, 'OTP code is required'),
-});
+export const verifyEmailSchema = z
+  .object({
+    otp: z.string().min(4, 'OTP code is required').optional(),
+    token: z.string().optional(),
+  })
+  .refine((data) => Boolean(data.otp || data.token), {
+    message: 'Either OTP or verification token must be provided',
+  });
 
 export const googleAuthSchema = z.object({
   credential: z.string().min(1, 'Google credential token is required'),

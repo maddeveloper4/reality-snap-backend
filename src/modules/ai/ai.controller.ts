@@ -3,6 +3,7 @@ import { Types } from 'mongoose';
 import { AIService } from './ai.service';
 import { Property } from '../property/property.model';
 import { sendSuccess, asyncHandler, AppError } from '../../utils';
+import { UploadService } from '../upload/upload.service';
 
 export const getInvestmentScoreController = asyncHandler(async (req: Request, res: Response) => {
   if (!Types.ObjectId.isValid(req.params.propertyId)) {
@@ -106,6 +107,13 @@ export const generateStagingController = asyncHandler(async (req: Request, res: 
     property = await Property.findById(req.params.propertyId);
   }
 
+  if (req.file) {
+    const saved = await UploadService.saveFiles([req.file], req.user?.id);
+    if (saved[0]?.url) {
+      req.body.inputImageUrl = saved[0].url;
+    }
+  }
+
   const result = await AIService.generateStagingImage(req.body, property);
 
   if (property && result.url) {
@@ -121,7 +129,10 @@ export const generateStagingController = asyncHandler(async (req: Request, res: 
     });
   }
 
-  return sendSuccess(res, 200, 'Staging image generated successfully', result);
+  return sendSuccess(res, 200, 'Staging image generated successfully', {
+    ...result,
+    imageUrl: result.url,
+  });
 });
 
 export const getEMICalculatorController = asyncHandler(async (req: Request, res: Response) => {

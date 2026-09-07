@@ -78,20 +78,23 @@ export const createPropertySchema = z.object({
   media: z
     .array(
       z.object({
-        url: z.string().url('Invalid media URL'),
-        thumbnailUrl: z.string().url().optional(),
+        url: z.string().url('Invalid media URL').or(z.string().regex(/^\/?uploads\//)),
+        thumbnailUrl: z.string().url().or(z.string().regex(/^\/?uploads\//)).optional(),
         caption: z.string().optional(),
         order: z.number().default(0),
       })
     )
     .default([]),
-  videoUrl: z.string().url('Invalid video URL').optional(),
-  videoUrls: z.array(z.string().url()).optional(),
-  virtualTourUrl: z.string().url('Invalid virtual tour URL').optional().or(z.literal('')),
+  videoUrl: z.string().url('Invalid video URL').or(z.string().regex(/^\/?uploads\//)).optional(),
+  videoUrls: z.array(z.string().url().or(z.string().regex(/^\/?uploads\//))).optional(),
+  virtualTourUrl: z.string().url('Invalid virtual tour URL').or(z.string().regex(/^\/?uploads\//)).optional().or(z.literal('')),
   ownershipDocument: z.string().optional(),
   builder: z.string().optional(),
   project: z.string().optional(),
   reraNumber: z.string().optional(),
+  floorPlanUrl: z.string().url('Invalid floor plan URL').or(z.string().regex(/^\/?uploads\//)).optional(),
+  brochureUrl: z.string().url('Invalid brochure URL').or(z.string().regex(/^\/?uploads\//)).optional(),
+  tags: z.array(z.string()).default([]),
 });
 
 export const updatePropertySchema = createPropertySchema.partial();
@@ -124,7 +127,11 @@ export const propertyQuerySchema = z.object({
   radiusKm: z.coerce.number().default(10),
   page: z.coerce.number().min(1).default(1),
   limit: z.coerce.number().min(1).max(100).default(10),
-  sort: z.enum(['price_asc', 'price_desc', 'newest', 'views']).default('newest'),
+  sort: z
+    .preprocess(
+      (v) => (v === '-views' ? 'views' : v === '-createdAt' ? 'newest' : v),
+      z.enum(['price_asc', 'price_desc', 'newest', 'views']).default('newest')
+    ),
 });
 
 export const polygonSearchSchema = z.object({

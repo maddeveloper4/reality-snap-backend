@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 export const generateStagingSchema = z.object({
-  roomDescription: z.string().min(3, 'Room description is required'),
+  roomDescription: z.string().default('Staged room with modern furniture'),
   roomType: z
     .enum(['living_room', 'master_bedroom', 'modular_kitchen', 'balcony_terrace', 'home_office', 'dining_area'])
     .default('living_room'),
@@ -19,7 +19,7 @@ export const generateStagingSchema = z.object({
   furnishingLevel: z
     .enum(['fully_furnished', 'semi_furnished', 'minimalist'])
     .default('fully_furnished'),
-  inputImageUrl: z.string().url().optional(),
+  inputImageUrl: z.string().url().or(z.string().regex(/^\/?uploads\//)).optional(),
 });
 
 export const emiCalculationSchema = z.object({
