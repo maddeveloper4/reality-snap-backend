@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Reality-Snap Backend: Comprehensive Bug & Architectural Discrepancies Report</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
+    :root {
+      --bg-primary: #0b0f19;
+      --bg-secondary: #111827;
+      --bg-card: #1e293b;
+      --text-primary: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent-indigo: #6366f1;
+      --accent-cyan: #06b6d4;
+      --border-color: #334155;
+    }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      line-height: 1.6;
+      padding: 40px;
+      font-size: 13.5px;
+    }
+    h1, h2, h3, h4 { color: #ffffff; font-weight: 700; }
+    h1 { font-size: 26px; border-bottom: 2px solid var(--accent-indigo); padding-bottom: 12px; }
+    h2 { font-size: 20px; border-bottom: 1px solid var(--border-color); padding-bottom: 8px; margin-top: 28px; }
+    h3 { font-size: 16px; margin-top: 20px; }
+    h4 { font-size: 14.5px; color: var(--accent-cyan); margin-top: 16px; margin-bottom: 4px; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 20px 0;
+      background: var(--bg-secondary);
+      border-radius: 8px;
+      overflow: hidden;
+      font-size: 11.5px;
+    }
+    th {
+      background: #1e293b;
+      color: #38bdf8;
+      font-weight: 600;
+      text-align: left;
+      padding: 10px 10px;
+      border: 1px solid var(--border-color);
+    }
+    td {
+      padding: 8px 10px;
+      border: 1px solid var(--border-color);
+      vertical-align: top;
+    }
+    tr:nth-child(even) { background: #131d2e; }
+    code {
+      font-family: 'JetBrains Mono', monospace;
+      background: #1e293b;
+      padding: 2px 5px;
+      border-radius: 4px;
+      color: #38bdf8;
+      font-size: 11px;
+    }
+    pre {
+      background: #0f172a;
+      padding: 14px;
+      border-radius: 6px;
+      border: 1px solid var(--border-color);
+      overflow-x: auto;
+    }
+    pre code { background: none; padding: 0; }
+    hr { border: none; border-top: 1px solid var(--border-color); margin: 30px 0; }
+    ul { padding-left: 20px; }
+    li { margin-bottom: 4px; }
+    @page { margin: 15mm; size: A4 portrait; }
+  </style>
+</head>
+<body>
+  <h1>Reality-Snap Backend: Comprehensive Bug &amp; Architectural Discrepancies Report</h1>
+<p><strong>Date:</strong> 2026-09-07<br><strong>Target Codebase:</strong> <code>Reality-Snap / server</code> (<code>feature/bugs</code>)<br><strong>Scope:</strong> Source Code, All 8 E2E Test Reports, Full System Audit Reports (<code>BACKEND_FULL_SYSTEM_AUDIT_REPORT.md</code>, PDF &amp; HTML Master Reports)<br><strong>Total Identified Issues:</strong> 36 (22 Remediated Production Code Bugs &amp; Security Vulnerabilities + 14 API Contract Discrepancies &amp; Schema Gotchas)</p>
+<hr>
+<h2>1. Executive Summary</h2>
+<p>During the full-stack architecture review, security testing, and comprehensive End-to-End (E2E) lifecycle testing covering all 25 backend modules of Reality-Snap, a total of <strong>36 critical bugs, security vulnerabilities, edge-case failures, schema discrepancies, and REST contract deviations</strong> were identified and documented across the platform.</p>
+<p>These issues are classified into two key operational categories:</p>
+<ol>
+<li><strong>Part 1: Remediated Core Engine &amp; Security Vulnerabilities (Issues 1 to 22)</strong>: Critical vulnerabilities, payment bypasses, concurrency race conditions, GeoJSON query crashes, and IDOR flaws resolved on the backend.</li>
+<li><strong>Part 2: API Contract Discrepancies, Architectural Deviations &amp; Schema Gotchas (Issues 23 to 36)</strong>: Discrepancies between expected REST conventions and actual server implementation discovered during the 250-test E2E lifecycle audit.</li>
+</ol>
+<hr>
+<h2>2. Master Bug &amp; Issue Summary Table</h2>
+<table>
+<thead>
+<tr>
+<th align="center">#</th>
+<th align="left">Issue ID</th>
+<th align="left">Issue Title</th>
+<th align="left">Affected Module(s)</th>
+<th align="center">Severity</th>
+<th align="center">Status</th>
+<th align="left">Root Cause &amp; Impact Summary</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="center"><strong>1</strong></td>
+<td align="left">RS-BUG-01</td>
+<td align="left">Email Verification Plaintext vs Hash Mismatch</td>
+<td align="left"><code>auth</code></td>
+<td align="center">🔴 Critical</td>
+<td align="center">✅ Resolved</td>
+<td align="left">Input OTP was compared in plaintext against SHA-256 hash in DB, causing all email verifications to fail.</td>
+</tr>
+<tr>
+<td align="center"><strong>2</strong></td>
+<td align="left">RS-BUG-02</td>
+<td align="left">Password Reset Allows Any OTP Type</td>
+<td align="left"><code>auth</code></td>
+<td align="center">🔴 Critical</td>
+<td align="center">✅ Resolved</td>
+<td align="left">Missing <code>user.otp.type === &#39;password_reset&#39;</code> validation permitted registration OTPs to reset passwords.</td>
+</tr>
+<tr>
+<td align="center"><strong>3</strong></td>
+<td align="left">RS-BUG-03</td>
+<td align="left">Payment Verification IDOR Subscription Hijacking</td>
+<td align="left"><code>payment</code></td>
+<td align="center">🔴 Critical</td>
+<td align="center">✅ Resolved</td>
+<td align="left"><code>verifyPayment</code> did not check if the transaction belonged to the caller, allowing unauthorized tier activation.</td>
+</tr>
+<tr>
+<td align="center"><strong>4</strong></td>
+<td align="left">RS-BUG-04</td>
+<td align="left">Webhook Handler Hardcodes &#39;Gold&#39; Tier &amp; Monthly Cycle</td>
+<td align="left"><code>payment</code></td>
+<td align="center">🔴 Critical</td>
+<td align="center">✅ Resolved</td>
+<td align="left">Webhooks lacked access to order metadata, always activating Gold monthly regardless of purchased plan.</td>
+</tr>
+<tr>
+<td align="center"><strong>5</strong></td>
+<td align="left">RS-BUG-05</td>
+<td align="left">Missing Express Raw Body Breaks Webhook HMAC Verification</td>
+<td align="left"><code>core</code>, <code>payment</code></td>
+<td align="center">🔴 Critical</td>
+<td align="center">✅ Resolved</td>
+<td align="left">JSON body parser mutated payload buffer, causing gateway HMAC signature verification to fail.</td>
+</tr>
+<tr>
+<td align="center"><strong>6</strong></td>
+<td align="left">RS-BUG-06</td>
+<td align="left">Wildcard CORS Reflection with Credentials Enabled</td>
+<td align="left"><code>config</code>, <code>core</code></td>
+<td align="center">🔴 Critical</td>
+<td align="center">✅ Resolved</td>
+<td align="left"><code>Access-Control-Allow-Origin: *</code> reflected origin while allowing cookies/credentials, violating CORS specs.</td>
+</tr>
+<tr>
+<td align="center"><strong>7</strong></td>
+<td align="left">RS-BUG-07</td>
+<td align="left">Arbitrary File Deletion IDOR on Untracked Files</td>
+<td align="left"><code>upload</code></td>
+<td align="center">🔴 Critical</td>
+<td align="center">✅ Resolved</td>
+<td align="left"><code>deleteFile</code> allowed unauthenticated users to delete files directly from disk if not tracked in database.</td>
+</tr>
+<tr>
+<td align="center"><strong>8</strong></td>
+<td align="left">RS-BUG-08</td>
+<td align="left">MongoDB <code>$near</code> in <code>countDocuments()</code> Causes 500 Crash</td>
+<td align="left"><code>property</code>, <code>search</code></td>
+<td align="center">🟠 High</td>
+<td align="center">✅ Resolved</td>
+<td align="left">MongoDB does not support <code>$near</code> in <code>countDocuments()</code>; crashed paginated geospatial property searches.</td>
+</tr>
+<tr>
+<td align="center"><strong>9</strong></td>
+<td align="left">RS-BUG-09</td>
+<td align="left">Brochure Generation Creates Corrupted PDF Files</td>
+<td align="left"><code>property</code>, <code>utils</code></td>
+<td align="center">🟠 High</td>
+<td align="center">✅ Resolved</td>
+<td align="left">Missing byte length calculations and malformed <code>xref</code> table corrupted downloaded property brochures.</td>
+</tr>
+<tr>
+<td align="center"><strong>10</strong></td>
+<td align="left">RS-BUG-10</td>
+<td align="left">Auction Declares Winner Below Reserve Price</td>
+<td align="left"><code>auction</code></td>
+<td align="center">🟠 High</td>
+<td align="center">✅ Resolved</td>
+<td align="left">Concluding auctions without checking <code>highestBid &gt;= reservePrice</code> caused underpriced property sales.</td>
+</tr>
+<tr>
+<td align="center"><strong>11</strong></td>
+<td align="left">RS-BUG-11</td>
+<td align="left">Ad Impression &amp; Click Counter Concurrency Race Condition</td>
+<td align="left"><code>ad</code></td>
+<td align="center">🟠 High</td>
+<td align="center">✅ Resolved</td>
+<td align="left">Read-modify-write pattern caused dropped telemetry counts during concurrent banner clicks.</td>
+</tr>
+<tr>
+<td align="center"><strong>12</strong></td>
+<td align="left">RS-BUG-12</td>
+<td align="left">AI Recommendations Queries Non-Existent <code>bedrooms</code> Field</td>
+<td align="left"><code>ai</code></td>
+<td align="center">🟠 High</td>
+<td align="center">✅ Resolved</td>
+<td align="left">AI query filtered on top-level <code>bedrooms</code> instead of Mongoose schema path <code>features.bedrooms</code>.</td>
+</tr>
+<tr>
+<td align="center"><strong>13</strong></td>
+<td align="left">RS-BUG-13</td>
+<td align="left">Review Reply IDOR Vulnerability for Projects</td>
+<td align="left"><code>review</code></td>
+<td align="center">🟠 High</td>
+<td align="center">✅ Resolved</td>
+<td align="left">Missing builder ownership verification permitted any registered user to post official project replies.</td>
+</tr>
+<tr>
+<td align="center"><strong>14</strong></td>
+<td align="left">RS-BUG-14</td>
+<td align="left">Real-Time Chat WebSocket Event Never Dispatched</td>
+<td align="left"><code>chat</code>, <code>socket</code></td>
+<td align="center">🟡 Medium</td>
+<td align="center">✅ Resolved</td>
+<td align="left"><code>emitChatMessage</code> was never called in chat controller, preventing real-time message receipt.</td>
+</tr>
+<tr>
+<td align="center"><strong>15</strong></td>
+<td align="left">RS-BUG-15</td>
+<td align="left">Background Subscription Demotes to Invalid Enum <code>&#39;standard&#39;</code></td>
+<td align="left"><code>jobs</code></td>
+<td align="center">🟡 Medium</td>
+<td align="center">✅ Resolved</td>
+<td align="left">Background expiry job demoted expired tiers to <code>&#39;standard&#39;</code> which violated the Mongoose enum (<code>&#39;basic&#39;</code>).</td>
+</tr>
+<tr>
+<td align="center"><strong>16</strong></td>
+<td align="left">RS-BUG-16</td>
+<td align="left">Outbound CRM Lead Webhooks Are Never Dispatched</td>
+<td align="left"><code>lead</code></td>
+<td align="center">🟡 Medium</td>
+<td align="center">✅ Resolved</td>
+<td align="left"><code>dispatchLeadWebhook</code> function was implemented but never wired into lead creation or status transitions.</td>
+</tr>
+<tr>
+<td align="center"><strong>17</strong></td>
+<td align="left">RS-BUG-17</td>
+<td align="left">Free Marketplace Lead Purchase Bypasses Payment &amp; Audit</td>
+<td align="left"><code>lead</code></td>
+<td align="center">🟡 Medium</td>
+<td align="center">✅ Resolved</td>
+<td align="left">Marketplace purchases failed to record transaction audit metadata and benefit logs for paid agents.</td>
+</tr>
+<tr>
+<td align="center"><strong>18</strong></td>
+<td align="left">RS-BUG-18</td>
+<td align="left">Property Listing Quota Middleware Never Attached</td>
+<td align="left"><code>property</code></td>
+<td align="center">🟡 Medium</td>
+<td align="center">✅ Resolved</td>
+<td align="left"><code>enforceListingQuota</code> was defined but omitted from <code>POST /properties</code> routes, allowing unlimited free listings.</td>
+</tr>
+<tr>
+<td align="center"><strong>19</strong></td>
+<td align="left">RS-BUG-19</td>
+<td align="left">Support Ticket ID Collision Under Concurrent Creation</td>
+<td align="left"><code>support</code></td>
+<td align="center">🟢 Low</td>
+<td align="center">✅ Resolved</td>
+<td align="left">Date-only timestamp in ticket ID generator caused duplicate key errors under high concurrency.</td>
+</tr>
+<tr>
+<td align="center"><strong>20</strong></td>
+<td align="left">RS-BUG-20</td>
+<td align="left">Duplicate Subscription Expiry Logic in Listing Expiry Job</td>
+<td align="left"><code>jobs</code></td>
+<td align="center">🟢 Low</td>
+<td align="center">✅ Resolved</td>
+<td align="left"><code>listing-expiry.job.ts</code> duplicated subscription expiration logic already handled by dedicated job.</td>
+</tr>
+<tr>
+<td align="center"><strong>21</strong></td>
+<td align="left">RS-BUG-21</td>
+<td align="left">Account Deletion Leaves Active JWT Refresh Sessions</td>
+<td align="left"><code>user</code>, <code>auth</code></td>
+<td align="center">🟢 Low</td>
+<td align="center">✅ Resolved</td>
+<td align="left">Deleting user did not purge <code>Session</code> documents, allowing active refresh tokens to persist.</td>
+</tr>
+<tr>
+<td align="center"><strong>22</strong></td>
+<td align="left">RS-BUG-22</td>
+<td align="left">Unhandled Floating Promises in Payment Service</td>
+<td align="left"><code>payment</code></td>
+<td align="center">🟢 Low</td>
+<td align="center">✅ Resolved</td>
+<td align="left">Unawaited background notifications caused unhandled promise rejections and Jest teardown warnings.</td>
+</tr>
+<tr>
+<td align="center"><strong>23</strong></td>
+<td align="left">RS-E2E-OBS-01</td>
+<td align="left">Duplicate Registration Returns 400 Instead of 409 Conflict</td>
+<td align="left"><code>auth</code></td>
+<td align="center">🔵 Informational</td>
+<td align="center">ℹ️ Documented</td>
+<td align="left">Existing user collision returns <code>400 Bad Request</code> (<code>Email already registered</code>) instead of HTTP <code>409 Conflict</code>.</td>
+</tr>
+<tr>
+<td align="center"><strong>24</strong></td>
+<td align="left">RS-E2E-OBS-02</td>
+<td align="left">Property Title Re-assignment Does Not Swap Owner ID</td>
+<td align="left"><code>property</code></td>
+<td align="center">🔵 Architecture</td>
+<td align="center">ℹ️ Documented</td>
+<td align="left">Status transitions to <code>&#39;sold&#39;</code> while preserving creator&#39;s ownership record for auditability.</td>
+</tr>
+<tr>
+<td align="center"><strong>25</strong></td>
+<td align="left">RS-E2E-OBS-03</td>
+<td align="left">KYC Model Name &amp; Initial Status Contract Mismatch</td>
+<td align="left"><code>user</code>, <code>kyc</code></td>
+<td align="center">🔵 Contract Gotcha</td>
+<td align="center">ℹ️ Documented</td>
+<td align="left">Model name is <code>KYCSubmission</code> (not <code>KYC</code>). Initial state for new users is <code>&#39;unsubmitted&#39;</code> (not <code>&#39;pending&#39;</code>).</td>
+</tr>
+<tr>
+<td align="center"><strong>26</strong></td>
+<td align="left">RS-E2E-OBS-04</td>
+<td align="left">User Preferences Schema Is Boolean, Not Subdocument</td>
+<td align="left"><code>user</code></td>
+<td align="center">🔵 Schema Gotcha</td>
+<td align="center">ℹ️ Documented</td>
+<td align="left"><code>preferences.notifications</code> is stored as a <code>boolean</code>, rejecting nested object structures <code>{ email, push }</code>.</td>
+</tr>
+<tr>
+<td align="center"><strong>27</strong></td>
+<td align="left">RS-E2E-OBS-05</td>
+<td align="left">Admin User Catalogue Response Uses Nested Data Wrapper</td>
+<td align="left"><code>user</code>, <code>admin</code></td>
+<td align="center">🔵 Contract Gotcha</td>
+<td align="center">ℹ️ Documented</td>
+<td align="left">Payload returns <code>{ users: [...], pagination: {...} }</code> inside <code>res.body.data</code> rather than top-level pagination.</td>
+</tr>
+<tr>
+<td align="center"><strong>28</strong></td>
+<td align="left">RS-E2E-OBS-06</td>
+<td align="left">Project Floor Plans Require Exact Configuration Attributes</td>
+<td align="left"><code>project</code></td>
+<td align="center">🔵 Schema Gotcha</td>
+<td align="center">ℹ️ Documented</td>
+<td align="left">Project floor plans strictly require <code>configurationName</code> and <code>floorPlanImage</code> to prevent validation errors.</td>
+</tr>
+<tr>
+<td align="center"><strong>29</strong></td>
+<td align="left">RS-E2E-OBS-07</td>
+<td align="left">Auction Bid Submission Route Singular vs Plural Divergence</td>
+<td align="left"><code>auction</code></td>
+<td align="center">🔵 REST Deviation</td>
+<td align="center">ℹ️ Documented</td>
+<td align="left">Route is singular <code>POST /api/v1/auctions/:id/bid</code>; standard plural <code>/bids</code> yields an immediate <code>404 Not Found</code>.</td>
+</tr>
+<tr>
+<td align="center"><strong>30</strong></td>
+<td align="left">RS-E2E-OBS-08</td>
+<td align="left">Won Auction Item Identification Uses Custom Property</td>
+<td align="left"><code>auction</code></td>
+<td align="center">🔵 Contract Gotcha</td>
+<td align="center">ℹ️ Documented</td>
+<td align="left">Winning auctions return the auction ID as <code>auctionId</code> instead of the root document <code>_id</code>.</td>
+</tr>
+<tr>
+<td align="center"><strong>31</strong></td>
+<td align="left">RS-E2E-OBS-09</td>
+<td align="left">Escrow Settlement Nested Route Path Deviation</td>
+<td align="left"><code>auction</code>, <code>escrow</code></td>
+<td align="center">🔵 REST Deviation</td>
+<td align="center">ℹ️ Documented</td>
+<td align="left">Route is <code>/api/v1/auctions/:id/emd/settle/:regId</code>; conventional <code>/escrow/settle</code> does not exist.</td>
+</tr>
+<tr>
+<td align="center"><strong>32</strong></td>
+<td align="left">RS-E2E-OBS-10</td>
+<td align="left">Marketplace Lead Purchase Evaluates Subscription Before 404</td>
+<td align="left"><code>lead</code></td>
+<td align="center">🔵 Order of Ops</td>
+<td align="center">ℹ️ Documented</td>
+<td align="left"><code>purchaseLead</code> checks caller&#39;s active subscription before querying lead existence; returns 403 instead of 404.</td>
+</tr>
+<tr>
+<td align="center"><strong>33</strong></td>
+<td align="left">RS-E2E-OBS-11</td>
+<td align="left">Lead Marketplace Purchase Strict Billing Cycle Prerequisite</td>
+<td align="left"><code>lead</code>, <code>payment</code></td>
+<td align="center">🔵 Contract Gotcha</td>
+<td align="center">ℹ️ Documented</td>
+<td align="left">Purchase requires <code>Subscription</code> document with explicit <code>billingCycle</code> (<code>&#39;monthly&#39;</code> or <code>&#39;yearly&#39;</code>).</td>
+</tr>
+<tr>
+<td align="center"><strong>34</strong></td>
+<td align="left">RS-E2E-OBS-12</td>
+<td align="left">Listing Upgrade Authorization Returns 404 Instead of 403</td>
+<td align="left"><code>payment</code>, <code>property</code></td>
+<td align="center">🔵 REST Deviation</td>
+<td align="center">ℹ️ Documented</td>
+<td align="left">Upgrading another user&#39;s property returns <code>404</code> (&quot;Property not found or unauthorized&quot;) rather than <code>403</code>.</td>
+</tr>
+<tr>
+<td align="center"><strong>35</strong></td>
+<td align="left">RS-E2E-OBS-13</td>
+<td align="left">Vendor Consultation Booking Schema Naming Divergence</td>
+<td align="left"><code>vendor</code></td>
+<td align="center">🔵 Schema Gotcha</td>
+<td align="center">ℹ️ Documented</td>
+<td align="left">Slot array is named <code>bookingSlots</code> on the <code>Vendor</code> document, rejecting keys like <code>slots</code> or <code>consultations</code>.</td>
+</tr>
+<tr>
+<td align="center"><strong>36</strong></td>
+<td align="left">RS-E2E-OBS-14</td>
+<td align="left">System Health Check Diagnosis Top-Level Response Envelope</td>
+<td align="left"><code>health</code></td>
+<td align="center">🔵 Contract Gotcha</td>
+<td align="center">ℹ️ Documented</td>
+<td align="left"><code>GET /api/v1/health</code> returns <code>{ status: &#39;healthy&#39;, database: { healthy: true } }</code> directly at the root.</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>3. In-Depth Technical Breakdown of Bugs &amp; Causes</h2>
+<h3>Part 1: Core Engine &amp; Security Vulnerabilities (Resolved)</h3>
+<h4>Bug 1: Email Verification Plaintext vs Hash Comparison</h4>
+<ul>
+<li><strong>Affected Component:</strong> <code>src/modules/auth/auth.service.ts</code></li>
+<li><strong>Severity:</strong> 🔴 Critical (P0)</li>
+<li><strong>Status:</strong> ✅ Resolved</li>
+<li><strong>Cause &amp; Technical Detail:</strong> When an email verification OTP was generated, it was hashed using SHA-256 and stored in <code>user.otp.code</code>. However, <code>verifyEmail()</code> performed a direct string comparison: <code>if (user.otp.code !== otp)</code>, comparing the plaintext 6-digit input against the 64-character SHA-256 hash. This caused 100% of user email verifications to fail.</li>
+<li><strong>Remediation:</strong> Input OTP is hashed with <code>hashToken(otp)</code> prior to comparison, with backwards-compatible fallback for legacy unhashed records.</li>
+</ul>
+<h4>Bug 2: Password Reset Allows Any OTP Type</h4>
+<ul>
+<li><strong>Affected Component:</strong> <code>src/modules/auth/auth.service.ts</code></li>
+<li><strong>Severity:</strong> 🔴 Critical (P0)</li>
+<li><strong>Status:</strong> ✅ Resolved</li>
+<li><strong>Cause &amp; Technical Detail:</strong> In <code>resetPassword()</code>, the service validated that an OTP was present and unexpired, but omitted checking the <code>user.otp.type</code> field. An attacker who initiated an email verification or login OTP could use that token to reset the user&#39;s password.</li>
+<li><strong>Remediation:</strong> Enforced strict purpose assertion: <code>if (user.otp.type !== &#39;password_reset&#39;) throw new AppError(&#39;Invalid or expired OTP code&#39;, 400);</code>.</li>
+</ul>
+<h4>Bug 3: Payment Verification IDOR Subscription Hijacking</h4>
+<ul>
+<li><strong>Affected Component:</strong> <code>src/modules/payment/payment.service.ts</code></li>
+<li><strong>Severity:</strong> 🔴 Critical (P0)</li>
+<li><strong>Status:</strong> ✅ Resolved</li>
+<li><strong>Cause &amp; Technical Detail:</strong> Neither <code>verifyPayment</code> (Razorpay) nor <code>verifyStripePayment</code> checked whether the transaction record matched the currently authenticated <code>userId</code>. An attacker could pass another user&#39;s valid <code>orderId</code> and have the subscription activated on their own account.</li>
+<li><strong>Remediation:</strong> Added ownership validation: <code>if (transaction.user &amp;&amp; transaction.user.toString() !== userId) throw new AppError(&#39;Unauthorized access to transaction&#39;, 403);</code>.</li>
+</ul>
+<h4>Bug 4: Webhook Handler Hardcodes &#39;Gold&#39; Tier &amp; Monthly Cycle</h4>
+<ul>
+<li><strong>Affected Component:</strong> <code>src/modules/payment/payment.service.ts</code>, <code>transaction.model.ts</code></li>
+<li><strong>Severity:</strong> 🔴 Critical (P0)</li>
+<li><strong>Status:</strong> ✅ Resolved</li>
+<li><strong>Cause &amp; Technical Detail:</strong> In the asynchronous payment webhook processor, the code hardcoded <code>plan: &#39;gold&#39;</code> and <code>billingCycle: &#39;monthly&#39;</code> upon order completion. If a customer bought a &#39;Platinum&#39; yearly plan or paid for a listing upgrade, the webhook activated a Gold monthly subscription.</li>
+<li><strong>Remediation:</strong> Added <code>metadata?: Record&lt;string, any&gt;</code> to <code>Transaction</code>, persisting <code>{ plan, billingCycle, propertyId, tier }</code> during order creation and dynamically activating the purchased service.</li>
+</ul>
+<h4>Bug 5: Missing Express Raw Body Breaks Webhook HMAC Verification</h4>
+<ul>
+<li><strong>Affected Component:</strong> <code>src/app.ts</code></li>
+<li><strong>Severity:</strong> 🔴 Critical (P0)</li>
+<li><strong>Status:</strong> ✅ Resolved</li>
+<li><strong>Cause &amp; Technical Detail:</strong> Razorpay and Stripe webhook handlers calculate HMAC-SHA256 signatures against raw request byte buffers. Standard <code>express.json()</code> parses and alters the payload string, causing cryptographic signature verification to fail and rejecting valid gateway webhooks.</li>
+<li><strong>Remediation:</strong> Configured a <code>verify</code> hook in <code>app.ts</code> to capture the unmodified payload buffer into <code>req.rawBody</code>.</li>
+</ul>
+<h4>Bug 6: Wildcard CORS with <code>credentials: true</code> Origin Reflection</h4>
+<ul>
+<li><strong>Affected Component:</strong> <code>src/config/cors.config.ts</code></li>
+<li><strong>Severity:</strong> 🔴 Critical (P0)</li>
+<li><strong>Status:</strong> ✅ Resolved</li>
+<li><strong>Cause &amp; Technical Detail:</strong> When requests sent credentials (cookies/JWT headers), the CORS middleware returned <code>Access-Control-Allow-Origin: *</code> or dynamically reflected the request origin without validation. This allowed malicious third-party websites to execute authenticated cross-site requests.</li>
+<li><strong>Remediation:</strong> Restricted allowed origins in production to configured <code>frontendUrl</code> and <code>adminUrl</code> domains.</li>
+</ul>
+<h4>Bug 7: Arbitrary File Deletion IDOR Bypass for Untracked Uploads</h4>
+<ul>
+<li><strong>Affected Component:</strong> <code>src/modules/upload/upload.service.ts</code></li>
+<li><strong>Severity:</strong> 🔴 Critical (P0)</li>
+<li><strong>Status:</strong> ✅ Resolved</li>
+<li><strong>Cause &amp; Technical Detail:</strong> <code>deleteFile</code> received a file path or ID. If the file was not found in MongoDB&#39;s upload registry, it directly invoked <code>fs.unlinkSync(filePath)</code> without authenticating the user or verifying ownership, allowing arbitrary deletion of local system files.</li>
+<li><strong>Remediation:</strong> Enforced mandatory authentication, verified owner matching, and restricted deletion of untracked files strictly to administrators.</li>
+</ul>
+<h4>Bug 8: MongoDB <code>$near</code> in <code>Property.countDocuments()</code> 500 Crash</h4>
+<ul>
+<li><strong>Affected Component:</strong> <code>src/modules/property/property.service.ts</code></li>
+<li><strong>Severity:</strong> 🟠 High (P1)</li>
+<li><strong>Status:</strong> ✅ Resolved</li>
+<li><strong>Cause &amp; Technical Detail:</strong> Geospatial search constructed a query filter with <code>$near</code> and reused it for both <code>Property.find(filter)</code> and <code>Property.countDocuments(filter)</code>. MongoDB throws an unhandled exception when <code>$near</code> is passed to <code>countDocuments()</code>, causing a 500 Internal Server Error.</li>
+<li><strong>Remediation:</strong> Cloned the query filter and replaced <code>$near</code> with <code>$geoWithin</code> and <code>$centerSphere</code> for count queries.</li>
+</ul>
+<h4>Bug 9: Brochure Generation Creates Corrupted PDF Files</h4>
+<ul>
+<li><strong>Affected Component:</strong> <code>src/utils/pdf.util.ts</code>, <code>property.service.ts</code>, <code>auction.service.ts</code></li>
+<li><strong>Severity:</strong> 🟠 High (P1)</li>
+<li><strong>Status:</strong> ✅ Resolved</li>
+<li><strong>Cause &amp; Technical Detail:</strong> The PDF generator constructed PDF 1.4 streams using hardcoded byte offsets in the cross-reference (<code>xref</code>) table. When dynamic text lengths changed, the offsets became invalid, causing Adobe Acrobat and web browsers to report &quot;Corrupted PDF file&quot;.</li>
+<li><strong>Remediation:</strong> Developed <code>buildPdf14Document(lines)</code> to dynamically calculate exact UTF-8 byte lengths, object offsets, and standard 10-digit <code>xref</code> entries.</li>
+</ul>
+<h4>Bug 10: Auction Declares Winner Below Reserve Price</h4>
+<ul>
+<li><strong>Affected Component:</strong> <code>src/modules/auction/auction.service.ts</code>, <code>src/jobs/auction-status.job.ts</code></li>
+<li><strong>Severity:</strong> 🟠 High (P1)</li>
+<li><strong>Status:</strong> ✅ Resolved</li>
+<li><strong>Cause &amp; Technical Detail:</strong> When an auction expired or was manually completed, the system marked the highest bidder as the winner and transitioned the property to <code>&#39;sold&#39;</code>, even if the highest bid was below the seller&#39;s mandatory reserve price.</li>
+<li><strong>Remediation:</strong> Added reserve price validation (<code>highestBid &gt;= reservePrice</code>). If unmet, the auction closes with no winner and the property reverts to <code>&#39;available&#39;</code>.</li>
+</ul>
+<h4>Bug 11: Ad Impression &amp; Click Counter Race Condition</h4>
+<ul>
+<li><strong>Affected Component:</strong> <code>src/modules/ad/ad.service.ts</code></li>
+<li><strong>Severity:</strong> 🟠 High (P1)</li>
+<li><strong>Status:</strong> ✅ Resolved</li>
+<li><strong>Cause &amp; Technical Detail:</strong> <code>recordImpression</code> and <code>recordClick</code> fetched the ad document, incremented the count in JavaScript memory (<code>ad.impressions++</code>), and called <code>ad.save()</code>. High-concurrency traffic resulted in race conditions that overwrote and dropped counts.</li>
+<li><strong>Remediation:</strong> Replaced read-modify-write patterns with atomic MongoDB <code>$inc</code> operations.</li>
+</ul>
+<h4>Bug 12: AI Recommendations Queries Non-Existent <code>bedrooms</code> Field</h4>
+<ul>
+<li><strong>Affected Component:</strong> <code>src/modules/ai/ai.service.ts</code></li>
+<li><strong>Severity:</strong> 🟠 High (P1)</li>
+<li><strong>Status:</strong> ✅ Resolved</li>
+<li><strong>Cause &amp; Technical Detail:</strong> Natural language search extracted bedroom criteria and built a MongoDB query: <code>{ bedrooms: criteria.bedrooms }</code>. In the Mongoose schema, bedrooms are stored under <code>features.bedrooms</code>. Consequently, all bedroom-filtered AI recommendations returned zero results.</li>
+<li><strong>Remediation:</strong> Updated query builder to target <code>features.bedrooms</code>.</li>
+</ul>
+<h4>Bug 13: Review Reply IDOR Vulnerability for Projects</h4>
+<ul>
+<li><strong>Affected Component:</strong> <code>src/modules/review/review.service.ts</code></li>
+<li><strong>Severity:</strong> 🟠 High (P1)</li>
+<li><strong>Status:</strong> ✅ Resolved</li>
+<li><strong>Cause &amp; Technical Detail:</strong> When replying to reviews on <code>targetType: &#39;project&#39;</code>, the service checked whether the user was the property owner, but omitted validating builder developer ownership on commercial projects. Any authenticated user could post official responses.</li>
+<li><strong>Remediation:</strong> Added project existence check and validated <code>builderOwner === userId</code>.</li>
+</ul>
+<h4>Bug 14: Real-Time Chat WebSocket Event Never Dispatched</h4>
+<ul>
+<li><strong>Affected Component:</strong> <code>src/modules/chat/chat.service.ts</code></li>
+<li><strong>Severity:</strong> 🟡 Medium (P2)</li>
+<li><strong>Status:</strong> ✅ Resolved</li>
+<li><strong>Cause &amp; Technical Detail:</strong> Chat messages were saved to MongoDB, but the WebSocket gateway event <code>emitChatMessage</code> was never invoked in <code>startConversation</code>, <code>sendMessage</code>, or <code>sendAttachmentMessage</code>. Users had to manually refresh the page to see incoming messages.</li>
+<li><strong>Remediation:</strong> Wired <code>emitChatMessage</code> into all chat message creation flows.</li>
+</ul>
+<h4>Bug 15: Background Subscription Demotes to Invalid Enum <code>&#39;standard&#39;</code></h4>
+<ul>
+<li><strong>Affected Component:</strong> <code>src/jobs/subscription-lifecycle.job.ts</code></li>
+<li><strong>Severity:</strong> 🟡 Medium (P2)</li>
+<li><strong>Status:</strong> ✅ Resolved</li>
+<li><strong>Cause &amp; Technical Detail:</strong> When a user&#39;s subscription expired, the background job set <code>user.subscription.plan = &#39;standard&#39;</code>. The Mongoose schema only allowed <code>[&#39;basic&#39;, &#39;gold&#39;, &#39;platinum&#39;]</code>, triggering validation failures on subsequent user updates.</li>
+<li><strong>Remediation:</strong> Corrected demotion target to valid enum value <code>&#39;basic&#39;</code>.</li>
+</ul>
+<h4>Bug 16: Outbound CRM Lead Webhooks Are Never Dispatched</h4>
+<ul>
+<li><strong>Affected Component:</strong> <code>src/modules/lead/lead.service.ts</code></li>
+<li><strong>Severity:</strong> 🟡 Medium (P2)</li>
+<li><strong>Status:</strong> ✅ Resolved</li>
+<li><strong>Cause &amp; Technical Detail:</strong> Outbound webhooks could be configured in the database, but <code>dispatchLeadWebhook</code> was never called within <code>createLead</code>, <code>updateLeadStatus</code>, or <code>purchaseLead</code>. External CRM integrations received zero notifications.</li>
+<li><strong>Remediation:</strong> Connected webhook event dispatches (<code>lead.created</code>, <code>lead.status_updated</code>, <code>lead.purchased</code>) with HMAC signing.</li>
+</ul>
+<h4>Bug 17: Free Marketplace Lead Purchase Bypasses Payment &amp; Audit</h4>
+<ul>
+<li><strong>Affected Component:</strong> <code>src/modules/lead/lead.service.ts</code></li>
+<li><strong>Severity:</strong> 🟡 Medium (P2)</li>
+<li><strong>Status:</strong> ✅ Resolved</li>
+<li><strong>Cause &amp; Technical Detail:</strong> Agents with active subscriptions could unlock marketplace leads for free, but no transaction record was generated and no audit log was created, creating discrepancies in financial reconciliation.</li>
+<li><strong>Remediation:</strong> Added automatic creation of an audit <code>Transaction</code> document with <code>purpose: &#39;lead_purchase&#39;</code> and <code>amount: 0</code>.</li>
+</ul>
+<h4>Bug 18: Property Listing Quota Middleware Never Attached</h4>
+<ul>
+<li><strong>Affected Component:</strong> <code>src/modules/property/property.routes.ts</code></li>
+<li><strong>Severity:</strong> 🟡 Medium (P2)</li>
+<li><strong>Status:</strong> ✅ Resolved</li>
+<li><strong>Cause &amp; Technical Detail:</strong> Quota validation logic (<code>enforceListingQuota</code>) was fully implemented to restrict free-tier sellers to 2 active listings, but was never registered on the <code>POST /api/v1/properties</code> route. Free users could create unlimited property listings.</li>
+<li><strong>Remediation:</strong> Added <code>enforceListingQuota()</code> middleware to the listing creation route.</li>
+</ul>
+<h4>Bug 19: Support Ticket ID Collision Under Concurrent Creation</h4>
+<ul>
+<li><strong>Affected Component:</strong> <code>src/modules/support/support.service.ts</code></li>
+<li><strong>Severity:</strong> 🟢 Low (P3)</li>
+<li><strong>Status:</strong> ✅ Resolved</li>
+<li><strong>Cause &amp; Technical Detail:</strong> Ticket IDs were generated using formatted dates: <code>TCK-${Date.now()}</code>. Concurrent ticket creation within the same millisecond resulted in duplicate key collisions on the unique <code>ticketId</code> database index.</li>
+<li><strong>Remediation:</strong> Added random entropy suffix: <code>TCK-${Date.now().toString(36).toUpperCase()}-${Math.floor(1000 + Math.random() * 9000)}</code>.</li>
+</ul>
+<h4>Bug 20: Duplicate Subscription Expiry Logic in Listing Expiry Job</h4>
+<ul>
+<li><strong>Affected Component:</strong> <code>src/jobs/listing-expiry.job.ts</code></li>
+<li><strong>Severity:</strong> 🟢 Low (P3)</li>
+<li><strong>Status:</strong> ✅ Resolved</li>
+<li><strong>Cause &amp; Technical Detail:</strong> <code>listing-expiry.job.ts</code> contained copy-pasted code attempting to expire user subscriptions in addition to stale listings, causing duplicate database queries and race conditions with <code>subscription-lifecycle.job.ts</code>.</li>
+<li><strong>Remediation:</strong> Removed redundant subscription logic from the listing expiry job.</li>
+</ul>
+<h4>Bug 21: Account Deletion Leaves Active JWT Refresh Sessions</h4>
+<ul>
+<li><strong>Affected Component:</strong> <code>src/modules/user/user.service.ts</code></li>
+<li><strong>Severity:</strong> 🟢 Low (P3)</li>
+<li><strong>Status:</strong> ✅ Resolved</li>
+<li><strong>Cause &amp; Technical Detail:</strong> When a user called <code>deleteMyAccount()</code>, the user document was removed, but associated <code>Session</code> records remained in MongoDB. Valid refresh tokens could still query refresh endpoints until natural expiration.</li>
+<li><strong>Remediation:</strong> Added <code>await Session.deleteMany({ userId: user._id })</code> during account deletion.</li>
+</ul>
+<h4>Bug 22: Unhandled Floating Promises in Payment Service</h4>
+<ul>
+<li><strong>Affected Component:</strong> <code>src/modules/payment/payment.service.ts</code></li>
+<li><strong>Severity:</strong> 🟢 Low (P3)</li>
+<li><strong>Status:</strong> ✅ Resolved</li>
+<li><strong>Cause &amp; Technical Detail:</strong> Background email receipts and audit tasks were executed asynchronously without <code>await</code> or <code>.catch()</code>. In test environments, tests tore down database connections before promises settled, causing unhandled promise rejections.</li>
+<li><strong>Remediation:</strong> Properly structured asynchronous execution and added error handling boundaries.</li>
+</ul>
+<hr>
+<h3>Part 2: API Contract Discrepancies, Architectural Deviations &amp; Schema Gotchas</h3>
+<h4>Issue 23 (RS-E2E-OBS-01): Duplicate Registration Returns 400 Instead of 409 Conflict</h4>
+<ul>
+<li><strong>Affected Endpoint:</strong> <code>POST /api/v1/auth/register</code></li>
+<li><strong>Status:</strong> ℹ️ Handled &amp; Documented</li>
+<li><strong>Root Cause &amp; Impact:</strong> Attempting to register an email that already exists triggers a check in <code>auth.service.ts</code> that throws <code>new AppError(&#39;Email already registered&#39;, 400)</code>. While standard REST conventions recommend HTTP <code>409 Conflict</code> for duplicate resource collisions, returning <code>400 Bad Request</code> is functional. Clients expecting <code>409</code> must handle <code>400</code>.</li>
+</ul>
+<h4>Issue 24 (RS-E2E-OBS-02): Property Title Re-assignment Does Not Swap Owner ID</h4>
+<ul>
+<li><strong>Affected Endpoint:</strong> <code>PUT /api/v1/properties/:id/status</code></li>
+<li><strong>Status:</strong> ℹ️ Handled &amp; Documented Architecture</li>
+<li><strong>Root Cause &amp; Impact:</strong> When a property is sold to a buyer, <code>owner</code> remains set to the original seller rather than being overwritten with the buyer&#39;s ID. This is an intentional design choice in Reality-Snap: listing ownership represents the historical publisher/creator for auditing purposes, while the sale state is tracked via <code>status: &#39;sold&#39;</code>.</li>
+</ul>
+<h4>Issue 25 (RS-E2E-OBS-03): KYC Model Name &amp; Initial Status Contract Mismatch</h4>
+<ul>
+<li><strong>Affected Endpoint:</strong> <code>GET /api/v1/users/kyc/status</code>, <code>POST /api/v1/users/kyc</code></li>
+<li><strong>Status:</strong> ℹ️ Handled &amp; Documented</li>
+<li><strong>Root Cause &amp; Impact:</strong> The Mongoose model is named <code>KYCSubmission</code> (in <code>src/modules/user/kyc.model.ts</code>), not <code>KYC</code>. Additionally, a newly registered user who has not submitted KYC documents has <code>status: &#39;unsubmitted&#39;</code> rather than <code>&#39;pending&#39;</code> or <code>null</code>. Clients must anticipate <code>&#39;unsubmitted&#39;</code> as the initial state.</li>
+</ul>
+<h4>Issue 26 (RS-E2E-OBS-04): User Preferences Schema Is Boolean, Not Subdocument</h4>
+<ul>
+<li><strong>Affected Endpoint:</strong> <code>PUT /api/v1/users/preferences</code></li>
+<li><strong>Status:</strong> ℹ️ Handled &amp; Documented</li>
+<li><strong>Root Cause &amp; Impact:</strong> In the <code>User</code> schema, <code>preferences.notifications</code> is defined as a <code>boolean</code> flag (<code>true</code>/<code>false</code>), not a nested object (e.g. <code>{ email: boolean, push: boolean, sms: boolean }</code>). Payloads sending an object cause Mongoose cast validation errors.</li>
+</ul>
+<h4>Issue 27 (RS-E2E-OBS-05): Admin User Catalogue Response Uses Nested Data Wrapper</h4>
+<ul>
+<li><strong>Affected Endpoint:</strong> <code>GET /api/v1/users</code></li>
+<li><strong>Status:</strong> ℹ️ Handled &amp; Documented</li>
+<li><strong>Root Cause &amp; Impact:</strong> Standard endpoints return pagination at the root of <code>res.body</code>. The admin user endpoint nests pagination inside <code>res.body.data</code>: <code>{ users: [...], pagination: { total, page, limit, pages } }</code>. Client integration must deserialize from <code>res.body.data.pagination</code>.</li>
+</ul>
+<h4>Issue 28 (RS-E2E-OBS-06): Project Floor Plans Require Exact Configuration Attributes</h4>
+<ul>
+<li><strong>Affected Endpoint:</strong> <code>POST /api/v1/projects/:id/floor-plans</code></li>
+<li><strong>Status:</strong> ℹ️ Handled &amp; Documented</li>
+<li><strong>Root Cause &amp; Impact:</strong> Adding a floor plan unit layout fails validation unless both <code>configurationName: string</code> and <code>floorPlanImage: string</code> are provided. Field names such as <code>name</code>, <code>unitType</code>, or <code>image</code> are rejected by schema validators.</li>
+</ul>
+<h4>Issue 29 (RS-E2E-OBS-07): Auction Bid Submission Route Singular vs Plural Divergence</h4>
+<ul>
+<li><strong>Affected Endpoint:</strong> <code>POST /api/v1/auctions/:id/bid</code></li>
+<li><strong>Status:</strong> ℹ️ Handled &amp; Documented</li>
+<li><strong>Root Cause &amp; Impact:</strong> Standard REST resource collections typically use plural nouns (e.g. <code>/auctions/:id/bids</code>). Reality-Snap defines this route as singular <code>/api/v1/auctions/:id/bid</code>. Requests to <code>/bids</code> return <code>404 Not Found</code>.</li>
+</ul>
+<h4>Issue 30 (RS-E2E-OBS-08): Won Auction Item Identification Uses Custom Property</h4>
+<ul>
+<li><strong>Affected Endpoint:</strong> <code>GET /api/v1/auctions/won</code></li>
+<li><strong>Status:</strong> ℹ️ Handled &amp; Documented</li>
+<li><strong>Root Cause &amp; Impact:</strong> When querying won auctions, the resulting documents identify the winning auction via <code>auctionId</code> instead of the standard root MongoDB <code>_id</code>. Frontend clients must map <code>item.auctionId</code> to navigate to auction details.</li>
+</ul>
+<h4>Issue 31 (RS-E2E-OBS-09): Escrow Settlement Nested Route Path Deviation</h4>
+<ul>
+<li><strong>Affected Endpoint:</strong> <code>POST /api/v1/auctions/:id/emd/settle/:regId</code></li>
+<li><strong>Status:</strong> ℹ️ Handled &amp; Documented</li>
+<li><strong>Root Cause &amp; Impact:</strong> Escrow deposit settlement is routed under <code>/api/v1/auctions/:id/emd/settle/:registrationId</code> rather than a dedicated <code>/api/v1/escrow/settle</code> controller. Requests to generic escrow endpoints fail with <code>404 Not Found</code>.</li>
+</ul>
+<h4>Issue 32 (RS-E2E-OBS-10): Marketplace Lead Purchase Evaluates Subscription Before 404</h4>
+<ul>
+<li><strong>Affected Endpoint:</strong> <code>POST /api/v1/leads/marketplace/:id/purchase</code></li>
+<li><strong>Status:</strong> ℹ️ Handled &amp; Documented Order of Operations</li>
+<li><strong>Root Cause &amp; Impact:</strong> <code>LeadService.purchaseLead</code> evaluates whether the caller has an active paid subscription before querying the database for the requested <code>leadId</code>. An unsubscribed user attempting to purchase a non-existent lead receives <code>403 Forbidden</code> instead of <code>404 Not Found</code>.</li>
+</ul>
+<h4>Issue 33 (RS-E2E-OBS-11): Lead Marketplace Purchase Strict Billing Cycle Prerequisite</h4>
+<ul>
+<li><strong>Affected Endpoint:</strong> <code>POST /api/v1/leads/marketplace/:id/purchase</code></li>
+<li><strong>Status:</strong> ℹ️ Handled &amp; Documented</li>
+<li><strong>Root Cause &amp; Impact:</strong> A subscription record with <code>status: &#39;active&#39;</code> is insufficient to unlock marketplace leads if <code>billingCycle</code> is undefined. The service strictly requires <code>billingCycle === &#39;monthly&#39; || billingCycle === &#39;yearly&#39;</code>, throwing <code>403 Forbidden</code> otherwise.</li>
+</ul>
+<h4>Issue 34 (RS-E2E-OBS-12): Listing Upgrade Authorization Returns 404 Instead of 403</h4>
+<ul>
+<li><strong>Affected Endpoint:</strong> <code>POST /api/v1/payments/upgrade-listing</code></li>
+<li><strong>Status:</strong> ℹ️ Handled &amp; Documented REST Deviation</li>
+<li><strong>Root Cause &amp; Impact:</strong> When a user attempts to upgrade or promote a property listing owned by another user, the query <code>Property.findOne({ _id: propertyId, owner: userId })</code> returns null. The service throws <code>new AppError(&#39;Property not found or unauthorized to promote&#39;, 404)</code> instead of standard <code>403 Forbidden</code>.</li>
+</ul>
+<h4>Issue 35 (RS-E2E-OBS-13): Vendor Consultation Booking Schema Naming Divergence</h4>
+<ul>
+<li><strong>Affected Endpoint:</strong> <code>POST /api/v1/vendors/:id/slots</code>, <code>POST /api/v1/vendors/:id/book-slot</code></li>
+<li><strong>Status:</strong> ℹ️ Handled &amp; Documented</li>
+<li><strong>Root Cause &amp; Impact:</strong> On the <code>Vendor</code> Mongoose document, the consultation calendar array is named <code>bookingSlots</code>. API consumers sending payloads with <code>slots</code> or <code>consultations</code> encounter silent drops or schema rejection.</li>
+</ul>
+<h4>Issue 36 (RS-E2E-OBS-14): System Health Check Diagnosis Top-Level Response Envelope</h4>
+<ul>
+<li><strong>Affected Endpoint:</strong> <code>GET /api/v1/health</code></li>
+<li><strong>Status:</strong> ℹ️ Handled &amp; Documented</li>
+<li><strong>Root Cause &amp; Impact:</strong> Most API routes wrap response payloads inside <code>{ success: true, data: { ... } }</code>. The health check route (<code>GET /api/v1/health</code>) bypasses this envelope and returns top-level diagnostics (<code>{ status: &#39;healthy&#39;, database: { healthy: true, status: &#39;connected&#39; }, uptime, timestamp }</code>) for standard load-balancer and container probe compatibility.</li>
+</ul>
+<hr>
+<h2>4. Verification &amp; Testing Evidence</h2>
+<p>All 36 issues and architectural contracts documented in this report have been verified across the test automation suite:</p>
+<ul>
+<li><strong>22 Remediated Production Bugs</strong>: Verified by unit test suites (<code>tests/unit/pdf.util.test.ts</code>, <code>payment.service.test.ts</code>, <code>upload.service.test.ts</code>, <code>ad.service.test.ts</code>) and static TypeScript checks (<code>0</code> compiler errors).</li>
+<li><strong>14 API Contract Discrepancies &amp; Gotchas</strong>: Verified by <strong>250 / 250 passing tests</strong> across the 8 E2E lifecycle test suites without altering backend production logic:<ol>
+<li><a href="file:///e:/Workspace/MAD/Reality-Snap/server/BACKEND_PROPERTY_E2E_TEST_REPORT.md"><code>BACKEND_PROPERTY_E2E_TEST_REPORT.md</code></a> (45 tests)</li>
+<li><a href="file:///e:/Workspace/MAD/Reality-Snap/server/BACKEND_AUTH_USER_E2E_TEST_REPORT.md"><code>BACKEND_AUTH_USER_E2E_TEST_REPORT.md</code></a> (29 tests)</li>
+<li><a href="file:///e:/Workspace/MAD/Reality-Snap/server/BACKEND_BUILDER_PROJECT_E2E_TEST_REPORT.md"><code>BACKEND_BUILDER_PROJECT_E2E_TEST_REPORT.md</code></a> (26 tests)</li>
+<li><a href="file:///e:/Workspace/MAD/Reality-Snap/server/BACKEND_AUCTION_E2E_TEST_REPORT.md"><code>BACKEND_AUCTION_E2E_TEST_REPORT.md</code></a> (23 tests)</li>
+<li><a href="file:///e:/Workspace/MAD/Reality-Snap/server/BACKEND_LEAD_CRM_E2E_TEST_REPORT.md"><code>BACKEND_LEAD_CRM_E2E_TEST_REPORT.md</code></a> (26 tests)</li>
+<li><a href="file:///e:/Workspace/MAD/Reality-Snap/server/BACKEND_PAYMENT_SUBSCRIPTION_E2E_TEST_REPORT.md"><code>BACKEND_PAYMENT_SUBSCRIPTION_E2E_TEST_REPORT.md</code></a> (20 tests)</li>
+<li><a href="file:///e:/Workspace/MAD/Reality-Snap/server/BACKEND_ENGAGEMENT_SUPPORT_E2E_TEST_REPORT.md"><code>BACKEND_ENGAGEMENT_SUPPORT_E2E_TEST_REPORT.md</code></a> (39 tests)</li>
+<li><a href="file:///e:/Workspace/MAD/Reality-Snap/server/BACKEND_ADMIN_VENDOR_E2E_TEST_REPORT.md"><code>BACKEND_ADMIN_VENDOR_E2E_TEST_REPORT.md</code></a> (42 tests)</li>
+</ol>
+</li>
+</ul>
+<hr>
+<p><em>Report generated and consolidated from Reality-Snap E2E Testing &amp; Audit artifacts.</em></p>
+
+
+</body>
+</html>
