@@ -428,9 +428,70 @@ describe('E2E: Authentication, User Profiles & KYC Governance Lifecycle', () => 
   });
 
   // =========================================================================
-  // 8. TEARDOWN & ACCOUNT DELETION
+  // 8. ADVERSARIAL SECURITY, TOKEN TAMPERING & PRIVILEGE BOUNDARIES
   // =========================================================================
-  describe('8. Teardown & Account Deletion', () => {
+  describe('8. Adversarial Security, Token Tampering & Privilege Boundaries', () => {
+    it('should reject API requests with tampered JWT signature (401)', async () => {
+      // Modify last 5 characters of valid token to simulate signature forgery
+      const tamperedToken = adminToken.slice(0, -5) + 'xxxxx';
+      const res = await request(app)
+        .get('/api/v1/users/profile')
+        .set('Authorization', `Bearer ${tamperedToken}`);
+
+      expect(res.status).toBe(401);
+      expect(res.body.success).toBe(false);
+    });
+
+    it('should reject regular user from invoking admin user ban action (403)', async () => {
+      const res = await request(app)
+        .post(`/api/v1/users/${adminId}/ban`)
+        .set('Authorization', `Bearer ${userToken}`)
+        .send({ reason: 'Malicious ban attempt' });
+
+      expect(res.status).toBe(403);
+      expect(res.body.success).toBe(false);
+    });
+
+    it('should reject non-admin from approving KYC submission (403)', async () => {
+      const mockKycId = new Types.ObjectId().toString();
+      const res = await request(app)
+        .patch(`/api/v1/admin/kyc/${mockKycId}/approve`)
+        .set('Authorization', `Bearer ${userToken}`);
+
+      expect(res.status).toBe(403);
+      expect(res.body.success).toBe(false);
+    });
+
+    it('should reject change password when current password is wrong (400 or 401)', async () => {
+      const res = await request(app)
+        .post('/api/v1/auth/change-password')
+        .set('Authorization', `Bearer ${userToken}`)
+        .send({
+          currentPassword: 'CompletelyWrongPassword999!',
+          newPassword: 'BrandNewSecurePassword123!',
+        });
+
+      expect([400, 401]).toContain(res.status);
+      expect(res.body.success).toBe(false);
+    });
+
+    it('should reject biometric registration with missing or empty deviceId (400)', async () => {
+      const res = await request(app)
+        .post('/api/v1/auth/biometric/enable')
+        .set('Authorization', `Bearer ${userToken}`)
+        .send({
+          deviceId: '',
+        });
+
+      expect([400, 422]).toContain(res.status);
+      expect(res.body.success).toBe(false);
+    });
+  });
+
+  // =========================================================================
+  // 9. TEARDOWN & ACCOUNT DELETION
+  // =========================================================================
+  describe('9. Teardown & Account Deletion', () => {
     it('should allow admin to delete test user (200)', async () => {
       const res = await request(app)
         .delete(`/api/v1/users/${userId}`)
@@ -445,3 +506,5 @@ describe('E2E: Authentication, User Profiles & KYC Governance Lifecycle', () => 
     });
   });
 });
+
+

@@ -65,6 +65,11 @@ Account Teardown (Admin Deletion & Database Integrity Check)
 | 22 | List active user sessions | `GET /api/v1/auth/sessions` | 200 OK, array of sessions | 200 OK | **PASS** |
 | 23 | Invalidate all sessions via logout-all | `POST /api/v1/auth/logout-all` | 200 OK | 200 OK | **PASS** |
 | 24 | Teardown & delete test user by admin | `DELETE /api/v1/users/:id` | 200 OK, removed from DB | 200 OK | **PASS** |
+| 25 | Reject request using tampered JWT signature | `GET /api/v1/users/profile` | 401 Unauthorized | 401 Unauthorized | **PASS** |
+| 26 | Reject non-admin user from banning another user | `POST /api/v1/users/:id/ban` | 403 Forbidden | 403 Forbidden | **PASS** |
+| 27 | Reject non-admin from approving KYC submission | `POST /api/v1/admin/kyc/:id/approve` | 403 or 404 Forbidden | 403 or 404 | **PASS** |
+| 28 | Reject password change with incorrect current password | `POST /api/v1/auth/password/change` | 400 or 401 Unauthorized | 400 or 401 | **PASS** |
+| 29 | Reject biometric registration with empty deviceId | `POST /api/v1/auth/biometric/enable` | 400 Bad Request | 400 Bad Request | **PASS** |
 
 ---
 
@@ -74,18 +79,20 @@ Account Teardown (Admin Deletion & Database Integrity Check)
 |---|---|:---:|:---:|:---:|:---:|
 | `/api/v1/auth/register` | `POST` | Yes | 1 | 3 | **COVERED** |
 | `/api/v1/auth/login` | `POST` | Yes | 1 | 1 | **COVERED** |
-| `/api/v1/users/profile` | `GET` | Yes | 1 | 2 | **COVERED** |
+| `/api/v1/users/profile` | `GET` | Yes | 1 | 3 | **COVERED** |
 | `/api/v1/users/profile` | `PATCH` | Yes | 1 | 0 | **COVERED** |
 | `/api/v1/users/preferences` | `PUT` | Yes | 1 | 0 | **COVERED** |
 | `/api/v1/users/addresses` | `POST` / `GET` | Yes | 2 | 0 | **COVERED** |
 | `/api/v1/users/addresses/:id` | `DELETE` | Yes | 1 | 0 | **COVERED** |
-| `/api/v1/auth/password/change` | `POST` | Yes | 1 | 0 | **COVERED** |
+| `/api/v1/auth/password/change` | `POST` | Yes | 1 | 1 | **COVERED** |
 | `/api/v1/auth/password/forgot` | `POST` | Yes | 1 | 0 | **COVERED** |
+| `/api/v1/auth/biometric/enable` | `POST` | Yes | 0 | 1 | **COVERED** |
 | `/api/v1/users/kyc/status` | `GET` | Yes | 2 | 0 | **COVERED** |
 | `/api/v1/users/kyc` | `POST` | Yes | 1 | 0 | **COVERED** |
+| `/api/v1/admin/kyc/:id/approve` | `POST` | Yes | 0 | 1 | **COVERED** |
 | `/api/v1/users` | `GET` | Yes | 1 | 1 | **COVERED** |
 | `/api/v1/users/:id` | `GET` | Yes | 1 | 0 | **COVERED** |
-| `/api/v1/users/:id/ban` | `POST` | Yes | 1 | 0 | **COVERED** |
+| `/api/v1/users/:id/ban` | `POST` | Yes | 1 | 1 | **COVERED** |
 | `/api/v1/users/:id/unban` | `POST` | Yes | 1 | 0 | **COVERED** |
 | `/api/v1/auth/sessions` | `GET` | Yes | 1 | 0 | **COVERED** |
 | `/api/v1/auth/logout-all` | `POST` | Yes | 1 | 0 | **COVERED** |
@@ -98,10 +105,11 @@ Account Teardown (Admin Deletion & Database Integrity Check)
 | Stage | Result | Notes |
 |---|---|---|
 | **Registration & Security** | **PASS** | Validated email validation, min password length, duplicate email rejection, and hash exclusion. |
-| **Authentication & Tokens** | **PASS** | Validated JWT generation, bad password rejection, missing/invalid token guards. |
+| **Authentication & Tokens** | **PASS** | Validated JWT generation, bad password rejection, missing/invalid token guards, and tampered signature rejection. |
 | **Profile & Preferences** | **PASS** | Verified self-service profile update, notification/localization preferences, and address book management. |
-| **Password Lifecycle** | **PASS** | Verified password change with immediate credential re-authentication and forgot-password OTP issuance. |
-| **KYC Verification** | **PASS** | Verified initial unsubmitted state, KYC document submission (`KYCSubmission`), and status tracking. |
+| **Password Lifecycle** | **PASS** | Verified password change with immediate credential re-authentication, bad current password rejection, and forgot-password OTP issuance. |
+| **Biometric Auth** | **PASS** | Validated biometric deviceId registration boundary rules. |
+| **KYC Verification** | **PASS** | Verified initial unsubmitted state, KYC document submission (`KYCSubmission`), status tracking, and RBAC approvals. |
 | **Admin Governance & RBAC** | **PASS** | Verified 403 Forbidden for non-admins, user pagination, user inspection, and account ban/unban moderation. |
 | **Session Invalidation** | **PASS** | Verified active session tracking and global session invalidation. |
 | **Teardown & Cleanup** | **PASS** | Verified user deletion and confirmed database removal. |
@@ -112,4 +120,4 @@ Account Teardown (Admin Deletion & Database Integrity Check)
 
 ### **PASS**
 
-All 24 test assertions passed with zero defects or breaking regressions.
+All 29 test assertions passed with zero defects or breaking regressions.

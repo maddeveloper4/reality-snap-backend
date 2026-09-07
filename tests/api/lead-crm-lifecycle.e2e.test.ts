@@ -368,12 +368,122 @@ describe('E2E: CRM Leads, Webhooks & Pipeline Lifecycle Suite', () => {
       const dbTx = await Transaction.findOne({ user: new Types.ObjectId(agentId), purpose: 'lead_purchase' });
       expect(dbTx).not.toBeNull();
     });
+
+    it('should reject purchasing non-existent marketplace lead with active subscription (404)', async () => {
+      const nonExistentId = new Types.ObjectId().toString();
+      const res = await request(app)
+        .post(`/api/v1/leads/marketplace/${nonExistentId}/purchase`)
+        .set('Authorization', `Bearer ${agentToken}`);
+
+      expect(res.status).toBe(404);
+      expect(res.body.success).toBe(false);
+    });
+
+    it('should reject purchasing a marketplace lead that has already been purchased (400)', async () => {
+      const res = await request(app)
+        .post(`/api/v1/leads/marketplace/${marketplaceLeadId}/purchase`)
+        .set('Authorization', `Bearer ${agentToken}`);
+
+      expect(res.status).toBe(400);
+      expect(res.body.success).toBe(false);
+      expect(res.body.message).toMatch(/already been purchased/i);
+    });
   });
 
   // =========================================================================
-  // 6. TEARDOWN & DELETION
+  // 6. ADVERSARIAL & PERMISSION EDGE CASES
   // =========================================================================
-  describe('6. Teardown & Deletion', () => {
+  describe('6. Adversarial Security, IDOR & Boundary Edge Cases', () => {
+    it('should reject lead creation referencing non-existent property (404)', async () => {
+      const nonExistentId = new Types.ObjectId().toString();
+      const res = await request(app)
+        .post('/api/v1/leads')
+        .send({
+          property: nonExistentId,
+          name: 'Anonymous Lead',
+          email: 'anon@example.com',
+          phone: '+919876530099',
+        });
+
+      expect(res.status).toBe(404);
+      expect(res.body.success).toBe(false);
+    });
+
+    it('should reject lead creation with malformed non-ObjectId property ID (400)', async () => {
+      const res = await request(app)
+        .post('/api/v1/leads')
+        .send({
+          property: 'invalid-mongo-id-lead-123',
+          name: 'Anonymous Lead',
+          email: 'anon@example.com',
+          phone: '+919876530099',
+        });
+
+      expect(res.status).toBe(400);
+      expect(res.body.success).toBe(false);
+    });
+
+    it('should reject unauthorized user from viewing a private lead via IDOR check (403)', async () => {
+      // agentToken is neither owner, assigned, nor buyer of createdLeadId
+      const res = await request(app)
+        .get(`/api/v1/leads/${createdLeadId}`)
+        .set('Authorization', `Bearer ${agentToken}`);
+
+      expect(res.status).toBe(403);
+      expect(res.body.success).toBe(false);
+    });
+
+    it('should reject single lead query with malformed non-ObjectId parameter (400)', async () => {
+      const res = await request(app)
+        .get('/api/v1/leads/invalid-mongo-id-xyz')
+        .set('Authorization', `Bearer ${ownerToken}`);
+
+      expect(res.status).toBe(400);
+      expect(res.body.success).toBe(false);
+    });
+
+    it('should reject status update with invalid status enum value (400)', async () => {
+      const res = await request(app)
+        .patch(`/api/v1/leads/${createdLeadId}/status`)
+        .set('Authorization', `Bearer ${ownerToken}`)
+        .send({
+          status: 'invalid_status_enum',
+        });
+
+      expect(res.status).toBe(400);
+      expect(res.body.success).toBe(false);
+    });
+
+    it('should reject status update from unauthorized third party (403)', async () => {
+      const res = await request(app)
+        .patch(`/api/v1/leads/${createdLeadId}/status`)
+        .set('Authorization', `Bearer ${agentToken}`)
+        .send({
+          status: 'contacted',
+        });
+
+      expect(res.status).toBe(403);
+      expect(res.body.success).toBe(false);
+    });
+
+    it('should reject webhook configuration with invalid URL format (400)', async () => {
+      const res = await request(app)
+        .post('/api/v1/leads/webhooks')
+        .set('Authorization', `Bearer ${ownerToken}`)
+        .send({
+          targetUrl: 'not-a-valid-http-url',
+          events: ['lead.created'],
+        });
+
+      expect(res.status).toBe(400);
+      expect(res.body.success).toBe(false);
+    });
+  });
+
+  // =========================================================================
+  // 7. TEARDOWN & DELETION
+  // =========================================================================
+  describe('7. Teardown & Deletion', () => {
     it('should delete lead record (200)', async () => {
       const res = await request(app)
         .delete(`/api/v1/leads/${createdLeadId}`)

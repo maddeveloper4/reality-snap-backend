@@ -297,6 +297,33 @@ describe('Vendor Services, Marketing, Admin RBAC & Backups Lifecycle Suite', () 
 
       expect(res.status).toBe(403);
     });
+
+    it('should reject vendor profile creation with missing required fields (400)', async () => {
+      const res = await request(app)
+        .post('/api/v1/vendors')
+        .set('Authorization', `Bearer ${vendorToken}`)
+        .send({
+          name: 'Incomplete Vendor',
+        });
+
+      expect(res.status).toBe(400);
+      expect(res.body.success).toBe(false);
+    });
+
+    it('should reject booking a non-existent slot ID (400 or 404)', async () => {
+      const nonExistentSlot = new Types.ObjectId().toString();
+      const res = await request(app)
+        .post(`/api/v1/vendors/${vendorId}/book-slot`)
+        .set('Authorization', `Bearer ${buyerToken}`)
+        .send({
+          slotId: nonExistentSlot,
+          clientName: buyerUser.name,
+          clientPhone: '+919988776655',
+          clientEmail: buyerUser.email,
+        });
+
+      expect([400, 404]).toContain(res.status);
+    });
   });
 
   // =========================================================================
@@ -390,6 +417,30 @@ describe('Vendor Services, Marketing, Admin RBAC & Backups Lifecycle Suite', () 
         });
 
       expect(res.status).toBe(403);
+    });
+
+    it('should reject publishing non-existent article ID (404)', async () => {
+      const nonExistentId = new Types.ObjectId().toString();
+      const res = await request(app)
+        .post(`/api/v1/content/${nonExistentId}/publish`)
+        .set('Authorization', `Bearer ${adminToken}`);
+
+      expect(res.status).toBe(404);
+      expect(res.body.success).toBe(false);
+    });
+
+    it('should reject article creation with invalid category enum (400)', async () => {
+      const res = await request(app)
+        .post('/api/v1/content')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({
+          title: 'Invalid Category Article',
+          content: 'Content test with bad category',
+          category: 'invalid_category_123',
+        });
+
+      expect(res.status).toBe(400);
+      expect(res.body.success).toBe(false);
     });
   });
 
@@ -506,6 +557,44 @@ describe('Vendor Services, Marketing, Admin RBAC & Backups Lifecycle Suite', () 
       });
 
       expect(res.status).toBe(401);
+    });
+
+    it('should reject ad campaign creation where endDate is before startDate (400)', async () => {
+      const now = Date.now();
+      const res = await request(app)
+        .post('/api/v1/ads')
+        .set('Authorization', `Bearer ${advertiserToken}`)
+        .send({
+          title: 'Inverted Date Campaign Test',
+          placement: 'hero_banner',
+          imageUrl: 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9',
+          targetUrl: 'https://realitysnap.test/invalid-dates',
+          startDate: new Date(now + 86400000).toISOString(),
+          endDate: new Date(now - 86400000).toISOString(),
+        });
+
+      expect(res.status).toBe(400);
+      expect(res.body.success).toBe(false);
+    });
+
+    it('should reject ad campaign creation with negative budget (400)', async () => {
+      const res = await request(app)
+        .post('/api/v1/ads')
+        .set('Authorization', `Bearer ${advertiserToken}`)
+        .send({
+          title: 'Negative Budget Campaign Test',
+          placement: 'hero_banner',
+          imageUrl: 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9',
+          targetUrl: 'https://realitysnap.test/negative-budget',
+          startDate: new Date().toISOString(),
+          endDate: new Date(Date.now() + 86400000).toISOString(),
+          budget: {
+            totalBudget: -5000,
+          },
+        });
+
+      expect(res.status).toBe(400);
+      expect(res.body.success).toBe(false);
     });
   });
 
@@ -671,6 +760,39 @@ describe('Vendor Services, Marketing, Admin RBAC & Backups Lifecycle Suite', () 
     it('should reject standard buyer from accessing admin dashboard stats (403)', async () => {
       const res = await request(app)
         .get('/api/v1/admin/dashboard-stats')
+        .set('Authorization', `Bearer ${buyerToken}`);
+
+      expect(res.status).toBe(403);
+    });
+
+    it('should reject assigning a non-existent role ID (404)', async () => {
+      const nonExistentRoleId = new Types.ObjectId().toString();
+      const res = await request(app)
+        .post(`/api/v1/admin/users/${staffUser._id}/assign-role`)
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({
+          roleId: nonExistentRoleId,
+        });
+
+      expect(res.status).toBe(404);
+      expect(res.body.success).toBe(false);
+    });
+
+    it('should reject non-admin from creating custom RBAC roles (403)', async () => {
+      const res = await request(app)
+        .post('/api/v1/admin/roles')
+        .set('Authorization', `Bearer ${buyerToken}`)
+        .send({
+          name: 'Unauthorized Hacker Role',
+          permissions: { content: { manageArticles: true } },
+        });
+
+      expect(res.status).toBe(403);
+    });
+
+    it('should reject non-admin from accessing backup archives (403)', async () => {
+      const res = await request(app)
+        .get('/api/v1/backups')
         .set('Authorization', `Bearer ${buyerToken}`);
 
       expect(res.status).toBe(403);

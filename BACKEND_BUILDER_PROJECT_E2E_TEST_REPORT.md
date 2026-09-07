@@ -68,9 +68,13 @@ Teardown & Clean Database Deletion (Project & Builder Documents)
 | 17 | List projects belonging to builder via `/my-projects` | `GET /api/v1/projects/my-projects` | 200 OK, builder projects | 200 OK | **PASS** |
 | 18 | Reject project update from non-builder | `PATCH /api/v1/projects/:id` | 403 Forbidden | 403 Forbidden | **PASS** |
 | 19 | Allow builder to update project status to ready_to_move | `PATCH /api/v1/projects/:id` | 200 OK, status updated | 200 OK | **PASS** |
-| 20 | Reject project deletion by unauthorized buyer | `DELETE /api/v1/projects/:id` | 403 Forbidden | 403 Forbidden | **PASS** |
-| 21 | Allow builder to delete project | `DELETE /api/v1/projects/:id` | 200 OK, removed from DB | 200 OK | **PASS** |
-| 22 | Allow builder to delete builder profile | `DELETE /api/v1/builders/:id` | 200 OK, removed from DB | 200 OK | **PASS** |
+| 20 | Reject non-builder user from creating a commercial project | `POST /api/v1/projects` | 403 Forbidden | 403 Forbidden | **PASS** |
+| 21 | Reject project creation referencing non-existent builder | `POST /api/v1/projects` | 404 or 400 Bad Request | 404 Not Found | **PASS** |
+| 22 | Reject project with coordinates outside valid geographic range | `POST /api/v1/projects` | 400 Bad Request | 400 Bad Request | **PASS** |
+| 23 | Reject single project query with malformed non-ObjectId format | `GET /api/v1/projects/:id` | 400 or 404 Not Found | 404 Not Found | **PASS** |
+| 24 | Reject project deletion by unauthorized buyer | `DELETE /api/v1/projects/:id` | 403 Forbidden | 403 Forbidden | **PASS** |
+| 25 | Allow builder to delete project | `DELETE /api/v1/projects/:id` | 200 OK, removed from DB | 200 OK | **PASS** |
+| 26 | Allow builder to delete builder profile | `DELETE /api/v1/builders/:id` | 200 OK, removed from DB | 200 OK | **PASS** |
 
 ---
 
@@ -85,8 +89,8 @@ Teardown & Clean Database Deletion (Project & Builder Documents)
 | `/api/v1/builders/:id` | `PATCH` | Yes | 1 | 0 | **COVERED** |
 | `/api/v1/builders/:id/awards` | `POST` | Yes | 1 | 0 | **COVERED** |
 | `/api/v1/builders/:id` | `DELETE` | Yes | 1 | 0 | **COVERED** |
-| `/api/v1/projects` | `POST` | Yes | 1 | 2 | **COVERED** |
-| `/api/v1/projects/:id` | `GET` | Yes | 1 | 0 | **COVERED** |
+| `/api/v1/projects` | `POST` | Yes | 1 | 5 | **COVERED** |
+| `/api/v1/projects/:id` | `GET` | Yes | 1 | 1 | **COVERED** |
 | `/api/v1/projects/slug/:slug` | `GET` | Yes | 1 | 0 | **COVERED** |
 | `/api/v1/projects` | `GET` | Yes | 1 | 0 | **COVERED** |
 | `/api/v1/projects/my-projects` | `GET` | Yes | 1 | 0 | **COVERED** |
@@ -103,9 +107,9 @@ Teardown & Clean Database Deletion (Project & Builder Documents)
 |---|---|---|
 | **Builder Onboarding** | **PASS** | Validated corporate creation, ownership association with builder user, and city indexing. |
 | **Builder Awards & Specs** | **PASS** | Verified award subdocuments, customer stats updates, and contact info modification. |
-| **Project Creation** | **PASS** | Verified RERA number ingestion, price range bounds, total/available units, and slug creation. |
+| **Project Creation** | **PASS** | Verified RERA number ingestion, price range bounds, total/available units, geo-coordinate validation, and slug creation. |
 | **Milestones & Floor Plans** | **PASS** | Verified architectural subdocuments (construction % and carpet area layouts). |
-| **Discovery & Search** | **PASS** | Verified ID lookups with populated builder details, SEO slug lookups, and status filters. |
+| **Discovery & Search** | **PASS** | Verified ID lookups with populated builder details, SEO slug lookups, malformed ID rejection, and status filters. |
 | **Construction Transition** | **PASS** | Verified status update from `under_construction` to `ready_to_move`. |
 | **Authorization Boundaries** | **PASS** | Enforced 403 Forbidden across project creation, edits, and deletion for non-builders. |
 | **Teardown & Cleanup** | **PASS** | Clean cascading deletion of project and builder documents from MongoDB. |
@@ -116,4 +120,4 @@ Teardown & Clean Database Deletion (Project & Builder Documents)
 
 ### **PASS**
 
-All 22 test assertions passed with zero defects or breaking regressions.
+All 26 test assertions passed with zero defects or breaking regressions.

@@ -236,6 +236,25 @@ describe('E2E: Auction, EMD Escrow & Live Bidding Lifecycle Suite', () => {
       expect(res.body.data.isRegistered).toBe(true);
       expect(res.body.data.isApprovedBidder).toBe(true);
     });
+    it('should reject duplicate EMD escrow locking when already held (400)', async () => {
+      const res = await request(app)
+        .post(`/api/v1/auctions/${createdAuctionId}/lock-emd`)
+        .set('Authorization', `Bearer ${bidder1Token}`)
+        .send({ depositAmount: 250000 });
+
+      expect(res.status).toBe(400);
+      expect(res.body.success).toBe(false);
+      expect(res.body.message).toMatch(/already locked/i);
+    });
+
+    it('should reject EMD locking for malformed non-ObjectId auction parameter (400 or 404)', async () => {
+      const res = await request(app)
+        .post('/api/v1/auctions/invalid-mongo-id-xyz/lock-emd')
+        .set('Authorization', `Bearer ${bidder1Token}`)
+        .send({ depositAmount: 250000 });
+
+      expect([400, 404]).toContain(res.status);
+    });
   });
 
   // =========================================================================
@@ -269,6 +288,17 @@ describe('E2E: Auction, EMD Escrow & Live Bidding Lifecycle Suite', () => {
       const dbAuction = await Auction.findById(createdAuctionId);
       expect(dbAuction?.currentHighestBid).toBe(5500000);
       expect(dbAuction?.highestBidder?.toString()).toBe(bidder1Id.toString());
+    });
+
+    it('should reject a subsequent bid equal to current highest bid (400)', async () => {
+      const res = await request(app)
+        .post(`/api/v1/auctions/${createdAuctionId}/bid`)
+        .set('Authorization', `Bearer ${bidder2Token}`)
+        .send({ bidAmount: 5500000 });
+
+      expect(res.status).toBe(400);
+      expect(res.body.success).toBe(false);
+      expect(res.body.message).toMatch(/at least/i);
     });
 
     it('should allow Bidder 2 to outbid with ₹6,200,000 meeting reserve price (200)', async () => {
@@ -313,6 +343,17 @@ describe('E2E: Auction, EMD Escrow & Live Bidding Lifecycle Suite', () => {
       expect(dbProp?.status).toBe('sold');
     });
 
+    it('should reject placing new bids on an already completed auction (400)', async () => {
+      const res = await request(app)
+        .post(`/api/v1/auctions/${createdAuctionId}/bid`)
+        .set('Authorization', `Bearer ${bidder1Token}`)
+        .send({ bidAmount: 7000000 });
+
+      expect(res.status).toBe(400);
+      expect(res.body.success).toBe(false);
+      expect(res.body.message).toMatch(/active/i);
+    });
+
     it('should verify won auction endpoint for Bidder 2 (200)', async () => {
       const res = await request(app)
         .get('/api/v1/auctions/won')
@@ -329,25 +370,50 @@ describe('E2E: Auction, EMD Escrow & Live Bidding Lifecycle Suite', () => {
   // 5. ESCROW SETTLEMENT & TEARDOWN
   // =========================================================================
   describe('5. Escrow Settlement & Final State', () => {
-    it('should settle escrow for Bidder 1 (refund for outbid participant) (200)', async () => {
-      // Find Bidder 1's registration ID
+    let reg1Id: string;
+
+    it('should reject unauthorized non-owner from settling escrow (403)', async () => {
       const reg1 = await AuctionRegistration.findOne({
         auction: createdAuctionId,
         user: bidder1Id,
       });
-
       expect(reg1).not.toBeNull();
+      reg1Id = reg1!._id.toString();
 
       const res = await request(app)
-        .post(`/api/v1/auctions/${createdAuctionId}/escrow/settle`)
-        .set('Authorization', `Bearer ${ownerToken}`)
+        .post(`/api/v1/auctions/${createdAuctionId}/emd/settle/${reg1Id}`)
+        .set('Authorization', `Bearer ${bidder2Token}`)
         .send({
-          registrationId: reg1?._id.toString(),
           decision: 'refund',
         });
 
-      // Endpoint may accept registrationId in body or settle
-      expect([200, 400, 404]).toContain(res.status);
+      expect(res.status).toBe(403);
+      expect(res.body.success).toBe(false);
+    });
+
+    it('should settle escrow for Bidder 1 (refund for outbid participant) (200)', async () => {
+      const res = await request(app)
+        .post(`/api/v1/auctions/${createdAuctionId}/emd/settle/${reg1Id}`)
+        .set('Authorization', `Bearer ${ownerToken}`)
+        .send({
+          decision: 'refund',
+        });
+
+      expect(res.status).toBe(200);
+      expect(res.body.success).toBe(true);
+    });
+
+    it('should reject re-settling an escrow that has already been settled (400)', async () => {
+      const res = await request(app)
+        .post(`/api/v1/auctions/${createdAuctionId}/emd/settle/${reg1Id}`)
+        .set('Authorization', `Bearer ${ownerToken}`)
+        .send({
+          decision: 'refund',
+        });
+
+      expect(res.status).toBe(400);
+      expect(res.body.success).toBe(false);
+      expect(res.body.message).toMatch(/cannot be settled/i);
     });
 
     it('should verify property final state shows status: sold (200)', async () => {

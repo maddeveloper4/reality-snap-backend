@@ -18,8 +18,19 @@ describe('E2E: Payment, Subscriptions & Monetization Lifecycle Suite', () => {
     role: 'owner' as const,
   };
 
+  const otherUserCredentials = {
+    name: `Other User ${timestamp}`,
+    email: `other.subscriber.${timestamp}@test.realitysnap.com`,
+    password: 'SecurePassword123!',
+    phone: '+919876590002',
+    role: 'owner' as const,
+  };
+
   let userToken: string;
   let userId: string;
+
+  let otherUserToken: string;
+  let otherUserId: string;
 
   let createdPropertyId: string;
   let razorpayOrderId: string;
@@ -33,6 +44,11 @@ describe('E2E: Payment, Subscriptions & Monetization Lifecycle Suite', () => {
     const regRes = await request(app).post('/api/v1/auth/register').send(userCredentials);
     userToken = regRes.body.data.accessToken;
     userId = regRes.body.data.user._id;
+
+    // Register Other User for IDOR tests
+    const otherRegRes = await request(app).post('/api/v1/auth/register').send(otherUserCredentials);
+    otherUserToken = otherRegRes.body.data.accessToken;
+    otherUserId = otherRegRes.body.data.user._id;
 
     // 2. Create Property for Listing Tier Promotion Test
     const propRes = await request(app)
@@ -248,6 +264,25 @@ describe('E2E: Payment, Subscriptions & Monetization Lifecycle Suite', () => {
       expect(res.body.data.sellerDetails).toHaveProperty('sacCode', '998314');
       expect(res.body.data.financialSummary).toHaveProperty('totalTax');
     });
+
+    it('should reject GST tax invoice retrieval for non-existent transaction ID (404)', async () => {
+      const nonExistentId = new Types.ObjectId().toString();
+      const res = await request(app)
+        .get(`/api/v1/payments/invoice/${nonExistentId}`)
+        .set('Authorization', `Bearer ${userToken}`);
+
+      expect(res.status).toBe(404);
+      expect(res.body.success).toBe(false);
+    });
+
+    it('should reject GST tax invoice retrieval by unauthorized non-owner via IDOR check (403)', async () => {
+      const res = await request(app)
+        .get(`/api/v1/payments/invoice/${transactionId}`)
+        .set('Authorization', `Bearer ${otherUserToken}`);
+
+      expect(res.status).toBe(403);
+      expect(res.body.success).toBe(false);
+    });
   });
 
   // =========================================================================
@@ -255,6 +290,33 @@ describe('E2E: Payment, Subscriptions & Monetization Lifecycle Suite', () => {
   // =========================================================================
   describe('5. Listing Tier Promotion & Upgrade Workflow', () => {
     let upgradeOrderId: string;
+
+    it('should reject listing upgrade for non-existent property (404)', async () => {
+      const nonExistentPropId = new Types.ObjectId().toString();
+      const res = await request(app)
+        .post('/api/v1/payments/upgrade-listing')
+        .set('Authorization', `Bearer ${userToken}`)
+        .send({
+          propertyId: nonExistentPropId,
+          tier: 'featured',
+        });
+
+      expect(res.status).toBe(404);
+      expect(res.body.success).toBe(false);
+    });
+
+    it('should reject listing upgrade for property owned by another user (404)', async () => {
+      const res = await request(app)
+        .post('/api/v1/payments/upgrade-listing')
+        .set('Authorization', `Bearer ${otherUserToken}`)
+        .send({
+          propertyId: createdPropertyId,
+          tier: 'featured',
+        });
+
+      expect(res.status).toBe(404);
+      expect(res.body.success).toBe(false);
+    });
 
     it('should create upgrade order to promote property listing to featured tier (200)', async () => {
       const res = await request(app)
@@ -292,12 +354,39 @@ describe('E2E: Payment, Subscriptions & Monetization Lifecycle Suite', () => {
       const dbProp = await Property.findById(createdPropertyId);
       expect(dbProp?.isFeatured).toBe(true);
     });
+
+    it('should reject upgrade payment verification for non-existent order (404)', async () => {
+      const res = await request(app)
+        .post('/api/v1/payments/upgrade-listing/verify')
+        .set('Authorization', `Bearer ${userToken}`)
+        .send({
+          propertyId: createdPropertyId,
+          tier: 'featured',
+          razorpayOrderId: 'non_existent_order_id_123',
+          razorpayPaymentId: 'pay_non_existent',
+          razorpaySignature: 'mock_signature',
+        });
+
+      expect(res.status).toBe(404);
+      expect(res.body.success).toBe(false);
+    });
   });
 
   // =========================================================================
   // 6. SUBSCRIPTION CANCELLATION & TEARDOWN
   // =========================================================================
   describe('6. Subscription Cancellation & Teardown', () => {
+    it('should reject cancelling a non-existent subscription ID (404)', async () => {
+      const nonExistentSubId = new Types.ObjectId().toString();
+      const res = await request(app)
+        .put(`/api/v1/payments/subscription/${nonExistentSubId}/cancel`)
+        .set('Authorization', `Bearer ${userToken}`)
+        .send({ reason: 'Testing non-existent cancellation' });
+
+      expect(res.status).toBe(404);
+      expect(res.body.success).toBe(false);
+    });
+
     it('should cancel active subscription (200)', async () => {
       const res = await request(app)
         .put(`/api/v1/payments/subscription/${subscriptionId}/cancel`)

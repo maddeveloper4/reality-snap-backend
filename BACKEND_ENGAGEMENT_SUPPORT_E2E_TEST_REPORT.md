@@ -3,8 +3,8 @@
 **Date:** 2026-09-07  
 **Test Suite:** `tests/api/engagement-support-lifecycle.e2e.test.ts`  
 **Target Environment:** Isolated Test MongoDB (`mongodb-memory-server` / `TestMongoContainer`), Node.js / Express / TypeScript Backend  
-**Status:** **100% PASSING (32 / 32 Tests Passed, 0 Failed, 0 Skipped)**  
-**Execution Duration:** ~40.6s  
+**Status:** **100% PASSING (39 / 39 Tests Passed, 0 Failed, 0 Skipped)**  
+**Execution Duration:** ~17.5s  
 
 ---
 
@@ -12,11 +12,11 @@
 
 This report documents the rigorous end-to-end (E2E) testing and validation of the communication, social proof, community moderation, and customer support domain in Reality-Snap. The lifecycle under test spans four tightly linked micro-domains:
 1. **Direct Messaging & Conversations (`chat`)**: Bidirectional messaging between buyers and sellers/agents, conversation creation tied to property listings, unread counters, message pagination, and access security.
-2. **Review & Reputation Lifecycle (`review`)**: Multitarget social reviews (property, builder, project), buyer verification, helpful vote counters, author revisions, and owner response workflows.
-3. **Public Q&A Community Knowledge Base (`qa`)**: Public inquiry submission against builders and agents, official entity responses, community upvoting, asker answer acceptance, and aggregated knowledge metrics.
-4. **Customer Support Ticket & SLA Escalation Lifecycle (`support`)**: Ticket generation with auto-assigned SLA due dates, threaded support replies, priority escalation triggers, admin queue triage, SLA breach filtering, and support resolution.
+2. **Review & Reputation Lifecycle (`review`)**: Multitarget social reviews (property, builder, project), buyer verification, helpful vote counters, author revisions, rating boundary enforcement, and owner response workflows.
+3. **Public Q&A Community Knowledge Base (`qa`)**: Public inquiry submission against builders and agents, official entity responses, community upvoting, asker answer acceptance, required field validation, and aggregated knowledge metrics.
+4. **Customer Support Ticket & SLA Escalation Lifecycle (`support`)**: Ticket generation with auto-assigned SLA due dates, threaded support replies, priority escalation triggers, admin queue triage, IDOR isolation, and support resolution.
 
-All 32 tests passed without altering production or business logic, strictly adhering to real database schema constraints and HTTP contracts.
+All 39 tests passed without altering production or business logic, strictly adhering to real database schema constraints and HTTP contracts.
 
 ---
 
@@ -24,38 +24,45 @@ All 32 tests passed without altering production or business logic, strictly adhe
 
 | # | Test Suite Domain / Workflow | Test Case Description | HTTP Method & Route | Result | Duration |
 |---|---|---|---|---|---|
-| 1 | Direct Messaging & Conversations | Start conversation between buyer and seller with initial message | `POST /api/v1/chat/conversations` | **PASS** | 236 ms |
-| 2 | Direct Messaging & Conversations | List user conversations with populated participant details | `GET /api/v1/chat/conversations` | **PASS** | 49 ms |
-| 3 | Direct Messaging & Conversations | Retrieve conversation details by unique ID | `GET /api/v1/chat/conversations/:id` | **PASS** | 49 ms |
-| 4 | Direct Messaging & Conversations | Send follow-up reply message from seller to buyer | `POST /api/v1/chat/conversations/:id/messages` | **PASS** | 75 ms |
-| 5 | Direct Messaging & Conversations | Retrieve conversation message history with pagination | `GET /api/v1/chat/conversations/:id/messages` | **PASS** | 56 ms |
-| 6 | Direct Messaging & Conversations | Mark conversation messages as read | `PATCH /api/v1/chat/conversations/:id/read` | **PASS** | 59 ms |
-| 7 | Direct Messaging & Conversations | Reject unauthorized bystander from accessing messages (403/404) | `GET /api/v1/chat/conversations/:id/messages` | **PASS** | 37 ms |
-| 8 | Direct Messaging & Conversations | Reject unauthenticated request to conversations (401) | `GET /api/v1/chat/conversations` | **PASS** | 13 ms |
-| 9 | Review & Reputation Management | Submit review on property listing with ratings and comment | `POST /api/v1/reviews` | **PASS** | 9569 ms |
-| 10 | Review & Reputation Management | Query and list reviews for specific target property | `GET /api/v1/reviews?targetType=property&targetId=...` | **PASS** | 28 ms |
-| 11 | Review & Reputation Management | Allow registered user to vote review as helpful | `POST /api/v1/reviews/:id/helpful` | **PASS** | 32 ms |
-| 12 | Review & Reputation Management | Allow review author to edit their review comment and rating | `PATCH /api/v1/reviews/:id` | **PASS** | 44 ms |
-| 13 | Review & Reputation Management | Allow property owner to post official reply to review | `POST /api/v1/reviews/:id/reply` | **PASS** | 31 ms |
-| 14 | Review & Reputation Management | Reject unauthorized third party from replying to property review (403) | `POST /api/v1/reviews/:id/reply` | **PASS** | 18 ms |
-| 15 | Public Q&A Community Knowledge Base | Prospective buyer posts public question to builder | `POST /api/v1/qa/questions` | **PASS** | 86 ms |
-| 16 | Public Q&A Community Knowledge Base | Query and list questions for target builder | `GET /api/v1/qa/questions?targetType=builder&targetId=...` | **PASS** | 49 ms |
-| 17 | Public Q&A Community Knowledge Base | Retrieve single question details by ID | `GET /api/v1/qa/questions/:id` | **PASS** | 19 ms |
-| 18 | Public Q&A Community Knowledge Base | Builder owner submits official answer to question | `POST /api/v1/qa/questions/:id/answers` | **PASS** | 35 ms |
-| 19 | Public Q&A Community Knowledge Base | Community members vote question as helpful | `POST /api/v1/qa/questions/:id/helpful` | **PASS** | 58 ms |
-| 20 | Public Q&A Community Knowledge Base | Question asker accepts answer as best/accepted | `POST /api/v1/qa/questions/:id/answers/:answerId/accept` | **PASS** | 33 ms |
-| 21 | Public Q&A Community Knowledge Base | Reject non-asker and non-admin from accepting answer (403) | `POST /api/v1/qa/questions/:id/answers/:answerId/accept` | **PASS** | 13 ms |
-| 22 | Public Q&A Community Knowledge Base | Fetch Q&A statistics for target entity | `GET /api/v1/qa/stats/:targetType/:targetId` | **PASS** | 60 ms |
-| 23 | Support Tickets & SLA Escalation | Authenticated user creates support ticket with priority | `POST /api/v1/support/tickets` | **PASS** | 39 ms |
-| 24 | Support Tickets & SLA Escalation | User lists personal tickets | `GET /api/v1/support/tickets/my-tickets` | **PASS** | 27 ms |
-| 25 | Support Tickets & SLA Escalation | Retrieve ticket details by ID | `GET /api/v1/support/tickets/:id` | **PASS** | 15 ms |
-| 26 | Support Tickets & SLA Escalation | Add threaded reply message to support ticket | `POST /api/v1/support/tickets/:id/reply` | **PASS** | 40 ms |
-| 27 | Support Tickets & SLA Escalation | Escalate ticket priority level with business reason | `POST /api/v1/support/tickets/:id/escalate` | **PASS** | 29 ms |
-| 28 | Support Tickets & SLA Escalation | Admin retrieves global support tickets queue | `GET /api/v1/support/admin/tickets` | **PASS** | 25 ms |
-| 29 | Support Tickets & SLA Escalation | Reject non-admin from viewing admin tickets queue (403) | `GET /api/v1/support/admin/tickets` | **PASS** | 14 ms |
-| 30 | Support Tickets & SLA Escalation | Admin retrieves SLA breached tickets | `GET /api/v1/support/admin/tickets/sla-breached` | **PASS** | 20 ms |
-| 31 | Support Tickets & SLA Escalation | Admin updates ticket status to resolved | `PATCH /api/v1/support/tickets/:id/status` | **PASS** | 29 ms |
-| 32 | Support Tickets & SLA Escalation | Reject standard buyer from changing ticket status (403) | `PATCH /api/v1/support/tickets/:id/status` | **PASS** | 9 ms |
+| 1 | Direct Messaging & Conversations | Start conversation between buyer and seller with initial message | `POST /api/v1/chat/conversations` | **PASS** | 152 ms |
+| 2 | Direct Messaging & Conversations | List user conversations with populated participant details | `GET /api/v1/chat/conversations` | **PASS** | 32 ms |
+| 3 | Direct Messaging & Conversations | Retrieve conversation details by unique ID | `GET /api/v1/chat/conversations/:id` | **PASS** | 23 ms |
+| 4 | Direct Messaging & Conversations | Send follow-up reply message from seller to buyer | `POST /api/v1/chat/conversations/:id/messages` | **PASS** | 31 ms |
+| 5 | Direct Messaging & Conversations | Retrieve conversation message history with pagination | `GET /api/v1/chat/conversations/:id/messages` | **PASS** | 37 ms |
+| 6 | Direct Messaging & Conversations | Mark conversation messages as read | `PATCH /api/v1/chat/conversations/:id/read` | **PASS** | 45 ms |
+| 7 | Direct Messaging & Conversations | Reject unauthorized bystander from accessing messages (403/404) | `GET /api/v1/chat/conversations/:id/messages` | **PASS** | 26 ms |
+| 8 | Direct Messaging & Conversations | Reject unauthenticated request to conversations (401) | `GET /api/v1/chat/conversations` | **PASS** | 8 ms |
+| 9 | Review & Reputation Management | Submit review on property listing with ratings and comment | `POST /api/v1/reviews` | **PASS** | 686 ms |
+| 10 | Review & Reputation Management | Query and list reviews for specific target property | `GET /api/v1/reviews?targetType=property&targetId=...` | **PASS** | 15 ms |
+| 11 | Review & Reputation Management | Allow registered user to vote review as helpful | `POST /api/v1/reviews/:id/helpful` | **PASS** | 15 ms |
+| 12 | Review & Reputation Management | Allow review author to edit their review comment and rating | `PATCH /api/v1/reviews/:id` | **PASS** | 16 ms |
+| 13 | Review & Reputation Management | Allow property owner to post official reply to review | `POST /api/v1/reviews/:id/reply` | **PASS** | 17 ms |
+| 14 | Review & Reputation Management | Reject unauthorized third party from replying to property review (403) | `POST /api/v1/reviews/:id/reply` | **PASS** | 12 ms |
+| 15 | Review & Reputation Management | Reject review submission with out-of-bounds rating > 5 (400) | `POST /api/v1/reviews` | **PASS** | 11 ms |
+| 16 | Review & Reputation Management | Reject unauthorized user from editing another person review (403) | `PATCH /api/v1/reviews/:id` | **PASS** | 12 ms |
+| 17 | Public Q&A Community Knowledge Base | Prospective buyer posts public question to builder | `POST /api/v1/qa/questions` | **PASS** | 50 ms |
+| 18 | Public Q&A Community Knowledge Base | Query and list questions for target builder | `GET /api/v1/qa/questions?targetType=builder&targetId=...` | **PASS** | 20 ms |
+| 19 | Public Q&A Community Knowledge Base | Retrieve single question details by ID | `GET /api/v1/qa/questions/:id` | **PASS** | 11 ms |
+| 20 | Public Q&A Community Knowledge Base | Builder owner submits official answer to question | `POST /api/v1/qa/questions/:id/answers` | **PASS** | 27 ms |
+| 21 | Public Q&A Community Knowledge Base | Community members vote question as helpful | `POST /api/v1/qa/questions/:id/helpful` | **PASS** | 22 ms |
+| 22 | Public Q&A Community Knowledge Base | Question asker accepts answer as best/accepted | `POST /api/v1/qa/questions/:id/answers/:answerId/accept` | **PASS** | 14 ms |
+| 23 | Public Q&A Community Knowledge Base | Reject non-asker and non-admin from accepting answer (403) | `POST /api/v1/qa/questions/:id/answers/:answerId/accept` | **PASS** | 7 ms |
+| 24 | Public Q&A Community Knowledge Base | Fetch Q&A statistics for target entity | `GET /api/v1/qa/stats/:targetType/:targetId` | **PASS** | 21 ms |
+| 25 | Public Q&A Community Knowledge Base | Reject question submission with missing required fields (400) | `POST /api/v1/qa/questions` | **PASS** | 7 ms |
+| 26 | Public Q&A Community Knowledge Base | Reject answering non-existent question (404) | `POST /api/v1/qa/questions/:id/answers` | **PASS** | 7 ms |
+| 27 | Support Tickets & SLA Escalation | Authenticated user creates support ticket with priority | `POST /api/v1/support/tickets` | **PASS** | 18 ms |
+| 28 | Support Tickets & SLA Escalation | User lists personal tickets | `GET /api/v1/support/tickets/my-tickets` | **PASS** | 9 ms |
+| 29 | Support Tickets & SLA Escalation | Retrieve ticket details by ID | `GET /api/v1/support/tickets/:id` | **PASS** | 6 ms |
+| 30 | Support Tickets & SLA Escalation | Add threaded reply message to support ticket | `POST /api/v1/support/tickets/:id/reply` | **PASS** | 17 ms |
+| 31 | Support Tickets & SLA Escalation | Escalate ticket priority level with business reason | `POST /api/v1/support/tickets/:id/escalate` | **PASS** | 16 ms |
+| 32 | Support Tickets & SLA Escalation | Admin retrieves global support tickets queue | `GET /api/v1/support/admin/tickets` | **PASS** | 10 ms |
+| 33 | Support Tickets & SLA Escalation | Reject non-admin from viewing admin tickets queue (403) | `GET /api/v1/support/admin/tickets` | **PASS** | 5 ms |
+| 34 | Support Tickets & SLA Escalation | Admin retrieves SLA breached tickets | `GET /api/v1/support/admin/tickets/sla-breached` | **PASS** | 10 ms |
+| 35 | Support Tickets & SLA Escalation | Admin updates ticket status to resolved | `PATCH /api/v1/support/tickets/:id/status` | **PASS** | 15 ms |
+| 36 | Support Tickets & SLA Escalation | Reject standard buyer from changing ticket status (403) | `PATCH /api/v1/support/tickets/:id/status` | **PASS** | 5 ms |
+| 37 | Support Tickets & SLA Escalation | Reject ticket creation with missing required fields (400) | `POST /api/v1/support/tickets` | **PASS** | 7 ms |
+| 38 | Support Tickets & SLA Escalation | Reject unauthorized user from viewing another user private ticket (403) | `GET /api/v1/support/tickets/:id` | **PASS** | 7 ms |
+| 39 | Support Tickets & SLA Escalation | Reject ticket detail retrieval for non-existent ticket ID (404) | `GET /api/v1/support/tickets/:id` | **PASS** | 6 ms |
 
 ---
 
@@ -116,7 +123,7 @@ All 32 tests passed without altering production or business logic, strictly adhe
 
 ## Scorecard & Final Assessment
 
-- **Tests Passed:** 32 / 32 (100%)
+- **Tests Passed:** 39 / 39 (100%)
 - **Production Code Changes Required:** 0 (Zero modifications to backend logic)
 - **Database Consistency:** Perfect transactional state across Mongoose schemas.
 - **Verdict:** **READY & ROBUST FOR PRODUCTION DEPLOYMENT**

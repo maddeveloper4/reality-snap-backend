@@ -344,6 +344,33 @@ describe('Engagement, Public Q&A & Support SLA Lifecycle End-to-End Suite', () =
 
       expect(res.status).toBe(403);
     });
+
+    it('should reject review submission with out-of-bounds rating > 5 (400)', async () => {
+      const res = await request(app)
+        .post('/api/v1/reviews')
+        .set('Authorization', `Bearer ${buyerToken}`)
+        .send({
+          targetType: 'property',
+          targetId: testProperty._id.toString(),
+          rating: 6,
+          comment: 'Invalid out of bounds rating test',
+        });
+
+      expect(res.status).toBe(400);
+      expect(res.body.success).toBe(false);
+    });
+
+    it('should reject unauthorized user from editing another person review (403)', async () => {
+      const res = await request(app)
+        .patch(`/api/v1/reviews/${reviewId}`)
+        .set('Authorization', `Bearer ${bystanderToken}`)
+        .send({
+          comment: 'Hacked comment attempt',
+        });
+
+      expect(res.status).toBe(403);
+      expect(res.body.success).toBe(false);
+    });
   });
 
   // =========================================================================
@@ -455,6 +482,32 @@ describe('Engagement, Public Q&A & Support SLA Lifecycle End-to-End Suite', () =
       expect(res.status).toBe(200);
       expect(res.body.success).toBe(true);
       expect(res.body.data).toBeDefined();
+    });
+
+    it('should reject question submission with missing required fields (400)', async () => {
+      const res = await request(app)
+        .post('/api/v1/qa/questions')
+        .set('Authorization', `Bearer ${buyerToken}`)
+        .send({
+          targetType: 'builder',
+          targetId: testBuilder._id.toString(),
+        });
+
+      expect(res.status).toBe(400);
+      expect(res.body.success).toBe(false);
+    });
+
+    it('should reject answering non-existent question (404)', async () => {
+      const nonExistentId = new Types.ObjectId().toString();
+      const res = await request(app)
+        .post(`/api/v1/qa/questions/${nonExistentId}/answers`)
+        .set('Authorization', `Bearer ${sellerToken}`)
+        .send({
+          content: 'Answering a ghost question should fail',
+        });
+
+      expect(res.status).toBe(404);
+      expect(res.body.success).toBe(false);
     });
   });
 
@@ -601,6 +654,37 @@ describe('Engagement, Public Q&A & Support SLA Lifecycle End-to-End Suite', () =
         });
 
       expect(res.status).toBe(403);
+    });
+
+    it('should reject ticket creation with missing required fields (400)', async () => {
+      const res = await request(app)
+        .post('/api/v1/support/tickets')
+        .set('Authorization', `Bearer ${buyerToken}`)
+        .send({
+          category: 'billing',
+        });
+
+      expect(res.status).toBe(400);
+      expect(res.body.success).toBe(false);
+    });
+
+    it('should reject unauthorized user from viewing another user private ticket via IDOR check (403)', async () => {
+      const res = await request(app)
+        .get(`/api/v1/support/tickets/${ticketDbId}`)
+        .set('Authorization', `Bearer ${bystanderToken}`);
+
+      expect(res.status).toBe(403);
+      expect(res.body.success).toBe(false);
+    });
+
+    it('should reject ticket detail retrieval for non-existent ticket ID (404)', async () => {
+      const nonExistentId = new Types.ObjectId().toString();
+      const res = await request(app)
+        .get(`/api/v1/support/tickets/${nonExistentId}`)
+        .set('Authorization', `Bearer ${buyerToken}`);
+
+      expect(res.status).toBe(404);
+      expect(res.body.success).toBe(false);
     });
   });
 });

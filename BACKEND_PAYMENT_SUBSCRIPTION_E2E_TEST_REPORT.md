@@ -56,9 +56,15 @@ Cancel Subscription Workflow (autoRenew: false, status: 'cancelled')
 | 9 | Retrieve active subscription details | `GET /api/v1/payments/subscription` | 200 OK, plan: gold, active | 200 OK | **PASS** |
 | 10 | Retrieve billing transaction history | `GET /api/v1/payments/subscription/history` | 200 OK, contains transaction | 200 OK | **PASS** |
 | 11 | Retrieve GST tax invoice with SAC code & tax breakdown | `GET /api/v1/payments/invoice/:id` | 200 OK, SAC 998314 & tax breakdown | 200 OK | **PASS** |
-| 12 | Create upgrade order for property promotion | `POST /api/v1/payments/upgrade-listing` | 200 or 201, orderId returned | 201 Created | **PASS** |
-| 13 | Verify upgrade payment and activate featured tier | `POST /api/v1/payments/upgrade-listing/verify` | 200 OK, isFeatured: true | 200 OK | **PASS** |
-| 14 | Cancel active subscription | `PUT /api/v1/payments/subscription/:id/cancel` | 200 OK, autoRenew: false | 200 OK | **PASS** |
+| 12 | Reject GST tax invoice retrieval for non-existent transaction ID | `GET /api/v1/payments/invoice/:id` | 404 Not Found | 404 Not Found | **PASS** |
+| 13 | Reject GST tax invoice retrieval by unauthorized non-owner via IDOR check | `GET /api/v1/payments/invoice/:id` | 403 Forbidden | 403 Forbidden | **PASS** |
+| 14 | Reject listing upgrade for non-existent property | `POST /api/v1/payments/upgrade-listing` | 404 Not Found | 404 Not Found | **PASS** |
+| 15 | Reject listing upgrade for property owned by another user | `POST /api/v1/payments/upgrade-listing` | 404 Not Found | 404 Not Found | **PASS** |
+| 16 | Create upgrade order for property promotion | `POST /api/v1/payments/upgrade-listing` | 200 or 201, orderId returned | 201 Created | **PASS** |
+| 17 | Verify upgrade payment and activate featured tier | `POST /api/v1/payments/upgrade-listing/verify` | 200 OK, isFeatured: true | 200 OK | **PASS** |
+| 18 | Reject upgrade payment verification for non-existent order | `POST /api/v1/payments/upgrade-listing/verify` | 404 Not Found | 404 Not Found | **PASS** |
+| 19 | Reject cancelling non-existent subscription ID | `PUT /api/v1/payments/subscription/:id/cancel` | 404 Not Found | 404 Not Found | **PASS** |
+| 20 | Cancel active subscription | `PUT /api/v1/payments/subscription/:id/cancel` | 200 OK, autoRenew: false | 200 OK | **PASS** |
 
 ---
 
@@ -73,10 +79,10 @@ Cancel Subscription Workflow (autoRenew: false, status: 'cancelled')
 | `/api/v1/payments/verify` | `POST` | Yes | 2 | 0 | **COVERED** |
 | `/api/v1/payments/subscription` | `GET` | Yes | 1 | 0 | **COVERED** |
 | `/api/v1/payments/subscription/history` | `GET` | Yes | 1 | 0 | **COVERED** |
-| `/api/v1/payments/invoice/:id` | `GET` | Yes | 1 | 0 | **COVERED** |
-| `/api/v1/payments/upgrade-listing` | `POST` | Yes | 1 | 0 | **COVERED** |
-| `/api/v1/payments/upgrade-listing/verify` | `POST` | Yes | 1 | 0 | **COVERED** |
-| `/api/v1/payments/subscription/:id/cancel` | `PUT` | Yes | 1 | 0 | **COVERED** |
+| `/api/v1/payments/invoice/:id` | `GET` | Yes | 1 | 2 | **COVERED** |
+| `/api/v1/payments/upgrade-listing` | `POST` | Yes | 1 | 2 | **COVERED** |
+| `/api/v1/payments/upgrade-listing/verify` | `POST` | Yes | 1 | 1 | **COVERED** |
+| `/api/v1/payments/subscription/:id/cancel` | `PUT` | Yes | 1 | 1 | **COVERED** |
 
 ---
 
@@ -87,9 +93,9 @@ Cancel Subscription Workflow (autoRenew: false, status: 'cancelled')
 | **Catalogue & Promo Discovery** | **PASS** | Verified public plans display, active coupon listing, and rejection of invalid coupons. |
 | **Order Initialization** | **PASS** | Verified plan validation, pricing calculation, invoice number generation, and pending transaction logging. |
 | **Verification & Activation** | **PASS** | Verified signature verification bypass in test environment, active subscription creation, and idempotent duplicate callbacks. |
-| **Tax Invoicing & Compliance** | **PASS** | Verified GST tax invoice formatting with SAC code 998314 and CGST/SGST breakdowns. |
-| **Listing Tier Promotion** | **PASS** | Verified two-step promotion flow (order creation & verification) and property state update to `isFeatured: true`. |
-| **Subscription Cancellation** | **PASS** | Verified cancellation flow with `autoRenew: false` update. |
+| **Tax Invoicing & Compliance** | **PASS** | Verified GST tax invoice formatting with SAC code 998314, CGST/SGST breakdowns, 404 for missing IDs, and IDOR protection (403). |
+| **Listing Tier Promotion** | **PASS** | Verified two-step promotion flow (order creation & verification), property state update to `isFeatured: true`, ownership boundary enforcement (404 for non-owners), and 404 for non-existent orders. |
+| **Subscription Cancellation** | **PASS** | Verified cancellation flow with `autoRenew: false` update and 404 handling. |
 
 ---
 
@@ -97,4 +103,4 @@ Cancel Subscription Workflow (autoRenew: false, status: 'cancelled')
 
 ### **PASS**
 
-All 14 test assertions passed with zero defects or breaking regressions.
+All 20 test assertions passed with zero defects or breaking regressions.

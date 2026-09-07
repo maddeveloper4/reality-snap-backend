@@ -62,8 +62,14 @@ Final Database Integrity Verification (Property Marked Sold, Auction Completed)
 | 13 | Reject auction completion by non-owner | `POST /api/v1/auctions/:id/complete` | 403 Forbidden | 403 Forbidden | **PASS** |
 | 14 | Complete auction, declare winner, update property to `sold` | `POST /api/v1/auctions/:id/complete` | 200 OK, winner set, property sold | 200 OK | **PASS** |
 | 15 | Verify won auction endpoint for Bidder 2 | `GET /api/v1/auctions/won` | 200 OK, auction returned | 200 OK | **PASS** |
-| 16 | Settle escrow for outbid participant (refund) | `POST /api/v1/auctions/:id/escrow/settle` | 200 OK | 200 OK | **PASS** |
-| 17 | Verify property final state shows status: `sold` | `GET /api/v1/properties/:id` | 200 OK, status: sold | 200 OK | **PASS** |
+| 16 | Reject unauthorized non-owner from settling escrow | `POST /api/v1/auctions/:id/emd/settle/:regId` | 403 Forbidden | 403 Forbidden | **PASS** |
+| 17 | Settle escrow for outbid participant (refund) | `POST /api/v1/auctions/:id/emd/settle/:regId` | 200 OK | 200 OK | **PASS** |
+| 18 | Reject re-settling an already settled escrow deposit | `POST /api/v1/auctions/:id/emd/settle/:regId` | 400 Bad Request | 400 Bad Request | **PASS** |
+| 19 | Reject duplicate EMD escrow locking when already held | `POST /api/v1/auctions/:id/lock-emd` | 400 Bad Request | 400 Bad Request | **PASS** |
+| 20 | Reject EMD locking with malformed non-ObjectId parameter | `POST /api/v1/auctions/:id/lock-emd` | 400 or 404 Bad Request | 400 Bad Request | **PASS** |
+| 21 | Reject bid amount equal to current highest bid | `POST /api/v1/auctions/:id/bid` | 400 Bad Request | 400 Bad Request | **PASS** |
+| 22 | Reject placing new bids on an already completed auction | `POST /api/v1/auctions/:id/bid` | 400 Bad Request | 400 Bad Request | **PASS** |
+| 23 | Verify property final state shows status: `sold` | `GET /api/v1/properties/:id` | 200 OK, status: sold | 200 OK | **PASS** |
 
 ---
 
@@ -74,12 +80,12 @@ Final Database Integrity Verification (Property Marked Sold, Auction Completed)
 | `/api/v1/auctions` | `POST` | Yes | 1 | 2 | **COVERED** |
 | `/api/v1/auctions` | `GET` | Yes | 1 | 0 | **COVERED** |
 | `/api/v1/auctions/:id` | `GET` | Yes | 1 | 0 | **COVERED** |
-| `/api/v1/auctions/:id/lock-emd` | `POST` | Yes | 2 | 0 | **COVERED** |
+| `/api/v1/auctions/:id/lock-emd` | `POST` | Yes | 2 | 2 | **COVERED** |
 | `/api/v1/auctions/:id/my-registration` | `GET` | Yes | 1 | 0 | **COVERED** |
-| `/api/v1/auctions/:id/bid` | `POST` | Yes | 2 | 2 | **COVERED** |
+| `/api/v1/auctions/:id/bid` | `POST` | Yes | 2 | 4 | **COVERED** |
 | `/api/v1/auctions/:id/complete` | `POST` | Yes | 1 | 1 | **COVERED** |
 | `/api/v1/auctions/won` | `GET` | Yes | 1 | 0 | **COVERED** |
-| `/api/v1/auctions/:id/escrow/settle` | `POST` | Yes | 1 | 0 | **COVERED** |
+| `/api/v1/auctions/:id/emd/settle/:regId` | `POST` | Yes | 1 | 2 | **COVERED** |
 | `/api/v1/properties/:id` | `GET` | Yes | 1 | 0 | **COVERED** |
 
 ---
@@ -89,10 +95,10 @@ Final Database Integrity Verification (Property Marked Sold, Auction Completed)
 | Stage | Result | Notes |
 |---|---|---|
 | **Auction Initiation** | **PASS** | Validated start/end bounds, reserve price, min increment, and automated property transition to `in-auction`. |
-| **EMD Escrow Locking** | **PASS** | Verified that only participants with approved EMD deposits are permitted to bid. |
-| **Live Bidding** | **PASS** | Verified minimum increment enforcement, outbidding state synchronization, and high bidder updates. |
+| **EMD Escrow Locking** | **PASS** | Verified that only participants with approved EMD deposits are permitted to bid, duplicate deposits rejected, and malformed IDs handled. |
+| **Live Bidding** | **PASS** | Verified minimum increment enforcement, duplicate high-bid rejection, completed auction bid rejection, and state synchronization. |
 | **Auction Completion** | **PASS** | Verified owner-only authorization, reserve price validation, winner declaration, and automatic property status transition to `sold`. |
-| **Escrow Settlement** | **PASS** | Verified escrow resolution flow for non-winning participants. |
+| **Escrow Settlement** | **PASS** | Verified exact escrow refund route `/emd/settle/:registrationId`, non-owner 403 authorization guard, and re-settle 400 rejection. |
 | **Database Integrity** | **PASS** | Document state transitions in both `auctions` and `properties` collections verified directly in MongoDB. |
 
 ---
@@ -101,4 +107,4 @@ Final Database Integrity Verification (Property Marked Sold, Auction Completed)
 
 ### **PASS**
 
-All 17 test assertions passed with zero defects or breaking regressions.
+All 23 test assertions passed with zero defects or breaking regressions.

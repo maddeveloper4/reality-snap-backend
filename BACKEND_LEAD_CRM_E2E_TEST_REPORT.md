@@ -65,7 +65,16 @@ Teardown & Clean Deletion
 | 14 | Reject purchase from unauthorized buyer role | `POST /api/v1/leads/marketplace/:id/purchase` | 403 Forbidden | 403 Forbidden | **PASS** |
 | 15 | Reject purchase from agent without active paid subscription | `POST /api/v1/leads/marketplace/:id/purchase` | 403 Forbidden | 403 Forbidden | **PASS** |
 | 16 | Allow agent with active subscription to purchase marketplace lead | `POST /api/v1/leads/marketplace/:id/purchase` | 200 OK, lead assigned & audit tx | 200 OK | **PASS** |
-| 17 | Delete lead record | `DELETE /api/v1/leads/:id` | 200 OK, removed from DB | 200 OK | **PASS** |
+| 17 | Reject purchasing non-existent marketplace lead with active subscription | `POST /api/v1/leads/marketplace/:id/purchase` | 404 Not Found | 404 Not Found | **PASS** |
+| 18 | Reject purchasing a marketplace lead that has already been purchased | `POST /api/v1/leads/marketplace/:id/purchase` | 400 Bad Request | 400 Bad Request | **PASS** |
+| 19 | Reject lead creation referencing non-existent property | `POST /api/v1/leads` | 404 Not Found | 404 Not Found | **PASS** |
+| 20 | Reject lead creation with malformed non-ObjectId property ID | `POST /api/v1/leads` | 400 Bad Request | 400 Bad Request | **PASS** |
+| 21 | Reject unauthorized user from viewing a private lead via IDOR check | `GET /api/v1/leads/:id` | 403 Forbidden | 403 Forbidden | **PASS** |
+| 22 | Reject single lead query with malformed non-ObjectId parameter | `GET /api/v1/leads/:id` | 400 Bad Request | 400 Bad Request | **PASS** |
+| 23 | Reject status update with invalid status enum value | `PATCH /api/v1/leads/:id/status` | 400 Bad Request | 400 Bad Request | **PASS** |
+| 24 | Reject status update from unauthorized third party | `PATCH /api/v1/leads/:id/status` | 403 Forbidden | 403 Forbidden | **PASS** |
+| 25 | Reject webhook configuration with invalid URL format | `POST /api/v1/leads/webhooks` | 400 Bad Request | 400 Bad Request | **PASS** |
+| 26 | Delete lead record | `DELETE /api/v1/leads/:id` | 200 OK, removed from DB | 200 OK | **PASS** |
 
 ---
 
@@ -73,15 +82,15 @@ Teardown & Clean Deletion
 
 | Endpoint | Method | Tested | Positive Cases | Negative Cases | Status |
 |---|---|:---:|:---:|:---:|:---:|
-| `/api/v1/leads` | `POST` | Yes | 2 | 2 | **COVERED** |
+| `/api/v1/leads` | `POST` | Yes | 2 | 4 | **COVERED** |
 | `/api/v1/leads` | `GET` | Yes | 1 | 0 | **COVERED** |
-| `/api/v1/leads/:id` | `GET` | Yes | 1 | 0 | **COVERED** |
-| `/api/v1/leads/:id/status` | `PATCH` | Yes | 3 | 0 | **COVERED** |
-| `/api/v1/leads/webhooks` | `POST` | Yes | 1 | 0 | **COVERED** |
+| `/api/v1/leads/:id` | `GET` | Yes | 1 | 2 | **COVERED** |
+| `/api/v1/leads/:id/status` | `PATCH` | Yes | 3 | 2 | **COVERED** |
+| `/api/v1/leads/webhooks` | `POST` | Yes | 1 | 1 | **COVERED** |
 | `/api/v1/leads/webhooks` | `GET` | Yes | 1 | 0 | **COVERED** |
 | `/api/v1/leads/webhooks/:id` | `DELETE` | Yes | 1 | 0 | **COVERED** |
 | `/api/v1/leads/marketplace` | `GET` | Yes | 1 | 0 | **COVERED** |
-| `/api/v1/leads/marketplace/:id/purchase` | `POST` | Yes | 1 | 2 | **COVERED** |
+| `/api/v1/leads/marketplace/:id/purchase` | `POST` | Yes | 1 | 4 | **COVERED** |
 | `/api/v1/leads/:id` | `DELETE` | Yes | 1 | 0 | **COVERED** |
 
 ---
@@ -90,11 +99,11 @@ Teardown & Clean Deletion
 
 | Stage | Result | Notes |
 |---|---|---|
-| **Public Lead Capture** | **PASS** | Enforced target requirement (property, project, builder, or marketplace), validated email/phone formatting, and assigned `status: 'new'`. |
-| **Lead Inspection** | **PASS** | Verified routing to listing owner and detail endpoint inspection. |
-| **Pipeline Progression** | **PASS** | Verified sequential status updates (`new` → `contacted` → `qualified` → `closed`) with attached notes. |
-| **CRM Webhook Ingestion** | **PASS** | Verified creation, listing, and removal of outbound webhook subscribers. |
-| **Monetization & Marketplace** | **PASS** | Verified multi-tier authorization: rejected buyers (403), rejected unsubscribed agents (403), and unlocked for subscribed agents (200) with automatic audit transaction logging. |
+| **Public Lead Capture** | **PASS** | Enforced target requirement (property, project, builder, or marketplace), validated email/phone formatting, rejected non-existent property references (404), and assigned `status: 'new'`. |
+| **Lead Inspection** | **PASS** | Verified routing to listing owner, detail endpoint inspection, and strict IDOR protection (403 for unauthorized users). |
+| **Pipeline Progression** | **PASS** | Verified sequential status updates (`new` → `contacted` → `qualified` → `closed`), enum validation, and unauthorized edit rejection (403). |
+| **CRM Webhook Ingestion** | **PASS** | Verified creation, listing, URL validation, and removal of outbound webhook subscribers. |
+| **Monetization & Marketplace** | **PASS** | Verified multi-tier authorization: rejected buyers (403), rejected unsubscribed agents (403), unlocked for subscribed agents (200), prevented duplicate purchases (400), and handled 404s. |
 | **Teardown & Cleanup** | **PASS** | Verified clean deletion of test lead records from MongoDB. |
 
 ---
@@ -103,4 +112,4 @@ Teardown & Clean Deletion
 
 ### **PASS**
 
-All 17 test assertions passed with zero defects or breaking regressions.
+All 26 test assertions passed with zero defects or breaking regressions.

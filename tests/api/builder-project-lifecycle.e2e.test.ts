@@ -378,9 +378,83 @@ describe('E2E: Commercial Projects & Builder Lifecycle Suite', () => {
   });
 
   // =========================================================================
-  // 7. TEARDOWN & CLEANUP
+  // 7. ADVERSARIAL SECURITY, BOUNDARIES & VALIDATION EDGE CASES
   // =========================================================================
-  describe('7. Teardown & Listing Deletion', () => {
+  describe('7. Adversarial Security, Boundaries & Validation Edge Cases', () => {
+    it('should reject non-builder user from creating a commercial project (403)', async () => {
+      const res = await request(app)
+        .post('/api/v1/projects')
+        .set('Authorization', `Bearer ${buyerToken}`)
+        .send({
+          name: 'Unauthorized Buyer Tower',
+          description: 'Testing RBAC guard on project creation endpoint.',
+          projectType: 'residential',
+          status: 'upcoming',
+        });
+
+      expect(res.status).toBe(403);
+      expect(res.body.success).toBe(false);
+    });
+
+    it('should reject project creation referencing non-existent builder (404 or 400)', async () => {
+      const fakeBuilderId = new Types.ObjectId().toString();
+      const res = await request(app)
+        .post('/api/v1/projects')
+        .set('Authorization', `Bearer ${builderToken}`)
+        .send({
+          name: 'Orphaned Project Test',
+          builder: fakeBuilderId,
+          description: 'Testing builder foreign key integrity checks.',
+          projectType: 'commercial',
+          status: 'upcoming',
+          address: {
+            locality: 'Hitec City',
+            city: 'Hyderabad',
+            state: 'Telangana',
+          },
+        });
+
+      expect([400, 404]).toContain(res.status);
+      expect(res.body.success).toBe(false);
+    });
+
+    it('should reject project with coordinates outside valid geographic range (400)', async () => {
+      const res = await request(app)
+        .post('/api/v1/projects')
+        .set('Authorization', `Bearer ${builderToken}`)
+        .send({
+          name: 'Invalid Geographic Bounds Project',
+          builder: createdBuilderId,
+          description: 'Testing lat/lng range validation.',
+          projectType: 'residential',
+          status: 'upcoming',
+          location: {
+            type: 'Point',
+            coordinates: [200.0, 95.0], // Out of bounds
+          },
+          address: {
+            locality: 'Banjara Hills',
+            city: 'Hyderabad',
+            state: 'Telangana',
+          },
+        });
+
+      expect(res.status).toBe(400);
+      expect(res.body.success).toBe(false);
+    });
+
+    it('should reject single project query with malformed non-ObjectId format (400 or 404)', async () => {
+      const res = await request(app).get('/api/v1/projects/invalid-project-id-format-999');
+
+      expect([400, 404]).toContain(res.status);
+      expect(res.body.success).toBe(false);
+    });
+  });
+
+  // =========================================================================
+  // 8. TEARDOWN & CLEANUP
+  // =========================================================================
+  describe('8. Teardown & Listing Deletion', () => {
     it('should reject project deletion by unauthorized buyer (403)', async () => {
       const res = await request(app)
         .delete(`/api/v1/projects/${createdProjectId}`)

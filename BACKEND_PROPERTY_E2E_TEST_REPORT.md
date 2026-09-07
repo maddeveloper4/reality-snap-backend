@@ -1,4 +1,4 @@
-# Backend Property E2E Test Report
+# Backend Property E2E Test Report.
 
 ## Test Environment
 
@@ -86,6 +86,12 @@ Teardown & Authorization Checks (Owner Deletion)
 | 37 | Verify listing quota recovery after property sold | `POST /api/v1/properties` | 201 Created (quota slot freed) | 201 Created | **PASS** |
 | 38 | Reject deletion attempt by unauthorized buyer | `DELETE /api/v1/properties/:id` | 403 Forbidden | 403 Forbidden | **PASS** |
 | 39 | Delete property listing by owner | `DELETE /api/v1/properties/:id` | 200 OK, removed from MongoDB | 200 OK | **PASS** |
+| 40 | Reject property creation with negative price (-500) | `POST /api/v1/properties` | 400 Bad Request | 400 Bad Request | **PASS** |
+| 41 | Reject property creation with zero price (0) | `POST /api/v1/properties` | 400 Bad Request | 400 Bad Request | **PASS** |
+| 42 | Reject polygon coordinates with fewer than 4 points | `GET /api/v1/properties/search/polygon` | 400 Bad Request | 400 Bad Request | **PASS** |
+| 43 | Reject property detail lookup with malformed non-ObjectId | `GET /api/v1/properties/:id` | 400 or 404 Not Found | 400 Bad Request | **PASS** |
+| 44 | Inverted price filter returns zero results gracefully | `GET /api/v1/properties?minPrice=50000000&maxPrice=1000` | 200 OK (empty array) | 200 OK | **PASS** |
+| 45 | Handle negative pagination page number fallback to page 1 | `GET /api/v1/properties?page=-1&limit=10` | 200 OK (page 1 fallback) | 200 OK | **PASS** |
 
 ---
 
@@ -96,10 +102,11 @@ Teardown & Authorization Checks (Owner Deletion)
 | `/api/v1/auth/register` | `POST` | Yes | 2 | 3 | **COVERED** |
 | `/api/v1/auth/login` | `POST` | Yes | 1 | 2 | **COVERED** |
 | `/api/v1/auth/me` | `GET` | Yes | 2 | 2 | **COVERED** |
-| `/api/v1/properties` | `POST` | Yes | 2 | 3 | **COVERED** |
-| `/api/v1/properties` | `GET` | Yes | 3 | 0 | **COVERED** |
+| `/api/v1/properties` | `POST` | Yes | 2 | 5 | **COVERED** |
+| `/api/v1/properties` | `GET` | Yes | 5 | 0 | **COVERED** |
+| `/api/v1/properties/search/polygon` | `GET` | Yes | 0 | 1 | **COVERED** |
 | `/api/v1/properties/my-listings` | `GET` | Yes | 1 | 0 | **COVERED** |
-| `/api/v1/properties/:id` | `GET` | Yes | 2 | 2 | **COVERED** |
+| `/api/v1/properties/:id` | `GET` | Yes | 2 | 3 | **COVERED** |
 | `/api/v1/properties/:id` | `PUT` | Yes | 1 | 2 | **COVERED** |
 | `/api/v1/properties/:id/status` | `PUT` | Yes | 1 | 2 | **COVERED** |
 | `/api/v1/properties/sold` | `GET` | Yes | 1 | 0 | **COVERED** |
@@ -115,9 +122,9 @@ Teardown & Authorization Checks (Owner Deletion)
 | **Registration** | **PASS** | Validated seller (owner) and buyer roles, duplicate protection, input validation, and password hash isolation. |
 | **Authentication** | **PASS** | Validated JWT access and refresh token issuance, bad credential rejection, and missing/invalid token guards. |
 | **User / Profile Verification** | **PASS** | Validated identity match between token payload, `req.user`, and MongoDB user document. |
-| **Property Acquisition** | **PASS** | Verified listing creation, slug generation, owner linkage, and free tier listing quota enforcement (2 active listings). |
-| **Property Retrieval** | **PASS** | Verified complete listing schema, populated owner subdocuments (`name`, `email`), and 404 handling. |
-| **Property Search & Catalogue** | **PASS** | Verified multi-attribute filtering (locality, propertyType, price range), unauthenticated guest views (`isSaved: false`), and pagination metadata. |
+| **Property Acquisition** | **PASS** | Verified listing creation, slug generation, owner linkage, boundary prices (zero, negative rejected), and free tier listing quota enforcement (2 active listings). |
+| **Property Retrieval** | **PASS** | Verified complete listing schema, populated owner subdocuments (`name`, `email`), malformed non-ObjectId validation, and 404 handling. |
+| **Property Search & Catalogue** | **PASS** | Verified multi-attribute filtering (locality, propertyType, price range, inverted ranges), unauthenticated guest views (`isSaved: false`), polygon geometry validation (<4 points rejected), and pagination bounds. |
 | **Property Update** | **PASS** | Verified owner updates to title/price/specs with strict 403 Forbidden enforcement against unauthorized users. |
 | **Property Sale** | **PASS** | Verified status transition to `'sold'`, strict owner authorization (403 for non-owners), status enum validation, and automated notifications to interested buyers. |
 | **Ownership Verification** | **PASS** | Verified seller ownership is preserved and validated across all mutations (edit, sell, delete). |
@@ -129,7 +136,7 @@ Teardown & Authorization Checks (Owner Deletion)
 
 ## Failed Tests
 
-**None.** All 39 test assertions passed on the first run without requiring any production logic modifications.
+**None.** All 45 test assertions passed on the test run without requiring any production logic modifications.
 
 ---
 

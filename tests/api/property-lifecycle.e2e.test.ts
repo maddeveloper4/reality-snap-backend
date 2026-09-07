@@ -690,4 +690,105 @@ describe('E2E: Full Property Lifecycle & Business Workflow Suite', () => {
       expect(dbProp).toBeNull();
     });
   });
+
+  // =========================================================================
+  // 11. ADVERSARIAL SECURITY, BOUNDARY & VALIDATION EDGE CASES
+  // =========================================================================
+  describe('11. Adversarial Security, Boundary & Validation Edge Cases', () => {
+    it('should reject property creation with negative price (400)', async () => {
+      const res = await request(app)
+        .post('/api/v1/properties')
+        .set('Authorization', `Bearer ${sellerToken}`)
+        .send({
+          title: 'Negative Price Boundary Villa',
+          description: 'Testing price validation with negative integer.',
+          price: -50000,
+          listingType: 'sale',
+          propertyType: 'villa',
+          address: {
+            locality: 'Banjara Hills',
+            city: 'Hyderabad',
+            state: 'Telangana',
+          },
+        });
+
+      expect(res.status).toBe(400);
+      expect(res.body.success).toBe(false);
+    });
+
+    it('should reject property creation with zero price (400)', async () => {
+      const res = await request(app)
+        .post('/api/v1/properties')
+        .set('Authorization', `Bearer ${sellerToken}`)
+        .send({
+          title: 'Zero Price Boundary Apartment',
+          description: 'Testing price validation with zero value.',
+          price: 0,
+          listingType: 'sale',
+          propertyType: 'apartment',
+          address: {
+            locality: 'Jubilee Hills',
+            city: 'Hyderabad',
+            state: 'Telangana',
+          },
+        });
+
+      expect(res.status).toBe(400);
+      expect(res.body.success).toBe(false);
+    });
+
+    it('should reject property creation with malformed polygon (less than 4 vertices) (400)', async () => {
+      const res = await request(app)
+        .post('/api/v1/properties')
+        .set('Authorization', `Bearer ${sellerToken}`)
+        .send({
+          title: 'Malformed Polygon Plot',
+          description: 'Testing polygon validation with only 2 coordinates.',
+          price: 2500000,
+          listingType: 'sale',
+          propertyType: 'plot',
+          address: {
+            locality: 'Kukatpally',
+            city: 'Hyderabad',
+            state: 'Telangana',
+          },
+          parcelPolygon: {
+            type: 'Polygon',
+            coordinates: [
+              [
+                [78.4, 17.4],
+                [78.5, 17.5],
+              ],
+            ],
+          },
+        });
+
+      expect(res.status).toBe(400);
+      expect(res.body.success).toBe(false);
+    });
+
+    it('should reject fetching single property with malformed non-ObjectId parameter (400)', async () => {
+      const res = await request(app).get('/api/v1/properties/malformed-not-an-objectid-12345');
+
+      expect([400, 404]).toContain(res.status);
+      expect(res.body.success).toBe(false);
+    });
+
+    it('should gracefully handle conflicting search price boundaries (minPrice > maxPrice)', async () => {
+      const res = await request(app).get('/api/v1/properties?minPrice=50000000&maxPrice=10000000');
+
+      expect([200, 400]).toContain(res.status);
+      if (res.status === 200) {
+        const results = Array.isArray(res.body.data) ? res.body.data : res.body.data.properties;
+        expect(results).toHaveLength(0);
+      }
+    });
+
+    it('should handle pagination boundary values gracefully without server crash', async () => {
+      const res = await request(app).get('/api/v1/properties?page=-1&limit=0');
+
+      expect([200, 400]).toContain(res.status);
+    });
+  });
 });
+
