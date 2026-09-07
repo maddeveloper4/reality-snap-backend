@@ -13,7 +13,7 @@ export const expireStaleListings = async (): Promise<void> => {
       status: 'available',
       expiresAt: { $ne: null, $lte: now },
     },
-    { $set: { status: 'pending' } }
+    { $set: { status: 'expired' } }
   );
 
   if (result.modifiedCount > 0) {

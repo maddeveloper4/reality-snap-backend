@@ -4,6 +4,19 @@ import { syncAuctionStatuses } from './auction-status.job';
 import { expireStaleListings } from './listing-expiry.job';
 import { refreshLocationStatistics } from './location-stats.job';
 import { processSubscriptionLifecycle } from './subscription-lifecycle.job';
+import { retryFailedNotifications } from './notification-retry.job';
+import { expireListingBoosts } from './listing-boost-expiry.job';
+import { purgeExpiredOtps } from './otp-cleanup.job';
+import { dispatchAuctionReminders } from './auction-reminders.job';
+import { checkUncontactedLeads } from './lead-followup.job';
+import { syncProjectTimelines } from './project-timeline.job';
+import { processVerificationQueue } from './verification-processing.job';
+import { precomputeHotspots } from './hotspots-aggregation.job';
+import { aggregatePlatformAnalytics } from './analytics-aggregation.job';
+import { warmPropertyAiScores } from './ai-score-batch.job';
+import { purgeOrphanedMedia } from './media-cleanup.job';
+import { purgeOldAuditLogs } from './audit-cleanup.job';
+import { dispatchSavedSearchDigests } from './saved-search-digest.job';
 
 export interface ScheduledJob {
   readonly name: string;
@@ -12,12 +25,34 @@ export interface ScheduledJob {
 }
 
 const MINUTE = 60 * 1000;
+const HOUR = 60 * MINUTE;
+const DAY = 24 * HOUR;
 
 export const JOBS: readonly ScheduledJob[] = [
+  // High Priority: Reliability, Security & Lifecycle
   { name: 'auction-status', intervalMs: 5 * MINUTE, run: syncAuctionStatuses },
-  { name: 'listing-expiry', intervalMs: 60 * MINUTE, run: expireStaleListings },
-  { name: 'location-stats', intervalMs: 6 * 60 * MINUTE, run: refreshLocationStatistics },
+  { name: 'notification-retry', intervalMs: 5 * MINUTE, run: retryFailedNotifications },
+  { name: 'otp-cleanup', intervalMs: 15 * MINUTE, run: purgeExpiredOtps },
   { name: 'subscription-lifecycle', intervalMs: 30 * MINUTE, run: processSubscriptionLifecycle },
+  { name: 'listing-expiry', intervalMs: HOUR, run: expireStaleListings },
+  { name: 'listing-boost-expiry', intervalMs: HOUR, run: expireListingBoosts },
+
+  // Medium Priority: Business Operations & Reminders
+  { name: 'verification-processing', intervalMs: 10 * MINUTE, run: processVerificationQueue },
+  { name: 'auction-reminders', intervalMs: 15 * MINUTE, run: dispatchAuctionReminders },
+  { name: 'lead-followup', intervalMs: 12 * HOUR, run: checkUncontactedLeads },
+  { name: 'project-timeline', intervalMs: DAY, run: syncProjectTimelines },
+
+  // Medium Priority: AI & Analytics
+  { name: 'ai-score-batch', intervalMs: 30 * MINUTE, run: warmPropertyAiScores },
+  { name: 'location-stats', intervalMs: 6 * HOUR, run: refreshLocationStatistics },
+  { name: 'hotspots-aggregation', intervalMs: 6 * HOUR, run: precomputeHotspots },
+  { name: 'analytics-aggregation', intervalMs: DAY, run: aggregatePlatformAnalytics },
+
+  // Low Priority: Maintenance & Housekeeping
+  { name: 'saved-search-digest', intervalMs: DAY, run: dispatchSavedSearchDigests },
+  { name: 'media-cleanup', intervalMs: DAY, run: purgeOrphanedMedia },
+  { name: 'audit-cleanup', intervalMs: 7 * DAY, run: purgeOldAuditLogs },
 ];
 
 const timers: NodeJS.Timeout[] = [];

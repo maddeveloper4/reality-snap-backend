@@ -33,7 +33,16 @@ export const sendSms = async (to: string, body: string): Promise<void> => {
     });
     logger.info({ to }, '[SMS] Message sent via Twilio');
   } catch (error: any) {
-    logger.error({ err: error.message, to }, '[SMS] Failed to send Twilio message');
-    // Do not rethrow — SMS failure should not crash the auth flow
+    logger.error({ err: error.message, to }, '[SMS] Failed to send Twilio message — enqueuing retry');
+    import('../modules/notification/failed-notification.service')
+      .then(({ FailedNotificationService }) => {
+        FailedNotificationService.enqueue({
+          channel: 'sms',
+          recipient: to,
+          payload: { body },
+          error: error.message,
+        }).catch(() => {});
+      })
+      .catch(() => {});
   }
 };
