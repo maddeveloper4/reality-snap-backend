@@ -9,6 +9,9 @@ import {
   getSavedAddressesController,
   addSavedAddressController,
   deleteSavedAddressController,
+  saveVendorController,
+  unsaveVendorController,
+  getSavedVendorsController,
   updatePreferencesController,
   getSearchHistoryController,
   clearSearchHistoryController,
@@ -28,6 +31,8 @@ import {
   changePasswordSchema,
   saveSearchSchema,
   saveAddressSchema,
+  savedVendorParamsSchema,
+  savedVendorsQuerySchema,
   updatePreferencesSchema,
   banUserSchema,
   adminUserQuerySchema,
@@ -69,6 +74,23 @@ router.post(
   '/save-search',
   validateRequest({ body: saveSearchSchema }),
   saveSearchController
+);
+
+// --- Saved Vendors ---
+router.post(
+  '/saved-vendors/:vendorId',
+  validateRequest({ params: savedVendorParamsSchema }),
+  saveVendorController
+);
+router.delete(
+  '/saved-vendors/:vendorId',
+  validateRequest({ params: savedVendorParamsSchema }),
+  unsaveVendorController
+);
+router.get(
+  '/saved-vendors',
+  validateRequest({ query: savedVendorsQuerySchema }),
+  getSavedVendorsController
 );
 
 router.get('/addresses', getSavedAddressesController);

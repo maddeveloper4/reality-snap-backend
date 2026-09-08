@@ -67,6 +67,7 @@ export interface IUserDocument extends Document<Types.ObjectId> {
   preferences: IUserPreferences;
   savedAddresses: Types.DocumentArray<ISavedAddress & Document>;
   savedProperties: Types.ObjectId[];
+  savedVendors: Types.ObjectId[];
   savedSearches: Array<{
     title: string;
     query: Record<string, any>;
@@ -144,6 +145,7 @@ const userSchema = new Schema<IUserDocument>(
     },
     savedAddresses: [savedAddressSchema],
     savedProperties: [{ type: Schema.Types.ObjectId, ref: 'Property' }],
+    savedVendors: [{ type: Schema.Types.ObjectId, ref: 'Vendor', default: [] }],
     savedSearches: [
       {
         title: { type: String, required: true },
