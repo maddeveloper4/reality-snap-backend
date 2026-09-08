@@ -3,6 +3,7 @@ import { CreateVendorInput, UpdateVendorInput, VendorQueryInput, normalizeVendor
 import { AppError, createSafeSearchRegExp, parsePaginationParams, buildPaginationMeta, buildDeterministicSort } from '../../utils';
 import { Types } from 'mongoose';
 import { KYCSubmission } from '../user/kyc.model';
+import { User } from '../user/user.model';
 
 export class VendorService {
   private static generateSlug(name: string): string {
@@ -160,6 +161,12 @@ export class VendorService {
     }
 
     await Vendor.deleteOne({ _id: id });
+    if (Types.ObjectId.isValid(id)) {
+      await User.updateMany(
+        { savedVendors: new Types.ObjectId(id) },
+        { $pull: { savedVendors: new Types.ObjectId(id) } }
+      );
+    }
     return { message: 'Vendor profile deleted successfully' };
   }
 

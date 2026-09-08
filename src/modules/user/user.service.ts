@@ -9,8 +9,9 @@ import {
   AdminUpdateUserInput,
   AdminCreateUserInput,
 } from './user.validator';
-import { AppError, createSafeSearchRegExp } from '../../utils';
+import { AppError, createSafeSearchRegExp, buildPaginationMeta } from '../../utils';
 import { Types } from 'mongoose';
+import { Vendor } from '../vendor/vendor.model';
 
 
 export class UserService {
@@ -89,6 +90,87 @@ export class UserService {
 
     await user.save();
     return { isSaved, savedProperties: user.savedProperties };
+  }
+
+  /**
+   * Save a vendor to user's favorites
+   */
+  static async saveVendor(userId: string, vendorId: string) {
+    if (!Types.ObjectId.isValid(vendorId)) {
+      throw new AppError('Invalid vendor ID', 400);
+    }
+
+    const vendorExists = await Vendor.exists({ _id: vendorId });
+    if (!vendorExists) {
+      throw new AppError('Vendor not found', 404);
+    }
+
+    const user = await User.findByIdAndUpdate(
+      userId,
+      { $addToSet: { savedVendors: new Types.ObjectId(vendorId) } },
+      { new: true }
+    );
+    if (!user) {
+      throw new AppError('User not found', 404);
+    }
+
+    return { message: 'Vendor saved successfully' };
+  }
+
+  /**
+   * Unsave a vendor from user's favorites
+   */
+  static async unsaveVendor(userId: string, vendorId: string) {
+    if (!Types.ObjectId.isValid(vendorId)) {
+      throw new AppError('Invalid vendor ID', 400);
+    }
+
+    const user = await User.findByIdAndUpdate(
+      userId,
+      { $pull: { savedVendors: new Types.ObjectId(vendorId) } },
+      { new: true }
+    );
+    if (!user) {
+      throw new AppError('User not found', 404);
+    }
+
+    return { message: 'Vendor removed from saved vendors' };
+  }
+
+  /**
+   * Get user's saved vendors (populated)
+   */
+  static async getSavedVendors(userId: string, query?: { page?: number; limit?: number }) {
+    const user = await User.findById(userId).populate({
+      path: 'savedVendors',
+      model: 'Vendor',
+    });
+    if (!user) {
+      throw new AppError('User not found', 404);
+    }
+
+    // Filter out null / deleted vendors gracefully
+    const activeVendors = ((user.savedVendors || []) as any[]).filter(
+      (v) => v !== null && typeof v === 'object' && v._id
+    );
+
+    // Optional pagination
+    if (query?.page || query?.limit) {
+      const page = Math.max(1, Number(query.page) || 1);
+      const limit = Math.max(1, Math.min(100, Number(query.limit) || 20));
+      const total = activeVendors.length;
+      const startIndex = (page - 1) * limit;
+      const paginatedVendors = activeVendors.slice(startIndex, startIndex + limit);
+
+      return {
+        vendors: paginatedVendors,
+        meta: buildPaginationMeta(page, limit, total),
+      };
+    }
+
+    return {
+      vendors: activeVendors,
+    };
   }
 
   static async saveSearch(userId: string, title: string, query: Record<string, any>) {

@@ -33,6 +33,23 @@ export const toggleSavePropertyController = asyncHandler(async (req: Request, re
   return sendSuccess(res, 200, msg, result);
 });
 
+export const saveVendorController = asyncHandler(async (req: Request, res: Response) => {
+  const { vendorId } = req.params;
+  const result = await UserService.saveVendor(req.user!.id, vendorId);
+  return sendSuccess(res, 200, result.message);
+});
+
+export const unsaveVendorController = asyncHandler(async (req: Request, res: Response) => {
+  const { vendorId } = req.params;
+  const result = await UserService.unsaveVendor(req.user!.id, vendorId);
+  return sendSuccess(res, 200, result.message);
+});
+
+export const getSavedVendorsController = asyncHandler(async (req: Request, res: Response) => {
+  const result = await UserService.getSavedVendors(req.user!.id, req.query);
+  return sendSuccess(res, 200, 'Saved vendors retrieved successfully', result.vendors, result.meta);
+});
+
 export const saveSearchController = asyncHandler(async (req: Request, res: Response) => {
   const { title, query } = req.body;
   const searches = await UserService.saveSearch(req.user!.id, title, query);

@@ -87,6 +87,15 @@ export const adminUpdateUserSchema = z.object({
   isActive: z.boolean().optional(),
 });
 
+export const savedVendorParamsSchema = z.object({
+  vendorId: z.string().regex(/^[0-9a-fA-F]{24}$/, 'Invalid vendor ID'),
+});
+
+export const savedVendorsQuerySchema = z.object({
+  page: z.coerce.number().min(1).optional(),
+  limit: z.coerce.number().min(1).max(100).optional(),
+});
+
 export type UpdateProfileInput = z.infer<typeof updateProfileSchema>;
 export type ChangePasswordInput = z.infer<typeof changePasswordSchema>;
 export type SaveAddressInput = z.infer<typeof saveAddressSchema>;
@@ -96,3 +105,6 @@ export type SubmitKYCInput = z.infer<typeof submitKYCSchema>;
 export type AdminCreateUserInput = z.infer<typeof adminCreateUserSchema>;
 export type AdminUserQueryInput = z.infer<typeof adminUserQuerySchema>;
 export type AdminUpdateUserInput = z.infer<typeof adminUpdateUserSchema>;
+export type SavedVendorParamsInput = z.infer<typeof savedVendorParamsSchema>;
+export type SavedVendorsQueryInput = z.infer<typeof savedVendorsQuerySchema>;
+

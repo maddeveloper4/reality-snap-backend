@@ -279,3 +279,15 @@ The Vendor API provides a comprehensive suite for real estate service providers 
 - **Method**: `GET`
 - **Path**: `/api/v1/vendors/inquiries`
 - **Authentication**: `Bearer <token>` (Vendor)
+
+---
+
+## 6. Saved / Favorite Vendors
+
+Users can bookmark vendors to their personal favorites list via the User API:
+- **Save Vendor**: `POST /api/v1/users/saved-vendors/:vendorId`
+- **Unsave Vendor**: `DELETE /api/v1/users/saved-vendors/:vendorId`
+- **List Saved Vendors**: `GET /api/v1/users/saved-vendors`
+
+*(See [03_user_api.md](03_user_api.md) for full request/response schemas and pagination support).*
+
