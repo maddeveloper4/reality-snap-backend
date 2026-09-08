@@ -61,6 +61,10 @@ export class VendorService {
       if (query.maxPrice !== undefined) filter['pricing.startingPrice'].$lte = Number(query.maxPrice);
     }
 
+    if (query.minCompletedProjects !== undefined) {
+      filter.completedProjects = { $gte: Number(query.minCompletedProjects) };
+    }
+
     // Append subcategories and specializations to full-text search fallback
     const keywords: string[] = [];
     if (query.subcategories) {

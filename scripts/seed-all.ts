@@ -402,6 +402,7 @@ async function seedAll() {
       reviewCount: v.reviewCount,
       isVerified: v.isVerified,
       yearsInOperation: v.yearsInOperation,
+      completedProjects: v.completedProjects ?? 0,
       teamSize: v.teamSize,
       cities: v.cities,
       availability: v.availability,

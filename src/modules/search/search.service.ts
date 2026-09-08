@@ -109,7 +109,7 @@ export class SearchService {
       if (type === 'vendors') {
         const [vnds, count] = await Promise.all([
           Vendor.find(filter)
-            .select('name slug logo category rating city phone email isVerified')
+            .select('name slug logo category rating city phone email isVerified completedProjects')
             .sort(buildDeterministicSort({ rating: -1 }))
             .skip(skip)
             .limit(limit),
@@ -119,7 +119,7 @@ export class SearchService {
         totalCount = count;
       } else {
         results.vendors = await Vendor.find(filter)
-          .select('name slug logo category rating city phone email isVerified')
+          .select('name slug logo category rating city phone email isVerified completedProjects')
           .sort(buildDeterministicSort({ rating: -1 }))
           .limit(limit);
       }

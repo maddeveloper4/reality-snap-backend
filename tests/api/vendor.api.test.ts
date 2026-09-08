@@ -77,12 +77,14 @@ describe('API: Vendor Endpoints Supertest with Real MongoDB Container', () => {
           email: 'contact@supremeinteriors.com',
           city: 'Hyderabad',
           description: 'Custom home interiors and turnkey execution.',
+          completedProjects: 45,
         });
 
       expect(res.status).toBe(201);
       expect(res.body.success).toBe(true);
       expect(res.body.data.name).toBe('Supreme Interiors & Modular Kitchens');
       expect(res.body.data.category).toBe('interior_design');
+      expect(res.body.data.completedProjects).toBe(45);
       vendorId = res.body.data._id;
     });
 
@@ -111,21 +113,24 @@ describe('API: Vendor Endpoints Supertest with Real MongoDB Container', () => {
       expect(Array.isArray(res.body.data)).toBe(true);
     });
 
-    it('should list vendors with category filter', async () => {
+    it('should list vendors with category filter and include completedProjects', async () => {
       const res = await request(app).get('/api/v1/vendors?category=interior_design&city=Hyderabad');
 
       expect(res.status).toBe(200);
       expect(res.body.success).toBe(true);
       expect(Array.isArray(res.body.data)).toBe(true);
       expect(res.body.data.length).toBeGreaterThanOrEqual(1);
+      expect(res.body.data[0].completedProjects).toBeDefined();
+      expect(typeof res.body.data[0].completedProjects).toBe('number');
     });
 
-    it('should get vendor by ID', async () => {
+    it('should get vendor by ID with completedProjects', async () => {
       const res = await request(app).get(`/api/v1/vendors/${vendorId}`);
 
       expect(res.status).toBe(200);
       expect(res.body.success).toBe(true);
       expect(res.body.data._id).toBe(vendorId);
+      expect(res.body.data.completedProjects).toBe(45);
     });
   });
 
