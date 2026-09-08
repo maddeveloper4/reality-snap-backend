@@ -88,6 +88,7 @@ async function seedVendor() {
     reviewCount: 28,
     isVerified: true,
     yearsInOperation: 10,
+    completedProjects: 142,
     teamSize: 35,
     cities: ['Hyderabad', 'Bangalore'],
     availability: true,

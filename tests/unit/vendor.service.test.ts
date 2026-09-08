@@ -4,8 +4,11 @@ import { KYCSubmission } from '../../src/modules/user/kyc.model';
 import { AppError } from '../../src/utils';
 import { Types } from 'mongoose';
 
+import { User } from '../../src/modules/user/user.model';
+
 jest.mock('../../src/modules/vendor/vendor.model');
 jest.mock('../../src/modules/user/kyc.model');
+jest.mock('../../src/modules/user/user.model');
 
 describe('Unit: VendorService', () => {
   const validUserId = new Types.ObjectId().toString();
@@ -106,6 +109,42 @@ describe('Unit: VendorService', () => {
       expect(mockVendor.isVerified).toBe(true);
       expect(mockVendor.save).toHaveBeenCalled();
       expect(result.isVerified).toBe(true);
+    });
+  });
+
+  describe('getVendors', () => {
+    it('should filter by minCompletedProjects and return vendor listing', async () => {
+      const mockVendors = [
+        {
+          _id: validVendorId,
+          name: 'SolarGrid Energy',
+          category: 'general_maintenance',
+          completedProjects: 85,
+        },
+      ];
+
+      (Vendor.find as jest.Mock).mockReturnValue({
+        sort: jest.fn().mockReturnThis(),
+        skip: jest.fn().mockReturnThis(),
+        limit: jest.fn().mockResolvedValue(mockVendors),
+      });
+      (Vendor.countDocuments as jest.Mock).mockResolvedValue(1);
+
+      const result = await VendorService.getVendors({
+        city: 'Hyderabad',
+        minCompletedProjects: 50,
+        page: 1,
+        limit: 10,
+      });
+
+      expect(Vendor.find).toHaveBeenCalledWith(
+        expect.objectContaining({
+          completedProjects: { $gte: 50 },
+        })
+      );
+      expect(result.vendors).toHaveLength(1);
+      expect(result.vendors[0].completedProjects).toBe(85);
+      expect(result.meta.total).toBe(1);
     });
   });
 });

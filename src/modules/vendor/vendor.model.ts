@@ -43,6 +43,7 @@ export interface IVendorDocument extends Document<Types.ObjectId> {
   reviewCount: number;
   isVerified: boolean;
   yearsInOperation?: number;
+  completedProjects?: number;
   teamSize?: number;
   cities?: string[];
   availability?: boolean;
@@ -135,6 +136,7 @@ const vendorSchema = new Schema<IVendorDocument>(
     coverImage: { type: String, trim: true },
     rating: { type: Number, default: 0, min: 0, max: 5 },
     reviewCount: { type: Number, default: 0, min: 0 },
+    completedProjects: { type: Number, default: 0, min: 0 },
     isVerified: { type: Boolean, default: false, index: true },
     portfolio: [
       {
