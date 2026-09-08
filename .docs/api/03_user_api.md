@@ -29,6 +29,7 @@ The User API manages account profiles, preferences, saved property bookmarks, ad
     "isEmailVerified": true,
     "isPhoneVerified": true,
     "savedProperties": ["650000000000000000000002"],
+    "savedVendors": ["650000000000000000000005"],
     "preferences": {
       "notifications": true,
       "currency": "INR",
@@ -75,7 +76,73 @@ The User API manages account profiles, preferences, saved property bookmarks, ad
 
 ---
 
-### 4. Submit KYC Verification Document (`POST /api/v1/users/kyc`)
+### 4. Saved Vendors (Favorites)
+
+#### 4.1 Save a Vendor (`POST /api/v1/users/saved-vendors/:vendorId`)
+- **Authentication**: `Bearer <token>` (Required)
+- **Path Parameters**:
+  - `vendorId` *(string, 24-character hex ObjectId, required)*
+- **Validation**: `savedVendorParamsSchema` verifies valid MongoDB ObjectId. Checks if vendor exists in collection (returns `404 Not Found` if missing).
+- **Behavior**: Uses `$addToSet` to prevent duplicate saves.
+
+##### Response `200 OK`
+```json
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Vendor saved successfully"
+}
+```
+
+#### 4.2 Unsave a Vendor (`DELETE /api/v1/users/saved-vendors/:vendorId`)
+- **Authentication**: `Bearer <token>` (Required)
+- **Path Parameters**:
+  - `vendorId` *(string, 24-character hex ObjectId, required)*
+- **Behavior**: Uses `$pull` to remove vendor ID from user's `savedVendors` array.
+
+##### Response `200 OK`
+```json
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Vendor removed from saved vendors"
+}
+```
+
+#### 4.3 Get Saved Vendors (`GET /api/v1/users/saved-vendors`)
+- **Authentication**: `Bearer <token>` (Required)
+- **Query Parameters (Optional)**:
+  - `page` *(number, min 1, optional)*
+  - `limit` *(number, min 1, max 100, optional)*
+- **Behavior**: Fetches authenticated user's `savedVendors` with full vendor objects populated. Gracefully filters out any `null` entries (deletion integrity). Supports optional pagination meta.
+
+##### Response `200 OK`
+```json
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Saved vendors retrieved successfully",
+  "data": [
+    {
+      "_id": "650000000000000000000005",
+      "name": "Acme Interior Studio",
+      "slug": "acme-interior-studio-a1b2",
+      "category": "interior_design",
+      "description": "Premium luxury interior design and renovation services",
+      "phone": "+919876543210",
+      "email": "vendor@acmeinteriors.com",
+      "city": "Hyderabad",
+      "rating": 4.8,
+      "reviewCount": 24,
+      "isVerified": true
+    }
+  ]
+}
+```
+
+---
+
+### 5. Submit KYC Verification Document (`POST /api/v1/users/kyc`)
 - **Authentication**: `Bearer <token>` (Required)
 - **Validation (`submitKYCSchema`)**:
   - `docType` *(enum, required)*: `aadhaar` | `pan` | `passport` | `business_registration`
@@ -114,29 +181,30 @@ The User API manages account profiles, preferences, saved property bookmarks, ad
 
 ---
 
-### 5. Check KYC Status (`GET /api/v1/users/kyc/status`)
+### 6. Check KYC Status (`GET /api/v1/users/kyc/status`)
 - **Authentication**: `Bearer <token>` (Required)
 
 ---
 
-### 6. Address Directory Operations
+### 7. Address Directory Operations
 - `GET /api/v1/users/addresses`: Retrieve user saved delivery/billing addresses.
 - `POST /api/v1/users/addresses`: Add new address record with geo coordinates.
 - `DELETE /api/v1/users/addresses/:addressId`: Remove address.
 
 ---
 
-### 7. User Preferences & Search History
+### 8. User Preferences & Search History
 - `PUT /api/v1/users/preferences`: Save currency, language, notification preferences.
 - `GET /api/v1/users/search-history`: Retrieve recent query terms.
 - `DELETE /api/v1/users/search-history`: Clear search history logs.
 
 ---
 
-### 8. Staff / Admin User Administration (`authorize('admin')`)
+### 9. Staff / Admin User Administration (`authorize('admin')`)
 - `GET /api/v1/users`: List users with pagination, role filter, and ReDoS-safe search.
 - `GET /api/v1/users/:id`: Admin view full user details.
 - `PATCH /api/v1/users/:id`: Update user parameters/roles.
 - `POST /api/v1/users/:id/ban`: Ban user account with reason.
 - `POST /api/v1/users/:id/unban`: Restore user account.
 - `DELETE /api/v1/users/:id`: Permanently delete user.
+
