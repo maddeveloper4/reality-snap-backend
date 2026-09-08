@@ -65,8 +65,18 @@ export const sendEmail = async (options: SendEmailOptions): Promise<void> => {
     });
     logger.info({ to: options.to, subject: options.subject }, '[Email] Email sent via SendGrid');
   } catch (error: any) {
-    logger.error({ err: error.message, to: options.to }, '[Email] Failed to send email via SendGrid');
-    // Do not rethrow — email failure should not crash the auth flow
+    logger.error({ err: error.message, to: options.to }, '[Email] Failed to send email via SendGrid — enqueuing retry');
+    // Enqueue for background retry
+    import('../modules/notification/failed-notification.service')
+      .then(({ FailedNotificationService }) => {
+        FailedNotificationService.enqueue({
+          channel: 'email',
+          recipient: options.to,
+          payload: { subject: options.subject, text: options.text, html: htmlContent },
+          error: error.message,
+        }).catch(() => {});
+      })
+      .catch(() => {});
   }
 };
 

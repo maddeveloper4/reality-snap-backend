@@ -11,7 +11,7 @@ import {
 } from './ai.validator';
 
 let openaiClient: OpenAI | null = null;
-if (config.openai.apiKey) {
+if (config.openai?.apiKey) {
   openaiClient = new OpenAI({ apiKey: config.openai.apiKey });
 }
 

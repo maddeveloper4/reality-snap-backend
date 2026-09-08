@@ -47,6 +47,8 @@ export interface IAuctionDocument extends Document<Types.ObjectId> {
   documents?: IAuctionDocumentAttachment[];
   bankDetails?: IBankDetails;
   emdAmount?: number;
+  reminder24hSent?: boolean;
+  reminder1hSent?: boolean;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -83,6 +85,8 @@ const auctionSchema = new Schema<IAuctionDocument>(
       email: { type: String, trim: true },
     },
     emdAmount: { type: Number, min: 0 },
+    reminder24hSent: { type: Boolean, default: false, index: true },
+    reminder1hSent: { type: Boolean, default: false, index: true },
     documents: [
       {
         name: { type: String, required: true },

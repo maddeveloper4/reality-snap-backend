@@ -22,6 +22,7 @@ export interface ILeadDocument extends Document<Types.ObjectId> {
   purchasedBy?: Types.ObjectId;
   city?: string;
   locality?: string;
+  followupReminderSent?: boolean;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -52,6 +53,7 @@ const leadSchema = new Schema<ILeadDocument>(
     purchasedBy: { type: Schema.Types.ObjectId, ref: 'User', sparse: true, index: true },
     city: { type: String, trim: true, index: true },
     locality: { type: String, trim: true },
+    followupReminderSent: { type: Boolean, default: false, index: true },
   },
   { timestamps: true }
 );

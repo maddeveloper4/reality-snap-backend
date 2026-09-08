@@ -9,10 +9,15 @@ import {
   ScheduledJob,
 } from '../../src/jobs';
 
+import { expireListingBoosts } from '../../src/jobs/listing-boost-expiry.job';
+import { purgeExpiredOtps } from '../../src/jobs/otp-cleanup.job';
+
 // --- Mock all Mongoose models ---
 jest.mock('../../src/modules/auction/auction.model');
 jest.mock('../../src/modules/property/property.model');
 jest.mock('../../src/modules/payment/subscription.model');
+jest.mock('../../src/modules/user/user.model');
+jest.mock('../../src/modules/notification/failed-notification.model');
 
 // --- Mock cache utilities ---
 jest.mock('../../src/utils/cache.service', () => ({
@@ -37,12 +42,21 @@ jest.mock('../../src/config/logger.config', () => ({
 
 // --- Mock config ---
 jest.mock('../../src/config/env.config', () => ({
-  config: { isTest: false },
+  config: {
+    isTest: false,
+    openai: { apiKey: 'test-key', model: 'gpt-4o' },
+    email: { sendgrid: { apiKey: 'SG.test', fromEmail: 'test@example.com', fromName: 'Test' } },
+    sms: { twilio: { accountSid: 'AC123', authToken: 'auth', phoneNumber: '+1234567890' } },
+    firebase: { projectId: 'test', privateKey: 'key' },
+    storage: { aws: {} },
+    app: { port: 5001 },
+  },
 }));
 
 import { Auction } from '../../src/modules/auction/auction.model';
 import { Property } from '../../src/modules/property/property.model';
 import { Subscription } from '../../src/modules/payment/subscription.model';
+import { User } from '../../src/modules/user/user.model';
 import { cacheInvalidateNamespace } from '../../src/utils/cache.service';
 
 
@@ -110,7 +124,7 @@ describe('Unit: Jobs – expireStaleListings', () => {
 
     expect(Property.updateMany).toHaveBeenCalledWith(
       { status: 'available', expiresAt: { $ne: null, $lte: expect.any(Date) } },
-      { $set: { status: 'pending' } }
+      { $set: { status: 'expired' } }
     );
     expect(cacheInvalidateNamespace).toHaveBeenCalledWith('property:list');
   });
@@ -163,13 +177,26 @@ describe('Unit: Jobs – Job Scheduler (index)', () => {
     jest.useRealTimers();
   });
 
-  it('JOBS array should declare 4 scheduled jobs', () => {
-    expect(JOBS).toHaveLength(4);
+  it('JOBS array should declare 17 scheduled jobs', () => {
+    expect(JOBS).toHaveLength(17);
     expect(JOBS.map((j) => j.name)).toEqual([
       'auction-status',
-      'listing-expiry',
-      'location-stats',
+      'notification-retry',
+      'otp-cleanup',
       'subscription-lifecycle',
+      'listing-expiry',
+      'listing-boost-expiry',
+      'verification-processing',
+      'auction-reminders',
+      'lead-followup',
+      'project-timeline',
+      'ai-score-batch',
+      'location-stats',
+      'hotspots-aggregation',
+      'analytics-aggregation',
+      'saved-search-digest',
+      'media-cleanup',
+      'audit-cleanup',
     ]);
   });
 
@@ -218,3 +245,55 @@ describe('Unit: Jobs – Job Scheduler (index)', () => {
     setIntervalSpy.mockRestore();
   });
 });
+
+// ─────────────────────────────────────────────────────────────
+describe('Unit: Jobs – expireListingBoosts', () => {
+  beforeEach(() => jest.clearAllMocks());
+
+  it('should demote expired featured listings to basic tier and invalidate cache', async () => {
+    (Property.updateMany as jest.Mock).mockResolvedValue({ modifiedCount: 3 });
+
+    await expireListingBoosts();
+
+    expect(Property.updateMany).toHaveBeenCalledWith(
+      {
+        $or: [
+          { isFeatured: true, featuredExpiresAt: { $ne: null, $lte: expect.any(Date) } },
+          { listingTier: { $in: ['featured', 'premium'] }, boostExpiresAt: { $ne: null, $lte: expect.any(Date) } },
+        ],
+      },
+      {
+        $set: {
+          isFeatured: false,
+          listingTier: 'basic',
+        },
+      }
+    );
+    expect(cacheInvalidateNamespace).toHaveBeenCalledWith('property:list');
+  });
+
+  it('should not invalidate cache if no boosts expired', async () => {
+    (Property.updateMany as jest.Mock).mockResolvedValue({ modifiedCount: 0 });
+
+    await expireListingBoosts();
+
+    expect(cacheInvalidateNamespace).not.toHaveBeenCalled();
+  });
+});
+
+// ─────────────────────────────────────────────────────────────
+describe('Unit: Jobs – purgeExpiredOtps', () => {
+  beforeEach(() => jest.clearAllMocks());
+
+  it('should unset expired OTPs from user documents', async () => {
+    (User.updateMany as jest.Mock).mockResolvedValue({ modifiedCount: 12 });
+
+    await purgeExpiredOtps();
+
+    expect(User.updateMany).toHaveBeenCalledWith(
+      { 'otp.expiresAt': { $lte: expect.any(Date) } },
+      { $unset: { otp: 1 } }
+    );
+  });
+});
+

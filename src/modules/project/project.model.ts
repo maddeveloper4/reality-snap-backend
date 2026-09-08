@@ -2,7 +2,7 @@ import { Schema, model, Document, Types } from 'mongoose';
 
 export type ProjectType = 'residential' | 'commercial' | 'mixed';
 export type ProjectStatus = 'upcoming' | 'under_construction' | 'ready_to_move';
-export type MilestoneStatus = 'completed' | 'in_progress' | 'pending';
+export type MilestoneStatus = 'completed' | 'in_progress' | 'pending' | 'delayed';
 export type SiteVisitStatus = 'scheduled' | 'completed' | 'cancelled' | 'no_show';
 export type DocumentCategory = 'brochure' | 'floor_plan' | 'rera_certificate' | 'approval' | 'master_plan' | 'other';
 
@@ -231,7 +231,7 @@ const projectSchema = new Schema<IProjectDocument>(
         completionDate: { type: Date },
         status: {
           type: String,
-          enum: ['completed', 'in_progress', 'pending'],
+          enum: ['completed', 'in_progress', 'pending', 'delayed'],
           default: 'pending',
         },
         order: { type: Number, default: 0 },
