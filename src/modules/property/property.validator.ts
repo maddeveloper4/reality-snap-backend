@@ -74,6 +74,16 @@ export const createPropertySchema = z.object({
     age: z.string().optional(),
     possessionStatus: z.string().optional(),
   }),
+  briefing: z.string().optional(),
+  highlights: z
+    .array(
+      z.object({
+        icon: z.string().min(1, 'Icon is required'),
+        title: z.string().min(1, 'Title is required'),
+        description: z.string().min(1, 'Description is required'),
+      })
+    )
+    .optional(),
   amenities: z.array(z.string()).default([]),
   media: z
     .array(
