@@ -54,3 +54,36 @@ graph TD
     
     RoleCheck -- Unauthorized Access / Not Owner --> Reject403[HTTP 403 Forbidden]
 ```
+
+---
+
+## 🆔 Role-Based Custom Identifier & Dual Login Resolution Flow
+
+The platform provides human-readable auto-incrementing serial identifiers across all roles (`VND-1042`, `AGT-1001`, `BLD-1001`, `OWN-1001`, `BYR-10001`, `ADM-1001`), powered by an atomic `counters` collection.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor Client
+    participant AuthAPI as /api/v1/auth/login
+    participant UserColl as User Collection (MongoDB)
+    participant ProfileColl as Vendor / Agent / Builder (MongoDB)
+
+    Client->>AuthAPI: POST /login { email: identifier, password }
+    Note over AuthAPI: Check identifier type
+    alt Identifier contains '@' (Email Address)
+        AuthAPI->>UserColl: findOne({ email: identifier.toLowerCase() })
+    else Identifier is Custom Role ID (e.g. VND-1042)
+        AuthAPI->>UserColl: findOne({ customId: identifier.toUpperCase() })
+        alt Not found in User Collection
+            AuthAPI->>ProfileColl: Check Vendor.vendorId / Agent.agentId / Builder.builderId
+            ProfileColl-->>AuthAPI: Return linked User account
+        end
+    end
+
+    alt User Found & Password Matches
+        AuthAPI-->>Client: 200 OK + JWT Tokens (with customId in payload)
+    else User Not Found or Password Mismatch
+        AuthAPI-->>Client: 401 Unauthorized ("Invalid email or password")
+    end
+```

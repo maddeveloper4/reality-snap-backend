@@ -32,7 +32,8 @@ The Vendor API provides a comprehensive suite for real estate service providers 
     "message": "Vendor registered successfully",
     "data": {
       "user": {
-        "id": "650000000000000000000001",
+        "_id": "650000000000000000000001",
+        "customId": "VND-1001",
         "name": "Acme Interior Studio",
         "email": "vendor@acmeinteriors.com",
         "role": "vendor"
@@ -43,18 +44,27 @@ The Vendor API provides a comprehensive suite for real estate service providers 
   }
   ```
 
-### 1.2 Vendor Login
+### 1.2 Vendor Login (Dual Identifier: Email or Vendor ID)
 - **Method**: `POST`
 - **Path**: `/api/v1/vendors/login`
 - **Rate Limit**: 500 requests / 15 mins
 - **Authentication**: None (Public)
-- **Request Body**:
+- **Description**: Authenticates vendors using **either their email address OR their Vendor ID** (e.g. `VND-1001` or `VND-1042`).
+- **Request Body (Option A: Using Standard Email)**:
   ```json
   {
     "email": "vendor@acmeinteriors.com",
     "password": "Password@123"
   }
   ```
+- **Request Body (Option B: Using Vendor ID)**:
+  ```json
+  {
+    "email": "VND-1001",
+    "password": "Password@123"
+  }
+  ```
+  *(Or: `{"identifier": "VND-1001", "password": "Password@123"}` or `{"vendorId": "VND-1001", "password": "Password@123"}`)*
 - **Response (`200 OK`)**:
   ```json
   {
@@ -63,7 +73,8 @@ The Vendor API provides a comprehensive suite for real estate service providers 
     "message": "Vendor login successful",
     "data": {
       "user": {
-        "id": "650000000000000000000001",
+        "_id": "650000000000000000000001",
+        "customId": "VND-1001",
         "name": "Acme Interior Studio",
         "email": "vendor@acmeinteriors.com",
         "role": "vendor"

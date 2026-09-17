@@ -29,6 +29,7 @@ The Builder API provides developer directory listings, builder verification cred
   "data": [
     {
       "_id": "650000000000000000000003",
+      "builderId": "BLD-1001",
       "name": "Prestige Group",
       "slug": "prestige-group-abc1",
       "logo": "https://cdn.realitysnap.com/builders/prestige.png",
@@ -49,6 +50,10 @@ The Builder API provides developer directory listings, builder verification cred
   }
 }
 ```
+
+> [!NOTE]
+> `builderId` is the unique role-based custom identifier (format `BLD-1001`, `BLD-1002`, etc.) automatically synchronized with the builder owner's `customId`. Builders can also log in via their `builderId` or account email.
+
 
 ---
 
