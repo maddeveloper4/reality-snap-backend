@@ -310,7 +310,7 @@ export class LeadService {
     }
 
     const leadObj: any = lead.toObject ? lead.toObject() : { ...lead };
-    if (userRole !== 'admin') {
+    if (userRole !== 'admin' && !isAssigned && !isPurchased) {
       delete leadObj.phone;
       if (leadObj.buyer && leadObj.buyer.phone) {
         delete leadObj.buyer.phone;

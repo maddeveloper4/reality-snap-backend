@@ -16,6 +16,17 @@ describe('API: Locality Hotspots & Heatmap Analytics Endpoints', () => {
     });
     token = regRes.body.data.accessToken;
 
+    const { Subscription } = await import('../../src/modules/payment/subscription.model');
+    await Subscription.create({
+      user: regRes.body.data.user?._id || regRes.body.data.user?.id,
+      plan: 'platinum',
+      billingCycle: 'yearly',
+      status: 'active',
+      gateway: 'razorpay',
+      startDate: new Date(),
+      endDate: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000),
+    });
+
     // Seed multiple properties across localities
     const localities = [
       { locality: 'Gachibowli', city: 'Hyderabad', price: 15000000, lng: 78.3489, lat: 17.4401 },

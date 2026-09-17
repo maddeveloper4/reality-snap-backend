@@ -86,7 +86,9 @@ describe('Unit: AuctionService', () => {
       });
 
       const result = await AuctionService.getMyAuctions(userId);
-      expect(result).toEqual([]);
+      expect(result.auctions).toEqual([]);
+      expect(result.meta).toBeDefined();
+      expect(result.meta.total).toBe(0);
     });
 
     it('should return auctions for user owned properties', async () => {
@@ -98,12 +100,19 @@ describe('Unit: AuctionService', () => {
       const mockAuctions = [{ _id: auctionId, title: 'Luxury Villa Auction' }];
       const queryChain = {
         populate: jest.fn().mockReturnThis(),
-        sort: jest.fn().mockResolvedValue(mockAuctions),
+        sort: jest.fn().mockReturnValue({
+          skip: jest.fn().mockReturnValue({
+            limit: jest.fn().mockResolvedValue(mockAuctions),
+          }),
+        }),
       };
       (Auction.find as jest.Mock).mockReturnValue(queryChain);
+      (Auction.countDocuments as jest.Mock).mockResolvedValue(1);
 
       const result = await AuctionService.getMyAuctions(userId);
-      expect(result).toEqual(mockAuctions);
+      expect(result.auctions).toEqual(mockAuctions);
+      expect(result.meta).toBeDefined();
+      expect(result.meta.total).toBe(1);
       expect(Auction.find).toHaveBeenCalledWith({
         property: { $in: [propId] },
       });

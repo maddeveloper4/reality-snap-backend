@@ -48,7 +48,15 @@ describe('Unit: Notification Service', () => {
       });
 
       expect(Notification.create).toHaveBeenCalled();
-      expect(socketModule.emitUserNotification).toHaveBeenCalledWith(userId, mockCreated);
+      expect(socketModule.emitUserNotification).toHaveBeenCalledWith(
+        userId,
+        expect.objectContaining({
+          id: mockCreated._id.toString(),
+          title: mockCreated.title,
+          message: mockCreated.message,
+          type: mockCreated.type,
+        })
+      );
       expect(result).toEqual(mockCreated);
     });
 
@@ -111,7 +119,15 @@ describe('Unit: Notification Service', () => {
       });
 
       expect(Notification.create).toHaveBeenCalled();
-      expect(socketModule.emitUserNotification).toHaveBeenCalledWith(userId, mockCreated);
+      expect(socketModule.emitUserNotification).toHaveBeenCalledWith(
+        userId,
+        expect.objectContaining({
+          id: mockCreated._id.toString(),
+          title: mockCreated.title,
+          message: mockCreated.message,
+          type: mockCreated.type,
+        })
+      );
       expect(User.findById).not.toHaveBeenCalled();
       expect(FCMService.sendPushNotification).not.toHaveBeenCalled();
       expect(result).toEqual(mockCreated);
@@ -119,20 +135,27 @@ describe('Unit: Notification Service', () => {
   });
 
   describe('getNotifications', () => {
-    it('should fetch user notifications sorted by createdAt descending', async () => {
+    it('should fetch user notifications sorted by createdAt descending with pagination', async () => {
       const mockNotifications = [
         { _id: new Types.ObjectId(), title: 'Note 1' },
         { _id: new Types.ObjectId(), title: 'Note 2' },
       ];
 
-      const mockSort = jest.fn().mockResolvedValue(mockNotifications);
+      const mockLimit = jest.fn().mockResolvedValue(mockNotifications);
+      const mockSkip = jest.fn().mockReturnValue({ limit: mockLimit });
+      const mockSort = jest.fn().mockReturnValue({ skip: mockSkip });
       (Notification.find as jest.Mock).mockReturnValue({ sort: mockSort });
+      (Notification.countDocuments as jest.Mock).mockResolvedValue(2);
 
       const result = await NotificationService.getNotifications(userId);
 
       expect(Notification.find).toHaveBeenCalled();
-      expect(mockSort).toHaveBeenCalledWith({ createdAt: -1 });
-      expect(result).toEqual(mockNotifications);
+      expect(mockSort).toHaveBeenCalledWith({ createdAt: -1, _id: -1 });
+      expect(mockSkip).toHaveBeenCalledWith(0);
+      expect(mockLimit).toHaveBeenCalledWith(10);
+      expect(result.notifications).toEqual(mockNotifications);
+      expect(result.meta).toBeDefined();
+      expect(result.meta.total).toBe(2);
     });
   });
 

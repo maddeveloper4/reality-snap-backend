@@ -171,6 +171,14 @@ router.delete(
   removeBuilderAccreditationController
 );
 
+router.patch(
+  '/:id/accreditations/:accreditationId/verify',
+  authenticate,
+  authorizeRoles('admin'),
+  validateRequest({ body: verifyBuilderAccreditationSchema }),
+  verifyBuilderAccreditationController
+);
+
 // --- Builder Portfolio Management ---
 router.post(
   '/:id/portfolio',

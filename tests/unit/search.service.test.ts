@@ -37,7 +37,9 @@ describe('Unit: SearchService', () => {
       const propertyFindMock = {
         select: jest.fn().mockReturnValue({
           populate: jest.fn().mockReturnValue({
-            limit: jest.fn().mockResolvedValue(mockProps),
+            sort: jest.fn().mockReturnValue({
+              limit: jest.fn().mockResolvedValue(mockProps),
+            }),
           }),
         }),
       };
@@ -46,7 +48,9 @@ describe('Unit: SearchService', () => {
       const projectFindMock = {
         select: jest.fn().mockReturnValue({
           populate: jest.fn().mockReturnValue({
-            limit: jest.fn().mockResolvedValue(mockProjects),
+            sort: jest.fn().mockReturnValue({
+              limit: jest.fn().mockResolvedValue(mockProjects),
+            }),
           }),
         }),
       };
@@ -54,14 +58,18 @@ describe('Unit: SearchService', () => {
 
       const builderFindMock = {
         select: jest.fn().mockReturnValue({
-          limit: jest.fn().mockResolvedValue(mockBuilders),
+          sort: jest.fn().mockReturnValue({
+            limit: jest.fn().mockResolvedValue(mockBuilders),
+          }),
         }),
       };
       (Builder.find as jest.Mock).mockReturnValue(builderFindMock);
 
       const vendorFindMock = {
         select: jest.fn().mockReturnValue({
-          limit: jest.fn().mockResolvedValue(mockVendors),
+          sort: jest.fn().mockReturnValue({
+            limit: jest.fn().mockResolvedValue(mockVendors),
+          }),
         }),
       };
       (Vendor.find as jest.Mock).mockReturnValue(vendorFindMock);
@@ -69,19 +77,21 @@ describe('Unit: SearchService', () => {
       const agentFindMock = {
         populate: jest.fn().mockReturnValue({
           select: jest.fn().mockReturnValue({
-            limit: jest.fn().mockResolvedValue(mockAgents),
+            sort: jest.fn().mockReturnValue({
+              limit: jest.fn().mockResolvedValue(mockAgents),
+            }),
           }),
         }),
       };
       (Agent.find as jest.Mock).mockReturnValue(agentFindMock);
 
-      const result = await SearchService.globalSearch('luxury');
+      const { results } = await SearchService.globalSearch('luxury');
 
-      expect(result).toHaveProperty('properties', mockProps);
-      expect(result).toHaveProperty('projects', mockProjects);
-      expect(result).toHaveProperty('builders', mockBuilders);
-      expect(result).toHaveProperty('vendors', mockVendors);
-      expect(result).toHaveProperty('agents', mockAgents);
+      expect(results).toHaveProperty('properties', mockProps);
+      expect(results).toHaveProperty('projects', mockProjects);
+      expect(results).toHaveProperty('builders', mockBuilders);
+      expect(results).toHaveProperty('vendors', mockVendors);
+      expect(results).toHaveProperty('agents', mockAgents);
       expect(Property.find).toHaveBeenCalledTimes(1);
       expect(Project.find).toHaveBeenCalledTimes(1);
       expect(Builder.find).toHaveBeenCalledTimes(1);
@@ -94,15 +104,21 @@ describe('Unit: SearchService', () => {
       const propertyFindMock = {
         select: jest.fn().mockReturnValue({
           populate: jest.fn().mockReturnValue({
-            limit: jest.fn().mockResolvedValue(mockProps),
+            sort: jest.fn().mockReturnValue({
+              skip: jest.fn().mockReturnValue({
+                limit: jest.fn().mockResolvedValue(mockProps),
+              }),
+            }),
           }),
         }),
       };
       (Property.find as jest.Mock).mockReturnValue(propertyFindMock);
+      (Property.countDocuments as jest.Mock).mockResolvedValue(1);
 
-      const result = await SearchService.globalSearch('villa', 'properties');
+      const { results, meta } = await SearchService.globalSearch('villa', 'properties');
 
-      expect(result).toEqual({ properties: mockProps });
+      expect(results).toEqual({ properties: mockProps });
+      expect(meta).toBeDefined();
       expect(Property.find).toHaveBeenCalledTimes(1);
       expect(Project.find).not.toHaveBeenCalled();
       expect(Builder.find).not.toHaveBeenCalled();
@@ -115,15 +131,21 @@ describe('Unit: SearchService', () => {
       const projectFindMock = {
         select: jest.fn().mockReturnValue({
           populate: jest.fn().mockReturnValue({
-            limit: jest.fn().mockResolvedValue(mockProjects),
+            sort: jest.fn().mockReturnValue({
+              skip: jest.fn().mockReturnValue({
+                limit: jest.fn().mockResolvedValue(mockProjects),
+              }),
+            }),
           }),
         }),
       };
       (Project.find as jest.Mock).mockReturnValue(projectFindMock);
+      (Project.countDocuments as jest.Mock).mockResolvedValue(1);
 
-      const result = await SearchService.globalSearch('horizon', 'projects');
+      const { results, meta } = await SearchService.globalSearch('horizon', 'projects');
 
-      expect(result).toEqual({ projects: mockProjects });
+      expect(results).toEqual({ projects: mockProjects });
+      expect(meta).toBeDefined();
       expect(Project.find).toHaveBeenCalledWith(
         expect.objectContaining({
           status: { $in: ['upcoming', 'under_construction', 'ready_to_move'] },
@@ -135,11 +157,16 @@ describe('Unit: SearchService', () => {
       const propertyFindMock = {
         select: jest.fn().mockReturnValue({
           populate: jest.fn().mockReturnValue({
-            limit: jest.fn().mockResolvedValue([]),
+            sort: jest.fn().mockReturnValue({
+              skip: jest.fn().mockReturnValue({
+                limit: jest.fn().mockResolvedValue([]),
+              }),
+            }),
           }),
         }),
       };
       (Property.find as jest.Mock).mockReturnValue(propertyFindMock);
+      (Property.countDocuments as jest.Mock).mockResolvedValue(0);
 
       await SearchService.globalSearch('test[.*+?^${}()|[', 'properties');
 

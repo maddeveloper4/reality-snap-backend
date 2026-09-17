@@ -17,7 +17,7 @@ import {
   getRecommendationsController,
   getProjectReportController,
 } from './ai.controller';
-import { authenticate, aiRateLimiter, validateRequest, uploadImageMemory } from '../../middlewares';
+import { authenticate, optionalAuth, aiRateLimiter, validateRequest, uploadImageMemory } from '../../middlewares';
 import {
   generateStagingSchema,
   emiCalculationSchema,
@@ -35,10 +35,10 @@ const router = Router();
 
 // Property-specific AI analysis (Generative / LLM secured)
 router.get('/investment-score/:propertyId', getInvestmentScoreController);
-router.get('/growth-prediction/:propertyId', authenticate, aiRateLimiter, getGrowthPredictionController);
+router.get('/growth-prediction/:propertyId', optionalAuth, aiRateLimiter, getGrowthPredictionController);
 router.get('/legal-analysis/:propertyId', authenticate, aiRateLimiter, getLegalAnalysisController);
-router.get('/vastu-analysis/:propertyId', authenticate, aiRateLimiter, getVastuAnalysisController);
-router.get('/rental-forecast/:propertyId', authenticate, aiRateLimiter, getRentalForecastController);
+router.get('/vastu-analysis/:propertyId', optionalAuth, aiRateLimiter, getVastuAnalysisController);
+router.get('/rental-forecast/:propertyId', optionalAuth, aiRateLimiter, getRentalForecastController);
 router.get('/neighborhood-score/:propertyId', getNeighborhoodScoreController);
 
 // Locality / Micro-Market Analysis
