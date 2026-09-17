@@ -16,6 +16,7 @@ const demoUsers = [
     email: 'buyer@mailinator.com',
     password: 'Demo@123',
     role: 'buyer',
+    customId: 'BYR-10001',
     isEmailVerified: true,
     isPhoneVerified: true,
     isActive: true,
@@ -25,6 +26,7 @@ const demoUsers = [
     email: 'agent@mailinator.com',
     password: 'Demo@123',
     role: 'agent',
+    customId: 'AGT-1001',
     isEmailVerified: true,
     isPhoneVerified: true,
     isActive: true,
@@ -34,6 +36,7 @@ const demoUsers = [
     email: 'admin@mailinator.com',
     password: 'Admin@123',
     role: 'admin',
+    customId: 'ADM-1001',
     isEmailVerified: true,
     isPhoneVerified: true,
     isActive: true,
@@ -43,6 +46,7 @@ const demoUsers = [
     email: 'vendor@mailinator.com',
     password: 'Demo@123',
     role: 'vendor',
+    customId: 'VND-1001',
     isEmailVerified: true,
     isPhoneVerified: true,
     isActive: true,
@@ -52,6 +56,7 @@ const demoUsers = [
     email: 'builder@mailinator.com',
     password: 'Demo@123',
     role: 'builder',
+    customId: 'BLD-1001',
     isEmailVerified: true,
     isPhoneVerified: true,
     isActive: true,
@@ -61,6 +66,7 @@ const demoUsers = [
     email: 'owner@mailinator.com',
     password: 'Demo@123',
     role: 'owner',
+    customId: 'OWN-1001',
     isEmailVerified: true,
     isPhoneVerified: true,
     isActive: true,
@@ -84,6 +90,7 @@ async function seed() {
           $set: {
             password: hashedPassword,
             role: user.role,
+            customId: user.customId,
             isEmailVerified: true,
             isPhoneVerified: true,
             isActive: true,
@@ -92,13 +99,14 @@ async function seed() {
           },
         }
       );
-      console.log(`[Seeder] Updated demo user: ${user.email} (${user.role})`);
+      console.log(`[Seeder] Updated demo user: ${user.email} (${user.role} - ${user.customId})`);
     } else {
       await UserCollection.insertOne({
         name: user.name,
         email: user.email,
         password: hashedPassword,
         role: user.role,
+        customId: user.customId,
         isEmailVerified: true,
         isPhoneVerified: true,
         isActive: true,
@@ -112,7 +120,7 @@ async function seed() {
         createdAt: new Date(),
         updatedAt: new Date(),
       });
-      console.log(`[Seeder] Created demo user: ${user.email} (${user.role})`);
+      console.log(`[Seeder] Created demo user: ${user.email} (${user.role} - ${user.customId})`);
     }
   }
 

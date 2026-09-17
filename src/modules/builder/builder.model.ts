@@ -1,4 +1,5 @@
 import { Schema, model, Document, Types } from 'mongoose';
+import { IdGeneratorService } from '../../services/id-generator.service';
 
 export interface IBuilderAward {
   _id?: Types.ObjectId;
@@ -23,6 +24,7 @@ export interface IBuilderAccreditation {
 
 export interface IBuilderDocument extends Document<Types.ObjectId> {
   name: string;
+  builderId?: string;
   slug: string;
   logo?: string;
   coverImage?: string;
@@ -73,6 +75,13 @@ const builderAccreditationSchema = new Schema<IBuilderAccreditation>({
 const builderSchema = new Schema<IBuilderDocument>(
   {
     name: { type: String, required: true, trim: true, minlength: 2, maxlength: 150 },
+    builderId: {
+      type: String,
+      unique: true,
+      sparse: true,
+      trim: true,
+      index: true,
+    },
     slug: { type: String, required: true, unique: true, lowercase: true, index: true },
     logo: { type: String, trim: true },
     coverImage: { type: String, trim: true },
@@ -96,6 +105,24 @@ const builderSchema = new Schema<IBuilderDocument>(
   },
   { timestamps: true }
 );
+
+builderSchema.pre('validate', async function (next) {
+  if (this.isNew && !this.builderId) {
+    try {
+      if (this.owner) {
+        const ownerUser: any = await model('User').findById(this.owner).select('customId');
+        if (ownerUser && ownerUser.customId) {
+          this.builderId = ownerUser.customId;
+          return next();
+        }
+      }
+      this.builderId = await IdGeneratorService.getNextId('builder');
+    } catch (err: any) {
+      return next(err);
+    }
+  }
+  next();
+});
 
 builderSchema.index({ name: 'text', city: 'text' });
 

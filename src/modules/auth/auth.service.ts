@@ -47,6 +47,7 @@ export class AuthService {
   private static generateTokenPair(user: IUserDocument): TokenPair {
     const payload = {
       id: user._id.toString(),
+      customId: user.customId,
       email: user.email,
       role: user.role,
       name: user.name,

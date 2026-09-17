@@ -1,4 +1,5 @@
 import { Schema, model, Document, Types } from 'mongoose';
+import { IdGeneratorService } from '../../services/id-generator.service';
 
 export type AgentTeamRole =
   | 'associate'
@@ -20,6 +21,7 @@ export interface IAgentTeamMember {
 
 export interface IAgentDocument extends Document<Types.ObjectId> {
   user: Types.ObjectId;
+  agentId?: string;
   licenseNumber?: string;
   experienceYears?: number;
   agencyName?: string;
@@ -73,6 +75,13 @@ const agentTeamMemberSchema = new Schema<IAgentTeamMember>(
 const agentSchema = new Schema<IAgentDocument>(
   {
     user: { type: Schema.Types.ObjectId, ref: 'User', required: true, unique: true, index: true },
+    agentId: {
+      type: String,
+      unique: true,
+      sparse: true,
+      trim: true,
+      index: true,
+    },
     licenseNumber: { type: String, trim: true },
     experienceYears: { type: Number, min: 0, default: 0 },
     agencyName: { type: String, trim: true },
@@ -104,6 +113,24 @@ const agentSchema = new Schema<IAgentDocument>(
   },
   { timestamps: true }
 );
+
+agentSchema.pre('validate', async function (next) {
+  if (this.isNew && !this.agentId) {
+    try {
+      if (this.user) {
+        const userObj: any = await model('User').findById(this.user).select('customId');
+        if (userObj && userObj.customId) {
+          this.agentId = userObj.customId;
+          return next();
+        }
+      }
+      this.agentId = await IdGeneratorService.getNextId('agent');
+    } catch (err: any) {
+      return next(err);
+    }
+  }
+  next();
+});
 
 agentSchema.index({ city: 1, operatingLocalities: 1 });
 agentSchema.index({ city: 1, serviceAreas: 1 });
