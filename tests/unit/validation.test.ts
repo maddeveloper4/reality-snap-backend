@@ -1,4 +1,4 @@
-import { registerSchema, PUBLIC_REGISTER_ROLES } from '../../src/modules/auth/auth.validator';
+import { registerSchema, loginSchema, PUBLIC_REGISTER_ROLES } from '../../src/modules/auth/auth.validator';
 import { createPropertySchema, propertyQuerySchema, PROPERTY_TYPES } from '../../src/modules/property/property.validator';
 
 describe('Unit: Schema Validation Audit Tests', () => {
@@ -35,6 +35,46 @@ describe('Unit: Schema Validation Audit Tests', () => {
         const result = registerSchema.safeParse(payload);
         expect(result.success).toBe(true);
       }
+    });
+  });
+
+  describe('Dual Login Validator Support (Email and Custom Role ID)', () => {
+    it('should accept valid email in email field', () => {
+      const res = loginSchema.safeParse({ email: 'user@example.com', password: 'Password123' });
+      expect(res.success).toBe(true);
+      if (res.success) {
+        expect(res.data.email).toBe('user@example.com');
+      }
+    });
+
+    it('should accept custom role ID in email field', () => {
+      for (const id of ['VND-1042', 'AGT-1001', 'BYR-10001', 'BLD-1001', 'ADM-1001', 'OWN-1001']) {
+        const res = loginSchema.safeParse({ email: id, password: 'Password123' });
+        expect(res.success).toBe(true);
+        if (res.success) {
+          expect(res.data.email).toBe(id);
+        }
+      }
+    });
+
+    it('should accept identifier or customId and map to email', () => {
+      const res1 = loginSchema.safeParse({ identifier: 'VND-1042', password: 'Password123' });
+      expect(res1.success).toBe(true);
+      if (res1.success) {
+        expect(res1.data.email).toBe('VND-1042');
+      }
+
+      const res2 = loginSchema.safeParse({ customId: 'AGT-1001', password: 'Password123' });
+      expect(res2.success).toBe(true);
+      if (res2.success) {
+        expect(res2.data.email).toBe('AGT-1001');
+      }
+    });
+
+    it('should reject missing or empty email/identifier and password', () => {
+      expect(loginSchema.safeParse({ email: '', password: 'Password123' }).success).toBe(false);
+      expect(loginSchema.safeParse({ email: 'user@example.com', password: '' }).success).toBe(false);
+      expect(loginSchema.safeParse({}).success).toBe(false);
     });
   });
 

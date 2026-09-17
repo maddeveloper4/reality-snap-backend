@@ -2,6 +2,9 @@ import crypto from 'crypto';
 import jwt from 'jsonwebtoken';
 import { OAuth2Client } from 'google-auth-library';
 import { User, IUserDocument, UserRole } from '../user/user.model';
+import { Vendor } from '../vendor/vendor.model';
+import { Agent } from '../agent/agent.model';
+import { Builder } from '../builder/builder.model';
 import { Session } from './session.model';
 import {
   RegisterInput,
@@ -131,7 +134,44 @@ export class AuthService {
    * Authenticates user credentials and issues token pair.
    */
   static async login(input: LoginInput, userAgent?: string, ipAddress?: string) {
-    const user = await User.findOne({ email: input.email.toLowerCase() }).select('+password');
+    const rawIdentifier = (input.email || '').trim();
+    const isEmail = rawIdentifier.includes('@');
+
+    let user: IUserDocument | null = null;
+
+    if (isEmail) {
+      user = await User.findOne({ email: rawIdentifier.toLowerCase() }).select('+password');
+    } else {
+      const upperId = rawIdentifier.toUpperCase();
+      // 1. Direct query on User collection by customId (or email fallback)
+      user = await User.findOne({
+        $or: [
+          { customId: upperId },
+          { email: rawIdentifier.toLowerCase() },
+        ],
+      }).select('+password');
+
+      // 2. Profile fallback: check Vendor, Agent, Builder collections
+      if (!user) {
+        if (upperId.startsWith('VND-')) {
+          const vendor = await Vendor.findOne({ vendorId: upperId }).select('owner');
+          if (vendor?.owner) {
+            user = await User.findById(vendor.owner).select('+password');
+          }
+        } else if (upperId.startsWith('AGT-')) {
+          const agent = await Agent.findOne({ agentId: upperId }).select('user');
+          if (agent?.user) {
+            user = await User.findById(agent.user).select('+password');
+          }
+        } else if (upperId.startsWith('BLD-')) {
+          const builder = await Builder.findOne({ builderId: upperId }).select('owner');
+          if (builder?.owner) {
+            user = await User.findById(builder.owner).select('+password');
+          }
+        }
+      }
+    }
+
     if (!user) {
       throw new AppError('Invalid email or password', 401);
     }
