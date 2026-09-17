@@ -137,3 +137,44 @@ export const verifyBuilderAccreditationController = asyncHandler(async (req: Req
   return sendSuccess(res, 200, result.message, result);
 });
 
+export const addBuilderPortfolioItemController = asyncHandler(async (req: Request, res: Response) => {
+  const result = await BuilderService.addPortfolioItem(
+    req.params.id,
+    req.user!.id,
+    req.user!.role,
+    req.body
+  );
+  await cacheInvalidateNamespace(CACHE_KEYS.builderDetail);
+  return sendSuccess(res, 201, result.message, result);
+});
+
+export const updateBuilderPortfolioItemController = asyncHandler(async (req: Request, res: Response) => {
+  const result = await BuilderService.updatePortfolioItem(
+    req.params.id,
+    req.params.portfolioId,
+    req.user!.id,
+    req.user!.role,
+    req.body
+  );
+  await cacheInvalidateNamespace(CACHE_KEYS.builderDetail);
+  return sendSuccess(res, 200, result.message, result);
+});
+
+export const deleteBuilderPortfolioItemController = asyncHandler(async (req: Request, res: Response) => {
+  const result = await BuilderService.deletePortfolioItem(
+    req.params.id,
+    req.params.portfolioId,
+    req.user!.id,
+    req.user!.role
+  );
+  await cacheInvalidateNamespace(CACHE_KEYS.builderDetail);
+  return sendSuccess(res, 200, result.message);
+});
+
+export const getBuilderCompletionController = asyncHandler(async (req: Request, res: Response) => {
+  const builder = await BuilderService.getBuilderById(req.params.id);
+  const completion = BuilderService.calculateBuilderProfileCompletion(builder);
+  return sendSuccess(res, 200, 'Builder profile completion calculated', completion);
+});
+
+

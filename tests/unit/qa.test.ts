@@ -52,9 +52,27 @@ describe('Unit: Q&A (Questions & Answers) Module', () => {
       expect(parsed.isPrivate).toBe(false);
     });
 
+    it('should validate valid question creation input for property and vendor', () => {
+      const propertyInput = {
+        targetType: 'property',
+        targetId: validTargetId,
+        title: 'Is this apartment available for immediate possession?',
+        content: 'I want to check the current occupancy and possession status.',
+      };
+      const vendorInput = {
+        targetType: 'vendor',
+        targetId: validTargetId,
+        title: 'Do you offer modular kitchen interior design services?',
+        content: 'Looking for turnkey interior consultation in Bangalore.',
+      };
+
+      expect(createQuestionSchema.parse(propertyInput).targetType).toBe('property');
+      expect(createQuestionSchema.parse(vendorInput).targetType).toBe('vendor');
+    });
+
     it('should reject invalid targetType', () => {
       const invalid = {
-        targetType: 'vendor', // Only builder or agent allowed
+        targetType: 'invalid_type',
         targetId: validTargetId,
         title: 'Valid title here',
         content: 'Valid content that has more than 10 characters',

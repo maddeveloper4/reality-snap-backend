@@ -104,8 +104,10 @@ export const expireStaleListings = async (): Promise<{ expiredCount: number; rem
         const owner = prop.owner as any;
         const ownerId = owner?._id ? owner._id.toString() : prop.owner?.toString();
 
+        const daysRemaining = Math.max(1, Math.ceil((prop.expiresAt!.getTime() - now.getTime()) / (1000 * 60 * 60 * 24)));
+        const timeString = daysRemaining === 1 ? '24 hours' : `${daysRemaining} days`;
+
         if (owner && owner.email) {
-          const daysRemaining = Math.max(1, Math.ceil((prop.expiresAt!.getTime() - now.getTime()) / (1000 * 60 * 60 * 24)));
           const emailData = getPropertyExpiringAlertEmail({
             ownerName: owner.name,
             propertyTitle: prop.title,
@@ -126,7 +128,7 @@ export const expireStaleListings = async (): Promise<{ expiredCount: number; rem
         if (ownerId) {
           NotificationService.createNotification(ownerId, {
             title: 'Property Listing Expiring Soon',
-            message: `Your property listing "${prop.title}" will expire in 5 days. Renew now to avoid delisting.`,
+            message: `Hey, the listing "${prop.title}" is expiring in ${timeString}. Relist or renew now to keep it active.`,
             type: 'property_update',
             link: `/dashboard/listings`,
           }).catch(() => {});

@@ -12,6 +12,10 @@ import {
   addTeamMemberController,
   updateTeamMemberController,
   removeTeamMemberController,
+  addAgentPortfolioItemController,
+  updateAgentPortfolioItemController,
+  deleteAgentPortfolioItemController,
+  getAgentCompletionController,
 } from './agent.controller';
 import { authenticate, optionalAuth, authorizeRoles, validateRequest, cacheResponse, writeRateLimiter } from '../../middlewares';
 import {
@@ -22,6 +26,7 @@ import {
   agentPropertiesQuerySchema,
   addTeamMemberSchema,
   updateTeamMemberSchema,
+  agentPortfolioItemSchema,
 } from './agent.validator';
 import { Types } from 'mongoose';
 import { getQuestionsController, createQuestionController, getQAStatsController } from '../qa';
@@ -33,6 +38,7 @@ const router = Router();
 
 router.get('/', cacheResponse('agent:list', 300), validateRequest({ query: agentQuerySchema }), getAgentsController);
 router.get('/:id', cacheResponse('agent:detail', 300), getAgentByIdController);
+router.get('/:id/completion', optionalAuth, getAgentCompletionController);
 router.get('/:id/stats', cacheResponse('agent:stats', 300), getAgentStatsController);
 router.get(
   '/:id/properties',
@@ -143,6 +149,30 @@ router.patch(
   authorizeRoles('admin'),
   validateRequest({ body: verifyAgentSchema }),
   verifyAgentController
+);
+
+// --- Agent Portfolio Routes ---
+router.post(
+  '/:id/portfolio',
+  authenticate,
+  authorizeRoles('agent', 'admin'),
+  validateRequest({ body: agentPortfolioItemSchema }),
+  addAgentPortfolioItemController
+);
+
+router.put(
+  '/:id/portfolio/:portfolioId',
+  authenticate,
+  authorizeRoles('agent', 'admin'),
+  validateRequest({ body: agentPortfolioItemSchema.partial() }),
+  updateAgentPortfolioItemController
+);
+
+router.delete(
+  '/:id/portfolio/:portfolioId',
+  authenticate,
+  authorizeRoles('agent', 'admin'),
+  deleteAgentPortfolioItemController
 );
 
 export const agentRoutes = router;

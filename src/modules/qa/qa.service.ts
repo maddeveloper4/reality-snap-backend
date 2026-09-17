@@ -38,7 +38,7 @@ export class QAService {
         ownerEmail: (builder.owner as any)?.email,
         ownerName: (builder.owner as any)?.name,
       };
-    } else {
+    } else if (targetType === 'agent') {
       const agent = await Agent.findById(targetId).populate('user', 'name email');
       if (!agent) throw new AppError('Agent not found', 404);
       return {
@@ -48,6 +48,29 @@ export class QAService {
         ownerEmail: (agent.user as any)?.email,
         ownerName: (agent.user as any)?.name,
       };
+    } else if (targetType === 'property') {
+      const property = await Property.findById(targetId).populate('owner', 'name email');
+      if (!property) throw new AppError('Property not found', 404);
+      return {
+        entity: property,
+        name: property.title,
+        ownerUserId: property.owner ? (property.owner as any)._id?.toString() || (property.owner as any).toString() : null,
+        ownerEmail: (property.owner as any)?.email,
+        ownerName: (property.owner as any)?.name,
+      };
+    } else if (targetType === 'vendor') {
+      const { Vendor } = await import('../vendor/vendor.model');
+      const vendor = await Vendor.findById(targetId).populate('owner', 'name email');
+      if (!vendor) throw new AppError('Vendor not found', 404);
+      return {
+        entity: vendor,
+        name: vendor.name,
+        ownerUserId: vendor.owner ? (vendor.owner as any)._id?.toString() || (vendor.owner as any).toString() : null,
+        ownerEmail: (vendor.owner as any)?.email,
+        ownerName: (vendor.owner as any)?.name,
+      };
+    } else {
+      throw new AppError('Invalid target type', 400);
     }
   }
 
@@ -375,14 +398,19 @@ export class QAService {
     const targetInfo = await this.getTargetEntity(question.targetType, question.targetId);
     const isTargetRepresentative = this.isTargetOwner(targetInfo.ownerUserId, userId, userRole);
 
-    let authorRole: 'builder' | 'agent' | 'user' | 'admin' = 'user';
+    let authorRole: 'builder' | 'agent' | 'user' | 'admin' | 'vendor' = 'user';
     let isOfficial = false;
 
     if (userRole === 'admin') {
       authorRole = 'admin';
       isOfficial = true;
     } else if (isTargetRepresentative) {
-      authorRole = question.targetType;
+      if (question.targetType === 'builder') authorRole = 'builder';
+      else if (question.targetType === 'agent') authorRole = 'agent';
+      else if (question.targetType === 'vendor') authorRole = 'vendor';
+      else if (question.targetType === 'property') {
+        authorRole = userRole === 'agent' ? 'agent' : userRole === 'builder' ? 'builder' : 'user';
+      }
       isOfficial = true;
     }
 
@@ -658,10 +686,17 @@ export class QAService {
       const agent = await Agent.findOne({ user: new Types.ObjectId(userId) }).select('_id');
       if (!agent) throw new AppError('No registered agent profile found for this user', 404);
       filter = { targetType: 'agent', targetId: agent._id };
+    } else if (userRole === 'vendor') {
+      const { Vendor } = await import('../vendor/vendor.model');
+      const vendors = await Vendor.find({ owner: new Types.ObjectId(userId) }).select('_id');
+      const vendorIds = vendors.map((v) => v._id);
+      filter = { targetType: 'vendor', targetId: { $in: vendorIds } };
     } else if (userRole === 'admin') {
       filter = {};
     } else {
-      throw new AppError('Only builders, agents, and administrators have assigned questions', 403);
+      const properties = await Property.find({ owner: new Types.ObjectId(userId) }).select('_id');
+      const propertyIds = properties.map((p) => p._id);
+      filter = { targetType: 'property', targetId: { $in: propertyIds } };
     }
 
     const [questions, total] = await Promise.all([

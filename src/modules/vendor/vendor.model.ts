@@ -70,6 +70,10 @@ export interface IVendorDocument extends Document<Types.ObjectId> {
     end: string;
     slotDurationMinutes: number;
   };
+  primaryCategory?: 'residential' | 'commercial';
+  subCategory?: string;
+  supportedListingTypes?: Array<'sell' | 'rent' | 'lease'>;
+  services?: string[];
   bookingSlots?: IVendorBookingSlot[];
   owner?: Types.ObjectId;
   createdAt: Date;
@@ -125,6 +129,14 @@ const vendorSchema = new Schema<IVendorDocument>(
       required: true,
       index: true,
     },
+    primaryCategory: {
+      type: String,
+      enum: ['residential', 'commercial'],
+      index: true,
+    },
+    subCategory: { type: String, trim: true, index: true },
+    supportedListingTypes: [{ type: String, enum: ['sell', 'rent', 'lease'] }],
+    services: [{ type: String, trim: true }],
     description: { type: String, trim: true, maxlength: 3000 },
     phone: { type: String, required: true, trim: true },
     email: { type: String, required: true, trim: true, lowercase: true },
@@ -187,5 +199,6 @@ vendorSchema.pre('validate', async function (next) {
 });
 
 vendorSchema.index({ name: 'text', city: 'text', description: 'text' });
+vendorSchema.index({ primaryCategory: 1, category: 1 });
 
 export const Vendor = model<IVendorDocument>('Vendor', vendorSchema);

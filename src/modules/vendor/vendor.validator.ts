@@ -17,6 +17,9 @@ export const VENDOR_CATEGORIES = [
   'landscaping',
 ] as const;
 
+export const VENDOR_PRIMARY_CATEGORIES = ['residential', 'commercial'] as const;
+export const VENDOR_LISTING_TYPES = ['sell', 'rent', 'lease'] as const;
+
 export const VENDOR_CATEGORY_ALIASES: Record<string, typeof VENDOR_CATEGORIES[number]> = {
   interiors: 'interior_design',
   interior: 'interior_design',
@@ -44,6 +47,10 @@ export const normalizeVendorCategory = (cat?: string): typeof VENDOR_CATEGORIES[
 export const createVendorSchema = z.object({
   name: z.string().min(2).max(150),
   category: z.preprocess((val: any) => (typeof val === 'string' ? normalizeVendorCategory(val) || val : val), z.enum(VENDOR_CATEGORIES)),
+  primaryCategory: z.enum(VENDOR_PRIMARY_CATEGORIES).optional(),
+  subCategory: z.string().optional(),
+  supportedListingTypes: z.array(z.enum(VENDOR_LISTING_TYPES)).optional(),
+  services: z.array(z.string()).optional(),
   description: z.string().max(3000).optional(),
   phone: z.string().min(5),
   email: z.string().email(),
@@ -94,6 +101,9 @@ export const vendorQuerySchema = z.preprocess((val: any) => {
   return val;
 }, z.object({
   category: z.enum(VENDOR_CATEGORIES).optional(),
+  primaryCategory: z.enum(VENDOR_PRIMARY_CATEGORIES).optional(),
+  subCategory: z.string().optional(),
+  supportedListingType: z.enum(VENDOR_LISTING_TYPES).optional(),
   city: z.string().optional(),
   search: z.string().optional(),
   rating: z.coerce.number().optional(),

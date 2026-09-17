@@ -188,7 +188,7 @@ export function getVendorInquiryEmail(options: VendorInquiryEmailOptions): Rende
 export interface NewQuestionReceivedEmailOptions {
   recipientName?: string;
   askerName: string;
-  targetType: 'builder' | 'agent';
+  targetType: 'builder' | 'agent' | 'property' | 'vendor';
   targetName: string;
   questionTitle: string;
   questionContent: string;
@@ -214,7 +214,14 @@ export function getNewQuestionReceivedEmail(options: NewQuestionReceivedEmailOpt
   const target = escapeHtml(options.targetName);
   const title = escapeHtml(options.questionTitle);
   const contentText = escapeHtml(options.questionContent);
-  const targetLabel = options.targetType === 'builder' ? 'Builder' : 'Agent';
+  const targetLabel =
+    options.targetType === 'builder'
+      ? 'Builder'
+      : options.targetType === 'agent'
+        ? 'Agent'
+        : options.targetType === 'vendor'
+          ? 'Vendor'
+          : 'Property';
   const subject = `❓ New Question from ${options.askerName} for "${options.targetName}"`;
 
   const clientUrl = config.app?.frontendUrl || 'https://realitysnap.in';

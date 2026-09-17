@@ -55,9 +55,21 @@ export const verifyBuilderAccreditationSchema = z.object({
   isVerified: z.boolean().default(true),
 });
 
+export const builderPortfolioItemSchema = z.object({
+  title: z.string().min(2, 'Project title must be at least 2 characters'),
+  description: z.string().optional(),
+  images: z.array(z.string()).default([]),
+  videoUrls: z.array(z.string()).default([]),
+  virtualTourUrl: z.string().url().optional().or(z.literal('')),
+  completionYear: z.coerce.number().min(1950).max(2100).optional(),
+  location: z.string().optional(),
+});
+
 export type CreateBuilderInput = z.infer<typeof createBuilderSchema>;
 export type UpdateBuilderInput = z.infer<typeof updateBuilderSchema>;
 export type VerifyBuilderInput = z.infer<typeof verifyBuilderSchema>;
+export type BuilderPortfolioItemInput = z.infer<typeof builderPortfolioItemSchema>;
+
 export type BuilderQueryInput = z.infer<typeof builderQuerySchema>;
 export type AddBuilderAwardInput = z.infer<typeof addBuilderAwardSchema>;
 export type VerifyBuilderAwardInput = z.infer<typeof verifyBuilderAwardSchema>;

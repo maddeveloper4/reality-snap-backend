@@ -23,13 +23,15 @@ export const PROPERTY_TYPES = [
   'hotel_resort',
   'serviced_apartment',
   'builder_floor',
+  'farmhouse',
+  'farm_land',
 ] as const;
 
 export const createPropertySchema = z.object({
   title: z.string().min(5, 'Title must be at least 5 characters').max(160),
   description: z.string().min(10, 'Description must be at least 10 characters').max(6000),
   price: z.number().positive('Price must be greater than 0'),
-  listingType: z.enum(['sale', 'rent', 'lease', 'buy']),
+  listingType: z.enum(['sale', 'rent', 'lease', 'buy', 'sell']),
   propertyType: z.enum(PROPERTY_TYPES),
   propertySubType: z.string().optional(),
   address: z.object({
@@ -104,16 +106,20 @@ export const createPropertySchema = z.object({
   reraNumber: z.string().optional(),
   floorPlanUrl: z.string().url('Invalid floor plan URL').or(z.string().regex(/^\/?uploads\//)).optional(),
   brochureUrl: z.string().url('Invalid brochure URL').or(z.string().regex(/^\/?uploads\//)).optional(),
+  maintenanceFee: z.number().min(0).optional(),
+  maintenancePeriod: z.enum(['monthly', 'quarterly', 'yearly', 'one-time']).optional(),
+  priceSheetUrl: z.string().url('Invalid price sheet URL').or(z.string().regex(/^\/?uploads\//)).optional().or(z.literal('')),
+  priceSheetName: z.string().optional(),
   tags: z.array(z.string()).default([]),
 });
 
 export const updatePropertySchema = createPropertySchema.partial();
 
 export const propertyQuerySchema = z.object({
-  status: z.enum(['available', 'sold', 'rented', 'pending', 'in-auction', 'all']).optional(),
+  status: z.enum(['available', 'sold', 'rented', 'pending', 'in-auction', 'expired', 'rejected', 'all']).optional(),
   city: z.string().optional(),
   locality: z.string().optional(),
-  listingType: z.enum(['sale', 'rent', 'lease', 'buy']).optional(),
+  listingType: z.enum(['sale', 'rent', 'lease', 'buy', 'sell']).optional(),
   propertyType: z.enum(PROPERTY_TYPES).optional(),
   propertySubType: z.string().optional(),
   furnishing: z.enum(['unfurnished', 'semi-furnished', 'fully-furnished', 'furnished']).optional(),
@@ -148,7 +154,7 @@ export const polygonSearchSchema = z.object({
   polygon: z.any({ required_error: 'Polygon coordinates or GeoJSON geometry object is required' }),
   city: z.string().optional(),
   locality: z.string().optional(),
-  listingType: z.enum(['sale', 'rent', 'lease', 'buy']).optional(),
+  listingType: z.enum(['sale', 'rent', 'lease', 'buy', 'sell']).optional(),
   propertyType: z.enum(PROPERTY_TYPES).optional(),
   furnishing: z.enum(['unfurnished', 'semi-furnished', 'fully-furnished', 'furnished']).optional(),
   possessionStatus: z.string().optional(),

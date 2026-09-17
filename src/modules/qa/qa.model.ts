@@ -1,6 +1,6 @@
 import { Schema, model, Document, Types } from 'mongoose';
 
-export type QATargetType = 'builder' | 'agent';
+export type QATargetType = 'builder' | 'agent' | 'property' | 'vendor';
 
 export type QACategory =
   | 'construction_quality'
@@ -21,7 +21,7 @@ export type QAStatus = 'open' | 'answered' | 'closed';
 export interface IAnswer {
   _id: Types.ObjectId;
   author: Types.ObjectId;
-  authorRole: 'builder' | 'agent' | 'user' | 'admin';
+  authorRole: 'builder' | 'agent' | 'user' | 'admin' | 'vendor';
   isOfficial: boolean;
   isAccepted: boolean;
   content: string;
@@ -63,7 +63,7 @@ const answerSchema = new Schema<IAnswer>(
     author: { type: Schema.Types.ObjectId, ref: 'User', required: true, index: true },
     authorRole: {
       type: String,
-      enum: ['builder', 'agent', 'user', 'admin'],
+      enum: ['builder', 'agent', 'user', 'admin', 'vendor'],
       default: 'user',
     },
     isOfficial: { type: Boolean, default: false },
@@ -82,7 +82,7 @@ const questionSchema = new Schema<IQuestionDocument>(
     asker: { type: Schema.Types.ObjectId, ref: 'User', required: true, index: true },
     targetType: {
       type: String,
-      enum: ['builder', 'agent'],
+      enum: ['builder', 'agent', 'property', 'vendor'],
       required: true,
       index: true,
     },

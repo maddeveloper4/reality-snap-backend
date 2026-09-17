@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 const objectIdRegex = /^[0-9a-fA-F]{24}$/;
 
-const targetTypeEnum = z.enum(['builder', 'agent']);
+const targetTypeEnum = z.enum(['builder', 'agent', 'property', 'vendor']);
 
 const categoryEnum = z.enum([
   'construction_quality',

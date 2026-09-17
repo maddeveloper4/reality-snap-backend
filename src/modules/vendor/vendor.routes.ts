@@ -20,11 +20,13 @@ import {
   bookVendorSlotController,
   updateVendorSlotStatusController,
   deleteVendorSlotController,
+  getVendorCompletionController,
 } from './vendor.controller';
 import { createLeadController, getLeadsController } from '../lead/lead.controller';
 import { submitKYCController } from '../user/user.controller';
 import { submitKYCSchema } from '../user/user.validator';
-import { authenticate, optionalAuth, authorizeRoles, validateRequest, cacheResponse, authRateLimiter } from '../../middlewares';
+import { authenticate, optionalAuth, authorizeRoles, validateRequest, cacheResponse, authRateLimiter, writeRateLimiter } from '../../middlewares';
+import { getQuestionsController, createQuestionController, getQAStatsController } from '../qa';
 import { asyncHandler, AppError } from '../../utils';
 import {
   createVendorSchema,
@@ -79,6 +81,7 @@ router.get('/listings', authenticate, getMyListingsController);
 router.get('/listings/:id', cacheResponse('vendor:detail', 300), getVendorByIdController);
 
 router.get('/:id', cacheResponse('vendor:detail', 300), getVendorByIdController);
+router.get('/:id/completion', optionalAuth, getVendorCompletionController);
 
 router.post(
   '/:id/quote',
@@ -208,6 +211,25 @@ router.delete(
   authorizeRoles('vendor', 'admin'),
   deleteVendorSlotController
 );
+
+// --- Vendor Q&A Integration ---
+router.get('/:id/questions', optionalAuth, cacheResponse('qa:list', 120), (req, res, next) => {
+  req.query.targetType = 'vendor';
+  req.query.targetId = req.params.id;
+  return getQuestionsController(req, res, next);
+});
+
+router.post('/:id/questions', authenticate, writeRateLimiter, (req, res, next) => {
+  req.body.targetType = 'vendor';
+  req.body.targetId = req.params.id;
+  return createQuestionController(req, res, next);
+});
+
+router.get('/:id/qa-stats', cacheResponse('qa:stats', 300), (req, res, next) => {
+  req.params.targetType = 'vendor';
+  req.params.targetId = req.params.id;
+  return getQAStatsController(req, res, next);
+});
 
 export const vendorRoutes = router;
 

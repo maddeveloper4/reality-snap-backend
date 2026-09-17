@@ -2,7 +2,7 @@ import { Schema, model, Document, Types } from 'mongoose';
 
 export const PROPERTY_EXPIRY_DAYS = 45;
 
-export type ListingType = 'sale' | 'rent' | 'lease' | 'buy';
+export type ListingType = 'sale' | 'rent' | 'lease' | 'buy' | 'sell';
 export type PropertyType =
   | 'apartment'
   | 'villa'
@@ -25,8 +25,10 @@ export type PropertyType =
   | 'cold_storage'
   | 'hotel_resort'
   | 'serviced_apartment'
-  | 'builder_floor';
-export type PropertyStatus = 'available' | 'sold' | 'rented' | 'pending' | 'in-auction' | 'expired';
+  | 'builder_floor'
+  | 'farmhouse'
+  | 'farm_land';
+export type PropertyStatus = 'available' | 'sold' | 'rented' | 'pending' | 'in-auction' | 'expired' | 'rejected';
 export type ListingTier = 'basic' | 'featured' | 'premium';
 
 export interface IPropertyDocument extends Document<Types.ObjectId> {
@@ -90,6 +92,12 @@ export interface IPropertyDocument extends Document<Types.ObjectId> {
   videoUrls?: string[];
   virtualTourUrl?: string;
   ownershipDocument?: string;
+  maintenanceFee?: number;
+  maintenancePeriod?: 'monthly' | 'quarterly' | 'yearly' | 'one-time';
+  priceSheetUrl?: string;
+  priceSheetName?: string;
+  relistedFrom?: Types.ObjectId;
+  relistedAt?: Date;
   owner: Types.ObjectId;
   builder?: Types.ObjectId;
   project?: Types.ObjectId;
@@ -113,7 +121,7 @@ const propertySchema = new Schema<IPropertyDocument>(
     price: { type: Number, required: true, min: 0, index: true },
     listingType: {
       type: String,
-      enum: ['sale', 'rent', 'lease', 'buy'],
+      enum: ['sale', 'rent', 'lease', 'buy', 'sell'],
       required: true,
       index: true,
     },
@@ -142,6 +150,8 @@ const propertySchema = new Schema<IPropertyDocument>(
         'hotel_resort',
         'serviced_apartment',
         'builder_floor',
+        'farmhouse',
+        'farm_land',
       ],
       required: true,
       index: true,
@@ -149,7 +159,7 @@ const propertySchema = new Schema<IPropertyDocument>(
     propertySubType: { type: String, trim: true },
     status: {
       type: String,
-      enum: ['available', 'sold', 'rented', 'pending', 'in-auction', 'expired'],
+      enum: ['available', 'sold', 'rented', 'pending', 'in-auction', 'expired', 'rejected'],
       default: 'available',
       index: true,
     },
@@ -159,6 +169,16 @@ const propertySchema = new Schema<IPropertyDocument>(
       default: 'basic',
       index: true,
     },
+    maintenanceFee: { type: Number, min: 0 },
+    maintenancePeriod: {
+      type: String,
+      enum: ['monthly', 'quarterly', 'yearly', 'one-time'],
+      default: 'monthly',
+    },
+    priceSheetUrl: { type: String, trim: true },
+    priceSheetName: { type: String, trim: true },
+    relistedFrom: { type: Schema.Types.ObjectId, ref: 'Property', sparse: true },
+    relistedAt: { type: Date },
     address: {
       line1: { type: String, trim: true },
       street: { type: String, trim: true },

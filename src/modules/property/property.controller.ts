@@ -159,3 +159,21 @@ export const downloadPropertyBrochureController = asyncHandler(async (req: Reque
   res.setHeader('Content-Length', buffer.length);
   return res.send(buffer);
 });
+
+export const relistPropertyController = asyncHandler(async (req: Request, res: Response) => {
+  const property = await PropertyService.relistProperty(
+    req.params.id,
+    req.user!.id,
+    req.user!.role
+  );
+  await cacheInvalidateNamespace(CACHE_KEYS.propertyList);
+  await cacheInvalidateNamespace(CACHE_KEYS.propertyDetail);
+  return sendSuccess(res, 201, 'Property relisted successfully as a new listing with fresh 45-day validity', property);
+});
+
+export const getPropertyCompletionController = asyncHandler(async (req: Request, res: Response) => {
+  const property = await PropertyService.getPropertyById(req.params.id, req.user?.id);
+  const completion = PropertyService.calculatePropertyCompletion(property);
+  return sendSuccess(res, 200, 'Property completion calculated', completion);
+});
+

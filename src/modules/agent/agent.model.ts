@@ -19,6 +19,17 @@ export interface IAgentTeamMember {
   joinedAt: Date;
 }
 
+export interface IAgentPortfolioItem {
+  _id?: Types.ObjectId;
+  title: string;
+  description?: string;
+  images?: string[];
+  videoUrls?: string[];
+  virtualTourUrl?: string;
+  completionYear?: number;
+  location?: string;
+}
+
 export interface IAgentDocument extends Document<Types.ObjectId> {
   user: Types.ObjectId;
   agentId?: string;
@@ -51,6 +62,7 @@ export interface IAgentDocument extends Document<Types.ObjectId> {
   reviewCount: number;
   dealsClosed?: number;
   isVerified: boolean;
+  portfolio?: IAgentPortfolioItem[];
   createdAt: Date;
   updatedAt: Date;
 }
@@ -110,6 +122,17 @@ const agentSchema = new Schema<IAgentDocument>(
     reviewCount: { type: Number, default: 0, min: 0 },
     dealsClosed: { type: Number, default: 0, min: 0 },
     isVerified: { type: Boolean, default: false, index: true },
+    portfolio: [
+      {
+        title: { type: String, required: true },
+        description: { type: String },
+        images: [{ type: String }],
+        videoUrls: [{ type: String }],
+        virtualTourUrl: { type: String, trim: true },
+        completionYear: { type: Number },
+        location: { type: String, trim: true },
+      },
+    ],
   },
   { timestamps: true }
 );

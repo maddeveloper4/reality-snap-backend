@@ -121,13 +121,12 @@ export class LeadService {
           const emailData = getNewLeadReceivedEmail({
             recipientName: seller.name,
             buyerName: input.name,
-            buyerPhone: input.phone,
+            buyerPhone: seller.role === 'admin' ? input.phone : undefined,
             buyerEmail: input.email,
             propertyTitle: (lead.property as any)?.title,
             message: input.message,
             leadId: lead._id.toString(),
           });
-
 
           sendEmail({
             to: seller.email,
@@ -258,8 +257,20 @@ export class LeadService {
 
     const totalPages = Math.ceil(total / limit) || 1;
 
+    // Enforce backend privacy: user phone number is strictly restricted to admin role
+    const sanitizedLeads = leads.map((leadDoc: any) => {
+      const obj = leadDoc.toObject ? leadDoc.toObject() : { ...leadDoc };
+      if (userRole !== 'admin') {
+        delete obj.phone;
+        if (obj.buyer && obj.buyer.phone) {
+          delete obj.buyer.phone;
+        }
+      }
+      return obj;
+    });
+
     return {
-      leads,
+      leads: sanitizedLeads,
       meta: {
         page,
         limit,
@@ -298,7 +309,15 @@ export class LeadService {
       throw new AppError('Unauthorized: You do not have permission to view this lead inquiry', 403);
     }
 
-    return lead;
+    const leadObj: any = lead.toObject ? lead.toObject() : { ...lead };
+    if (userRole !== 'admin') {
+      delete leadObj.phone;
+      if (leadObj.buyer && leadObj.buyer.phone) {
+        delete leadObj.buyer.phone;
+      }
+    }
+
+    return leadObj;
   }
 
   /**
