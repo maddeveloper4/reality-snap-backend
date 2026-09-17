@@ -1,5 +1,6 @@
-
 import { Schema, model, Document, Types } from 'mongoose';
+
+export const PROPERTY_EXPIRY_DAYS = 45;
 
 export type ListingType = 'sale' | 'rent' | 'lease' | 'buy';
 export type PropertyType =
@@ -223,7 +224,11 @@ const propertySchema = new Schema<IPropertyDocument>(
     isFeatured: { type: Boolean, default: false, index: true },
     featuredExpiresAt: { type: Date, index: true },
     boostExpiresAt: { type: Date, index: true },
-    expiresAt: { type: Date, index: true },
+    expiresAt: {
+      type: Date,
+      default: () => new Date(Date.now() + PROPERTY_EXPIRY_DAYS * 24 * 60 * 60 * 1000),
+      index: true,
+    },
   },
   { timestamps: true }
 );

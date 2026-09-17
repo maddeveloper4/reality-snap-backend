@@ -13,6 +13,7 @@ import {
   getSavedPropertiesController,
   getListingAnalyticsController,
   updateListingStatusController,
+  renewPropertyController,
   upgradeListingController,
   reportPropertyController,
   getPropertyByIdController,
@@ -123,6 +124,13 @@ router.put(
   writeRateLimiter,
   validateRequest({ body: updateStatusSchema }),
   updateListingStatusController
+);
+
+router.post(
+  '/:id/renew',
+  authenticate,
+  writeRateLimiter,
+  renewPropertyController
 );
 
 router.put(

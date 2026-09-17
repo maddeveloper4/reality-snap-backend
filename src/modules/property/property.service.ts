@@ -1,4 +1,4 @@
-import { Property, IPropertyDocument } from './property.model';
+import { Property, IPropertyDocument, PROPERTY_EXPIRY_DAYS } from './property.model';
 import { User } from '../user/user.model';
 import { Project } from '../project/project.model';
 import { Builder } from '../builder/builder.model';
@@ -190,6 +190,8 @@ export class PropertyService {
       parcelAreaSqFt = metrics.sqft;
     }
 
+    const expiresAt = new Date(Date.now() + PROPERTY_EXPIRY_DAYS * 24 * 60 * 60 * 1000);
+
     const property = await Property.create({
       ...input,
       parcelAreaSqm,
@@ -198,6 +200,7 @@ export class PropertyService {
       owner: new Types.ObjectId(ownerId),
       builder: input.builder ? new Types.ObjectId(input.builder) : undefined,
       project: input.project ? new Types.ObjectId(input.project) : undefined,
+      expiresAt,
     });
 
     // Send property submission confirmation email to owner
@@ -917,6 +920,11 @@ export class PropertyService {
       }
     }
 
+    // If reactivating an expired listing or one whose expiry has elapsed, refresh expiresAt for 45 days
+    if (input.status === 'available' && (property.status === 'expired' || !property.expiresAt || property.expiresAt <= new Date())) {
+      property.expiresAt = new Date(Date.now() + PROPERTY_EXPIRY_DAYS * 24 * 60 * 60 * 1000);
+    }
+
     property.status = input.status as any;
     await property.save();
 
@@ -940,6 +948,28 @@ export class PropertyService {
         // Non-blocking notification dispatch
       }
     }
+
+    return property;
+  }
+
+  static async renewProperty(propertyId: string, userId: string, userRole: string) {
+    const property = await Property.findById(propertyId);
+    if (!property) throw new AppError('Property not found', 404);
+
+    if (property.owner.toString() !== userId && userRole !== 'admin') {
+      throw new AppError('Unauthorized: You can only renew your own property listing', 403);
+    }
+
+    property.status = 'available';
+    property.expiresAt = new Date(Date.now() + PROPERTY_EXPIRY_DAYS * 24 * 60 * 60 * 1000);
+    await property.save();
+
+    NotificationService.createNotification(userId, {
+      title: 'Listing Renewed Successfully',
+      message: `Your property listing "${property.title}" has been renewed for 45 days. It is now active on Reality Snap until ${property.expiresAt.toLocaleDateString('en-IN')}.`,
+      type: 'property_update',
+      link: `/properties/${property._id}`,
+    }).catch(() => {});
 
     return property;
   }

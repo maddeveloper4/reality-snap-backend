@@ -8,7 +8,12 @@ This document maps out the creation, media upload processing, editing, admin mod
 
 ```mermaid
 stateDiagram-v2
-    [*] --> Available: User (Buyer/Owner/Agent/Builder) creates listing
+    [*] --> Available: User creates listing (expiresAt = now + 45 days)
+    Available --> WarningSent: 5 Days to Expiry (Day 40 warning alert)
+    WarningSent --> Available: Owner renews listing (POST /:id/renew, +45 days)
+    WarningSent --> Expired: 45 Days elapsed (listing-expiry cron retires listing)
+    Available --> Expired: 45 Days elapsed (listing-expiry cron retires listing)
+    Expired --> Available: Owner renews listing (POST /:id/renew, +45 days)
     Available --> ModerationQueue: Auto-flagged or pending verification
     ModerationQueue --> Available: Admin approves (isVerified = true)
     ModerationQueue --> Rejected: Admin rejects (reports/issues)

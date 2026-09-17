@@ -90,6 +90,17 @@ export const updateListingStatusController = asyncHandler(async (req: Request, r
   return sendSuccess(res, 200, 'Listing status updated successfully', property);
 });
 
+export const renewPropertyController = asyncHandler(async (req: Request, res: Response) => {
+  const property = await PropertyService.renewProperty(
+    req.params.id,
+    req.user!.id,
+    req.user!.role
+  );
+  await cacheInvalidateNamespace(CACHE_KEYS.propertyList);
+  await cacheInvalidateNamespace(CACHE_KEYS.propertyDetail);
+  return sendSuccess(res, 200, 'Property listing renewed for 45 days successfully', property);
+});
+
 export const upgradeListingController = asyncHandler(async (req: Request, res: Response) => {
   const property = await PropertyService.upgradeListing(
     req.params.id,
