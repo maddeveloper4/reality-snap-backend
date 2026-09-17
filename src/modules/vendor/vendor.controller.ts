@@ -174,3 +174,9 @@ export const deleteVendorSlotController = asyncHandler(async (req: Request, res:
   return sendSuccess(res, 200, result.message, result);
 });
 
+export const getVendorCompletionController = asyncHandler(async (req: Request, res: Response) => {
+  const vendor = await VendorService.getVendorById(req.params.id);
+  const completion = VendorService.calculateVendorProfileCompletion(vendor);
+  return sendSuccess(res, 200, 'Vendor profile completion calculated', completion);
+});
+

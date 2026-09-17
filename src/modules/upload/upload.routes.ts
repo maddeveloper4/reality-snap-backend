@@ -17,6 +17,7 @@ import {
   validateRequest,
 } from '../../middlewares';
 import { presignedUrlSchema, secureDocumentSchema, deleteFileSchema } from './upload.validator';
+import { MEDIA_LIMITS } from '../../config/media.config';
 
 const router = Router();
 
@@ -26,7 +27,7 @@ router.use(writeRateLimiter);
 // 1. Property Images (JPEG, PNG, WEBP) - Requires High-Resolution (Min 1080p) & Watermark Filter
 router.post(
   '/property-images',
-  uploadImageMemory.array('images', 20),
+  uploadImageMemory.array('images', MEDIA_LIMITS.PROPERTY_MAX_IMAGES),
   validateMagicNumberMiddleware(['image/jpeg', 'image/png', 'image/webp']),
   validateImageQualityMiddleware({ targetType: 'property', minDimension: 1080, rejectWatermarks: true }),
   handleFileUploadController
@@ -35,8 +36,16 @@ router.post(
 // 2. Property Videos (MP4)
 router.post(
   '/property-videos',
-  uploadVideoMemory.array('videos', 5),
+  uploadVideoMemory.array('videos', MEDIA_LIMITS.PROPERTY_MAX_VIDEOS),
   validateMagicNumberMiddleware(['video/mp4']),
+  handleFileUploadController
+);
+
+// 2b. Property Price Sheet (PDF Only)
+router.post(
+  '/price-sheet',
+  uploadDocumentMemory.single('priceSheet'),
+  validateMagicNumberMiddleware(['application/pdf']),
   handleFileUploadController
 );
 

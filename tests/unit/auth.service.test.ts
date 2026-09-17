@@ -61,12 +61,112 @@ describe('Unit: AuthService', () => {
   });
 
   describe('login', () => {
-    it('should throw AppError 401 if user is not found', async () => {
+    it('should throw AppError 401 if user is not found by email', async () => {
       const selectMock = jest.fn().mockResolvedValue(null);
       (User.findOne as jest.Mock).mockReturnValue({ select: selectMock });
 
       await expect(
         AuthService.login({ email: 'notfound@example.com', password: 'Password123!' })
+      ).rejects.toThrow(AppError);
+    });
+
+    it('should successfully login via email with valid password', async () => {
+      const fakeUser: any = {
+        _id: '650000000000000000000001',
+        name: 'John Doe',
+        email: 'john@example.com',
+        role: 'buyer',
+        customId: 'BYR-10001',
+        comparePassword: jest.fn().mockResolvedValue(true),
+        save: jest.fn().mockResolvedValue(true),
+        toObject: jest.fn().mockReturnValue({
+          _id: '650000000000000000000001',
+          name: 'John Doe',
+          email: 'john@example.com',
+          role: 'buyer',
+          customId: 'BYR-10001',
+        }),
+      };
+      const selectMock = jest.fn().mockResolvedValue(fakeUser);
+      (User.findOne as jest.Mock).mockReturnValue({ select: selectMock });
+      (Session.create as jest.Mock).mockResolvedValue({} as any);
+
+      const result = await AuthService.login({ email: 'john@example.com', password: 'Password123!' });
+      expect(result).toHaveProperty('tokens');
+      expect(result.user.customId).toBe('BYR-10001');
+      expect(fakeUser.comparePassword).toHaveBeenCalledWith('Password123!');
+    });
+
+    it('should successfully login via custom role ID (e.g. VND-1001)', async () => {
+      const fakeVendorUser: any = {
+        _id: '650000000000000000000002',
+        name: 'Demo Vendor',
+        email: 'vendor@mailinator.com',
+        role: 'vendor',
+        customId: 'VND-1001',
+        comparePassword: jest.fn().mockResolvedValue(true),
+        save: jest.fn().mockResolvedValue(true),
+        toObject: jest.fn().mockReturnValue({
+          _id: '650000000000000000000002',
+          name: 'Demo Vendor',
+          email: 'vendor@mailinator.com',
+          role: 'vendor',
+          customId: 'VND-1001',
+        }),
+      };
+      const selectMock = jest.fn().mockResolvedValue(fakeVendorUser);
+      (User.findOne as jest.Mock).mockReturnValue({ select: selectMock });
+      (Session.create as jest.Mock).mockResolvedValue({} as any);
+
+      const result = await AuthService.login({ email: 'VND-1001', password: 'Demo@123' });
+      expect(User.findOne).toHaveBeenCalledWith({
+        $or: [{ customId: 'VND-1001' }, { email: 'vnd-1001' }],
+      });
+      expect(result.tokens).toHaveProperty('accessToken');
+      expect(result.user.customId).toBe('VND-1001');
+    });
+
+    it('should normalize lowercase custom role ID to uppercase during login (e.g. vnd-1001)', async () => {
+      const fakeVendorUser: any = {
+        _id: '650000000000000000000002',
+        name: 'Demo Vendor',
+        email: 'vendor@mailinator.com',
+        role: 'vendor',
+        customId: 'VND-1001',
+        comparePassword: jest.fn().mockResolvedValue(true),
+        save: jest.fn().mockResolvedValue(true),
+        toObject: jest.fn().mockReturnValue({
+          _id: '650000000000000000000002',
+          name: 'Demo Vendor',
+          email: 'vendor@mailinator.com',
+          role: 'vendor',
+          customId: 'VND-1001',
+        }),
+      };
+      const selectMock = jest.fn().mockResolvedValue(fakeVendorUser);
+      (User.findOne as jest.Mock).mockReturnValue({ select: selectMock });
+      (Session.create as jest.Mock).mockResolvedValue({} as any);
+
+      await AuthService.login({ email: 'vnd-1001', password: 'Demo@123' });
+      expect(User.findOne).toHaveBeenCalledWith({
+        $or: [{ customId: 'VND-1001' }, { email: 'vnd-1001' }],
+      });
+    });
+
+    it('should throw 401 if password does not match for custom role ID', async () => {
+      const fakeVendorUser: any = {
+        _id: '650000000000000000000002',
+        name: 'Demo Vendor',
+        email: 'vendor@mailinator.com',
+        role: 'vendor',
+        customId: 'VND-1001',
+        comparePassword: jest.fn().mockResolvedValue(false),
+      };
+      const selectMock = jest.fn().mockResolvedValue(fakeVendorUser);
+      (User.findOne as jest.Mock).mockReturnValue({ select: selectMock });
+
+      await expect(
+        AuthService.login({ email: 'VND-1001', password: 'WrongPassword' })
       ).rejects.toThrow(AppError);
     });
   });

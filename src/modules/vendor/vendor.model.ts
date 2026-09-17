@@ -1,4 +1,5 @@
 import { Schema, model, Document, Types } from 'mongoose';
+import { IdGeneratorService } from '../../services/id-generator.service';
 
 export type VendorCategory =
   | 'interior_design'
@@ -31,6 +32,7 @@ export interface IVendorBookingSlot {
 
 export interface IVendorDocument extends Document<Types.ObjectId> {
   name: string;
+  vendorId?: string;
   slug: string;
   category: VendorCategory;
   description?: string;
@@ -68,6 +70,10 @@ export interface IVendorDocument extends Document<Types.ObjectId> {
     end: string;
     slotDurationMinutes: number;
   };
+  primaryCategory?: 'residential' | 'commercial';
+  subCategory?: string;
+  supportedListingTypes?: Array<'sell' | 'rent' | 'lease'>;
+  services?: string[];
   bookingSlots?: IVendorBookingSlot[];
   owner?: Types.ObjectId;
   createdAt: Date;
@@ -94,6 +100,13 @@ const vendorBookingSlotSchema = new Schema<IVendorBookingSlot>({
 const vendorSchema = new Schema<IVendorDocument>(
   {
     name: { type: String, required: true, trim: true, minlength: 2, maxlength: 150 },
+    vendorId: {
+      type: String,
+      unique: true,
+      sparse: true,
+      trim: true,
+      index: true,
+    },
     slug: { type: String, required: true, unique: true, lowercase: true, index: true },
     category: {
       type: String,
@@ -116,6 +129,14 @@ const vendorSchema = new Schema<IVendorDocument>(
       required: true,
       index: true,
     },
+    primaryCategory: {
+      type: String,
+      enum: ['residential', 'commercial'],
+      index: true,
+    },
+    subCategory: { type: String, trim: true, index: true },
+    supportedListingTypes: [{ type: String, enum: ['sell', 'rent', 'lease'] }],
+    services: [{ type: String, trim: true }],
     description: { type: String, trim: true, maxlength: 3000 },
     phone: { type: String, required: true, trim: true },
     email: { type: String, required: true, trim: true, lowercase: true },
@@ -159,6 +180,25 @@ const vendorSchema = new Schema<IVendorDocument>(
   { timestamps: true }
 );
 
+vendorSchema.pre('validate', async function (next) {
+  if (this.isNew && !this.vendorId) {
+    try {
+      if (this.owner) {
+        const ownerUser: any = await model('User').findById(this.owner).select('customId');
+        if (ownerUser && ownerUser.customId) {
+          this.vendorId = ownerUser.customId;
+          return next();
+        }
+      }
+      this.vendorId = await IdGeneratorService.getNextId('vendor');
+    } catch (err: any) {
+      return next(err);
+    }
+  }
+  next();
+});
+
 vendorSchema.index({ name: 'text', city: 'text', description: 'text' });
+vendorSchema.index({ primaryCategory: 1, category: 1 });
 
 export const Vendor = model<IVendorDocument>('Vendor', vendorSchema);

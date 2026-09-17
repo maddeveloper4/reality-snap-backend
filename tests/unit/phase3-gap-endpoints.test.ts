@@ -21,7 +21,7 @@ describe('Unit: Phase 3 Figma Gap Endpoints & Schema Extensions', () => {
       for (const t of newTypes) {
         expect(PROPERTY_TYPES).toContain(t);
       }
-      expect(PROPERTY_TYPES).toHaveLength(22);
+      expect(PROPERTY_TYPES).toHaveLength(24);
     });
 
     it('should parse createPropertySchema with new specialized types', () => {
@@ -80,7 +80,7 @@ describe('Unit: Phase 3 Figma Gap Endpoints & Schema Extensions', () => {
       expect(query3.propertyType).toBe('serviced_apartment');
     });
 
-    it('should have all 22 types in Property Mongoose schema enum', () => {
+    it('should have all 24 types in Property Mongoose schema enum', () => {
       const typePath = Property.schema.path('propertyType') as any;
       expect(typePath.enumValues).toContain('factory');
       expect(typePath.enumValues).toContain('industrial_plot');
@@ -88,7 +88,7 @@ describe('Unit: Phase 3 Figma Gap Endpoints & Schema Extensions', () => {
       expect(typePath.enumValues).toContain('hotel_resort');
       expect(typePath.enumValues).toContain('serviced_apartment');
       expect(typePath.enumValues).toContain('builder_floor');
-      expect(typePath.enumValues).toHaveLength(22);
+      expect(typePath.enumValues).toHaveLength(24);
     });
   });
 

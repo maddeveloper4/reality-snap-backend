@@ -6,6 +6,7 @@ import {
   BuilderQueryInput,
   AddBuilderAwardInput,
   AddBuilderAccreditationInput,
+  BuilderPortfolioItemInput,
 } from './builder.validator';
 import { AppError, createSafeSearchRegExp } from '../../utils';
 import { Types } from 'mongoose';
@@ -325,6 +326,127 @@ export class BuilderService {
       accreditationId,
       isVerified,
       message: `Builder accreditation ${isVerified ? 'verified' : 'unverified'} successfully`,
+    };
+  }
+
+  static async addPortfolioItem(
+    builderId: string,
+    userId: string,
+    userRole: string,
+    input: BuilderPortfolioItemInput
+  ) {
+    const builder = await Builder.findById(builderId);
+    if (!builder) throw new AppError('Builder profile not found', 404);
+
+    if (builder.owner?.toString() !== userId && userRole !== 'admin') {
+      throw new AppError('Unauthorized: You can only manage your own builder portfolio', 403);
+    }
+
+    const portfolio = builder.portfolio || [];
+    const newItem = {
+      _id: new Types.ObjectId(),
+      ...input,
+    };
+    portfolio.push(newItem as any);
+    builder.portfolio = portfolio as any;
+    await builder.save();
+
+    return {
+      builderId,
+      portfolioItem: newItem,
+      message: 'Portfolio item added successfully',
+    };
+  }
+
+  static async updatePortfolioItem(
+    builderId: string,
+    portfolioId: string,
+    userId: string,
+    userRole: string,
+    input: Partial<BuilderPortfolioItemInput>
+  ) {
+    const builder = await Builder.findById(builderId);
+    if (!builder) throw new AppError('Builder profile not found', 404);
+
+    if (builder.owner?.toString() !== userId && userRole !== 'admin') {
+      throw new AppError('Unauthorized: You can only manage your own builder portfolio', 403);
+    }
+
+    const item = builder.portfolio?.find((p) => p._id?.toString() === portfolioId);
+    if (!item) throw new AppError('Portfolio item not found', 404);
+
+    Object.assign(item, input);
+    await builder.save();
+
+    return {
+      builderId,
+      portfolioItem: item,
+      message: 'Portfolio item updated successfully',
+    };
+  }
+
+  static async deletePortfolioItem(
+    builderId: string,
+    portfolioId: string,
+    userId: string,
+    userRole: string
+  ) {
+    const builder = await Builder.findById(builderId);
+    if (!builder) throw new AppError('Builder profile not found', 404);
+
+    if (builder.owner?.toString() !== userId && userRole !== 'admin') {
+      throw new AppError('Unauthorized: You can only manage your own builder portfolio', 403);
+    }
+
+    const idx = builder.portfolio?.findIndex((p) => p._id?.toString() === portfolioId) ?? -1;
+    if (idx === -1) throw new AppError('Portfolio item not found', 404);
+
+    builder.portfolio!.splice(idx, 1);
+    await builder.save();
+
+    return { message: 'Portfolio item deleted successfully' };
+  }
+
+  static calculateBuilderProfileCompletion(builder: any): {
+    percentage: number;
+    breakdown: Record<string, number>;
+    missingFields: string[];
+  } {
+    let score = 0;
+    const missing: string[] = [];
+
+    // Basic Info (Max 40)
+    let basic = 0;
+    if (builder.name) basic += 10; else missing.push('Company Name');
+    if (builder.description && builder.description.length >= 20) basic += 10; else missing.push('Company Description');
+    if (builder.logo) basic += 10; else missing.push('Company Logo');
+    if (builder.coverImage) basic += 5; else missing.push('Cover Banner');
+    if (builder.establishedYear) basic += 5; else missing.push('Established Year');
+    score += basic;
+
+    // Contact & Locality (Max 30)
+    let contact = 0;
+    if (builder.city) contact += 10; else missing.push('Headquarters City');
+    if (builder.contactEmail) contact += 10; else missing.push('Contact Email');
+    if (builder.contactPhone) contact += 5; else missing.push('Contact Phone');
+    if (builder.website) contact += 5;
+    score += contact;
+
+    // Portfolio & Accreditations (Max 30)
+    let showcase = 0;
+    const portfolioCount = Array.isArray(builder.portfolio) ? builder.portfolio.length : 0;
+    if (portfolioCount >= 3) showcase += 20;
+    else if (portfolioCount >= 1) { showcase += 10; missing.push('Add more portfolio projects (min 3)'); }
+    else missing.push('Portfolio Showcase Projects');
+
+    if (Array.isArray(builder.awards) && builder.awards.length > 0) showcase += 5;
+    if (Array.isArray(builder.accreditations) && builder.accreditations.length > 0) showcase += 5;
+    score += showcase;
+
+    return {
+      percentage: Math.min(100, Math.round(score)),
+      breakdown: { basicInfo: basic, contact, portfolioAndAwards: showcase },
+      missingFields: missing,
     };
   }
 }

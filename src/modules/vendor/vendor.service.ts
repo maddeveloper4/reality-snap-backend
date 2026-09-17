@@ -42,6 +42,18 @@ export class VendorService {
       filter.category = normalizeVendorCategory(query.category) || query.category;
     }
 
+    if (query.primaryCategory) {
+      filter.primaryCategory = query.primaryCategory;
+    }
+
+    if (query.subCategory) {
+      filter.subCategory = createSafeSearchRegExp(query.subCategory);
+    }
+
+    if (query.supportedListingType) {
+      filter.supportedListingTypes = query.supportedListingType;
+    }
+
     if (query.city) {
       filter.city = createSafeSearchRegExp(query.city);
     }
@@ -329,6 +341,52 @@ export class VendorService {
 
     return {
       message: 'Booking slot deleted successfully',
+    };
+  }
+
+  static calculateVendorProfileCompletion(vendor: any): {
+    percentage: number;
+    breakdown: Record<string, number>;
+    missingFields: string[];
+  } {
+    let score = 0;
+    const missing: string[] = [];
+
+    // Basic Info (Max 40)
+    let basic = 0;
+    if (vendor.name) basic += 10; else missing.push('Business Name');
+    if (vendor.phone) basic += 10; else missing.push('Phone Number');
+    if (vendor.email) basic += 5; else missing.push('Email Address');
+    if (vendor.category) basic += 5; else missing.push('Vendor Category');
+    if (vendor.description && vendor.description.length >= 20) basic += 5; else missing.push('Business Description (min 20 chars)');
+    if (vendor.logo) basic += 5; else missing.push('Company Logo');
+    score += basic;
+
+    // Operational Details (Max 30)
+    let operations = 0;
+    if (vendor.city) operations += 10; else missing.push('Operating City');
+    if (vendor.address) operations += 5; else missing.push('Store / Office Address');
+    if (vendor.yearsInOperation) operations += 5; else missing.push('Years in Operation');
+    if (vendor.pricing?.startingPrice) operations += 5; else missing.push('Pricing / Starting Price');
+    if (vendor.workingHours?.start && vendor.workingHours?.end) operations += 5; else missing.push('Working Hours');
+    score += operations;
+
+    // Capabilities & Portfolio (Max 30)
+    let capabilities = 0;
+    if (vendor.primaryCategory) capabilities += 10; else missing.push('Primary Category (Residential / Commercial)');
+    if (Array.isArray(vendor.supportedListingTypes) && vendor.supportedListingTypes.length > 0) capabilities += 5;
+    else missing.push('Supported Listing Types (Sell/Rent/Lease)');
+    const portfolioCount = Array.isArray(vendor.portfolio) ? vendor.portfolio.length : 0;
+    if (portfolioCount >= 2) capabilities += 10;
+    else if (portfolioCount >= 1) { capabilities += 5; missing.push('Add more portfolio items (min 2)'); }
+    else missing.push('Portfolio Showcase (min 2 items)');
+    if (vendor.isVerified) capabilities += 5; else missing.push('Business Verification Badge');
+    score += capabilities;
+
+    return {
+      percentage: Math.min(100, Math.round(score)),
+      breakdown: { basicInfo: basic, operationalDetails: operations, capabilitiesAndPortfolio: capabilities },
+      missingFields: missing,
     };
   }
 }

@@ -10,6 +10,8 @@ import {
   getKycRejectedEmail,
   getAgentApprovedEmail,
   getAgentRejectedEmail,
+  getPropertyExpiringAlertEmail,
+  getPropertyExpiredEmail,
 } from '../../src/utils/email-templates';
 
 describe('Unit: Branded Email Templates', () => {
@@ -173,6 +175,43 @@ describe('Unit: Branded Email Templates', () => {
 
       expect(result.html).toContain('RERA Agent License number is expired.');
       expect(result.text).toContain('RERA Agent License number is expired.');
+    });
+  });
+
+  describe('45-Day Property Listing Expiry Templates', () => {
+    it('should generate 5-day warning email with days remaining and renewal link', () => {
+      const expirationDate = new Date('2026-10-31T00:00:00.000Z');
+      const result = getPropertyExpiringAlertEmail({
+        ownerName: 'Sunita Rao',
+        propertyTitle: 'Sunset Boulevard Villa',
+        propertyId: 'prop-987',
+        daysRemaining: 5,
+        expirationDate,
+        renewUrl: 'https://realitysnap.in/dashboard/listings',
+      });
+
+      expect(result.subject).toContain('Expires in 5 Days');
+      expect(result.html).toContain('Sunita Rao');
+      expect(result.html).toContain('Sunset Boulevard Villa');
+      expect(result.html).toContain('5 days remaining');
+      expect(result.html).toContain('Renew Listing (45 Days)');
+      expect(result.text).toContain('Sunset Boulevard Villa');
+    });
+
+    it('should generate listing expired email with reactivation CTA', () => {
+      const result = getPropertyExpiredEmail({
+        ownerName: 'Sunita Rao',
+        propertyTitle: 'Sunset Boulevard Villa',
+        propertyId: 'prop-987',
+        renewUrl: 'https://realitysnap.in/dashboard/listings',
+      });
+
+      expect(result.subject).toContain('Your Property Listing Has Expired');
+      expect(result.html).toContain('Sunita Rao');
+      expect(result.html).toContain('Sunset Boulevard Villa');
+      expect(result.html).toContain('45-day active listing period');
+      expect(result.html).toContain('Reactivate Listing Now');
+      expect(result.text).toContain('expired after 45 days');
     });
   });
 });

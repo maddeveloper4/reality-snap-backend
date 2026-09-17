@@ -11,10 +11,18 @@ export const registerSchema = z.object({
   role: z.enum(PUBLIC_REGISTER_ROLES).default('buyer'),
 });
 
-export const loginSchema = z.object({
-  email: z.string().email('Invalid email address'),
+export const loginSchema = z.preprocess((val: any) => {
+  if (val && typeof val === 'object') {
+    const id = val.identifier || val.email || val.customId || val.userId;
+    if (id) {
+      return { ...val, email: id };
+    }
+  }
+  return val;
+}, z.object({
+  email: z.string().min(1, 'Email or Role ID is required'),
   password: z.string().min(1, 'Password is required'),
-});
+}));
 
 export const refreshTokenSchema = z.object({
   refreshToken: z.string().optional(),

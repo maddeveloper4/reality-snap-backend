@@ -51,16 +51,28 @@ export const exportLeadsController = asyncHandler(async (req: Request, res: Resp
   const { leads } = await LeadService.getLeads(req.user!.id, req.user!.role, { limit: 1000 } as any);
   const format = req.query.format || 'json';
   if (format === 'csv') {
-    const headers = ['ID', 'Name', 'Email', 'Phone', 'Status', 'Message', 'CreatedAt'];
-    const rows = leads.map((l: any) => [
-      l._id,
-      `"${l.name || ''}"`,
-      `"${l.email || ''}"`,
-      `"${l.phone || ''}"`,
-      `"${l.status || ''}"`,
-      `"${(l.message || '').replace(/"/g, '""')}"`,
-      `"${l.createdAt ? new Date(l.createdAt).toISOString() : ''}"`,
-    ]);
+    const isAdmin = req.user!.role === 'admin';
+    const headers = isAdmin
+      ? ['ID', 'Name', 'Email', 'Phone', 'Status', 'Message', 'CreatedAt']
+      : ['ID', 'Name', 'Email', 'Status', 'Message', 'CreatedAt'];
+
+    const rows = leads.map((l: any) => {
+      const base = [
+        l._id,
+        `"${l.name || ''}"`,
+        `"${l.email || ''}"`,
+      ];
+      if (isAdmin) {
+        base.push(`"${l.phone || ''}"`);
+      }
+      base.push(
+        `"${l.status || ''}"`,
+        `"${(l.message || '').replace(/"/g, '""')}"`,
+        `"${l.createdAt ? new Date(l.createdAt).toISOString() : ''}"`
+      );
+      return base;
+    });
+
     const csvContent = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
     res.setHeader('Content-Type', 'text/csv');
     res.setHeader('Content-Disposition', 'attachment; filename="leads.csv"');

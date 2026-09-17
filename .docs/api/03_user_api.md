@@ -21,6 +21,7 @@ The User API manages account profiles, preferences, saved property bookmarks, ad
   "message": "User profile retrieved successfully",
   "data": {
     "_id": "650000000000000000000001",
+    "customId": "BYR-10001",
     "name": "Jane Doe",
     "email": "jane.doe@example.com",
     "phone": "+919876543210",
@@ -39,6 +40,19 @@ The User API manages account profiles, preferences, saved property bookmarks, ad
   }
 }
 ```
+
+> [!NOTE]
+> **Role-Based Custom ID Format (`customId`)**:
+> Every user account automatically receives an auto-incrementing, collision-proof custom identifier upon creation:
+> - `buyer`: `BYR-10001` (5-digit padded sequence starting at 10001)
+> - `agent`: `AGT-1001` (4-digit padded sequence starting at 1001)
+> - `vendor`: `VND-1001` (4-digit padded sequence starting at 1001)
+> - `builder`: `BLD-1001` (4-digit padded sequence starting at 1001)
+> - `owner`: `OWN-1001` (4-digit padded sequence starting at 1001)
+> - `admin`: `ADM-1001` (4-digit padded sequence starting at 1001)
+> 
+> Users can log in using either their registered email address or their `customId` alongside their password.
+
 
 ---
 

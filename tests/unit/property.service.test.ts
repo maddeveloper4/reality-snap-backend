@@ -1,5 +1,6 @@
 import { PropertyService } from '../../src/modules/property/property.service';
 import { Property } from '../../src/modules/property/property.model';
+import { Types } from 'mongoose';
 import { User } from '../../src/modules/user/user.model';
 import { Project } from '../../src/modules/project/project.model';
 import { Builder } from '../../src/modules/builder/builder.model';
@@ -377,6 +378,42 @@ describe('Unit: PropertyService', () => {
       expect(prop.bedrooms).toBe(4);
       expect(prop.bathrooms).toBe(3);
       expect(prop.propertyType).toBe('villa');
+    });
+  });
+
+  describe('renewProperty', () => {
+    it('should renew property for 45 days and reset status to available', async () => {
+      const ownerId = new Types.ObjectId().toString();
+      const propDoc: any = {
+        _id: 'prop-123',
+        title: 'Penthouse Apartment',
+        owner: ownerId,
+        status: 'expired',
+        expiresAt: new Date(Date.now() - 1000 * 60 * 60 * 24),
+        save: jest.fn().mockResolvedValue(true),
+      };
+      (Property.findById as jest.Mock).mockResolvedValue(propDoc);
+
+      const result = await PropertyService.renewProperty('prop-123', ownerId, 'user');
+
+      expect(result.status).toBe('available');
+      expect(result.expiresAt!.getTime()).toBeGreaterThan(Date.now() + 44 * 24 * 60 * 60 * 1000);
+      expect(propDoc.save).toHaveBeenCalled();
+    });
+
+    it('should throw 403 when non-owner non-admin tries to renew listing', async () => {
+      const ownerId = new Types.ObjectId().toString();
+      const otherUserId = new Types.ObjectId().toString();
+      const propDoc: any = {
+        _id: 'prop-123',
+        owner: ownerId,
+        status: 'expired',
+      };
+      (Property.findById as jest.Mock).mockResolvedValue(propDoc);
+
+      await expect(
+        PropertyService.renewProperty('prop-123', otherUserId, 'user')
+      ).rejects.toThrow('Unauthorized');
     });
   });
 });

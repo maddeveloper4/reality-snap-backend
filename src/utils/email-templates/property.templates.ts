@@ -54,6 +54,22 @@ export interface SavedSearchMatchesEmailOptions {
   searchUrl?: string;
 }
 
+export interface PropertyExpiringAlertEmailOptions {
+  ownerName?: string;
+  propertyTitle: string;
+  propertyId: string;
+  daysRemaining: number;
+  expirationDate: Date;
+  renewUrl?: string;
+}
+
+export interface PropertyExpiredEmailOptions {
+  ownerName?: string;
+  propertyTitle: string;
+  propertyId: string;
+  renewUrl?: string;
+}
+
 /**
  * Generates email for Property Submission Under Review
  */
@@ -438,3 +454,141 @@ export function getSavedSearchMatchesEmail(options: SavedSearchMatchesEmailOptio
 
   return { subject, html, text };
 }
+
+/**
+ * Generates email warning owner of upcoming 45-day property listing expiration
+ */
+export function getPropertyExpiringAlertEmail(options: PropertyExpiringAlertEmailOptions): RenderedEmail {
+  const name = options.ownerName ? escapeHtml(options.ownerName) : 'Property Owner';
+  const title = escapeHtml(options.propertyTitle);
+  const expiryDate = options.expirationDate.toLocaleDateString('en-IN', {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+  });
+  const subject = `Urgent: Your Property Listing "${options.propertyTitle}" Expires in ${options.daysRemaining} Days`;
+
+  const clientUrl = config.app?.frontendUrl || 'https://realitysnap.in';
+  const renewUrl = options.renewUrl || `${clientUrl}/dashboard/listings`;
+
+  const content = `
+    <!-- Expiry Alert Badge -->
+    <div style="margin-bottom: 12px;">
+      <span style="display: inline-block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: #e5391a; background-color: #ffebe6; padding: 4px 10px; border-radius: 6px;">
+        ⚠️ Listing Expiring Soon
+      </span>
+    </div>
+
+    <h1 style="margin: 0 0 16px 0; font-size: 22px; font-weight: 700; color: #0a1f46; letter-spacing: -0.3px;">
+      Your 45-Day Listing Period is Ending
+    </h1>
+    <p style="margin: 0 0 20px 0; font-size: 15px; line-height: 1.6; color: #3c475b;">
+      Hello ${name},
+    </p>
+    <p style="margin: 0 0 24px 0; font-size: 15px; line-height: 1.6; color: #3c475b;">
+      Your property listing <strong>"${title}"</strong> is scheduled to expire on <strong>${expiryDate}</strong> (${options.daysRemaining} days remaining).
+    </p>
+
+    <!-- Info Box -->
+    <table border="0" cellpadding="0" cellspacing="0" width="100%" style="background-color: #fff6f3; border-left: 4px solid #ff5328; border-radius: 0 10px 10px 0; margin: 0 0 24px 0;">
+      <tr>
+        <td style="padding: 16px 20px;">
+          <div style="font-size: 13px; font-weight: 700; color: #e5391a; margin-bottom: 6px;">
+            Keep receiving buyer leads:
+          </div>
+          <div style="font-size: 14px; color: #3c475b; line-height: 1.5;">
+            Renewing now extends your listing for another 45 days, keeping it visible to verified buyers and tenants without downtime.
+          </div>
+        </td>
+      </tr>
+    </table>
+
+    <!-- Call to Action -->
+    <table border="0" cellpadding="0" cellspacing="0" width="100%" style="margin: 0 0 24px 0;">
+      <tr>
+        <td align="center">
+          <a href="${renewUrl}" class="responsive-button" style="display: inline-block; background-color: #0e9a00; color: #ffffff; font-size: 14px; font-weight: 600; text-decoration: none; padding: 12px 32px; border-radius: 8px;">
+            Renew Listing (45 Days) →
+          </a>
+        </td>
+      </tr>
+    </table>
+  `;
+
+  const html = renderBaseLayout({
+    title: 'Property Listing Expiring Soon',
+    preheader: `Your listing "${options.propertyTitle}" will expire in ${options.daysRemaining} days on ${expiryDate}. Renew now to stay active.`,
+    content,
+  });
+
+  const text = `Hello ${options.ownerName || 'Property Owner'},\n\nYour listing "${options.propertyTitle}" expires in ${options.daysRemaining} days on ${expiryDate}.\n\nRenew your listing: ${renewUrl}`;
+
+  return { subject, html, text };
+}
+
+/**
+ * Generates email alerting owner that 45-day property listing has expired
+ */
+export function getPropertyExpiredEmail(options: PropertyExpiredEmailOptions): RenderedEmail {
+  const name = options.ownerName ? escapeHtml(options.ownerName) : 'Property Owner';
+  const title = escapeHtml(options.propertyTitle);
+  const subject = `Your Property Listing Has Expired: "${options.propertyTitle}" — Reality Snap`;
+
+  const clientUrl = config.app?.frontendUrl || 'https://realitysnap.in';
+  const renewUrl = options.renewUrl || `${clientUrl}/dashboard/listings`;
+
+  const content = `
+    <!-- Expired Badge -->
+    <div style="margin-bottom: 12px;">
+      <span style="display: inline-block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: #626a78; background-color: #e6e9ed; padding: 4px 10px; border-radius: 6px;">
+        ⏱️ Listing Expired
+      </span>
+    </div>
+
+    <h1 style="margin: 0 0 16px 0; font-size: 22px; font-weight: 700; color: #0a1f46; letter-spacing: -0.3px;">
+      Your Property Listing is Now Expired
+    </h1>
+    <p style="margin: 0 0 20px 0; font-size: 15px; line-height: 1.6; color: #3c475b;">
+      Hello ${name},
+    </p>
+    <p style="margin: 0 0 24px 0; font-size: 15px; line-height: 1.6; color: #3c475b;">
+      The 45-day active listing period for <strong>"${title}"</strong> has concluded. Your listing has been automatically delisted from public search results to ensure catalogue freshness.
+    </p>
+
+    <!-- Renewal Info Card -->
+    <table border="0" cellpadding="0" cellspacing="0" width="100%" style="background-color: #f1fff9; border: 1px solid #cdf5c2; border-radius: 10px; margin: 0 0 24px 0;">
+      <tr>
+        <td style="padding: 20px;">
+          <div style="font-size: 13px; font-weight: 700; color: #0a6200; text-transform: uppercase; margin-bottom: 8px;">
+            Want to continue selling or renting?
+          </div>
+          <div style="font-size: 14px; color: #0a1f46; line-height: 1.5;">
+            Your listing details, photos, and inquiry history remain completely intact in your dashboard. You can reactivate this listing with 1 click for another 45-day cycle.
+          </div>
+        </td>
+      </tr>
+    </table>
+
+    <!-- Call to Action -->
+    <table border="0" cellpadding="0" cellspacing="0" width="100%" style="margin: 0 0 24px 0;">
+      <tr>
+        <td align="center">
+          <a href="${renewUrl}" class="responsive-button" style="display: inline-block; background-color: #0e9a00; color: #ffffff; font-size: 14px; font-weight: 600; text-decoration: none; padding: 12px 32px; border-radius: 8px;">
+            Reactivate Listing Now →
+          </a>
+        </td>
+      </tr>
+    </table>
+  `;
+
+  const html = renderBaseLayout({
+    title: 'Property Listing Expired',
+    preheader: `Your property listing "${options.propertyTitle}" has expired after 45 days. Click to reactivate.`,
+    content,
+  });
+
+  const text = `Hello ${options.ownerName || 'Property Owner'},\n\nYour listing "${options.propertyTitle}" has expired after 45 days.\n\nReactivate listing: ${renewUrl}`;
+
+  return { subject, html, text };
+}
+

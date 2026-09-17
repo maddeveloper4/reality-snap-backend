@@ -65,6 +65,20 @@ server/.docs/
 
 ---
 
+## 🔑 Key Platform Features
+
+- **Role-Based Custom Identifiers**: Every account and profile entity receives an auto-incrementing, collision-proof sequential code:
+  - `buyer`: `BYR-10001` (5-digit padded sequence)
+  - `agent`: `AGT-1001` (4-digit padded sequence, synced to `agentId`)
+  - `vendor`: `VND-1001` (4-digit padded sequence, synced to `vendorId`)
+  - `builder`: `BLD-1001` (4-digit padded sequence, synced to `builderId`)
+  - `owner`: `OWN-1001` (4-digit padded sequence)
+  - `admin`: `ADM-1001` (4-digit padded sequence)
+- **Dual Login Support**: All users and vendors can authenticate via either their registered email or their role identifier (e.g. `VND-1042`, `AGT-1001`) with password across `/api/v1/auth/login` and `/api/v1/vendors/login`.
+- **Atomic MongoDB Counter Engine**: Guarantees zero duplicate IDs under high concurrent registration loads using atomic `$inc` counters.
+
+---
+
 ## 🛠️ Technology Stack Summary
 
 - **Runtime Environment**: Node.js v20+ with TypeScript v5

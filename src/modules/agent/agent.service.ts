@@ -1,7 +1,7 @@
 import { Agent } from './agent.model';
 import { Property } from '../property/property.model';
 import { User } from '../user/user.model';
-import { CreateAgentInput, UpdateAgentInput, AgentQueryInput, AgentPropertiesQueryInput } from './agent.validator';
+import { CreateAgentInput, UpdateAgentInput, AgentQueryInput, AgentPropertiesQueryInput, AgentPortfolioItemInput } from './agent.validator';
 import { AppError, createSafeSearchRegExp, sendEmail, getAgentApprovedEmail, getAgentRejectedEmail } from '../../utils';
 import { Types } from 'mongoose';
 
@@ -377,6 +377,128 @@ export class AgentService {
     return {
       message: 'Team member removed successfully',
       teamSize: agent.teamMembers.length,
+    };
+  }
+
+  static async addPortfolioItem(
+    agentId: string,
+    userId: string,
+    userRole: string,
+    input: AgentPortfolioItemInput
+  ) {
+    const agent = await Agent.findById(agentId);
+    if (!agent) throw new AppError('Agent profile not found', 404);
+
+    if (agent.user.toString() !== userId && userRole !== 'admin') {
+      throw new AppError('Unauthorized: You can only manage your own agent portfolio', 403);
+    }
+
+    const portfolio = agent.portfolio || [];
+    const newItem = {
+      _id: new Types.ObjectId(),
+      ...input,
+    };
+    portfolio.push(newItem as any);
+    agent.portfolio = portfolio as any;
+    await agent.save();
+
+    return {
+      agentId,
+      portfolioItem: newItem,
+      message: 'Portfolio item added successfully',
+    };
+  }
+
+  static async updatePortfolioItem(
+    agentId: string,
+    portfolioId: string,
+    userId: string,
+    userRole: string,
+    input: Partial<AgentPortfolioItemInput>
+  ) {
+    const agent = await Agent.findById(agentId);
+    if (!agent) throw new AppError('Agent profile not found', 404);
+
+    if (agent.user.toString() !== userId && userRole !== 'admin') {
+      throw new AppError('Unauthorized: You can only manage your own agent portfolio', 403);
+    }
+
+    const item = agent.portfolio?.find((p) => p._id?.toString() === portfolioId);
+    if (!item) throw new AppError('Portfolio item not found', 404);
+
+    Object.assign(item, input);
+    await agent.save();
+
+    return {
+      agentId,
+      portfolioItem: item,
+      message: 'Portfolio item updated successfully',
+    };
+  }
+
+  static async deletePortfolioItem(
+    agentId: string,
+    portfolioId: string,
+    userId: string,
+    userRole: string
+  ) {
+    const agent = await Agent.findById(agentId);
+    if (!agent) throw new AppError('Agent profile not found', 404);
+
+    if (agent.user.toString() !== userId && userRole !== 'admin') {
+      throw new AppError('Unauthorized: You can only manage your own agent portfolio', 403);
+    }
+
+    const idx = agent.portfolio?.findIndex((p) => p._id?.toString() === portfolioId) ?? -1;
+    if (idx === -1) throw new AppError('Portfolio item not found', 404);
+
+    agent.portfolio!.splice(idx, 1);
+    await agent.save();
+
+    return { message: 'Portfolio item deleted successfully' };
+  }
+
+  static calculateAgentProfileCompletion(agent: any): {
+    percentage: number;
+    breakdown: Record<string, number>;
+    missingFields: string[];
+  } {
+    let score = 0;
+    const missing: string[] = [];
+
+    // Basic Profile (Max 40)
+    let basic = 0;
+    if (agent.specialization) basic += 10; else missing.push('Specialization');
+    if (agent.description && agent.description.length >= 20) basic += 10; else missing.push('Professional Bio');
+    if (agent.logo) basic += 10; else missing.push('Profile Photo');
+    if (agent.coverImage) basic += 5; else missing.push('Cover Image');
+    if (agent.experienceYears) basic += 5; else missing.push('Years of Experience');
+    score += basic;
+
+    // Localities & Agency (Max 30)
+    let areas = 0;
+    if (agent.city) areas += 10; else missing.push('Operating City');
+    if (Array.isArray(agent.operatingLocalities) && agent.operatingLocalities.length > 0) areas += 10;
+    else missing.push('Operating Localities');
+    if (agent.agencyName) areas += 5;
+    if (agent.licenseNumber) areas += 5; else missing.push('RERA / Broker License');
+    score += areas;
+
+    // Showcase & Portfolio (Max 30)
+    let showcase = 0;
+    const portfolioCount = Array.isArray(agent.portfolio) ? agent.portfolio.length : 0;
+    if (portfolioCount >= 3) showcase += 20;
+    else if (portfolioCount >= 1) { showcase += 10; missing.push('Add more portfolio projects (min 3)'); }
+    else missing.push('Portfolio Showcase Projects');
+
+    if (Array.isArray(agent.whyChooseMe) && agent.whyChooseMe.length > 0) showcase += 5;
+    if (agent.socialLinks && Object.values(agent.socialLinks).some(Boolean)) showcase += 5;
+    score += showcase;
+
+    return {
+      percentage: Math.min(100, Math.round(score)),
+      breakdown: { basicInfo: basic, areasAndLicense: areas, showcaseAndSocial: showcase },
+      missingFields: missing,
     };
   }
 }

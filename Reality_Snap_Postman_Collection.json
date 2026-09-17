@@ -119,6 +119,11 @@
       "key": "accreditationId",
       "value": "650000000000000000000089",
       "type": "string"
+    },
+    {
+      "key": "customId",
+      "value": "VND-1001",
+      "type": "string"
     }
   ],
   "auth": {
@@ -261,7 +266,10 @@
                   "    if (jsonData.data && jsonData.data.user && jsonData.data.user._id) {",
                   "        pm.collectionVariables.set('userId', jsonData.data.user._id);",
                   "    }",
-                  "});"
+                  "});",
+                  "    if (jsonData.data && jsonData.data.user && jsonData.data.user.customId) {",
+                  "        pm.collectionVariables.set('customId', jsonData.data.user.customId);",
+                  "    }"
                 ]
               }
             }
@@ -320,6 +328,69 @@
                   "    }",
                   "    if (jsonData.data && jsonData.data.user && jsonData.data.user._id) {",
                   "        pm.collectionVariables.set('userId', jsonData.data.user._id);",
+                  "    }",
+                  "});",
+                  "    if (jsonData.data && jsonData.data.user && jsonData.data.user.customId) {",
+                  "        pm.collectionVariables.set('customId', jsonData.data.user.customId);",
+                  "    }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login via Role ID (e.g. VND-1042 / AGT-1001)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"VND-1001\",\n  \"password\": \"Demo@123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Login via Custom Role ID successful and tokens persisted', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    var jsonData = pm.response.json();",
+                  "    if (jsonData.data && jsonData.data.user && jsonData.data.user.customId) {",
+                  "        pm.collectionVariables.set('customId', jsonData.data.user.customId);",
+                  "    }",
+                  "    if (jsonData.data && jsonData.data.accessToken) {",
+                  "        pm.collectionVariables.set('authToken', jsonData.data.accessToken);",
+                  "    }",
+                  "    if (jsonData.data && jsonData.data.refreshToken) {",
+                  "        pm.collectionVariables.set('refreshToken', jsonData.data.refreshToken);",
                   "    }",
                   "});"
                 ]
@@ -3098,6 +3169,120 @@
       "name": "07. Vendors",
       "description": "Home Improvement & Allied Service Providers (Interior, Legal, Architecture, Movers)",
       "item": [
+        {
+          "name": "Vendor Registration",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/vendors/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "vendors",
+                "register"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Apex Home Solutions\",\n  \"email\": \"contact@apexsolutions.com\",\n  \"password\": \"Password@123\",\n  \"phone\": \"+919876543210\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Vendor registered successfully with customId', function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+                  "    var jsonData = pm.response.json();",
+                  "    if (jsonData.data && jsonData.data.user && jsonData.data.user.customId) {",
+                  "        pm.collectionVariables.set('customId', jsonData.data.user.customId);",
+                  "    }",
+                  "    if (jsonData.data && jsonData.data.accessToken) {",
+                  "        pm.collectionVariables.set('authToken', jsonData.data.accessToken);",
+                  "    }",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Vendor Login via Vendor ID or Email",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/vendors/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "vendors",
+                "login"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"VND-1001\",\n  \"password\": \"Demo@123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Vendor login successful', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    var jsonData = pm.response.json();",
+                  "    if (jsonData.data && jsonData.data.accessToken) {",
+                  "        pm.collectionVariables.set('authToken', jsonData.data.accessToken);",
+                  "    }",
+                  "    if (jsonData.data && jsonData.data.user && jsonData.data.user.customId) {",
+                  "        pm.collectionVariables.set('customId', jsonData.data.user.customId);",
+                  "    }",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
         {
           "name": "Get Vendors Directory",
           "request": {

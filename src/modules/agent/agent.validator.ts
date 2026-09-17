@@ -73,6 +73,16 @@ export const agentPropertiesQuerySchema = z.object({
   sort: z.enum(['newest', 'price_asc', 'price_desc', 'views']).default('newest'),
 });
 
+export const agentPortfolioItemSchema = z.object({
+  title: z.string().min(2, 'Project title must be at least 2 characters'),
+  description: z.string().optional(),
+  images: z.array(z.string()).default([]),
+  videoUrls: z.array(z.string()).default([]),
+  virtualTourUrl: z.string().url().optional().or(z.literal('')),
+  completionYear: z.coerce.number().min(1950).max(2100).optional(),
+  location: z.string().optional(),
+});
+
 export type CreateAgentInput = z.infer<typeof createAgentSchema>;
 export type UpdateAgentInput = z.infer<typeof updateAgentSchema>;
 export type VerifyAgentInput = z.infer<typeof verifyAgentSchema>;
@@ -80,4 +90,6 @@ export type AddTeamMemberInput = z.infer<typeof addTeamMemberSchema>;
 export type UpdateTeamMemberInput = z.infer<typeof updateTeamMemberSchema>;
 export type AgentQueryInput = z.infer<typeof agentQuerySchema>;
 export type AgentPropertiesQueryInput = z.infer<typeof agentPropertiesQuerySchema>;
+export type AgentPortfolioItemInput = z.infer<typeof agentPortfolioItemSchema>;
+
 

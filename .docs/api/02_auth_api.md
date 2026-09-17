@@ -37,6 +37,7 @@ Registers a new user account on the platform.
   "data": {
     "user": {
       "_id": "650000000000000000000001",
+      "customId": "BYR-10001",
       "name": "Jane Doe",
       "email": "jane.doe@example.com",
       "phone": "+919876543210",
@@ -54,21 +55,33 @@ Registers a new user account on the platform.
 
 ---
 
-### 2. Login
-Authenticates credentials, returns JWT tokens in JSON and sets `refreshToken` in `HttpOnly` cookie.
+### 2. Login (Dual Identifier: Email or Custom Role ID)
+Authenticates credentials using **either standard email OR custom role ID** (e.g., `VND-1042`, `AGT-1001`, `BYR-10001`, `BLD-1001`, `OWN-1001`, `ADM-1001`), returns JWT tokens in JSON, and sets `refreshToken` in `HttpOnly` cookie.
 
 - **Method**: `POST`
 - **Path**: `/api/v1/auth/login`
 - **Authentication**: None Required
 - **Rate Limit**: Auth Rate Limiter (10 req/15min)
 
-#### Request Body
+> [!TIP]
+> **Flexible Login Identifiers**: The `email` property accepts either a standard email (`"user@example.com"`) or any valid Custom Role ID (`"VND-1042"`). Alternatively, clients can pass `"identifier": "VND-1042"` or `"customId": "VND-1042"`. Identifiers are case-insensitive (e.g. `vnd-1042` resolves automatically to `VND-1042`).
+
+#### Request Body (Option A: Using Standard Email)
 ```json
 {
   "email": "jane.doe@example.com",
   "password": "SecurePassword123!"
 }
 ```
+
+#### Request Body (Option B: Using Custom Role ID)
+```json
+{
+  "email": "VND-1042",
+  "password": "SecurePassword123!"
+}
+```
+*(Or alternatively: `{"identifier": "VND-1042", "password": "SecurePassword123!"}`)*
 
 #### Response `200 OK`
 - **Set-Cookie Header**: `refreshToken=eyJhbG...; Path=/; HttpOnly; Secure; SameSite=Lax`
@@ -81,9 +94,10 @@ Authenticates credentials, returns JWT tokens in JSON and sets `refreshToken` in
   "data": {
     "user": {
       "_id": "650000000000000000000001",
-      "name": "Jane Doe",
-      "email": "jane.doe@example.com",
-      "role": "buyer"
+      "customId": "VND-1042",
+      "name": "Apex Interiors",
+      "email": "vendor@apex.com",
+      "role": "vendor"
     },
     "tokens": {
       "accessToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6...",

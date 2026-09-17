@@ -13,6 +13,9 @@ import {
   getSavedPropertiesController,
   getListingAnalyticsController,
   updateListingStatusController,
+  renewPropertyController,
+  relistPropertyController,
+  getPropertyCompletionController,
   upgradeListingController,
   reportPropertyController,
   getPropertyByIdController,
@@ -24,6 +27,7 @@ import {
 } from './property.controller';
 import { getLocalityHotspotsController } from '../analytics/analytics.controller';
 import { topBanksQuerySchema } from '../auction/auction.validator';
+import { getQuestionsController, createQuestionController, getQAStatsController } from '../qa';
 import { authenticate, optionalAuth, authorizeRoles, validateRequest, cacheResponse, writeRateLimiter } from '../../middlewares';
 import { enforceListingQuota } from '../../middlewares/subscription.middleware';
 import {
@@ -125,6 +129,26 @@ router.put(
   updateListingStatusController
 );
 
+router.post(
+  '/:id/renew',
+  authenticate,
+  writeRateLimiter,
+  renewPropertyController
+);
+
+router.post(
+  '/:id/relist',
+  authenticate,
+  writeRateLimiter,
+  relistPropertyController
+);
+
+router.get(
+  '/:id/completion',
+  optionalAuth,
+  getPropertyCompletionController
+);
+
 router.put(
   '/:id/upgrade',
   authenticate,
@@ -140,5 +164,25 @@ router.post(
   validateRequest({ body: reportPropertySchema }),
   reportPropertyController
 );
+
+// --- Property Q&A Integration ---
+router.get('/:id/questions', optionalAuth, cacheResponse('qa:list', 120), (req, res, next) => {
+  req.query.targetType = 'property';
+  req.query.targetId = req.params.id;
+  return getQuestionsController(req, res, next);
+});
+
+router.post('/:id/questions', authenticate, writeRateLimiter, (req, res, next) => {
+  req.body.targetType = 'property';
+  req.body.targetId = req.params.id;
+  req.body.property = req.params.id;
+  return createQuestionController(req, res, next);
+});
+
+router.get('/:id/qa-stats', cacheResponse('qa:stats', 300), (req, res, next) => {
+  req.params.targetType = 'property';
+  req.params.targetId = req.params.id;
+  return getQAStatsController(req, res, next);
+});
 
 export const propertyRoutes = router;

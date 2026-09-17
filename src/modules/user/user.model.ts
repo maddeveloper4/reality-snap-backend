@@ -1,5 +1,6 @@
 import { Schema, model, Document, Types } from 'mongoose';
 import bcrypt from 'bcryptjs';
+import { IdGeneratorService } from '../../services/id-generator.service';
 
 export type UserRole = 'buyer' | 'agent' | 'owner' | 'builder' | 'vendor' | 'admin';
 
@@ -52,6 +53,7 @@ export interface IUserDocument extends Document<Types.ObjectId> {
   phone?: string;
   password?: string;
   role: UserRole;
+  customId?: string;
   avatar?: string;
   isEmailVerified: boolean;
   isPhoneVerified: boolean;
@@ -126,6 +128,13 @@ const userSchema = new Schema<IUserDocument>(
       required: true,
       index: true,
     },
+    customId: {
+      type: String,
+      unique: true,
+      sparse: true,
+      trim: true,
+      index: true,
+    },
     avatar: { type: String, trim: true, default: null },
     isEmailVerified: { type: Boolean, default: false },
     isPhoneVerified: { type: Boolean, default: false },
@@ -171,6 +180,18 @@ const userSchema = new Schema<IUserDocument>(
   },
   { timestamps: true }
 );
+
+// Auto-generate unique customId for new users if not provided
+userSchema.pre('validate', async function (next) {
+  if (this.isNew && !this.customId) {
+    try {
+      this.customId = await IdGeneratorService.getNextId(this.role || 'buyer');
+    } catch (error: any) {
+      return next(error);
+    }
+  }
+  next();
+});
 
 // Hash password before save if modified
 userSchema.pre('save', async function (next) {

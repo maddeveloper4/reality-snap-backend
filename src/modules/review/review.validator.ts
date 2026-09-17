@@ -28,8 +28,13 @@ export const updateReviewSchema = z.object({
 });
 
 export const reviewQuerySchema = z.object({
-  targetType: z.enum(['property', 'project', 'builder', 'vendor', 'agent']).optional(),
-  targetId: z.string().optional(),
+  targetType: z.enum(['property', 'project', 'builder', 'vendor', 'agent'], {
+    required_error: 'targetType is required',
+    invalid_type_error: 'Invalid targetType',
+  }),
+  targetId: z.string({
+    required_error: 'targetId is required',
+  }).min(1, 'targetId is required'),
   page: z.coerce.number().min(1).default(1),
   limit: z.coerce.number().min(1).max(100).default(10),
 });

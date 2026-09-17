@@ -100,7 +100,9 @@ describe('API: AI Endpoints Supertest with Real MongoDB Container', () => {
   });
 
   it('GET /api/v1/ai/legal-analysis/:propertyId - legal analysis', async () => {
-    const res = await request(app).get(`/api/v1/ai/legal-analysis/${samplePropertyId}`);
+    const res = await request(app)
+      .get(`/api/v1/ai/legal-analysis/${samplePropertyId}`)
+      .set('Authorization', `Bearer ${authToken}`);
 
     expect(res.status).toBe(200);
     expect(res.body.success).toBe(true);

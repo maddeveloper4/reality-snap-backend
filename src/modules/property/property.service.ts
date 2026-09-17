@@ -1,4 +1,4 @@
-import { Property, IPropertyDocument } from './property.model';
+import { Property, IPropertyDocument, PROPERTY_EXPIRY_DAYS } from './property.model';
 import { User } from '../user/user.model';
 import { Project } from '../project/project.model';
 import { Builder } from '../builder/builder.model';
@@ -33,6 +33,8 @@ import {
   parsePaginationParams,
   buildPaginationMeta,
   buildDeterministicSort,
+  cacheInvalidateNamespace,
+  CACHE_KEYS,
 } from '../../utils';
 import { Types } from 'mongoose';
 
@@ -190,6 +192,8 @@ export class PropertyService {
       parcelAreaSqFt = metrics.sqft;
     }
 
+    const expiresAt = new Date(Date.now() + PROPERTY_EXPIRY_DAYS * 24 * 60 * 60 * 1000);
+
     const property = await Property.create({
       ...input,
       parcelAreaSqm,
@@ -198,6 +202,7 @@ export class PropertyService {
       owner: new Types.ObjectId(ownerId),
       builder: input.builder ? new Types.ObjectId(input.builder) : undefined,
       project: input.project ? new Types.ObjectId(input.project) : undefined,
+      expiresAt,
     });
 
     // Send property submission confirmation email to owner
@@ -917,6 +922,11 @@ export class PropertyService {
       }
     }
 
+    // If reactivating an expired listing or one whose expiry has elapsed, refresh expiresAt for 45 days
+    if (input.status === 'available' && (property.status === 'expired' || !property.expiresAt || property.expiresAt <= new Date())) {
+      property.expiresAt = new Date(Date.now() + PROPERTY_EXPIRY_DAYS * 24 * 60 * 60 * 1000);
+    }
+
     property.status = input.status as any;
     await property.save();
 
@@ -942,6 +952,162 @@ export class PropertyService {
     }
 
     return property;
+  }
+
+  static async renewProperty(propertyId: string, userId: string, userRole: string) {
+    const property = await Property.findById(propertyId);
+    if (!property) throw new AppError('Property not found', 404);
+
+    if (property.owner.toString() !== userId && userRole !== 'admin') {
+      throw new AppError('Unauthorized: You can only renew your own property listing', 403);
+    }
+
+    property.status = 'available';
+    property.expiresAt = new Date(Date.now() + PROPERTY_EXPIRY_DAYS * 24 * 60 * 60 * 1000);
+    await property.save();
+
+    NotificationService.createNotification(userId, {
+      title: 'Listing Renewed Successfully',
+      message: `Your property listing "${property.title}" has been renewed for 45 days. It is now active on Reality Snap until ${property.expiresAt.toLocaleDateString('en-IN')}.`,
+      type: 'property_update',
+      link: `/properties/${property._id}`,
+    }).catch(() => {});
+
+    return property;
+  }
+
+  /**
+   * Relists an expired property by creating a BRAND NEW property listing document.
+   * Preserves the original expired property for historical tracking and auditing.
+   * Assigns a fresh 45-day validity period and links back via relistedFrom.
+   */
+  static async relistProperty(propertyId: string, userId: string, userRole: string) {
+    const original = await Property.findById(propertyId);
+    if (!original) throw new AppError('Original property listing not found', 404);
+
+    if (original.owner.toString() !== userId && userRole !== 'admin') {
+      throw new AppError('Unauthorized: You can only relist your own property listing', 403);
+    }
+
+    const uniqueSuffix = Date.now().toString(36) + Math.random().toString(36).substring(2, 6);
+    const newSlug = `${original.slug.split('-relist')[0]}-relist-${uniqueSuffix}`;
+
+    const newPropertyData: any = original.toObject();
+    delete newPropertyData._id;
+    delete newPropertyData.createdAt;
+    delete newPropertyData.updatedAt;
+    delete newPropertyData.__v;
+
+    newPropertyData.slug = newSlug;
+    newPropertyData.status = 'available';
+    newPropertyData.views = 0;
+    newPropertyData.reportsCount = 0;
+    newPropertyData.relistedFrom = original._id;
+    newPropertyData.relistedAt = new Date();
+    newPropertyData.expiresAt = new Date(Date.now() + PROPERTY_EXPIRY_DAYS * 24 * 60 * 60 * 1000);
+
+    const newProperty = await Property.create(newPropertyData);
+
+    // Keep original property archived as expired if not already marked
+    if (original.status !== 'expired') {
+      original.status = 'expired';
+      await original.save();
+    }
+
+    await cacheInvalidateNamespace(CACHE_KEYS.propertyList);
+
+    NotificationService.createNotification(userId, {
+      title: 'Property Relisted Successfully',
+      message: `Your property "${newProperty.title}" has been relisted as a new listing with a fresh 45-day active period until ${newProperty.expiresAt?.toLocaleDateString('en-IN')}.`,
+      type: 'property_update',
+      link: `/properties/${newProperty._id}`,
+    }).catch(() => {});
+
+    return newProperty;
+  }
+
+  /**
+   * Calculates dynamic completion percentage for a property listing.
+   */
+  static calculatePropertyCompletion(property: IPropertyDocument | any): {
+    percentage: number;
+    breakdown: {
+      basicInfo: number;
+      location: number;
+      pricing: number;
+      media: number;
+      featuresAndAmenities: number;
+    };
+    missingFields: string[];
+  } {
+    let score = 0;
+    const missing: string[] = [];
+
+    // 1. Basic Info (Max 25)
+    let basicScore = 0;
+    if (property.title && property.title.length >= 5) basicScore += 10;
+    else missing.push('Title (min 5 chars)');
+    if (property.description && property.description.length >= 10) basicScore += 10;
+    else missing.push('Description (min 10 chars)');
+    if (property.listingType && property.propertyType) basicScore += 5;
+    else missing.push('Property / Listing Type');
+    score += basicScore;
+
+    // 2. Location (Max 20)
+    let locationScore = 0;
+    if (property.address?.locality && property.address?.city) locationScore += 10;
+    else missing.push('City & Locality');
+    if (property.location?.coordinates && property.location.coordinates.length === 2 && (property.location.coordinates[0] !== 0 || property.location.coordinates[1] !== 0)) {
+      locationScore += 10;
+    } else if (property.address?.street || property.address?.pincode) {
+      locationScore += 5;
+      missing.push('Map Location Pin');
+    } else {
+      missing.push('Map Location Coordinates');
+    }
+    score += locationScore;
+
+    // 3. Pricing (Max 20)
+    let priceScore = 0;
+    if (property.price && property.price > 0) priceScore += 15;
+    else missing.push('Price');
+    if (property.priceSheetUrl) priceScore += 5;
+    score += priceScore;
+
+    // 4. Media (Max 20)
+    let mediaScore = 0;
+    const mediaCount = Array.isArray(property.media) ? property.media.length : 0;
+    if (mediaCount >= 5) mediaScore += 20;
+    else if (mediaCount >= 1) {
+      mediaScore += 10;
+      missing.push('Additional Property Photos (at least 5 recommended)');
+    } else {
+      missing.push('Property Photos');
+    }
+    score += mediaScore;
+
+    // 5. Features, Amenities & Highlights (Max 15)
+    let featScore = 0;
+    if (property.features?.areaSqFt > 0) featScore += 5;
+    else missing.push('Area (Sq. Ft.)');
+    if (Array.isArray(property.amenities) && property.amenities.length > 0) featScore += 5;
+    else missing.push('Amenities');
+    if (property.briefing || (Array.isArray(property.highlights) && property.highlights.length > 0)) featScore += 5;
+    score += featScore;
+
+    const percentage = Math.min(100, Math.round(score));
+
+    return {
+      percentage,
+      breakdown: {
+        basicInfo: basicScore,
+        location: locationScore,
+        pricing: priceScore,
+        media: mediaScore,
+        featuresAndAmenities: featScore,
+      },
+      missingFields: missing,
+    };
   }
 
   static async upgradeListing(propertyId: string, userId: string, userRole: string, input: UpgradeTierInput) {

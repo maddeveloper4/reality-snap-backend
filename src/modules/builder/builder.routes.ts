@@ -14,6 +14,10 @@ import {
   addBuilderAccreditationController,
   removeBuilderAccreditationController,
   verifyBuilderAccreditationController,
+  addBuilderPortfolioItemController,
+  updateBuilderPortfolioItemController,
+  deleteBuilderPortfolioItemController,
+  getBuilderCompletionController,
 } from './builder.controller';
 import { authenticate, optionalAuth, authorizeRoles, validateRequest, cacheResponse, writeRateLimiter } from '../../middlewares';
 import {
@@ -25,6 +29,7 @@ import {
   verifyBuilderAwardSchema,
   addBuilderAccreditationSchema,
   verifyBuilderAccreditationSchema,
+  builderPortfolioItemSchema,
 } from './builder.validator';
 
 import { Types } from 'mongoose';
@@ -38,6 +43,7 @@ const router = Router();
 router.get('/my-profile', authenticate, getMyBuilderProfileController);
 router.get('/', cacheResponse('builder:list', 300), validateRequest({ query: builderQuerySchema }), getBuildersController);
 router.get('/:id', cacheResponse('builder:detail', 300), getBuilderByIdController);
+router.get('/:id/completion', optionalAuth, getBuilderCompletionController);
 router.get('/:id/projects', cacheResponse('builder:projects', 300), getProjectsByBuilderController);
 
 router.post(
@@ -171,6 +177,30 @@ router.patch(
   authorizeRoles('admin'),
   validateRequest({ body: verifyBuilderAccreditationSchema }),
   verifyBuilderAccreditationController
+);
+
+// --- Builder Portfolio Management ---
+router.post(
+  '/:id/portfolio',
+  authenticate,
+  authorizeRoles('builder', 'admin'),
+  validateRequest({ body: builderPortfolioItemSchema }),
+  addBuilderPortfolioItemController
+);
+
+router.put(
+  '/:id/portfolio/:portfolioId',
+  authenticate,
+  authorizeRoles('builder', 'admin'),
+  validateRequest({ body: builderPortfolioItemSchema.partial() }),
+  updateBuilderPortfolioItemController
+);
+
+router.delete(
+  '/:id/portfolio/:portfolioId',
+  authenticate,
+  authorizeRoles('builder', 'admin'),
+  deleteBuilderPortfolioItemController
 );
 
 export const builderRoutes = router;

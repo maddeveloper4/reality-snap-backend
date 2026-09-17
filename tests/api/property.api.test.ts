@@ -17,6 +17,17 @@ describe('API: Property Endpoints Supertest with Real MongoDB Container', () => 
       role: 'owner',
     });
     token = regRes.body.data.accessToken;
+
+    const { Subscription } = await import('../../src/modules/payment/subscription.model');
+    await Subscription.create({
+      user: regRes.body.data.user?._id || regRes.body.data.user?.id,
+      plan: 'platinum',
+      billingCycle: 'yearly',
+      status: 'active',
+      gateway: 'razorpay',
+      startDate: new Date(),
+      endDate: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000),
+    });
   }, 120000);
 
   afterAll(async () => {

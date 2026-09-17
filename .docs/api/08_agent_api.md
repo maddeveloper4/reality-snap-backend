@@ -15,13 +15,18 @@ The Agent API manages registered real estate agents, broker verification badges,
 ---
 
 ### 2. Agent Management
-- `GET /api/v1/agents/:id`: Detailed agent profile & active listings.
+- `GET /api/v1/agents/:id`: Detailed agent profile & active listings. Returns `agentId` (e.g. `AGT-1001`).
 - `POST /api/v1/agents`: Register as verified real estate agent.
 - `PATCH /api/v1/agents/:id`: Update agent bio, coverage areas & license credentials (Owner or Admin).
 - `DELETE /api/v1/agents/:id`: Delete agent profile (Owner or Admin).
 - `PATCH /api/v1/agents/:id/verify`: Toggle RERA / admin verified agent badge (Admin only).
   - Body: `{ "isVerified": true, "reason": "optional reason for rejection" }`
   - Email Delivery: Dispatches branded `getAgentApprovedEmail` on verification or `getAgentRejectedEmail` on rejection.
+
+> [!NOTE]
+> **Role-Based Agent Identifier (`agentId`)**:
+> Agents are assigned a sequential custom ID with prefix `AGT-` (e.g., `AGT-1001`, `AGT-1002`). Agents can log in via `/api/v1/auth/login` using either their registered email address or their `agentId` (or `customId`).
+
 
 
 ---

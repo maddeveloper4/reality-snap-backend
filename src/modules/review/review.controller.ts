@@ -4,7 +4,7 @@ import { AppError, sendSuccess, asyncHandler } from '../../utils';
 
 export const createReviewController = asyncHandler(async (req: Request, res: Response) => {
   if (!req.user && (!req.body.reviewerName || !req.body.reviewerEmail)) {
-    throw new AppError('Guest reviews require reviewerName and reviewerEmail', 400);
+    throw new AppError('Authentication required or guest details (reviewerName, reviewerEmail) must be provided', 401);
   }
   const review = await ReviewService.createReview(req.user?.id, req.body);
   return sendSuccess(res, 201, 'Review submitted successfully', review);

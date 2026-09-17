@@ -1,4 +1,5 @@
 import { Schema, model, Document, Types } from 'mongoose';
+import { IdGeneratorService } from '../../services/id-generator.service';
 
 export interface IBuilderAward {
   _id?: Types.ObjectId;
@@ -21,8 +22,20 @@ export interface IBuilderAccreditation {
   createdAt?: Date;
 }
 
+export interface IBuilderPortfolioItem {
+  _id?: Types.ObjectId;
+  title: string;
+  description?: string;
+  images?: string[];
+  videoUrls?: string[];
+  virtualTourUrl?: string;
+  completionYear?: number;
+  location?: string;
+}
+
 export interface IBuilderDocument extends Document<Types.ObjectId> {
   name: string;
+  builderId?: string;
   slug: string;
   logo?: string;
   coverImage?: string;
@@ -43,6 +56,7 @@ export interface IBuilderDocument extends Document<Types.ObjectId> {
   owner?: Types.ObjectId;
   awards?: IBuilderAward[];
   accreditations?: IBuilderAccreditation[];
+  portfolio?: IBuilderPortfolioItem[];
   createdAt: Date;
   updatedAt: Date;
 }
@@ -73,6 +87,13 @@ const builderAccreditationSchema = new Schema<IBuilderAccreditation>({
 const builderSchema = new Schema<IBuilderDocument>(
   {
     name: { type: String, required: true, trim: true, minlength: 2, maxlength: 150 },
+    builderId: {
+      type: String,
+      unique: true,
+      sparse: true,
+      trim: true,
+      index: true,
+    },
     slug: { type: String, required: true, unique: true, lowercase: true, index: true },
     logo: { type: String, trim: true },
     coverImage: { type: String, trim: true },
@@ -93,9 +114,38 @@ const builderSchema = new Schema<IBuilderDocument>(
     owner: { type: Schema.Types.ObjectId, ref: 'User', sparse: true },
     awards: [builderAwardSchema],
     accreditations: [builderAccreditationSchema],
+    portfolio: [
+      {
+        title: { type: String, required: true },
+        description: { type: String },
+        images: [{ type: String }],
+        videoUrls: [{ type: String }],
+        virtualTourUrl: { type: String, trim: true },
+        completionYear: { type: Number },
+        location: { type: String, trim: true },
+      },
+    ],
   },
   { timestamps: true }
 );
+
+builderSchema.pre('validate', async function (next) {
+  if (this.isNew && !this.builderId) {
+    try {
+      if (this.owner) {
+        const ownerUser: any = await model('User').findById(this.owner).select('customId');
+        if (ownerUser && ownerUser.customId) {
+          this.builderId = ownerUser.customId;
+          return next();
+        }
+      }
+      this.builderId = await IdGeneratorService.getNextId('builder');
+    } catch (err: any) {
+      return next(err);
+    }
+  }
+  next();
+});
 
 builderSchema.index({ name: 'text', city: 'text' });
 
