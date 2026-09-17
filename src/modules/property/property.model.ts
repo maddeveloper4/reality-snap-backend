@@ -72,6 +72,12 @@ export interface IPropertyDocument extends Document<Types.ObjectId> {
     age?: string;
     possessionStatus?: string;
   };
+  briefing?: string;
+  highlights?: Array<{
+    icon: string;
+    title: string;
+    description: string;
+  }>;
   amenities: string[];
   media: Array<{
     url: string;
@@ -186,6 +192,14 @@ const propertySchema = new Schema<IPropertyDocument>(
       age: { type: String, trim: true },
       possessionStatus: { type: String, trim: true },
     },
+    briefing: { type: String },
+    highlights: [
+      {
+        icon: { type: String, required: true },
+        title: { type: String, required: true },
+        description: { type: String, required: true },
+      },
+    ],
     amenities: [{ type: String }],
     media: [
       {
