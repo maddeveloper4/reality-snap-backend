@@ -12,6 +12,9 @@ import { NotificationService } from '../notification/notification.service';
 import {
   CreatePropertyInput,
   UpdatePropertyInput,
+  SavePropertyDraftInput,
+  PublishPropertyInput,
+  createPropertySchema,
   PropertyQueryInput,
   SavedPropertiesQueryInput,
   PolygonSearchInput,
@@ -232,13 +235,156 @@ export class PropertyService {
     return property;
   }
 
+  static async saveDraft(userId: string, input: SavePropertyDraftInput, targetDraftId?: string) {
+    const draftId = targetDraftId || input.draftId;
+
+    if (draftId && Types.ObjectId.isValid(draftId)) {
+      const existingDraft = await Property.findById(draftId);
+      if (!existingDraft) {
+        throw new AppError('Draft property listing not found', 404);
+      }
+
+      if (existingDraft.owner.toString() !== userId) {
+        throw new AppError('Unauthorized: You can only update your own draft property listing', 403);
+      }
+
+      const { draftId: _ignored, ...fieldsToUpdate } = input;
+
+      if (fieldsToUpdate.address) {
+        existingDraft.address = {
+          ...existingDraft.address,
+          ...fieldsToUpdate.address,
+        };
+        delete fieldsToUpdate.address;
+      }
+
+      if (fieldsToUpdate.features) {
+        existingDraft.features = {
+          ...existingDraft.features,
+          ...fieldsToUpdate.features,
+        };
+        delete fieldsToUpdate.features;
+      }
+
+      Object.assign(existingDraft, fieldsToUpdate);
+      existingDraft.status = 'draft';
+      await existingDraft.save();
+      return existingDraft;
+    }
+
+    const { draftId: _ignored, ...fields } = input;
+    const newDraft = new Property({
+      ...fields,
+      status: 'draft',
+      owner: new Types.ObjectId(userId),
+    });
+
+    await newDraft.save();
+    return newDraft;
+  }
+
+  static async publishDraft(propertyId: string, userId: string, userRole: string, fullData?: any) {
+    if (!Types.ObjectId.isValid(propertyId)) {
+      throw new AppError('Invalid property ID format', 400);
+    }
+
+    const property = await Property.findById(propertyId);
+    if (!property) {
+      throw new AppError('Property listing not found', 404);
+    }
+
+    if (property.owner.toString() !== userId && userRole !== 'admin') {
+      throw new AppError('Unauthorized: You can only publish your own property listing', 403);
+    }
+
+    if (property.status !== 'draft') {
+      throw new AppError(`Cannot publish property: listing is already marked as ${property.status}`, 400);
+    }
+
+    if (fullData && typeof fullData === 'object') {
+      const { draftId: _ignored, ...fields } = fullData;
+      if (fields.address) {
+        property.address = { ...property.address, ...fields.address };
+        delete fields.address;
+      }
+      if (fields.features) {
+        property.features = { ...property.features, ...fields.features };
+        delete fields.features;
+      }
+      Object.assign(property, fields);
+    }
+
+    // Validate that all required publication fields are present
+    const validationObject: Record<string, any> = {
+      title: property.title,
+      description: property.description,
+      price: property.price,
+      listingType: property.listingType,
+      propertyType: property.propertyType,
+      propertySubType: property.propertySubType,
+      address: property.address,
+      features: property.features,
+      amenities: property.amenities || [],
+      media: property.media || [],
+      videoUrl: property.videoUrl,
+      virtualTourUrl: property.virtualTourUrl,
+      ownershipDocument: property.ownershipDocument,
+      builder: property.builder?.toString(),
+      project: property.project?.toString(),
+      reraNumber: property.reraNumber,
+    };
+
+    const parsed = createPropertySchema.safeParse(validationObject);
+    if (!parsed.success) {
+      const errorMessages = parsed.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join(', ');
+      throw new AppError(`Cannot publish draft due to missing required fields: ${errorMessages}`, 400);
+    }
+
+    if (!property.slug || property.slug.startsWith('draft-prop-')) {
+      property.slug = await this.generateSlug(property.title);
+    }
+
+    property.status = 'available';
+    property.expiresAt = new Date(Date.now() + PROPERTY_EXPIRY_DAYS * 24 * 60 * 60 * 1000);
+    await property.save();
+
+    const userPromise = User.findById(userId);
+    if (userPromise && typeof (userPromise as any).then === 'function') {
+      (userPromise as any).then((user: any) => {
+        if (user && user.email) {
+          const emailData = getPropertySubmittedEmail({
+            ownerName: user.name,
+            propertyTitle: property.title,
+            propertyId: property._id.toString(),
+            locality: property.address?.locality,
+            city: property.address?.city,
+          });
+          sendEmail({
+            to: user.email,
+            subject: emailData.subject,
+            text: emailData.text,
+            html: emailData.html,
+          }).catch(() => {});
+        }
+      }).catch(() => {});
+    }
+
+    this.triggerSavedSearchAlerts(property).catch(() => {});
+
+    return property;
+  }
 
   static async getProperties(query: PropertyQueryInput, currentUserId?: string) {
     const filter: Record<string, any> = {};
 
     if (query.status) {
-      if (query.status !== 'all') {
+      if (query.status === 'draft') {
+        filter.status = 'draft';
+        filter.owner = currentUserId ? new Types.ObjectId(currentUserId) : new Types.ObjectId();
+      } else if (query.status !== 'all') {
         filter.status = query.status;
+      } else {
+        filter.status = { $ne: 'draft' };
       }
     } else {
       filter.status = 'available';
@@ -1173,6 +1319,14 @@ export class PropertyService {
 
     if (!property) {
       throw new AppError('Property listing not found', 404);
+    }
+
+    // User-scoped isolation: Draft properties can only be viewed by their owner
+    if (property.status === 'draft') {
+      const ownerId = (property.owner as any)?._id?.toString() || property.owner?.toString();
+      if (!currentUserId || ownerId !== currentUserId) {
+        throw new AppError('Property listing not found', 404);
+      }
     }
 
     // Atomic out-of-band view count increment

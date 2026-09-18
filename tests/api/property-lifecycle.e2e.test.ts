@@ -464,6 +464,109 @@ describe('E2E: Full Property Lifecycle & Business Workflow Suite', () => {
       expect(typeof myProp.leadsCount).toBe('number');
     });
 
+    // =========================================================================
+    // STEPPED FORM DRAFT WORKFLOW & USER-SCOPED ISOLATION TESTS
+    // =========================================================================
+    let draftPropertyId: string;
+
+    it('should allow seller to save partial stepped form as a draft (201)', async () => {
+      const draftRes = await request(app)
+        .post('/api/v1/properties/draft')
+        .set('Authorization', `Bearer ${sellerToken}`)
+        .send({
+          title: `Draft Stepped Villa ${timestamp}`,
+          propertyType: 'villa',
+          listingType: 'sale',
+        });
+
+      expect(draftRes.status).toBe(201);
+      expect(draftRes.body.success).toBe(true);
+      expect(draftRes.body.data.status).toBe('draft');
+      expect(draftRes.body.data.title).toContain('Draft Stepped Villa');
+      draftPropertyId = draftRes.body.data._id;
+    });
+
+    it('should allow seller to update existing draft on step 2 via PUT /draft/:id (201)', async () => {
+      const updateDraftRes = await request(app)
+        .put(`/api/v1/properties/draft/${draftPropertyId}`)
+        .set('Authorization', `Bearer ${sellerToken}`)
+        .send({
+          description: 'Step 2: Adding detailed description and features for draft property',
+          address: {
+            locality: 'Gachibowli',
+            city: 'Hyderabad',
+            state: 'Telangana',
+          },
+          features: {
+            areaSqFt: 2800,
+            bedrooms: 3,
+            bathrooms: 3,
+          },
+        });
+
+      expect(updateDraftRes.status).toBe(201);
+      expect(updateDraftRes.body.success).toBe(true);
+      expect(updateDraftRes.body.data.status).toBe('draft');
+      expect(updateDraftRes.body.data.address.city).toBe('Hyderabad');
+    });
+
+    it('should include the draft in seller my-listings endpoint with status draft (200)', async () => {
+      const myListingsRes = await request(app)
+        .get('/api/v1/properties/my-listings')
+        .set('Authorization', `Bearer ${sellerToken}`);
+
+      expect(myListingsRes.status).toBe(200);
+      expect(myListingsRes.body.success).toBe(true);
+      const draftProp = myListingsRes.body.data.find((p: any) => p._id === draftPropertyId);
+      expect(draftProp).toBeDefined();
+      expect(draftProp.status).toBe('draft');
+    });
+
+    it('should strictly isolate the draft from public property catalog search (200)', async () => {
+      const publicRes = await request(app).get('/api/v1/properties');
+
+      expect(publicRes.status).toBe(200);
+      expect(publicRes.body.data.some((p: any) => p._id === draftPropertyId)).toBe(false);
+
+      // Even with status=all, public search should NOT leak drafts
+      const allStatusRes = await request(app).get('/api/v1/properties?status=all');
+      expect(allStatusRes.status).toBe(200);
+      expect(allStatusRes.body.data.some((p: any) => p._id === draftPropertyId)).toBe(false);
+    });
+
+    it('should prevent buyer from viewing draft directly by ID (404)', async () => {
+      const buyerRes = await request(app)
+        .get(`/api/v1/properties/${draftPropertyId}`)
+        .set('Authorization', `Bearer ${buyerToken}`);
+
+      expect(buyerRes.status).toBe(404);
+      expect(buyerRes.body.success).toBe(false);
+    });
+
+    it('should allow seller to publish draft when all required fields are provided (200)', async () => {
+      const publishRes = await request(app)
+        .post(`/api/v1/properties/${draftPropertyId}/publish`)
+        .set('Authorization', `Bearer ${sellerToken}`)
+        .send({
+          price: 18500000,
+          media: [
+            {
+              url: 'https://reality-snap.s3.ap-south-1.amazonaws.com/properties/villa.jpg',
+              order: 0,
+            },
+          ],
+        });
+
+      expect(publishRes.status).toBe(200);
+      expect(publishRes.body.success).toBe(true);
+      expect(publishRes.body.data.status).toBe('available');
+      expect(publishRes.body.data.expiresAt).toBeDefined();
+
+      // Now it appears in public catalog
+      const publicAfterPublishRes = await request(app).get('/api/v1/properties');
+      expect(publicAfterPublishRes.body.data.some((p: any) => p._id === draftPropertyId)).toBe(true);
+    });
+
     it('should allow buyer to save property to their wishlist (200)', async () => {
       const saveRes = await request(app)
         .post(`/api/v1/users/save-property/${createdPropertyId}`)

@@ -89,7 +89,7 @@ export const getMyListingsController = asyncHandler(async (req: Request, res: Re
 });
 
 export const getVendorByIdController = asyncHandler(async (req: Request, res: Response) => {
-  const vendor = await VendorService.getVendorById(req.params.id);
+  const vendor = await VendorService.getVendorById(req.params.id, req.user?.id);
   return sendSuccess(res, 200, 'Vendor details retrieved', vendor);
 });
 
@@ -175,8 +175,29 @@ export const deleteVendorSlotController = asyncHandler(async (req: Request, res:
 });
 
 export const getVendorCompletionController = asyncHandler(async (req: Request, res: Response) => {
-  const vendor = await VendorService.getVendorById(req.params.id);
+  const vendor = await VendorService.getVendorById(req.params.id, req.user?.id);
   const completion = VendorService.calculateVendorProfileCompletion(vendor);
   return sendSuccess(res, 200, 'Vendor profile completion calculated', completion);
+});
+
+export const saveVendorDraftController = asyncHandler(async (req: Request, res: Response) => {
+  const draft = await VendorService.saveDraft(
+    req.user!.id,
+    req.body,
+    req.params.id || req.body.draftId
+  );
+  await cacheInvalidateNamespace(CACHE_KEYS.vendorList);
+  return sendSuccess(res, 201, 'Vendor draft saved successfully', draft);
+});
+
+export const publishVendorDraftController = asyncHandler(async (req: Request, res: Response) => {
+  const vendor = await VendorService.publishDraft(
+    req.params.id,
+    req.user!.id,
+    req.body
+  );
+  await cacheInvalidateNamespace(CACHE_KEYS.vendorList);
+  await cacheInvalidateNamespace(CACHE_KEYS.vendorDetail);
+  return sendSuccess(res, 200, 'Vendor listing published successfully', vendor);
 });
 

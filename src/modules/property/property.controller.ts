@@ -177,3 +177,25 @@ export const getPropertyCompletionController = asyncHandler(async (req: Request,
   return sendSuccess(res, 200, 'Property completion calculated', completion);
 });
 
+export const savePropertyDraftController = asyncHandler(async (req: Request, res: Response) => {
+  const draft = await PropertyService.saveDraft(
+    req.user!.id,
+    req.body,
+    req.params.id || req.body.draftId
+  );
+  await cacheInvalidateNamespace(CACHE_KEYS.propertyList);
+  return sendSuccess(res, 201, 'Property draft saved successfully', draft);
+});
+
+export const publishPropertyDraftController = asyncHandler(async (req: Request, res: Response) => {
+  const property = await PropertyService.publishDraft(
+    req.params.id,
+    req.user!.id,
+    req.user!.role,
+    req.body
+  );
+  await cacheInvalidateNamespace(CACHE_KEYS.propertyList);
+  await cacheInvalidateNamespace(CACHE_KEYS.propertyDetail);
+  return sendSuccess(res, 200, 'Property listing published successfully', property);
+});
+

@@ -117,8 +117,103 @@ export const createPropertySchema = z.object({
 
 export const updatePropertySchema = createPropertySchema.partial();
 
+export const draftAddressSchema = z
+  .object({
+    line1: z.string().optional(),
+    street: z.string().optional(),
+    landmark: z.string().optional(),
+    locality: z.string().optional(),
+    city: z.string().optional(),
+    state: z.string().optional(),
+    pincode: z.string().optional(),
+    country: z.string().optional().default('India'),
+  })
+  .partial();
+
+export const draftFeaturesSchema = z
+  .object({
+    bedrooms: z.number().min(0).optional(),
+    bathrooms: z.number().min(0).optional(),
+    balconies: z.number().min(0).optional(),
+    areaSqFt: z.number().nonnegative().optional(),
+    furnishing: z.enum(['unfurnished', 'semi-furnished', 'fully-furnished', 'furnished']).optional(),
+    parking: z.number().min(0).optional(),
+    floorNumber: z.number().optional(),
+    floor: z.number().optional(),
+    totalFloors: z.number().optional(),
+    facing: z.string().optional(),
+    age: z.string().optional(),
+    possessionStatus: z.string().optional(),
+  })
+  .partial();
+
+export const savePropertyDraftSchema = z.object({
+  draftId: z.string().optional(),
+  title: z.string().max(160).optional(),
+  description: z.string().max(6000).optional(),
+  price: z.number().min(0).optional(),
+  listingType: z.enum(['sale', 'rent', 'lease', 'buy', 'sell']).optional(),
+  propertyType: z.enum(PROPERTY_TYPES).optional(),
+  propertySubType: z.string().optional(),
+  address: draftAddressSchema.optional(),
+  location: z
+    .object({
+      type: z.literal('Point').default('Point'),
+      coordinates: z.tuple([z.number(), z.number()]),
+    })
+    .optional(),
+  parcelPolygon: z
+    .object({
+      type: z.literal('Polygon').default('Polygon'),
+      coordinates: z.array(z.array(z.tuple([z.number(), z.number()]))),
+    })
+    .optional(),
+  parcelAreaSqm: z.number().nonnegative().optional(),
+  parcelAreaSqFt: z.number().nonnegative().optional(),
+  features: draftFeaturesSchema.optional(),
+  briefing: z.string().optional(),
+  highlights: z
+    .array(
+      z.object({
+        icon: z.string().optional(),
+        title: z.string().optional(),
+        description: z.string().optional(),
+      })
+    )
+    .optional(),
+  amenities: z.array(z.string()).optional(),
+  media: z
+    .array(
+      z.object({
+        url: z.string(),
+        thumbnailUrl: z.string().optional(),
+        caption: z.string().optional(),
+        order: z.number().optional(),
+      })
+    )
+    .optional(),
+  videoUrl: z.string().optional().or(z.literal('')),
+  videoUrls: z.array(z.string()).optional(),
+  virtualTourUrl: z.string().optional().or(z.literal('')),
+  ownershipDocument: z.string().optional(),
+  builder: z.string().optional(),
+  project: z.string().optional(),
+  reraNumber: z.string().optional(),
+  floorPlanUrl: z.string().optional(),
+  brochureUrl: z.string().optional(),
+  deposit: z.number().min(0).optional(),
+  operatingExpense: z.number().min(0).optional(),
+  maintenanceFee: z.number().min(0).optional(),
+  maintenancePeriod: z.enum(['monthly', 'quarterly', 'yearly', 'one-time']).optional(),
+  priceSheetUrl: z.string().optional().or(z.literal('')),
+  priceSheetName: z.string().optional(),
+  tags: z.array(z.string()).optional(),
+});
+
+export const publishPropertySchema = createPropertySchema.partial();
+
 export const propertyQuerySchema = z.object({
-  status: z.enum(['available', 'sold', 'rented', 'pending', 'in-auction', 'expired', 'rejected', 'all']).optional(),
+  status: z.enum(['draft', 'available', 'sold', 'rented', 'pending', 'in-auction', 'expired', 'rejected', 'all']).optional(),
   city: z.string().optional(),
   locality: z.string().optional(),
   listingType: z.enum(['sale', 'rent', 'lease', 'buy', 'sell']).optional(),
@@ -138,6 +233,7 @@ export const propertyQuerySchema = z.object({
   minPrice: z.coerce.number().optional(),
   maxPrice: z.coerce.number().optional(),
   bedrooms: z.coerce.number().optional(),
+  bathrooms: z.coerce.number().optional(),
   search: z.string().optional(),
   polygon: z.any().optional(),
   nearLat: z.coerce.number().optional(),
@@ -150,6 +246,12 @@ export const propertyQuerySchema = z.object({
       (v) => (v === '-views' ? 'views' : v === '-createdAt' ? 'newest' : v),
       z.enum(['price_asc', 'price_desc', 'newest', 'views']).default('newest')
     ),
+  sortBy: z
+    .preprocess(
+      (v) => (v === '-views' ? 'views' : v === '-createdAt' ? 'newest' : v),
+      z.enum(['price_asc', 'price_desc', 'newest', 'views'])
+    )
+    .optional(),
 });
 
 export const polygonSearchSchema = z.object({
@@ -176,6 +278,8 @@ export const nearbyQuerySchema = z.object({
   lat: z.coerce.number(),
   lng: z.coerce.number(),
   maxDistanceKm: z.coerce.number().default(10),
+  maxDistance: z.coerce.number().optional(),
+  limit: z.coerce.number().min(1).max(50).default(10),
 });
 
 export const mapQuerySchema = z.object({
@@ -190,7 +294,7 @@ export const compareQuerySchema = z.object({
 });
 
 export const updateStatusSchema = z.object({
-  status: z.enum(['available', 'sold', 'rented', 'pending', 'in-auction']),
+  status: z.enum(['draft', 'available', 'sold', 'rented', 'pending', 'in-auction', 'expired', 'rejected']),
 });
 
 export const upgradeTierSchema = z.object({
@@ -216,6 +320,8 @@ export const savedPropertiesQuerySchema = z.object({
 
 export type CreatePropertyInput = z.infer<typeof createPropertySchema>;
 export type UpdatePropertyInput = z.infer<typeof updatePropertySchema>;
+export type SavePropertyDraftInput = z.infer<typeof savePropertyDraftSchema>;
+export type PublishPropertyInput = z.infer<typeof publishPropertySchema>;
 export type PropertyQueryInput = z.infer<typeof propertyQuerySchema>;
 export type SavedPropertiesQueryInput = z.infer<typeof savedPropertiesQuerySchema>;
 export type PolygonSearchInput = z.infer<typeof polygonSearchSchema>;

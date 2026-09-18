@@ -87,6 +87,12 @@ export const createVendorSchema = z.object({
 
 export const updateVendorSchema = createVendorSchema.partial();
 
+export const saveVendorDraftSchema = createVendorSchema.partial().extend({
+  draftId: z.string().optional(),
+});
+
+export const publishVendorSchema = createVendorSchema.partial();
+
 export const verifyVendorSchema = z.object({
   isVerified: z.boolean().default(true),
 });
@@ -100,6 +106,7 @@ export const vendorQuerySchema = z.preprocess((val: any) => {
   }
   return val;
 }, z.object({
+  status: z.enum(['draft', 'active', 'pending', 'suspended', 'all']).optional(),
   category: z.enum(VENDOR_CATEGORIES).optional(),
   primaryCategory: z.enum(VENDOR_PRIMARY_CATEGORIES).optional(),
   subCategory: z.string().optional(),
@@ -139,6 +146,8 @@ export const updateVendorSlotStatusSchema = z.object({
 
 export type CreateVendorInput = z.infer<typeof createVendorSchema>;
 export type UpdateVendorInput = z.infer<typeof updateVendorSchema>;
+export type SaveVendorDraftInput = z.infer<typeof saveVendorDraftSchema>;
+export type PublishVendorInput = z.infer<typeof publishVendorSchema>;
 export type VerifyVendorInput = z.infer<typeof verifyVendorSchema>;
 export type VendorQueryInput = z.infer<typeof vendorQuerySchema>;
 export type AddBookingSlotsInput = z.infer<typeof addBookingSlotsSchema>;

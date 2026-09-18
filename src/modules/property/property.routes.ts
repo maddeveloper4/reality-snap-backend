@@ -24,6 +24,8 @@ import {
   getTopBanksController,
   getSimilarPropertiesController,
   downloadPropertyBrochureController,
+  savePropertyDraftController,
+  publishPropertyDraftController,
 } from './property.controller';
 import { getLocalityHotspotsController } from '../analytics/analytics.controller';
 import { topBanksQuerySchema } from '../auction/auction.validator';
@@ -33,6 +35,8 @@ import { enforceListingQuota } from '../../middlewares/subscription.middleware';
 import {
   createPropertySchema,
   updatePropertySchema,
+  savePropertyDraftSchema,
+  publishPropertySchema,
   propertyQuerySchema,
   savedPropertiesQuerySchema,
   polygonSearchSchema,
@@ -90,7 +94,41 @@ router.get(
 router.get('/:id/similar', optionalAuth, cacheResponse('property:similar', 120), getSimilarPropertiesController);
 router.get('/:id/brochure', downloadPropertyBrochureController);
 
+// User-scoped draft endpoints
+router.post(
+  '/draft',
+  authenticate,
+  writeRateLimiter,
+  validateRequest({ body: savePropertyDraftSchema }),
+  savePropertyDraftController
+);
+
+router.put(
+  '/draft/:id',
+  authenticate,
+  writeRateLimiter,
+  validateRequest({ body: savePropertyDraftSchema }),
+  savePropertyDraftController
+);
+
+router.patch(
+  '/draft/:id',
+  authenticate,
+  writeRateLimiter,
+  validateRequest({ body: savePropertyDraftSchema }),
+  savePropertyDraftController
+);
+
 router.get('/:id', optionalAuth, cacheResponse('property:detail', 120), getPropertyByIdController);
+
+router.post(
+  '/:id/publish',
+  authenticate,
+  enforceListingQuota(),
+  writeRateLimiter,
+  validateRequest({ body: publishPropertySchema }),
+  publishPropertyDraftController
+);
 
 router.post(
   '/',
