@@ -92,6 +92,8 @@ export interface IPropertyDocument extends Document<Types.ObjectId> {
   videoUrls?: string[];
   virtualTourUrl?: string;
   ownershipDocument?: string;
+  deposit?: number;
+  operatingExpense?: number;
   maintenanceFee?: number;
   maintenancePeriod?: 'monthly' | 'quarterly' | 'yearly' | 'one-time';
   priceSheetUrl?: string;
@@ -169,6 +171,8 @@ const propertySchema = new Schema<IPropertyDocument>(
       default: 'basic',
       index: true,
     },
+    deposit: { type: Number, min: 0 },
+    operatingExpense: { type: Number, min: 0 },
     maintenanceFee: { type: Number, min: 0 },
     maintenancePeriod: {
       type: String,
