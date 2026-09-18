@@ -5,6 +5,11 @@ import { AppError } from '../../src/utils';
 
 jest.mock('../../src/modules/user/user.model');
 jest.mock('../../src/modules/auth/session.model');
+jest.mock('../../src/services/id-generator.service', () => ({
+  IdGeneratorService: {
+    getNextId: jest.fn().mockResolvedValue('BYR-10001'),
+  },
+}));
 
 describe('Unit: AuthService', () => {
   beforeEach(() => {

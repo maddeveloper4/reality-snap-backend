@@ -1,10 +1,16 @@
 import { UserService } from '../../src/modules/user/user.service';
 import { User } from '../../src/modules/user/user.model';
 import { Vendor } from '../../src/modules/vendor/vendor.model';
+import { IdGeneratorService } from '../../src/services/id-generator.service';
 import { AppError } from '../../src/utils';
 
 jest.mock('../../src/modules/user/user.model');
 jest.mock('../../src/modules/vendor/vendor.model');
+jest.mock('../../src/services/id-generator.service', () => ({
+  IdGeneratorService: {
+    getNextId: jest.fn().mockResolvedValue('BYR-10099'),
+  },
+}));
 
 describe('Unit: UserService', () => {
   beforeEach(() => {
@@ -19,13 +25,30 @@ describe('Unit: UserService', () => {
       await expect(UserService.getUserById('nonexistent')).rejects.toThrow(AppError);
     });
 
-    it('should return user object if found', async () => {
-      const fakeUser = { _id: '123', name: 'John Doe' };
+    it('should return user object if found and preserve existing customId', async () => {
+      const fakeUser = { _id: '123', name: 'John Doe', role: 'buyer', customId: 'BYR-10001' };
       const populateMock = jest.fn().mockResolvedValue(fakeUser);
       (User.findById as jest.Mock).mockReturnValue({ populate: populateMock });
 
       const user = await UserService.getUserById('123');
       expect(user).toEqual(fakeUser);
+      expect(user.customId).toBe('BYR-10001');
+      expect(IdGeneratorService.getNextId).not.toHaveBeenCalled();
+    });
+
+    it('should automatically generate and persist customId if user is missing customId', async () => {
+      const fakeUser: any = { _id: '123', name: 'John Doe', role: 'buyer' };
+      const populateMock = jest.fn().mockResolvedValue(fakeUser);
+      (User.findById as jest.Mock).mockReturnValue({ populate: populateMock });
+      (User.updateOne as jest.Mock).mockResolvedValue({ modifiedCount: 1 });
+
+      const user = await UserService.getUserById('123');
+      expect(user.customId).toBe('BYR-10099');
+      expect(IdGeneratorService.getNextId).toHaveBeenCalledWith('buyer');
+      expect(User.updateOne).toHaveBeenCalledWith(
+        { _id: '123' },
+        { $set: { customId: 'BYR-10099' } }
+      );
     });
   });
 

@@ -181,9 +181,9 @@ const userSchema = new Schema<IUserDocument>(
   { timestamps: true }
 );
 
-// Auto-generate unique customId for new users if not provided
+// Auto-generate unique customId for users if not provided
 userSchema.pre('validate', async function (next) {
-  if (this.isNew && !this.customId) {
+  if (!this.customId) {
     try {
       this.customId = await IdGeneratorService.getNextId(this.role || 'buyer');
     } catch (error: any) {

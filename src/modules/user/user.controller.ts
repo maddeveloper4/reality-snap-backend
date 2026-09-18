@@ -6,12 +6,18 @@ import { UploadService } from '../upload/upload.service';
 
 export const getProfileController = asyncHandler(async (req: Request, res: Response) => {
   const user = await UserService.getUserById(req.user!.id);
-  return sendSuccess(res, 200, 'Profile retrieved successfully', user);
+  const userObj = user.toObject ? user.toObject() : { ...user };
+  delete (userObj as any).password;
+  (userObj as any).customId = user.customId || userObj.customId || null;
+  return sendSuccess(res, 200, 'Profile retrieved successfully', userObj);
 });
 
 export const updateProfileController = asyncHandler(async (req: Request, res: Response) => {
   const user = await UserService.updateProfile(req.user!.id, req.body);
-  return sendSuccess(res, 200, 'Profile updated successfully', user);
+  const userObj = user.toObject ? user.toObject() : { ...user };
+  delete (userObj as any).password;
+  (userObj as any).customId = user.customId || userObj.customId || null;
+  return sendSuccess(res, 200, 'Profile updated successfully', userObj);
 });
 
 export const deleteMyAccountController = asyncHandler(async (req: Request, res: Response) => {
@@ -103,7 +109,10 @@ export const listUsersAdminController = asyncHandler(async (req: Request, res: R
 export const getUserByIdAdminController = asyncHandler(async (req: Request, res: Response) => {
   const { id } = req.params;
   const user = await UserService.getUserByIdAdmin(id);
-  return sendSuccess(res, 200, 'User retrieved successfully', user);
+  const userObj = user.toObject ? user.toObject() : { ...user };
+  delete (userObj as any).password;
+  (userObj as any).customId = user.customId || userObj.customId || null;
+  return sendSuccess(res, 200, 'User retrieved successfully', userObj);
 });
 
 export const updateUserAdminController = asyncHandler(async (req: Request, res: Response) => {

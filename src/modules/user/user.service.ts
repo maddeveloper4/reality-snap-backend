@@ -12,13 +12,54 @@ import {
 import { AppError, createSafeSearchRegExp, buildPaginationMeta } from '../../utils';
 import { Types } from 'mongoose';
 import { Vendor } from '../vendor/vendor.model';
+import { Agent } from '../agent/agent.model';
+import { Builder } from '../builder/builder.model';
+import { IdGeneratorService } from '../../services/id-generator.service';
 
 
 export class UserService {
+  static async ensureCustomId(user: IUserDocument): Promise<string> {
+    if (user.customId) {
+      return user.customId;
+    }
+
+    let assignedId: string | null = null;
+    try {
+      if (user.role === 'vendor') {
+        const vendor = await Vendor.findOne({ owner: user._id }).select('vendorId');
+        if (vendor?.vendorId) assignedId = vendor.vendorId;
+      } else if (user.role === 'agent') {
+        const agent = await Agent.findOne({ user: user._id }).select('agentId');
+        if (agent?.agentId) assignedId = agent.agentId;
+      } else if (user.role === 'builder') {
+        const builder = await Builder.findOne({ owner: user._id }).select('builderId');
+        if (builder?.builderId) assignedId = builder.builderId;
+      }
+
+      if (!assignedId) {
+        assignedId = await IdGeneratorService.getNextId(user.role || 'buyer');
+      }
+
+      await User.updateOne({ _id: user._id }, { $set: { customId: assignedId } });
+      user.customId = assignedId;
+    } catch (error) {
+      const latest = await User.findById(user._id).select('customId');
+      if (latest?.customId) {
+        assignedId = latest.customId;
+        user.customId = latest.customId;
+      }
+    }
+
+    return assignedId || user.customId || '';
+  }
+
   static async getUserById(userId: string) {
     const user = await User.findById(userId).populate('savedProperties');
     if (!user) {
       throw new AppError('User not found', 404);
+    }
+    if (!user.customId) {
+      await this.ensureCustomId(user);
     }
     return user;
   }
@@ -315,6 +356,9 @@ export class UserService {
   static async getUserByIdAdmin(id: string) {
     const user = await User.findById(id).populate('savedProperties');
     if (!user) throw new AppError('User not found', 404);
+    if (!user.customId) {
+      await this.ensureCustomId(user);
+    }
     return user;
   }
 

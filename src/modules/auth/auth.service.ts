@@ -6,6 +6,7 @@ import { Vendor } from '../vendor/vendor.model';
 import { Agent } from '../agent/agent.model';
 import { Builder } from '../builder/builder.model';
 import { Session } from './session.model';
+import { IdGeneratorService } from '../../services/id-generator.service';
 import {
   RegisterInput,
   LoginInput,
@@ -181,6 +182,10 @@ export class AuthService {
       throw new AppError('Invalid email or password', 401);
     }
 
+    if (!user.customId) {
+      user.customId = await IdGeneratorService.getNextId(user.role || 'buyer');
+    }
+
     user.lastLogin = new Date();
     await user.save();
 
@@ -238,6 +243,9 @@ export class AuthService {
     if (user) {
       if (user.isBanned) {
         throw new AppError(`Account is suspended: ${user.banReason || 'Terms violation'}`, 403);
+      }
+      if (!user.customId) {
+        user.customId = await IdGeneratorService.getNextId(user.role || 'buyer');
       }
       user.lastLogin = new Date();
       if (!user.avatar && avatar) {
