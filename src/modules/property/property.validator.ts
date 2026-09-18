@@ -106,6 +106,8 @@ export const createPropertySchema = z.object({
   reraNumber: z.string().optional(),
   floorPlanUrl: z.string().url('Invalid floor plan URL').or(z.string().regex(/^\/?uploads\//)).optional(),
   brochureUrl: z.string().url('Invalid brochure URL').or(z.string().regex(/^\/?uploads\//)).optional(),
+  deposit: z.number().min(0).optional(),
+  operatingExpense: z.number().min(0).optional(),
   maintenanceFee: z.number().min(0).optional(),
   maintenancePeriod: z.enum(['monthly', 'quarterly', 'yearly', 'one-time']).optional(),
   priceSheetUrl: z.string().url('Invalid price sheet URL').or(z.string().regex(/^\/?uploads\//)).optional().or(z.literal('')),

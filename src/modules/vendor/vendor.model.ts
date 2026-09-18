@@ -8,7 +8,7 @@ export type VendorCategory =
   | 'home_loans'
   | 'cleaning'
   | 'packers_movers'
-  | 'general_maintenance'
+  | 'home_essentials'
   | 'electrical'
   | 'plumbing'
   | 'furniture'
