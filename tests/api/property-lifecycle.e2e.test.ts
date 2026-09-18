@@ -457,7 +457,11 @@ describe('E2E: Full Property Lifecycle & Business Workflow Suite', () => {
       expect(res.status).toBe(200);
       expect(res.body.success).toBe(true);
       expect(Array.isArray(res.body.data)).toBe(true);
-      expect(res.body.data.some((p: any) => p._id === createdPropertyId)).toBe(true);
+      const myProp = res.body.data.find((p: any) => p._id === createdPropertyId);
+      expect(myProp).toBeDefined();
+      expect(typeof myProp.views).toBe('number');
+      expect(typeof myProp.leads).toBe('number');
+      expect(typeof myProp.leadsCount).toBe('number');
     });
 
     it('should allow buyer to save property to their wishlist (200)', async () => {

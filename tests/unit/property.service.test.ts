@@ -6,6 +6,7 @@ import { Project } from '../../src/modules/project/project.model';
 import { Builder } from '../../src/modules/builder/builder.model';
 import { Auction } from '../../src/modules/auction/auction.model';
 import { Advertisement } from '../../src/modules/ad/ad.model';
+import { Lead } from '../../src/modules/lead/lead.model';
 import { AppError } from '../../src/utils';
 
 jest.mock('../../src/modules/property/property.model');
@@ -14,6 +15,7 @@ jest.mock('../../src/modules/project/project.model');
 jest.mock('../../src/modules/builder/builder.model');
 jest.mock('../../src/modules/auction/auction.model');
 jest.mock('../../src/modules/ad/ad.model');
+jest.mock('../../src/modules/lead/lead.model');
 
 describe('Unit: PropertyService', () => {
   beforeEach(() => {
@@ -414,6 +416,67 @@ describe('Unit: PropertyService', () => {
       await expect(
         PropertyService.renewProperty('prop-123', otherUserId, 'user')
       ).rejects.toThrow('Unauthorized');
+    });
+  });
+
+  describe('getMyListings', () => {
+    it('should return properties with leads and leadsCount alongside views', async () => {
+      const ownerId = new Types.ObjectId().toString();
+      const propId1 = new Types.ObjectId();
+      const propId2 = new Types.ObjectId();
+
+      const mockProperties = [
+        {
+          _id: propId1,
+          title: 'Villa Alpha',
+          views: 900,
+          owner: ownerId,
+          toObject: () => ({ _id: propId1, title: 'Villa Alpha', views: 900, owner: ownerId }),
+        },
+        {
+          _id: propId2,
+          title: 'Apartment Beta',
+          views: 450,
+          owner: ownerId,
+          toObject: () => ({ _id: propId2, title: 'Apartment Beta', views: 450, owner: ownerId }),
+        },
+      ];
+
+      const limitMock = jest.fn().mockResolvedValue(mockProperties);
+      const skipMock = jest.fn().mockReturnValue({ limit: limitMock });
+      const sortMock = jest.fn().mockReturnValue({ skip: skipMock });
+      (Property.find as jest.Mock).mockReturnValue({ sort: sortMock });
+      (Property.countDocuments as jest.Mock).mockResolvedValue(2);
+
+      // Mock Lead aggregation returning 7 leads for propId1, and 0 for propId2
+      (Lead.aggregate as jest.Mock).mockResolvedValue([
+        { _id: propId1, count: 7 },
+      ]);
+
+      const result = await PropertyService.getMyListings(ownerId, { page: 1, limit: 10 });
+
+      expect(result.properties).toHaveLength(2);
+      expect(result.properties[0]).toMatchObject({
+        title: 'Villa Alpha',
+        views: 900,
+        leads: 7,
+        leadsCount: 7,
+      });
+      expect(result.properties[1]).toMatchObject({
+        title: 'Apartment Beta',
+        views: 450,
+        leads: 0,
+        leadsCount: 0,
+      });
+      expect(result.meta).toMatchObject({
+        page: 1,
+        limit: 10,
+        total: 2,
+      });
+      expect(Lead.aggregate).toHaveBeenCalledWith([
+        { $match: { property: { $in: [propId1, propId2] } } },
+        { $group: { _id: '$property', count: { $sum: 1 } } },
+      ]);
     });
   });
 });

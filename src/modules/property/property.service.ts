@@ -6,6 +6,7 @@ import { Agent } from '../agent/agent.model';
 import { Auction } from '../auction/auction.model';
 import { AuctionService } from '../auction/auction.service';
 import { Advertisement } from '../ad/ad.model';
+import { Lead } from '../lead/lead.model';
 import { SavedSearch } from '../search/saved-search.model';
 import { NotificationService } from '../notification/notification.service';
 import {
@@ -719,8 +720,30 @@ export class PropertyService {
       Property.countDocuments(filter),
     ]);
 
+    const propertyIds = properties.map((p) => p._id);
+    const leadCounts = propertyIds.length > 0
+      ? await Lead.aggregate([
+          { $match: { property: { $in: propertyIds } } },
+          { $group: { _id: '$property', count: { $sum: 1 } } },
+        ])
+      : [];
+
+    const leadMap = new Map<string, number>(
+      leadCounts.map((item: any) => [item._id.toString(), item.count])
+    );
+
+    const propertiesWithLeads = properties.map((p: any) => {
+      const doc = typeof p.toObject === 'function' ? p.toObject() : { ...p };
+      const leads = leadMap.get(doc._id.toString()) || 0;
+      return {
+        ...doc,
+        leads,
+        leadsCount: leads,
+      };
+    });
+
     return {
-      properties,
+      properties: propertiesWithLeads,
       meta: buildPaginationMeta(page, limit, total),
     };
   }
