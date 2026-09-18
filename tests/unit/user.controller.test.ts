@@ -1,5 +1,10 @@
 import { Request, Response } from 'express';
-import { getProfileController, updateProfileController } from '../../src/modules/user/user.controller';
+import {
+  getProfileController,
+  updateProfileController,
+  listUsersAdminController,
+  backfillCustomIdsController,
+} from '../../src/modules/user/user.controller';
 import { UserService } from '../../src/modules/user/user.service';
 
 jest.mock('../../src/modules/user/user.service');
@@ -102,6 +107,79 @@ describe('Unit: UserController Profile Endpoints', () => {
             customId: 'BYR-10001',
             name: 'Rahul Updated',
           }),
+        })
+      );
+    });
+  });
+
+  describe('listUsersAdminController', () => {
+    it('should return 200 and ensure customId is present on each user in the list', async () => {
+      mockReq = {
+        query: { page: '1', limit: '10' } as any,
+      };
+
+      const mockUsers = [
+        {
+          _id: 'u1',
+          name: 'User One',
+          email: 'u1@example.com',
+          customId: 'BYR-10001',
+          toObject: () => ({
+            _id: 'u1',
+            name: 'User One',
+            email: 'u1@example.com',
+            customId: 'BYR-10001',
+            password: 'secret',
+          }),
+        },
+        {
+          _id: 'u2',
+          name: 'User Two',
+          email: 'u2@example.com',
+          customId: 'AGT-1001',
+          toObject: () => ({
+            _id: 'u2',
+            name: 'User Two',
+            email: 'u2@example.com',
+            customId: 'AGT-1001',
+            password: 'secret',
+          }),
+        },
+      ];
+
+      (UserService.listUsersAdmin as jest.Mock).mockResolvedValue({
+        users: mockUsers,
+        pagination: { total: 2, page: 1, limit: 10, pages: 1 },
+      });
+
+      await listUsersAdminController(mockReq as Request, mockRes as Response, jest.fn());
+
+      expect(statusMock).toHaveBeenCalledWith(200);
+      const resData = jsonMock.mock.calls[0][0].data;
+      expect(resData.users).toHaveLength(2);
+      expect(resData.users[0].customId).toBe('BYR-10001');
+      expect(resData.users[0].password).toBeUndefined();
+      expect(resData.users[1].customId).toBe('AGT-1001');
+      expect(resData.users[1].password).toBeUndefined();
+    });
+  });
+
+  describe('backfillCustomIdsController', () => {
+    it('should trigger backfill and return 200 with stats', async () => {
+      (UserService.backfillAllMissingCustomIds as jest.Mock).mockResolvedValue({
+        buyer: 5,
+        vendor: 2,
+        agent: 1,
+      });
+
+      await backfillCustomIdsController(mockReq as Request, mockRes as Response, jest.fn());
+
+      expect(statusMock).toHaveBeenCalledWith(200);
+      expect(jsonMock).toHaveBeenCalledWith(
+        expect.objectContaining({
+          success: true,
+          message: 'Custom IDs backfilled successfully',
+          data: { buyer: 5, vendor: 2, agent: 1 },
         })
       );
     });

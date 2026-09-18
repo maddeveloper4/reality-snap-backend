@@ -4,11 +4,17 @@ import { config, connectDatabase, disconnectDatabase, connectRedis, disconnectRe
 import { startScheduledJobs, stopScheduledJobs } from './jobs';
 import { BackupCron } from './modules/backup';
 import { initSocketGateway, closeSocketGateway } from './socket';
+import { UserService } from './modules/user/user.service';
 
 const startServer = async () => {
   // Connect to MongoDB & Redis
   await connectDatabase();
   await connectRedis();
+
+  // Run non-blocking customId backfill for legacy/unmigrated users
+  UserService.backfillAllMissingCustomIds().catch((err) => {
+    console.error('[Server] Non-fatal customId auto-backfill error:', err);
+  });
 
   // Start background jobs scheduler & backup cron
   startScheduledJobs();

@@ -43,8 +43,8 @@ export class UserService {
       await User.updateOne({ _id: user._id }, { $set: { customId: assignedId } });
       user.customId = assignedId;
     } catch (error) {
-      const latest = await User.findById(user._id).select('customId');
-      if (latest?.customId) {
+      const latest: any = await User.findById(user._id);
+      if (latest && latest.customId) {
         assignedId = latest.customId;
         user.customId = latest.customId;
       }
@@ -332,6 +332,7 @@ export class UserService {
         { name: safeRegex },
         { email: safeRegex },
         { phone: safeRegex },
+        { customId: safeRegex },
       ];
     }
 
@@ -341,6 +342,13 @@ export class UserService {
       User.find(filter).sort({ createdAt: -1 }).skip(skip).limit(limit),
       User.countDocuments(filter),
     ]);
+
+    // Lazy-backfill any returned users missing customId
+    for (const user of users) {
+      if (!user.customId) {
+        await this.ensureCustomId(user);
+      }
+    }
 
     return {
       users,
@@ -365,6 +373,9 @@ export class UserService {
   static async updateUserAdmin(id: string, input: AdminUpdateUserInput) {
     const user = await User.findByIdAndUpdate(id, input, { new: true, runValidators: true });
     if (!user) throw new AppError('User not found', 404);
+    if (!user.customId) {
+      await this.ensureCustomId(user);
+    }
     return user;
   }
 
@@ -407,8 +418,86 @@ export class UserService {
       phone: input.phone,
       isEmailVerified: input.isEmailVerified ?? true,
     });
+    if (!user.customId) {
+      await this.ensureCustomId(user);
+    }
     const userObj = user.toObject();
     delete (userObj as any).password;
+    (userObj as any).customId = user.customId || userObj.customId;
     return userObj;
+  }
+
+  static async backfillAllMissingCustomIds() {
+    const roles = ['vendor', 'agent', 'builder', 'owner', 'buyer', 'admin'] as const;
+    const stats: Record<string, number> = {};
+
+    for (const role of roles) {
+      const usersWithoutId = await User.find({
+        role,
+        $or: [{ customId: { $exists: false } }, { customId: null }, { customId: '' }],
+      }).sort({ createdAt: 1 });
+
+      let count = 0;
+      for (const user of usersWithoutId) {
+        try {
+          const customId = await this.ensureCustomId(user);
+          if (customId) count++;
+        } catch (err) {
+          console.error(`[Backfill] Failed to backfill user ${user._id}:`, err);
+        }
+      }
+      stats[role] = count;
+    }
+
+    // Sync Vendor profiles
+    const vendorsWithoutId = await Vendor.find({
+      $or: [{ vendorId: { $exists: false } }, { vendorId: null }, { vendorId: '' }],
+    });
+    let vendorCount = 0;
+    for (const v of vendorsWithoutId) {
+      if (v.owner) {
+        const ownerUser = await User.findById(v.owner).select('customId');
+        if (ownerUser?.customId) {
+          await Vendor.updateOne({ _id: v._id }, { $set: { vendorId: ownerUser.customId } });
+          vendorCount++;
+        }
+      }
+    }
+    stats['vendorProfilesUpdated'] = vendorCount;
+
+    // Sync Agent profiles
+    const agentsWithoutId = await Agent.find({
+      $or: [{ agentId: { $exists: false } }, { agentId: null }, { agentId: '' }],
+    });
+    let agentCount = 0;
+    for (const a of agentsWithoutId) {
+      if (a.user) {
+        const userDoc = await User.findById(a.user).select('customId');
+        if (userDoc?.customId) {
+          await Agent.updateOne({ _id: a._id }, { $set: { agentId: userDoc.customId } });
+          agentCount++;
+        }
+      }
+    }
+    stats['agentProfilesUpdated'] = agentCount;
+
+    // Sync Builder profiles
+    const buildersWithoutId = await Builder.find({
+      $or: [{ builderId: { $exists: false } }, { builderId: null }, { builderId: '' }],
+    });
+    let builderCount = 0;
+    for (const b of buildersWithoutId) {
+      if (b.owner) {
+        const ownerDoc = await User.findById(b.owner).select('customId');
+        if (ownerDoc?.customId) {
+          await Builder.updateOne({ _id: b._id }, { $set: { builderId: ownerDoc.customId } });
+          builderCount++;
+        }
+      }
+    }
+    stats['builderProfilesUpdated'] = builderCount;
+
+    console.log('[Backfill] Missing Custom IDs backfill finished:', stats);
+    return stats;
   }
 }

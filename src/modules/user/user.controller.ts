@@ -103,7 +103,16 @@ export const clearSearchHistoryController = asyncHandler(async (req: Request, re
 
 export const listUsersAdminController = asyncHandler(async (req: Request, res: Response) => {
   const result = await UserService.listUsersAdmin(req.query as any);
-  return sendSuccess(res, 200, 'Users retrieved successfully', result);
+  const sanitizedUsers = result.users.map((u: any) => {
+    const obj = u.toObject ? u.toObject() : { ...u };
+    delete obj.password;
+    obj.customId = u.customId || obj.customId || null;
+    return obj;
+  });
+  return sendSuccess(res, 200, 'Users retrieved successfully', {
+    ...result,
+    users: sanitizedUsers,
+  });
 });
 
 export const getUserByIdAdminController = asyncHandler(async (req: Request, res: Response) => {
@@ -118,7 +127,10 @@ export const getUserByIdAdminController = asyncHandler(async (req: Request, res:
 export const updateUserAdminController = asyncHandler(async (req: Request, res: Response) => {
   const { id } = req.params;
   const user = await UserService.updateUserAdmin(id, req.body);
-  return sendSuccess(res, 200, 'User updated successfully by admin', user);
+  const userObj = user.toObject ? user.toObject() : { ...user };
+  delete (userObj as any).password;
+  (userObj as any).customId = user.customId || userObj.customId || null;
+  return sendSuccess(res, 200, 'User updated successfully by admin', userObj);
 });
 
 export const banUserController = asyncHandler(async (req: Request, res: Response) => {
@@ -142,7 +154,15 @@ export const deleteUserAdminController = asyncHandler(async (req: Request, res: 
 
 export const createUserAdminController = asyncHandler(async (req: Request, res: Response) => {
   const user = await UserService.createUserAdmin(req.body);
-  return sendSuccess(res, 201, 'User created successfully by admin', user);
+  const userObj = user.toObject ? user.toObject() : { ...user };
+  delete (userObj as any).password;
+  (userObj as any).customId = user.customId || userObj.customId || null;
+  return sendSuccess(res, 201, 'User created successfully by admin', userObj);
+});
+
+export const backfillCustomIdsController = asyncHandler(async (_req: Request, res: Response) => {
+  const stats = await UserService.backfillAllMissingCustomIds();
+  return sendSuccess(res, 200, 'Custom IDs backfilled successfully', stats);
 });
 
 export const submitKYCController = asyncHandler(async (req: Request, res: Response) => {

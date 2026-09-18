@@ -1,11 +1,15 @@
 import { UserService } from '../../src/modules/user/user.service';
 import { User } from '../../src/modules/user/user.model';
 import { Vendor } from '../../src/modules/vendor/vendor.model';
+import { Agent } from '../../src/modules/agent/agent.model';
+import { Builder } from '../../src/modules/builder/builder.model';
 import { IdGeneratorService } from '../../src/services/id-generator.service';
 import { AppError } from '../../src/utils';
 
 jest.mock('../../src/modules/user/user.model');
 jest.mock('../../src/modules/vendor/vendor.model');
+jest.mock('../../src/modules/agent/agent.model');
+jest.mock('../../src/modules/builder/builder.model');
 jest.mock('../../src/services/id-generator.service', () => ({
   IdGeneratorService: {
     getNextId: jest.fn().mockResolvedValue('BYR-10099'),
@@ -82,10 +86,10 @@ describe('Unit: UserService', () => {
   });
 
   describe('listUsersAdmin', () => {
-    it('should safely escape search regex metacharacters', async () => {
+    it('should safely escape search regex metacharacters and include customId in search', async () => {
       const sortMock = jest.fn().mockReturnThis();
       const skipMock = jest.fn().mockReturnThis();
-      const limitMock = jest.fn().mockResolvedValue([{ _id: '123', name: 'Test (User)' }]);
+      const limitMock = jest.fn().mockResolvedValue([{ _id: '123', name: 'Test (User)', customId: 'BYR-10001' }]);
 
       (User.find as jest.Mock).mockReturnValue({
         sort: sortMock,
@@ -101,13 +105,61 @@ describe('Unit: UserService', () => {
       });
 
       expect(result.users).toHaveLength(1);
+      expect(result.users[0].customId).toBe('BYR-10001');
       expect(User.find).toHaveBeenCalledWith(
         expect.objectContaining({
           $or: expect.arrayContaining([
             expect.objectContaining({ name: expect.any(RegExp) }),
+            expect.objectContaining({ customId: expect.any(RegExp) }),
           ]),
         })
       );
+    });
+
+    it('should lazy-backfill customId for any returned user that lacks one', async () => {
+      const sortMock = jest.fn().mockReturnThis();
+      const skipMock = jest.fn().mockReturnThis();
+      const userWithoutId: any = { _id: 'user-no-id', name: 'No ID User', role: 'buyer' };
+      const limitMock = jest.fn().mockResolvedValue([userWithoutId]);
+
+      (User.find as jest.Mock).mockReturnValue({
+        sort: sortMock,
+        skip: skipMock,
+        limit: limitMock,
+      });
+      (User.countDocuments as jest.Mock).mockResolvedValue(1);
+      (User.updateOne as jest.Mock).mockResolvedValue({ modifiedCount: 1 });
+
+      const result = await UserService.listUsersAdmin({
+        page: 1,
+        limit: 20,
+      });
+
+      expect(result.users).toHaveLength(1);
+      expect(result.users[0].customId).toBe('BYR-10099');
+      expect(User.updateOne).toHaveBeenCalledWith(
+        { _id: 'user-no-id' },
+        { $set: { customId: 'BYR-10099' } }
+      );
+    });
+  });
+
+  describe('backfillAllMissingCustomIds', () => {
+    it('should query users without customId and assign new IDs', async () => {
+      const sortMock = jest.fn().mockResolvedValue([
+        { _id: 'unmigrated-1', role: 'buyer' },
+      ]);
+      (User.find as jest.Mock).mockReturnValue({
+        sort: sortMock,
+      });
+      (User.updateOne as jest.Mock).mockResolvedValue({ modifiedCount: 1 });
+      (Vendor.find as jest.Mock).mockResolvedValue([]);
+      (Agent.find as jest.Mock).mockResolvedValue([]);
+      (Builder.find as jest.Mock).mockResolvedValue([]);
+
+      const stats = await UserService.backfillAllMissingCustomIds();
+      expect(stats).toBeDefined();
+      expect(stats.buyer).toBeGreaterThanOrEqual(1);
     });
   });
 

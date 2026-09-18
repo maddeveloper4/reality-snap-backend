@@ -24,7 +24,7 @@ const ENTITY_CONFIGS: Record<string, EntityConfig> = {
     model: Property,
     searchFields: ['title', 'address.city', 'address.locality'],
     populate: [
-      { path: 'owner', select: 'name email phone avatar role' },
+      { path: 'owner', select: 'name email phone avatar role customId' },
       { path: 'builder', select: 'name slug logo' },
     ],
   },
@@ -88,7 +88,7 @@ export class AdminService {
     const skip = (page - 1) * limit;
     const [properties, total] = await Promise.all([
       Property.find({ isVerified: false })
-        .populate('owner', 'name email phone role')
+        .populate('owner', 'name email phone role customId')
         .sort({ createdAt: -1 })
         .skip(skip)
         .limit(limit),

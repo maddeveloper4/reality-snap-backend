@@ -22,6 +22,7 @@ import {
   unbanUserController,
   deleteUserAdminController,
   createUserAdminController,
+  backfillCustomIdsController,
   submitKYCController,
   getKYCStatusController,
 } from './user.controller';
@@ -157,5 +158,6 @@ router.post(
 router.post('/:id/unban', authorize('admin'), unbanUserController);
 
 router.delete('/:id', authorize('admin'), deleteUserAdminController);
+router.post('/backfill-ids', authorize('admin'), backfillCustomIdsController);
 
 export const userRoutes = router;

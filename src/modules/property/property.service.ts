@@ -386,7 +386,7 @@ export class PropertyService {
 
     const [properties, total, savedSet] = await Promise.all([
       Property.find(filter)
-        .populate('owner', 'name email phone avatar')
+        .populate('owner', 'name email phone avatar customId')
         .sort(deterministicSort)
         .skip(skip)
         .limit(query.limit),
@@ -481,7 +481,7 @@ export class PropertyService {
 
     const [properties, savedSet] = await Promise.all([
       Property.find(filter)
-        .populate('owner', 'name email phone avatar')
+        .populate('owner', 'name email phone avatar customId')
         .populate('builder', 'name slug logo')
         .populate('project', 'name slug')
         .sort({ createdAt: -1 })
@@ -527,7 +527,7 @@ export class PropertyService {
       stats,
     ] = await Promise.all([
       Property.find(propertyMatch)
-        .populate('owner', 'name email phone avatar')
+        .populate('owner', 'name email phone avatar customId')
         .populate('builder', 'name slug logo')
         .populate('project', 'name slug')
         .sort({ createdAt: -1 })
@@ -610,14 +610,14 @@ export class PropertyService {
     })
       .sort({ createdAt: -1 })
       .limit(limit)
-      .populate('owner', 'name email phone avatar');
+      .populate('owner', 'name email phone avatar customId');
 
     // Graceful fallback: If no properties are explicitly flagged as featured, return top available properties
     if (properties.length === 0) {
       properties = await Property.find({ status: 'available' })
         .sort({ views: -1, rating: -1, createdAt: -1 })
         .limit(limit)
-        .populate('owner', 'name email phone avatar');
+        .populate('owner', 'name email phone avatar customId');
     }
 
     const savedSet = await this.getSavedPropertyIdSet(currentUserId);
@@ -640,7 +640,7 @@ export class PropertyService {
         status: 'available',
       })
         .limit(20)
-        .populate('owner', 'name email phone avatar'),
+        .populate('owner', 'name email phone avatar customId'),
       this.getSavedPropertyIdSet(currentUserId),
     ]);
 
@@ -675,7 +675,7 @@ export class PropertyService {
     }
 
     const [properties, savedSet] = await Promise.all([
-      Property.find({ _id: { $in: validObjectIds } }).populate('owner', 'name email phone'),
+      Property.find({ _id: { $in: validObjectIds } }).populate('owner', 'name email phone customId'),
       this.getSavedPropertyIdSet(currentUserId),
     ]);
 
@@ -854,7 +854,7 @@ export class PropertyService {
 
     const [matchingProperties, totalFiltered] = await Promise.all([
       Property.find(filter)
-        .populate('owner', 'name email phone avatar')
+        .populate('owner', 'name email phone avatar customId')
         .populate('builder', 'name slug logo')
         .populate('project', 'name slug')
         .sort(sortOption)
@@ -1142,7 +1142,7 @@ export class PropertyService {
     
     const [property, savedSet] = await Promise.all([
       Property.findOne(query)
-        .populate('owner', 'name email phone avatar')
+        .populate('owner', 'name email phone avatar customId')
         .populate('builder', 'name slug logo')
         .populate('project', 'name slug'),
       this.getSavedPropertyIdSet(currentUserId),
@@ -1240,7 +1240,7 @@ export class PropertyService {
     let properties = await Property.find(primaryFilter)
       .sort({ listingTier: -1, views: -1, createdAt: -1 })
       .limit(maxResults)
-      .populate('owner', 'name email phone avatar')
+      .populate('owner', 'name email phone avatar customId')
       .populate('builder', 'name slug logo')
       .populate('project', 'name slug');
 
@@ -1256,7 +1256,7 @@ export class PropertyService {
       const additional = await Property.find(relaxedFilter)
         .sort({ views: -1, createdAt: -1 })
         .limit(maxResults - properties.length)
-        .populate('owner', 'name email phone avatar')
+        .populate('owner', 'name email phone avatar customId')
         .populate('builder', 'name slug logo')
         .populate('project', 'name slug');
 
@@ -1274,7 +1274,7 @@ export class PropertyService {
       const additional = await Property.find(cityFilter)
         .sort({ views: -1, createdAt: -1 })
         .limit(maxResults - properties.length)
-        .populate('owner', 'name email phone avatar')
+        .populate('owner', 'name email phone avatar customId')
         .populate('builder', 'name slug logo')
         .populate('project', 'name slug');
 
@@ -1290,7 +1290,7 @@ export class PropertyService {
     const query = isObjectId ? { _id: idOrSlug } : { slug: idOrSlug.toLowerCase() };
 
     const property = await Property.findOne(query)
-      .populate('owner', 'name email phone')
+      .populate('owner', 'name email phone customId')
       .populate('builder', 'name')
       .populate('project', 'name');
 

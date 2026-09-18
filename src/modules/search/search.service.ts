@@ -28,7 +28,7 @@ export class SearchService {
         const [props, count] = await Promise.all([
           Property.find(filter)
             .select('title slug price address media propertyType listingType features')
-            .populate('owner', 'name avatar')
+            .populate('owner', 'name avatar customId')
             .sort(buildDeterministicSort({ createdAt: -1 }))
             .skip(skip)
             .limit(limit),
@@ -39,7 +39,7 @@ export class SearchService {
       } else {
         results.properties = await Property.find(filter)
           .select('title slug price address media propertyType listingType features')
-          .populate('owner', 'name avatar')
+          .populate('owner', 'name avatar customId')
           .sort(buildDeterministicSort({ createdAt: -1 }))
           .limit(limit);
       }
@@ -324,7 +324,7 @@ export class SearchService {
     }
 
     const properties = await Property.find({ _id: { $in: propertyIds } })
-      .populate('owner', 'name avatar email phone')
+      .populate('owner', 'name avatar email phone customId')
       .populate('builder', 'name slug logo')
       .populate('project', 'name slug');
 

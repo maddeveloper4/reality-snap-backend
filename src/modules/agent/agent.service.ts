@@ -53,7 +53,7 @@ export class AgentService {
 
     const [agents, total] = await Promise.all([
       Agent.find(filter)
-        .populate('user', 'name email phone avatar')
+        .populate('user', 'name email phone avatar customId')
         .sort({ rating: -1, createdAt: -1 })
         .skip(skip)
         .limit(query.limit),
@@ -74,7 +74,7 @@ export class AgentService {
   }
 
   static async getAgentById(id: string) {
-    const agent = await Agent.findById(id).populate('user', 'name email phone avatar');
+    const agent = await Agent.findById(id).populate('user', 'name email phone avatar customId');
     if (!agent) {
       throw new AppError('Agent profile not found', 404);
     }
@@ -138,7 +138,7 @@ export class AgentService {
 
     const [properties, total] = await Promise.all([
       Property.find(filter)
-        .populate('owner', 'name email phone avatar')
+        .populate('owner', 'name email phone avatar customId')
         .sort(sortOption)
         .skip(skip)
         .limit(query.limit)
