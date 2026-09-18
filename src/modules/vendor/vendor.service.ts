@@ -1,5 +1,13 @@
 import { Vendor } from './vendor.model';
-import { CreateVendorInput, UpdateVendorInput, VendorQueryInput, normalizeVendorCategory } from './vendor.validator';
+import {
+  CreateVendorInput,
+  UpdateVendorInput,
+  SaveVendorDraftInput,
+  PublishVendorInput,
+  createVendorSchema,
+  VendorQueryInput,
+  normalizeVendorCategory,
+} from './vendor.validator';
 import { AppError, createSafeSearchRegExp, parsePaginationParams, buildPaginationMeta, buildDeterministicSort } from '../../utils';
 import { Types } from 'mongoose';
 import { KYCSubmission } from '../user/kyc.model';
@@ -35,8 +43,120 @@ export class VendorService {
     return vendor;
   }
 
+  static async saveDraft(userId: string, input: SaveVendorDraftInput, targetDraftId?: string) {
+    const draftId = targetDraftId || input.draftId;
+
+    if (draftId && Types.ObjectId.isValid(draftId)) {
+      const existingDraft = await Vendor.findById(draftId);
+      if (!existingDraft) {
+        throw new AppError('Draft vendor listing not found', 404);
+      }
+
+      if (existingDraft.owner?.toString() !== userId) {
+        throw new AppError('Unauthorized: You can only update your own draft vendor listing', 403);
+      }
+
+      const { draftId: _ignored, ...fieldsToUpdate } = input;
+      Object.assign(existingDraft, fieldsToUpdate);
+      existingDraft.status = 'draft';
+      await existingDraft.save();
+      return existingDraft;
+    }
+
+    const { draftId: _ignored, ...fields } = input;
+    const newDraft = new Vendor({
+      ...fields,
+      status: 'draft',
+      owner: new Types.ObjectId(userId),
+    });
+
+    await newDraft.save();
+    return newDraft;
+  }
+
+  static async publishDraft(vendorId: string, userId: string, fullData?: any) {
+    if (!Types.ObjectId.isValid(vendorId)) {
+      throw new AppError('Invalid vendor ID format', 400);
+    }
+
+    const latestKYC = await KYCSubmission.findOne({ user: new Types.ObjectId(userId) })
+      .sort({ createdAt: -1 })
+      .select('status');
+
+    if (!latestKYC || latestKYC.status !== 'approved') {
+      throw new AppError('Vendor KYC approval is required before publishing a listing', 403);
+    }
+
+    const vendor = await Vendor.findById(vendorId);
+    if (!vendor) {
+      throw new AppError('Vendor listing not found', 404);
+    }
+
+    if (vendor.owner?.toString() !== userId) {
+      throw new AppError('Unauthorized: You can only publish your own vendor listing', 403);
+    }
+
+    if (vendor.status !== 'draft') {
+      throw new AppError(`Cannot publish vendor listing: status is already ${vendor.status}`, 400);
+    }
+
+    if (fullData && typeof fullData === 'object') {
+      const { draftId: _ignored, ...fields } = fullData;
+      Object.assign(vendor, fields);
+    }
+
+    const validationObject: Record<string, any> = {
+      name: vendor.name,
+      category: vendor.category,
+      primaryCategory: vendor.primaryCategory,
+      subCategory: vendor.subCategory,
+      supportedListingTypes: vendor.supportedListingTypes,
+      services: vendor.services,
+      description: vendor.description,
+      phone: vendor.phone,
+      email: vendor.email,
+      website: vendor.website,
+      city: vendor.city,
+      address: vendor.address,
+      yearsInOperation: vendor.yearsInOperation,
+      completedProjects: vendor.completedProjects,
+      teamSize: vendor.teamSize,
+      cities: vendor.cities,
+      availability: vendor.availability,
+      whatsappNumber: vendor.whatsappNumber,
+      pricing: vendor.pricing,
+      logo: vendor.logo,
+      coverImage: vendor.coverImage,
+      portfolio: vendor.portfolio,
+    };
+
+    const parsed = createVendorSchema.safeParse(validationObject);
+    if (!parsed.success) {
+      const errorMessages = parsed.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join(', ');
+      throw new AppError(`Cannot publish draft due to missing required fields: ${errorMessages}`, 400);
+    }
+
+    if (!vendor.slug || vendor.slug.startsWith('draft-vendor-')) {
+      vendor.slug = this.generateSlug(vendor.name);
+    }
+
+    vendor.status = 'active';
+    await vendor.save();
+    return vendor;
+  }
+
   static async getVendors(query: VendorQueryInput) {
     const filter: Record<string, any> = {};
+
+    if (query.status) {
+      if (query.status !== 'all') {
+        filter.status = query.status;
+      } else {
+        filter.status = { $ne: 'draft' };
+      }
+    } else {
+      filter.status = { $ne: 'draft' };
+    }
 
     if (query.category) {
       filter.category = normalizeVendorCategory(query.category) || query.category;
@@ -140,13 +260,21 @@ export class VendorService {
     };
   }
 
-  static async getVendorById(id: string) {
+  static async getVendorById(id: string, currentUserId?: string) {
     const isObjectId = Types.ObjectId.isValid(id);
     const query = isObjectId ? { _id: id } : { slug: id.toLowerCase() };
     const vendor = await Vendor.findOne(query);
     if (!vendor) {
       throw new AppError('Vendor profile not found', 404);
     }
+
+    if (vendor.status === 'draft') {
+      const ownerId = vendor.owner?.toString();
+      if (!currentUserId || ownerId !== currentUserId) {
+        throw new AppError('Vendor profile not found', 404);
+      }
+    }
+
     return vendor;
   }
 

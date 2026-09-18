@@ -28,7 +28,7 @@ export type PropertyType =
   | 'builder_floor'
   | 'farmhouse'
   | 'farm_land';
-export type PropertyStatus = 'available' | 'sold' | 'rented' | 'pending' | 'in-auction' | 'expired' | 'rejected';
+export type PropertyStatus = 'draft' | 'available' | 'sold' | 'rented' | 'pending' | 'in-auction' | 'expired' | 'rejected';
 export type ListingTier = 'basic' | 'featured' | 'premium';
 
 export interface IPropertyDocument extends Document<Types.ObjectId> {
@@ -105,6 +105,8 @@ export interface IPropertyDocument extends Document<Types.ObjectId> {
   project?: Types.ObjectId;
   reraNumber?: string;
   views: number;
+  leads?: number;
+  leadsCount?: number;
   reportsCount?: number;
   isVerified: boolean;
   isFeatured?: boolean;
@@ -117,14 +119,54 @@ export interface IPropertyDocument extends Document<Types.ObjectId> {
 
 const propertySchema = new Schema<IPropertyDocument>(
   {
-    title: { type: String, required: true, trim: true, minlength: 5, maxlength: 160 },
+    title: {
+      type: String,
+      required: function (this: any) {
+        return this.status !== 'draft';
+      },
+      trim: true,
+      maxlength: 160,
+      default: function (this: any) {
+        return this.status === 'draft' ? 'Untitled Property Draft' : undefined;
+      },
+      validate: {
+        validator: function (this: any, v: string) {
+          if (this.status === 'draft') return true;
+          return typeof v === 'string' && v.length >= 5 && v.length <= 160;
+        },
+        message: 'Title must be between 5 and 160 characters',
+      },
+    },
     slug: { type: String, required: true, unique: true, lowercase: true, index: true },
-    description: { type: String, required: true, trim: true, maxlength: 6000 },
-    price: { type: Number, required: true, min: 0, index: true },
+    description: {
+      type: String,
+      required: function (this: any) {
+        return this.status !== 'draft';
+      },
+      trim: true,
+      maxlength: 6000,
+      default: function (this: any) {
+        return this.status === 'draft' ? '' : undefined;
+      },
+    },
+    price: {
+      type: Number,
+      required: function (this: any) {
+        return this.status !== 'draft';
+      },
+      min: 0,
+      default: function (this: any) {
+        return this.status === 'draft' ? 0 : undefined;
+      },
+      index: true,
+    },
     listingType: {
       type: String,
       enum: ['sale', 'rent', 'lease', 'buy', 'sell'],
-      required: true,
+      required: function (this: any) {
+        return this.status !== 'draft';
+      },
+      default: 'sell',
       index: true,
     },
     propertyType: {
@@ -155,13 +197,16 @@ const propertySchema = new Schema<IPropertyDocument>(
         'farmhouse',
         'farm_land',
       ],
-      required: true,
+      required: function (this: any) {
+        return this.status !== 'draft';
+      },
+      default: 'residential',
       index: true,
     },
     propertySubType: { type: String, trim: true },
     status: {
       type: String,
-      enum: ['available', 'sold', 'rented', 'pending', 'in-auction', 'expired', 'rejected'],
+      enum: ['draft', 'available', 'sold', 'rented', 'pending', 'in-auction', 'expired', 'rejected'],
       default: 'available',
       index: true,
     },
@@ -187,9 +232,29 @@ const propertySchema = new Schema<IPropertyDocument>(
       line1: { type: String, trim: true },
       street: { type: String, trim: true },
       landmark: { type: String, trim: true },
-      locality: { type: String, required: true, trim: true, index: true },
-      city: { type: String, required: true, trim: true, index: true },
-      state: { type: String, required: true, trim: true },
+      locality: {
+        type: String,
+        required: function (this: any) {
+          return this.status !== 'draft';
+        },
+        trim: true,
+        index: true,
+      },
+      city: {
+        type: String,
+        required: function (this: any) {
+          return this.status !== 'draft';
+        },
+        trim: true,
+        index: true,
+      },
+      state: {
+        type: String,
+        required: function (this: any) {
+          return this.status !== 'draft';
+        },
+        trim: true,
+      },
       pincode: { type: String, trim: true },
       country: { type: String, default: 'India', trim: true },
     },
@@ -207,7 +272,16 @@ const propertySchema = new Schema<IPropertyDocument>(
       bedrooms: { type: Number, min: 0 },
       bathrooms: { type: Number, min: 0 },
       balconies: { type: Number, min: 0 },
-      areaSqFt: { type: Number, required: true, min: 0 },
+      areaSqFt: {
+        type: Number,
+        required: function (this: any) {
+          return this.status !== 'draft';
+        },
+        min: 0,
+        default: function (this: any) {
+          return this.status === 'draft' ? 0 : undefined;
+        },
+      },
       furnishing: { type: String, enum: ['unfurnished', 'semi-furnished', 'fully-furnished', 'furnished'] },
       parking: { type: Number, min: 0 },
       floorNumber: { type: Number },
@@ -243,6 +317,8 @@ const propertySchema = new Schema<IPropertyDocument>(
     project: { type: Schema.Types.ObjectId, ref: 'Project', sparse: true },
     reraNumber: { type: String, trim: true },
     views: { type: Number, default: 0, min: 0 },
+    leads: { type: Number, default: 0, min: 0 },
+    leadsCount: { type: Number, default: 0, min: 0 },
     reportsCount: { type: Number, default: 0, min: 0 },
     isVerified: { type: Boolean, default: false, index: true },
     isFeatured: { type: Boolean, default: false, index: true },
@@ -256,6 +332,20 @@ const propertySchema = new Schema<IPropertyDocument>(
   },
   { timestamps: true }
 );
+
+propertySchema.pre('validate', function (next) {
+  if (!this.slug) {
+    const baseSlug = this.title
+      ? this.title
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, '-')
+          .replace(/(^-|-$)+/g, '')
+      : 'draft-prop';
+    const randomSuffix = Math.random().toString(36).substring(2, 8);
+    this.slug = `${baseSlug || 'draft-prop'}-${Date.now().toString(36)}-${randomSuffix}`;
+  }
+  next();
+});
 
 propertySchema.index({ location: '2dsphere' }, { sparse: true });
 propertySchema.index({ parcelPolygon: '2dsphere' }, { sparse: true });

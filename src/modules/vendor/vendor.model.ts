@@ -17,6 +17,8 @@ export type VendorCategory =
   | 'property_management'
   | 'landscaping';
 
+export type VendorStatus = 'draft' | 'active' | 'pending' | 'suspended';
+
 export interface IVendorBookingSlot {
   _id?: Types.ObjectId;
   date: string; // YYYY-MM-DD
@@ -35,6 +37,7 @@ export interface IVendorDocument extends Document<Types.ObjectId> {
   vendorId?: string;
   slug: string;
   category: VendorCategory;
+  status: VendorStatus;
   description?: string;
   phone: string;
   email: string;
@@ -99,7 +102,18 @@ const vendorBookingSlotSchema = new Schema<IVendorBookingSlot>({
 
 const vendorSchema = new Schema<IVendorDocument>(
   {
-    name: { type: String, required: true, trim: true, minlength: 2, maxlength: 150 },
+    name: {
+      type: String,
+      required: function (this: any) {
+        return this.status !== 'draft';
+      },
+      trim: true,
+      minlength: 2,
+      maxlength: 150,
+      default: function (this: any) {
+        return this.status === 'draft' ? 'Untitled Vendor Draft' : undefined;
+      },
+    },
     vendorId: {
       type: String,
       unique: true,
@@ -126,7 +140,16 @@ const vendorSchema = new Schema<IVendorDocument>(
         'property_management',
         'landscaping',
       ],
-      required: true,
+      required: function (this: any) {
+        return this.status !== 'draft';
+      },
+      default: 'interior_design',
+      index: true,
+    },
+    status: {
+      type: String,
+      enum: ['draft', 'active', 'pending', 'suspended'],
+      default: 'active',
       index: true,
     },
     primaryCategory: {
@@ -138,10 +161,30 @@ const vendorSchema = new Schema<IVendorDocument>(
     supportedListingTypes: [{ type: String, enum: ['sell', 'rent', 'lease'] }],
     services: [{ type: String, trim: true }],
     description: { type: String, trim: true, maxlength: 3000 },
-    phone: { type: String, required: true, trim: true },
-    email: { type: String, required: true, trim: true, lowercase: true },
+    phone: {
+      type: String,
+      required: function (this: any) {
+        return this.status !== 'draft';
+      },
+      trim: true,
+    },
+    email: {
+      type: String,
+      required: function (this: any) {
+        return this.status !== 'draft';
+      },
+      trim: true,
+      lowercase: true,
+    },
     website: { type: String, trim: true },
-    city: { type: String, required: true, trim: true, index: true },
+    city: {
+      type: String,
+      required: function (this: any) {
+        return this.status !== 'draft';
+      },
+      trim: true,
+      index: true,
+    },
     address: { type: String, trim: true },
     yearsInOperation: { type: Number },
     teamSize: { type: Number },
@@ -181,7 +224,18 @@ const vendorSchema = new Schema<IVendorDocument>(
 );
 
 vendorSchema.pre('validate', async function (next) {
-  if (this.isNew && !this.vendorId) {
+  if (!this.slug) {
+    const baseSlug = this.name
+      ? this.name
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, '-')
+          .replace(/(^-|-$)+/g, '')
+      : 'draft-vendor';
+    const randomSuffix = Math.random().toString(36).substring(2, 8);
+    this.slug = `${baseSlug || 'draft-vendor'}-${Date.now().toString(36)}-${randomSuffix}`;
+  }
+
+  if (this.isNew && !this.vendorId && this.status !== 'draft') {
     try {
       if (this.owner) {
         const ownerUser: any = await model('User').findById(this.owner).select('customId');

@@ -21,6 +21,8 @@ import {
   updateVendorSlotStatusController,
   deleteVendorSlotController,
   getVendorCompletionController,
+  saveVendorDraftController,
+  publishVendorDraftController,
 } from './vendor.controller';
 import { createLeadController, getLeadsController } from '../lead/lead.controller';
 import { submitKYCController } from '../user/user.controller';
@@ -31,6 +33,8 @@ import { asyncHandler, AppError } from '../../utils';
 import {
   createVendorSchema,
   updateVendorSchema,
+  saveVendorDraftSchema,
+  publishVendorSchema,
   verifyVendorSchema,
   vendorQuerySchema,
   addBookingSlotsSchema,
@@ -76,11 +80,48 @@ router.post(
 
 router.get('/', cacheResponse('vendor:list', 300), validateRequest({ query: vendorQuerySchema }), getVendorsController);
 
+// User-scoped draft endpoints
+router.post(
+  '/draft',
+  authenticate,
+  authorizeRoles('vendor', 'admin'),
+  writeRateLimiter,
+  validateRequest({ body: saveVendorDraftSchema }),
+  saveVendorDraftController
+);
+
+router.put(
+  '/draft/:id',
+  authenticate,
+  authorizeRoles('vendor', 'admin'),
+  writeRateLimiter,
+  validateRequest({ body: saveVendorDraftSchema }),
+  saveVendorDraftController
+);
+
+router.patch(
+  '/draft/:id',
+  authenticate,
+  authorizeRoles('vendor', 'admin'),
+  writeRateLimiter,
+  validateRequest({ body: saveVendorDraftSchema }),
+  saveVendorDraftController
+);
+
 // Listings aliases
 router.get('/listings', authenticate, getMyListingsController);
-router.get('/listings/:id', cacheResponse('vendor:detail', 300), getVendorByIdController);
+router.get('/listings/:id', optionalAuth, cacheResponse('vendor:detail', 300), getVendorByIdController);
 
-router.get('/:id', cacheResponse('vendor:detail', 300), getVendorByIdController);
+router.post(
+  '/:id/publish',
+  authenticate,
+  authorizeRoles('vendor', 'admin'),
+  writeRateLimiter,
+  validateRequest({ body: publishVendorSchema }),
+  publishVendorDraftController
+);
+
+router.get('/:id', optionalAuth, cacheResponse('vendor:detail', 300), getVendorByIdController);
 router.get('/:id/completion', optionalAuth, getVendorCompletionController);
 
 router.post(
