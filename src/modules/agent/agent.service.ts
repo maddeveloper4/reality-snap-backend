@@ -468,36 +468,30 @@ export class AgentService {
 
     // Basic Profile (Max 40)
     let basic = 0;
-    if (agent.specialization) basic += 10; else missing.push('Specialization');
-    if (agent.description && agent.description.length >= 20) basic += 10; else missing.push('Professional Bio');
+    if (agent.agencyName) basic += 10; else missing.push('Agency Name');
+    if (agent.description && agent.description.trim().length > 0) basic += 10; else missing.push('Professional Bio');
     if (agent.logo) basic += 10; else missing.push('Profile Photo');
     if (agent.coverImage) basic += 5; else missing.push('Cover Image');
-    if (agent.experienceYears) basic += 5; else missing.push('Years of Experience');
+    if (agent.experienceYears !== undefined && agent.experienceYears !== null) basic += 5; else missing.push('Years of Experience');
     score += basic;
 
-    // Localities & Agency (Max 30)
+    // Locality & Details (Max 40)
     let areas = 0;
     if (agent.city) areas += 10; else missing.push('Operating City');
-    if (Array.isArray(agent.operatingLocalities) && agent.operatingLocalities.length > 0) areas += 10;
-    else missing.push('Operating Localities');
-    if (agent.agencyName) areas += 5;
-    if (agent.licenseNumber) areas += 5; else missing.push('RERA / Broker License');
+    if (Array.isArray(agent.serviceAreas) && agent.serviceAreas.some((s: any) => typeof s === 'string' && s.trim().length > 0)) areas += 10; else missing.push('Service Areas');
+    if (Array.isArray(agent.languages) && agent.languages.some((s: any) => typeof s === 'string' && s.trim().length > 0)) areas += 10; else missing.push('Languages');
+    if (agent.licenseNumber) areas += 10; else missing.push('License Number');
     score += areas;
 
-    // Showcase & Portfolio (Max 30)
+    // Social & Team (Max 20)
     let showcase = 0;
-    const portfolioCount = Array.isArray(agent.portfolio) ? agent.portfolio.length : 0;
-    if (portfolioCount >= 3) showcase += 20;
-    else if (portfolioCount >= 1) { showcase += 10; missing.push('Add more portfolio projects (min 3)'); }
-    else missing.push('Portfolio Showcase Projects');
-
-    if (Array.isArray(agent.whyChooseMe) && agent.whyChooseMe.length > 0) showcase += 5;
-    if (agent.socialLinks && Object.values(agent.socialLinks).some(Boolean)) showcase += 5;
+    if (Array.isArray(agent.teamMembers) && agent.teamMembers.length > 0) showcase += 10; else missing.push('Team Members');
+    if (agent.socialLinks && (agent.socialLinks.linkedin || agent.socialLinks.facebook)) showcase += 10; else missing.push('Social Links');
     score += showcase;
 
     return {
       percentage: Math.min(100, Math.round(score)),
-      breakdown: { basicInfo: basic, areasAndLicense: areas, showcaseAndSocial: showcase },
+      breakdown: { basicInfo: basic, areasAndDetails: areas, socialAndTeam: showcase },
       missingFields: missing,
     };
   }

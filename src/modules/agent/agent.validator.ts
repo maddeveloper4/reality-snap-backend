@@ -26,6 +26,7 @@ export const createAgentSchema = z.object({
   isAgencyLead: z.boolean().optional(),
   city: z.string().min(1, 'City is required'),
   operatingLocalities: z.array(z.string()).default([]),
+  teamMembers: z.array(z.any()).optional(),
 });
 
 export const updateAgentSchema = createAgentSchema.partial();
