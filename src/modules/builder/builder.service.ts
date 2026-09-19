@@ -435,8 +435,7 @@ export class BuilderService {
     // Portfolio & Accreditations (Max 30)
     let showcase = 0;
     const portfolioCount = Array.isArray(builder.portfolio) ? builder.portfolio.length : 0;
-    if (portfolioCount >= 3) showcase += 20;
-    else if (portfolioCount >= 1) { showcase += 10; missing.push('Add more portfolio projects (min 3)'); }
+    if (portfolioCount >= 1) showcase += 20;
     else missing.push('Portfolio Showcase Projects');
 
     if (Array.isArray(builder.awards) && builder.awards.length > 0) showcase += 5;
