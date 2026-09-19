@@ -84,4 +84,59 @@ describe('Unit: BuilderService', () => {
       expect(result.isVerified).toBe(true);
     });
   });
+
+  describe('ensureSubdocumentIds & removeAward / removeAccreditation', () => {
+    it('should auto-populate missing _ids and save builder', async () => {
+      const mockBuilder: any = {
+        _id: 'builder123',
+        awards: [{ title: 'Seeded Award', year: 2024 }],
+        accreditations: [{ name: 'Seeded Accred', body: 'RERA' }],
+        save: jest.fn().mockResolvedValue(true),
+      };
+
+      const modified = await BuilderService.ensureSubdocumentIds(mockBuilder);
+      expect(modified).toBe(true);
+      expect(mockBuilder.awards[0]._id).toBeDefined();
+      expect(mockBuilder.accreditations[0]._id).toBeDefined();
+      expect(mockBuilder.save).toHaveBeenCalled();
+    });
+
+    it('should remove award by _id successfully', async () => {
+      const awardId = '6aae2339c1b60a5e99a7a32b';
+      const mockBuilder: any = {
+        _id: 'builder123',
+        owner: 'user123',
+        awards: [
+          { _id: awardId, title: 'Award to remove' },
+          { _id: 'otherId', title: 'Award to keep' },
+        ],
+        save: jest.fn().mockResolvedValue(true),
+      };
+      (Builder.findById as jest.Mock).mockResolvedValue(mockBuilder);
+
+      const result = await BuilderService.removeAward('builder123', awardId, 'user123', 'builder');
+      expect(result.message).toContain('removed successfully');
+      expect(mockBuilder.awards).toHaveLength(1);
+      expect(mockBuilder.awards[0]._id).toBe('otherId');
+      expect(mockBuilder.save).toHaveBeenCalled();
+    });
+
+    it('should remove accreditation by _id successfully', async () => {
+      const accredId = '6aae2339c1b60a5e99a7a32d';
+      const mockBuilder: any = {
+        _id: 'builder123',
+        owner: 'user123',
+        accreditations: [
+          { _id: accredId, name: 'Accreditation to remove' },
+        ],
+        save: jest.fn().mockResolvedValue(true),
+      };
+      (Builder.findById as jest.Mock).mockResolvedValue(mockBuilder);
+
+      const result = await BuilderService.removeAccreditation('builder123', accredId, 'user123', 'builder');
+      expect(result.message).toContain('removed successfully');
+      expect(mockBuilder.accreditations).toHaveLength(0);
+      expect(mockBuilder.save).toHaveBeenCalled();
+    });
+  });
 });
