@@ -235,4 +235,65 @@ describe('Unit: ContentService', () => {
       expect(results[0].locality).toBe('Gachibowli');
     });
   });
+
+  describe('formatArticle & getArticles enhancements', () => {
+    it('should expose aliases: featured, excerpt, desc, and tags', () => {
+      const doc = {
+        _id: 'art1',
+        title: 'Luxury Villas',
+        summary: 'A look into luxury villas.',
+        isFeatured: true,
+        tags: ['villas', 'luxury'],
+        locationTags: ['Kokapet'],
+      };
+
+      const formatted = ContentService.formatArticle(doc);
+      expect(formatted.featured).toBe(true);
+      expect(formatted.isFeatured).toBe(true);
+      expect(formatted.excerpt).toBe('A look into luxury villas.');
+      expect(formatted.desc).toBe('A look into luxury villas.');
+      expect(formatted.tags).toEqual(['villas', 'luxury']);
+      expect(formatted.locationTags).toEqual(['Kokapet']);
+    });
+
+    it('should filter articles by status (draft vs all vs default published)', async () => {
+      const mockQueryChain = {
+        populate: jest.fn().mockReturnThis(),
+        sort: jest.fn().mockReturnThis(),
+        skip: jest.fn().mockReturnThis(),
+        limit: jest.fn().mockResolvedValue([]),
+      };
+      (Article.find as jest.Mock).mockReturnValue(mockQueryChain);
+      (Article.countDocuments as jest.Mock).mockResolvedValue(0);
+
+      // 1. Default -> status: 'published'
+      await ContentService.getArticles({ page: 1, limit: 10 });
+      expect(Article.find).toHaveBeenCalledWith(expect.objectContaining({ status: 'published' }));
+
+      // 2. status: 'draft' -> status: 'draft'
+      await ContentService.getArticles({ status: 'draft', page: 1, limit: 10 });
+      expect(Article.find).toHaveBeenCalledWith(expect.objectContaining({ status: 'draft' }));
+
+      // 3. status: 'all' -> no status filter
+      await ContentService.getArticles({ status: 'all', page: 1, limit: 10 });
+      expect(Article.find).toHaveBeenCalledWith({});
+    });
+
+    it('should support dynamic sort option in getArticles', async () => {
+      const mockQueryChain = {
+        populate: jest.fn().mockReturnThis(),
+        sort: jest.fn().mockReturnThis(),
+        skip: jest.fn().mockReturnThis(),
+        limit: jest.fn().mockResolvedValue([]),
+      };
+      (Article.find as jest.Mock).mockReturnValue(mockQueryChain);
+      (Article.countDocuments as jest.Mock).mockResolvedValue(0);
+
+      await ContentService.getArticles({ sort: '-createdAt', page: 1, limit: 10 });
+      expect(mockQueryChain.sort).toHaveBeenCalledWith({ createdAt: -1 });
+
+      await ContentService.getArticles({ sort: '-views', page: 1, limit: 10 });
+      expect(mockQueryChain.sort).toHaveBeenCalledWith({ views: -1, createdAt: -1 });
+    });
+  });
 });

@@ -25,11 +25,16 @@ const DEFAULT_CATEGORY_COVERS: Record<string, string> = {
 const DEFAULT_COVER = 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1600&q=80';
 
 export class ContentService {
-  private static generateSlug(title: string): string {
-    const cleanTitle = title
+  private static sanitizeSlug(slugOrTitle: string): string {
+    return slugOrTitle
       .toLowerCase()
+      .trim()
       .replace(/[^a-z0-9]+/g, '-')
       .replace(/(^-|-$)+/g, '');
+  }
+
+  private static generateSlug(title: string): string {
+    const cleanTitle = this.sanitizeSlug(title);
     const randomSuffix = Math.random().toString(36).substring(2, 6);
     return `${cleanTitle}-${randomSuffix}`;
   }
@@ -43,6 +48,21 @@ export class ContentService {
       DEFAULT_COVER;
     article.coverImage = cover;
     article.image = cover;
+    article.thumbnail = cover;
+
+    // Field aliases for seamless frontend compatibility
+    const isFeatured = !!article.isFeatured;
+    article.isFeatured = isFeatured;
+    article.featured = isFeatured;
+
+    const summary = article.summary || '';
+    article.summary = summary;
+    article.excerpt = summary;
+    article.desc = summary;
+    article.description = article.description || summary;
+
+    article.tags = Array.isArray(article.tags) ? article.tags : [];
+    article.locationTags = Array.isArray(article.locationTags) ? article.locationTags : [];
 
     let isLiked = false;
     if (userId && article.likedBy && Array.isArray(article.likedBy)) {
@@ -55,17 +75,38 @@ export class ContentService {
   }
 
   static async createArticle(authorId: string, input: CreateArticleInput & { image?: string }) {
-    const slug = this.generateSlug(input.title);
+    let slug: string;
+    if (input.slug && input.slug.trim()) {
+      const sanitized = this.sanitizeSlug(input.slug);
+      const existing = await Article.findOne({ slug: sanitized });
+      if (existing) {
+        slug = `${sanitized}-${Math.random().toString(36).substring(2, 6)}`;
+      } else {
+        slug = sanitized;
+      }
+    } else {
+      slug = this.generateSlug(input.title);
+    }
+
     const coverImage =
       input.coverImage ||
       input.image ||
       DEFAULT_CATEGORY_COVERS[input.category] ||
       DEFAULT_COVER;
 
+    const isFeatured = input.isFeatured !== undefined
+      ? input.isFeatured
+      : input.featured !== undefined
+      ? input.featured
+      : false;
+
     const article = await Article.create({
       ...input,
+      isFeatured,
       coverImage,
       slug,
+      tags: input.tags || [],
+      locationTags: input.locationTags || [],
       author: new Types.ObjectId(authorId),
       publishedAt: input.status === 'published' ? new Date() : undefined,
     });
@@ -74,7 +115,14 @@ export class ContentService {
   }
 
   static async getArticles(query: ArticleQueryInput) {
-    const filter: Record<string, any> = { status: 'published' };
+    const filter: Record<string, any> = {};
+
+    if (query.status && query.status !== 'all') {
+      filter.status = query.status;
+    } else if (!query.status) {
+      // Default to published articles for public consumption
+      filter.status = 'published';
+    }
 
     if (query.category) {
       filter.category = query.category;
@@ -85,12 +133,24 @@ export class ContentService {
       filter.$or = [{ title: safeRegex }, { summary: safeRegex }, { content: safeRegex }];
     }
 
+    // Dynamic sort handling
+    let sortOption: Record<string, 1 | -1> = { publishedAt: -1, createdAt: -1 };
+    if (query.sort === '-createdAt' || query.sort === 'newest') {
+      sortOption = { createdAt: -1 };
+    } else if (query.sort === 'createdAt' || query.sort === 'oldest') {
+      sortOption = { createdAt: 1 };
+    } else if (query.sort === '-views' || query.sort === 'trending') {
+      sortOption = { views: -1, createdAt: -1 };
+    } else if (query.sort === '-likes') {
+      sortOption = { likes: -1, createdAt: -1 };
+    }
+
     const skip = (query.page - 1) * query.limit;
 
     const [articles, total] = await Promise.all([
       Article.find(filter)
         .populate('author', 'name avatar')
-        .sort({ publishedAt: -1, createdAt: -1 })
+        .sort(sortOption)
         .skip(skip)
         .limit(query.limit),
       Article.countDocuments(filter),
@@ -369,6 +429,21 @@ export class ContentService {
 
     if (input.image && !input.coverImage) {
       input.coverImage = input.image;
+    }
+
+    if (input.featured !== undefined && input.isFeatured === undefined) {
+      input.isFeatured = input.featured;
+    }
+
+    if (input.slug && input.slug.trim()) {
+      const sanitized = this.sanitizeSlug(input.slug);
+      if (sanitized !== article.slug) {
+        const existing = await Article.findOne({ slug: sanitized, _id: { $ne: article._id } });
+        if (existing) {
+          throw new AppError('An article with this slug already exists', 400);
+        }
+        article.slug = sanitized;
+      }
     }
 
     Object.assign(article, input);

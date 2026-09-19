@@ -129,6 +129,55 @@ describe('API: Magazine & Featured Properties Endpoints', () => {
       expect(marketTrends).toBeDefined();
       expect(marketTrends.articleCount).toBeGreaterThanOrEqual(1);
     });
+
+    it('POST /api/v1/content - create article draft with custom slug, tags, and aliases', async () => {
+      const res = await request(app)
+        .post('/api/v1/content')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({
+          title: 'Upcoming Metro Line Extensions in Hyderabad',
+          slug: 'upcoming-metro-line-extensions-hyderabad',
+          content: 'Detailed expansion plan of Phase 2 Hyderabad metro rail connecting Airport to Financial District.',
+          summary: 'Hyderabad Metro Phase 2 infrastructure coverage.',
+          category: 'area_insights',
+          featured: true,
+          tags: ['metro', 'infrastructure', 'connectivity'],
+          locationTags: ['Airport', 'Gachibowli'],
+          status: 'draft',
+        });
+
+      expect(res.status).toBe(201);
+      expect(res.body.data.slug).toBe('upcoming-metro-line-extensions-hyderabad');
+      expect(res.body.data.status).toBe('draft');
+      expect(res.body.data.featured).toBe(true);
+      expect(res.body.data.isFeatured).toBe(true);
+      expect(res.body.data.excerpt).toBe('Hyderabad Metro Phase 2 infrastructure coverage.');
+      expect(res.body.data.desc).toBe('Hyderabad Metro Phase 2 infrastructure coverage.');
+      expect(res.body.data.tags).toContain('metro');
+      expect(res.body.data.locationTags).toContain('Airport');
+    });
+
+    it('GET /api/v1/magazine - draft should not appear in default public feed', async () => {
+      const res = await request(app).get('/api/v1/magazine');
+      expect(res.status).toBe(200);
+      const slugs = res.body.data.map((a: any) => a.slug);
+      expect(slugs).not.toContain('upcoming-metro-line-extensions-hyderabad');
+    });
+
+    it('GET /api/v1/magazine?status=draft - should return drafts for CMS', async () => {
+      const res = await request(app).get('/api/v1/magazine?status=draft');
+      expect(res.status).toBe(200);
+      const slugs = res.body.data.map((a: any) => a.slug);
+      expect(slugs).toContain('upcoming-metro-line-extensions-hyderabad');
+    });
+
+    it('GET /api/v1/magazine?status=all&sort=-createdAt - should return both drafts and published sorted', async () => {
+      const res = await request(app).get('/api/v1/magazine?status=all&sort=-createdAt');
+      expect(res.status).toBe(200);
+      expect(res.body.data.length).toBeGreaterThanOrEqual(3);
+      // Newest created draft should be at the top
+      expect(res.body.data[0].slug).toBe('upcoming-metro-line-extensions-hyderabad');
+    });
   });
 
   describe('Featured Properties (/properties/featured)', () => {

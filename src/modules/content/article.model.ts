@@ -24,6 +24,8 @@ export interface IArticleDocument extends Document<Types.ObjectId> {
   views: number;
   likes: number;
   likedBy: Types.ObjectId[];
+  tags?: string[];
+  locationTags?: string[];
   pdfUrl?: string;
   digitalEditionUrl?: string;
   totalPages?: number;
@@ -59,6 +61,8 @@ const articleSchema = new Schema<IArticleDocument>(
     views: { type: Number, default: 0, min: 0 },
     likes: { type: Number, default: 0, min: 0 },
     likedBy: [{ type: Schema.Types.ObjectId, ref: 'User' }],
+    tags: [{ type: String, trim: true }],
+    locationTags: [{ type: String, trim: true }],
     pdfUrl: { type: String, trim: true },
     digitalEditionUrl: { type: String, trim: true },
     totalPages: { type: Number, min: 1 },

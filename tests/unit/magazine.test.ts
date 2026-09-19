@@ -76,4 +76,42 @@ describe('Unit: Magazine & Content Validator', () => {
     expect(parsed.name).toBe('Smart Infrastructure');
     expect(parsed.slug).toBe('smart_infrastructure');
   });
+
+  it('should validate custom slug, tags, locationTags, and featured alias in createArticleSchema', () => {
+    const payload = {
+      title: 'Commercial Real Estate Trends in Hitec City',
+      slug: 'commercial-real-estate-trends-hitec-city',
+      content: 'Comprehensive analysis of grade-A commercial office supply and absorption.',
+      summary: 'Hitec City commercial office market overview.',
+      category: 'market_reports',
+      featured: true,
+      tags: ['commercial', 'office-space', 'hitec-city'],
+      locationTags: ['Hitec City', 'Madhapur'],
+      coverImage: '',
+      status: 'draft' as const,
+    };
+
+    const parsed = createArticleSchema.parse(payload);
+    expect(parsed.slug).toBe('commercial-real-estate-trends-hitec-city');
+    expect(parsed.featured).toBe(true);
+    expect(parsed.tags).toEqual(['commercial', 'office-space', 'hitec-city']);
+    expect(parsed.locationTags).toEqual(['Hitec City', 'Madhapur']);
+    expect(parsed.status).toBe('draft');
+  });
+
+  it('should validate status filter and sort in articleQuerySchema', () => {
+    const query = {
+      status: 'all',
+      sort: '-createdAt',
+      category: 'buying_guide',
+    };
+
+    const parsed = articleQuerySchema.parse(query);
+    expect(parsed.status).toBe('all');
+    expect(parsed.sort).toBe('-createdAt');
+    expect(parsed.category).toBe('buying_guide');
+
+    const draftQuery = articleQuerySchema.parse({ status: 'draft' });
+    expect(draftQuery.status).toBe('draft');
+  });
 });
