@@ -1,5 +1,6 @@
 import { Request, Response } from 'express';
 import { PaymentService } from './payment.service';
+import { PdfService } from '../../services/pdf.service';
 import { sendSuccess, asyncHandler } from '../../utils';
 
 export const createOrderController = asyncHandler(async (req: Request, res: Response) => {
@@ -35,6 +36,17 @@ export const getPlansController = asyncHandler(async (_req: Request, res: Respon
 export const getTaxInvoiceController = asyncHandler(async (req: Request, res: Response) => {
   const invoice = await PaymentService.generateTaxInvoice(req.params.transactionId, req.user!.id);
   return sendSuccess(res, 200, 'GST tax invoice retrieved successfully', invoice);
+});
+
+export const downloadTaxInvoicePdfController = asyncHandler(async (req: Request, res: Response) => {
+  const invoice = await PaymentService.generateTaxInvoice(req.params.transactionId, req.user!.id);
+  const pdfBuffer = await PdfService.generateInvoicePdf(invoice);
+
+  const safeInvoiceNo = (invoice.invoiceNumber || req.params.transactionId).replace(/[^a-zA-Z0-9_-]/g, '_');
+  res.setHeader('Content-Type', 'application/pdf');
+  res.setHeader('Content-Disposition', `attachment; filename="invoice_${safeInvoiceNo}.pdf"`);
+  res.setHeader('Content-Length', pdfBuffer.length);
+  return res.end(pdfBuffer);
 });
 
 export const renewSubscriptionController = asyncHandler(async (req: Request, res: Response) => {

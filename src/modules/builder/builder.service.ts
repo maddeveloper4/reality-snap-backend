@@ -86,6 +86,43 @@ export class BuilderService {
     };
   }
 
+  static async ensureSubdocumentIds(builder: any): Promise<boolean> {
+    if (!builder) return false;
+    let modified = false;
+
+    if (Array.isArray(builder.awards)) {
+      for (const a of builder.awards) {
+        if (!a._id) {
+          a._id = new Types.ObjectId();
+          modified = true;
+        }
+      }
+    }
+
+    if (Array.isArray(builder.accreditations)) {
+      for (const acc of builder.accreditations) {
+        if (!acc._id) {
+          acc._id = new Types.ObjectId();
+          modified = true;
+        }
+      }
+    }
+
+    if (Array.isArray(builder.portfolio)) {
+      for (const p of builder.portfolio) {
+        if (!p._id) {
+          p._id = new Types.ObjectId();
+          modified = true;
+        }
+      }
+    }
+
+    if (modified) {
+      await builder.save();
+    }
+    return modified;
+  }
+
   static async getBuilderById(id: string) {
     const isObjectId = Types.ObjectId.isValid(id);
     const query = isObjectId ? { _id: id } : { slug: id.toLowerCase() };
@@ -93,6 +130,7 @@ export class BuilderService {
     if (!builder) {
       throw new AppError('Builder profile not found', 404);
     }
+    await this.ensureSubdocumentIds(builder);
     return builder;
   }
 
@@ -123,6 +161,9 @@ export class BuilderService {
 
   static async getMyBuilderProfile(userId: string) {
     const builder = await Builder.findOne({ owner: new Types.ObjectId(userId) });
+    if (builder) {
+      await this.ensureSubdocumentIds(builder);
+    }
     return builder;
   }
 
@@ -212,7 +253,16 @@ export class BuilderService {
       throw new AppError('Unauthorized to remove awards from this builder profile', 403);
     }
 
-    const awardIndex = builder.awards?.findIndex((a) => a._id?.toString() === awardId) ?? -1;
+    await this.ensureSubdocumentIds(builder);
+
+    let awardIndex = builder.awards?.findIndex((a) => a._id?.toString() === awardId) ?? -1;
+    if (awardIndex === -1 && Array.isArray(builder.awards) && builder.awards.length > 0) {
+      const numericIndex = parseInt(awardId, 10);
+      if (!isNaN(numericIndex) && numericIndex >= 0 && numericIndex < builder.awards.length) {
+        awardIndex = numericIndex;
+      }
+    }
+
     if (awardIndex === -1) {
       throw new AppError('Builder award not found', 404);
     }
@@ -228,6 +278,8 @@ export class BuilderService {
     if (!builder) {
       throw new AppError('Builder profile not found', 404);
     }
+
+    await this.ensureSubdocumentIds(builder);
 
     const award = builder.awards?.find((a) => a._id?.toString() === awardId);
     if (!award) {
@@ -296,8 +348,18 @@ export class BuilderService {
       throw new AppError('Unauthorized to remove accreditations from this builder profile', 403);
     }
 
-    const accreditationIndex =
+    await this.ensureSubdocumentIds(builder);
+
+    let accreditationIndex =
       builder.accreditations?.findIndex((a) => a._id?.toString() === accreditationId) ?? -1;
+
+    if (accreditationIndex === -1 && Array.isArray(builder.accreditations) && builder.accreditations.length > 0) {
+      const numericIndex = parseInt(accreditationId, 10);
+      if (!isNaN(numericIndex) && numericIndex >= 0 && numericIndex < builder.accreditations.length) {
+        accreditationIndex = numericIndex;
+      }
+    }
+
     if (accreditationIndex === -1) {
       throw new AppError('Builder accreditation not found', 404);
     }
@@ -313,6 +375,8 @@ export class BuilderService {
     if (!builder) {
       throw new AppError('Builder profile not found', 404);
     }
+
+    await this.ensureSubdocumentIds(builder);
 
     const accreditation = builder.accreditations?.find((a) => a._id?.toString() === accreditationId);
     if (!accreditation) {
@@ -435,8 +499,7 @@ export class BuilderService {
     // Portfolio & Accreditations (Max 30)
     let showcase = 0;
     const portfolioCount = Array.isArray(builder.portfolio) ? builder.portfolio.length : 0;
-    if (portfolioCount >= 3) showcase += 20;
-    else if (portfolioCount >= 1) { showcase += 10; missing.push('Add more portfolio projects (min 3)'); }
+    if (portfolioCount >= 1) showcase += 20;
     else missing.push('Portfolio Showcase Projects');
 
     if (Array.isArray(builder.awards) && builder.awards.length > 0) showcase += 5;

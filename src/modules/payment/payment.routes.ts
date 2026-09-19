@@ -6,6 +6,7 @@ import {
   applyCouponController,
   getActiveCouponsController,
   getTaxInvoiceController,
+  downloadTaxInvoicePdfController,
   renewSubscriptionController,
   requestRefundController,
   createUpgradeOrderController,
@@ -73,6 +74,7 @@ router.post(
 
 // 5. Download / View GST Tax Invoice
 router.get('/invoice/:transactionId', getTaxInvoiceController);
+router.get('/invoice/:transactionId/pdf', downloadTaxInvoicePdfController);
 
 // 6. Promote / Upgrade Listing Tier (2-Step Verified Checkout)
 router.post(

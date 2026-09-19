@@ -154,8 +154,14 @@ async function seedAll() {
       city: b.city,
       isVerified: b.isVerified,
       owner: ownerId,
-      awards: b.awards,
-      accreditations: b.accreditations,
+      awards: (b.awards || []).map((award: any, idx: number) => ({
+        ...award,
+        _id: existing?.awards?.[idx]?._id || new mongoose.Types.ObjectId(),
+      })),
+      accreditations: (b.accreditations || []).map((acc: any, idx: number) => ({
+        ...acc,
+        _id: existing?.accreditations?.[idx]?._id || new mongoose.Types.ObjectId(),
+      })),
       updatedAt: new Date(),
     };
 

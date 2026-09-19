@@ -8,7 +8,7 @@ export const CACHE_KEYS = {
   projectList: 'project:list',
   projectDetail: 'project:detail',
   search: 'search:global',
-  content: 'content:article',
+  content: 'content',
   contentLocation: 'content:location',
   builderList: 'builder:list',
   builderDetail: 'builder:detail',

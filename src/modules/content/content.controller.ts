@@ -1,6 +1,7 @@
 import { Request, Response } from 'express';
 import { ContentService } from './content.service';
-import { sendSuccess, asyncHandler, cacheInvalidateNamespace, CACHE_KEYS } from '../../utils';
+import { PdfService } from '../../services/pdf.service';
+import { sendSuccess, asyncHandler, cacheInvalidateNamespace, CACHE_KEYS, AppError } from '../../utils';
 
 export const createArticleController = asyncHandler(async (req: Request, res: Response) => {
   const article = await ContentService.createArticle(req.user!.id, req.body);
@@ -31,8 +32,49 @@ export const getMagazineCategoriesController = asyncHandler(async (_req: Request
 });
 
 export const getArticleBySlugController = asyncHandler(async (req: Request, res: Response) => {
-  const article = await ContentService.getArticleBySlug(req.params.slug);
+  const article = await ContentService.getArticleBySlug(req.params.slug, req.user?.id);
   return sendSuccess(res, 200, 'Article details retrieved', article);
+});
+
+export const toggleArticleLikeController = asyncHandler(async (req: Request, res: Response) => {
+  const result = await ContentService.toggleLike(req.params.id, req.user!.id);
+  await cacheInvalidateNamespace(CACHE_KEYS.content);
+  return sendSuccess(
+    res,
+    200,
+    result.isLiked ? 'Article liked successfully' : 'Article unliked successfully',
+    result
+  );
+});
+
+export const createCategoryController = asyncHandler(async (req: Request, res: Response) => {
+  const category = await ContentService.createCategory(req.body);
+  await cacheInvalidateNamespace(CACHE_KEYS.content);
+  return sendSuccess(res, 201, 'Magazine category created successfully', category);
+});
+
+export const updateCategoryController = asyncHandler(async (req: Request, res: Response) => {
+  const category = await ContentService.updateCategory(req.params.id, req.body);
+  await cacheInvalidateNamespace(CACHE_KEYS.content);
+  return sendSuccess(res, 200, 'Magazine category updated successfully', category);
+});
+
+export const deleteCategoryController = asyncHandler(async (req: Request, res: Response) => {
+  const result = await ContentService.deleteCategory(req.params.id);
+  await cacheInvalidateNamespace(CACHE_KEYS.content);
+  return sendSuccess(res, 200, result.message);
+});
+
+
+export const downloadArticlePdfController = asyncHandler(async (req: Request, res: Response) => {
+  const article = await ContentService.getArticleBySlug(req.params.slug);
+  const pdfBuffer = await PdfService.generateMagazineArticlePdf(article);
+
+  const safeSlug = (article.slug || req.params.slug || 'magazine-article').replace(/[^a-zA-Z0-9_-]/g, '_');
+  res.setHeader('Content-Type', 'application/pdf');
+  res.setHeader('Content-Disposition', `attachment; filename="${safeSlug}.pdf"`);
+  res.setHeader('Content-Length', pdfBuffer.length);
+  return res.end(pdfBuffer);
 });
 
 export const publishArticleController = asyncHandler(async (req: Request, res: Response) => {
@@ -71,3 +113,28 @@ export const deleteArticleController = asyncHandler(async (req: Request, res: Re
   await cacheInvalidateNamespace(CACHE_KEYS.content);
   return sendSuccess(res, 200, result.message);
 });
+
+export const importPdfController = asyncHandler(async (req: Request, res: Response) => {
+  const file = req.file || (Array.isArray(req.files) ? req.files[0] : undefined);
+  if (!file || !file.buffer) {
+    throw new AppError('No PDF file uploaded. Please upload a valid .pdf file.', 400);
+  }
+
+  const isPdfMime = file.mimetype === 'application/pdf' || file.mimetype === 'application/x-pdf';
+  const hasPdfExt = file.originalname?.toLowerCase().endsWith('.pdf');
+  if (!isPdfMime && !hasPdfExt) {
+    throw new AppError('Uploaded file must be a valid PDF document (.pdf)', 400);
+  }
+
+  const html = await ContentService.parsePdfToHtml(file.buffer);
+
+  return sendSuccess(
+    res,
+    200,
+    'PDF imported and converted to HTML successfully',
+    { html },
+    undefined,
+    { status: 'success' }
+  );
+});
+

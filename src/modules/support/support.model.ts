@@ -7,6 +7,7 @@ export type TicketStatus = 'open' | 'in_progress' | 'resolved' | 'closed';
 export interface ITicketResponse {
   sender?: Types.ObjectId;
   senderType: 'user' | 'admin';
+  senderRole?: string;
   senderName: string;
   message: string;
   attachments?: string[];
@@ -16,6 +17,7 @@ export interface ITicketResponse {
 export interface ISupportTicketDocument extends Document<Types.ObjectId> {
   ticketId: string;
   user?: Types.ObjectId;
+  userRole?: string;
   name: string;
   email: string;
   phone?: string;
@@ -39,6 +41,7 @@ const ticketResponseSchema = new Schema<ITicketResponse>(
   {
     sender: { type: Schema.Types.ObjectId, ref: 'User' },
     senderType: { type: String, enum: ['user', 'admin'], required: true },
+    senderRole: { type: String, trim: true },
     senderName: { type: String, required: true },
     message: { type: String, required: true, trim: true },
     attachments: [{ type: String }],
@@ -51,6 +54,11 @@ const supportTicketSchema = new Schema<ISupportTicketDocument>(
   {
     ticketId: { type: String, required: true, unique: true, index: true },
     user: { type: Schema.Types.ObjectId, ref: 'User', index: true },
+    userRole: {
+      type: String,
+      enum: ['buyer', 'agent', 'owner', 'builder', 'vendor', 'admin'],
+      index: true,
+    },
     name: { type: String, required: true, trim: true },
     email: { type: String, required: true, trim: true, lowercase: true, index: true },
     phone: { type: String, trim: true },
@@ -58,6 +66,7 @@ const supportTicketSchema = new Schema<ISupportTicketDocument>(
     category: {
       type: String,
       enum: ['general', 'technical', 'billing', 'property', 'auction', 'other'],
+
       default: 'general',
       index: true,
     },
