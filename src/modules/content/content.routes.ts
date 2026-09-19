@@ -3,6 +3,7 @@ import {
   createArticleController,
   getArticlesController,
   getArticleBySlugController,
+  downloadArticlePdfController,
   getFeaturedArticlesController,
   getTrendingArticlesController,
   getMagazineCategoriesController,
@@ -32,6 +33,7 @@ router.get('/categories', cacheResponse('content:categories', 600), getMagazineC
 
 // Main articles feed & detail
 router.get('/', cacheResponse('content:article', 300), validateRequest({ query: articleQuerySchema }), getArticlesController);
+router.get('/:slug/pdf', downloadArticlePdfController);
 router.get('/:slug', cacheResponse('content:article', 300), getArticleBySlugController);
 
 // Admin management routes

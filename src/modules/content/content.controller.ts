@@ -1,5 +1,6 @@
 import { Request, Response } from 'express';
 import { ContentService } from './content.service';
+import { PdfService } from '../../services/pdf.service';
 import { sendSuccess, asyncHandler, cacheInvalidateNamespace, CACHE_KEYS } from '../../utils';
 
 export const createArticleController = asyncHandler(async (req: Request, res: Response) => {
@@ -33,6 +34,17 @@ export const getMagazineCategoriesController = asyncHandler(async (_req: Request
 export const getArticleBySlugController = asyncHandler(async (req: Request, res: Response) => {
   const article = await ContentService.getArticleBySlug(req.params.slug);
   return sendSuccess(res, 200, 'Article details retrieved', article);
+});
+
+export const downloadArticlePdfController = asyncHandler(async (req: Request, res: Response) => {
+  const article = await ContentService.getArticleBySlug(req.params.slug);
+  const pdfBuffer = await PdfService.generateMagazineArticlePdf(article);
+
+  const safeSlug = (article.slug || req.params.slug || 'magazine-article').replace(/[^a-zA-Z0-9_-]/g, '_');
+  res.setHeader('Content-Type', 'application/pdf');
+  res.setHeader('Content-Disposition', `attachment; filename="${safeSlug}.pdf"`);
+  res.setHeader('Content-Length', pdfBuffer.length);
+  return res.end(pdfBuffer);
 });
 
 export const publishArticleController = asyncHandler(async (req: Request, res: Response) => {
