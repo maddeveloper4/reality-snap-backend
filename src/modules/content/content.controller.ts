@@ -1,7 +1,7 @@
 import { Request, Response } from 'express';
 import { ContentService } from './content.service';
 import { PdfService } from '../../services/pdf.service';
-import { sendSuccess, asyncHandler, cacheInvalidateNamespace, CACHE_KEYS } from '../../utils';
+import { sendSuccess, asyncHandler, cacheInvalidateNamespace, CACHE_KEYS, AppError } from '../../utils';
 
 export const createArticleController = asyncHandler(async (req: Request, res: Response) => {
   const article = await ContentService.createArticle(req.user!.id, req.body);
@@ -113,3 +113,28 @@ export const deleteArticleController = asyncHandler(async (req: Request, res: Re
   await cacheInvalidateNamespace(CACHE_KEYS.content);
   return sendSuccess(res, 200, result.message);
 });
+
+export const importPdfController = asyncHandler(async (req: Request, res: Response) => {
+  const file = req.file || (Array.isArray(req.files) ? req.files[0] : undefined);
+  if (!file || !file.buffer) {
+    throw new AppError('No PDF file uploaded. Please upload a valid .pdf file.', 400);
+  }
+
+  const isPdfMime = file.mimetype === 'application/pdf' || file.mimetype === 'application/x-pdf';
+  const hasPdfExt = file.originalname?.toLowerCase().endsWith('.pdf');
+  if (!isPdfMime && !hasPdfExt) {
+    throw new AppError('Uploaded file must be a valid PDF document (.pdf)', 400);
+  }
+
+  const html = await ContentService.parsePdfToHtml(file.buffer);
+
+  return sendSuccess(
+    res,
+    200,
+    'PDF imported and converted to HTML successfully',
+    { html },
+    undefined,
+    { status: 'success' }
+  );
+});
+

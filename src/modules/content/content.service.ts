@@ -10,6 +10,7 @@ import {
 } from './content.validator';
 import { AppError, createSafeSearchRegExp } from '../../utils';
 import { Types } from 'mongoose';
+import pdf from 'pdf-parse';
 
 const DEFAULT_CATEGORY_COVERS: Record<string, string> = {
   news: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1600&q=80',
@@ -389,4 +390,101 @@ export class ContentService {
     await Article.deleteOne({ _id: id });
     return { message: 'Article deleted successfully' };
   }
+
+  private static escapeHtml(str: string): string {
+    return str
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#039;');
+  }
+
+  static convertExtractedTextToHtml(rawText: string): string {
+    if (!rawText || !rawText.trim()) {
+      return '<p>No content available.</p>';
+    }
+
+    // Normalize newlines and fix hyphenated line wraps (e.g. "infra-\nstructure" -> "infrastructure")
+    let cleaned = rawText
+      .replace(/\r\n/g, '\n')
+      .replace(/\r/g, '\n')
+      .replace(/(\w+)-\n(\w+)/g, '$1$2');
+
+    // Remove standalone page numbers or "Page X of Y" or "-- X of Y --" lines
+    cleaned = cleaned.replace(/^(--\s*\d+\s+of\s+\d+\s*--|Page\s+\d+(\s+of\s+\d+)?|\d+)\s*$/gim, '');
+
+    // Split into blocks by double (or more) newlines
+    const rawBlocks = cleaned.split(/\n\s*\n+/);
+    const htmlBlocks: string[] = [];
+
+    for (let block of rawBlocks) {
+      block = block.trim();
+      if (!block) continue;
+
+      const lines = block
+        .split('\n')
+        .map((l) => l.trim())
+        .filter(Boolean);
+      if (lines.length === 0) continue;
+
+      // Check if this block is a bullet list
+      const isBulletList = lines.every((line) => /^([•*\-]|–)\s+/.test(line));
+      if (isBulletList) {
+        const listItems = lines
+          .map((line) => `<li>${this.escapeHtml(line.replace(/^([•*\-]|–)\s+/, ''))}</li>`)
+          .join('');
+        htmlBlocks.push(`<ul>${listItems}</ul>`);
+        continue;
+      }
+
+      // Check if this block is a numbered list
+      const isNumberedList = lines.every((line) => /^\d+[\.\)]\s+/.test(line));
+      if (isNumberedList) {
+        const listItems = lines
+          .map((line) => `<li>${this.escapeHtml(line.replace(/^\d+[\.\)]\s+/, ''))}</li>`)
+          .join('');
+        htmlBlocks.push(`<ol>${listItems}</ol>`);
+        continue;
+      }
+
+      // Join single line breaks within standard paragraphs
+      const joinedContent = lines.join(' ').replace(/\s+/g, ' ');
+
+      // Check if this block is a logical header
+      const isHeader =
+        lines.length === 1 &&
+        joinedContent.length <= 85 &&
+        !/[.,;:]$/.test(joinedContent) &&
+        !joinedContent.includes('http') &&
+        (joinedContent === joinedContent.toUpperCase() || /^[A-Z0-9]/.test(joinedContent));
+
+      if (isHeader) {
+        const tag = joinedContent === joinedContent.toUpperCase() || joinedContent.length <= 45 ? 'h2' : 'h3';
+        htmlBlocks.push(`<${tag}>${this.escapeHtml(joinedContent)}</${tag}>`);
+      } else {
+        htmlBlocks.push(`<p>${this.escapeHtml(joinedContent)}</p>`);
+      }
+    }
+
+    return htmlBlocks.length > 0 ? htmlBlocks.join('') : '<p>No content available.</p>';
+  }
+
+  static async parsePdfToHtml(fileBuffer: Buffer): Promise<string> {
+    if (!fileBuffer || fileBuffer.length === 0) {
+      throw new AppError('Empty PDF file buffer provided', 400);
+    }
+
+    let rawText = '';
+    try {
+      const pdfFn = typeof pdf === 'function' ? pdf : (pdf as any).default || pdf;
+      const pdfData = await pdfFn(fileBuffer);
+      rawText = pdfData?.text || '';
+    } catch (err: any) {
+      throw new AppError(`Failed to parse PDF document: ${err.message || 'Invalid or corrupted PDF'}`, 400);
+    }
+
+    return this.convertExtractedTextToHtml(rawText);
+  }
 }
+

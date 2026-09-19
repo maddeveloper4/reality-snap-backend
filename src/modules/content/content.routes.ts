@@ -1,4 +1,4 @@
-import { Router } from 'express';
+import { Router, Request, Response, NextFunction } from 'express';
 import {
   createArticleController,
   getArticlesController,
@@ -16,8 +16,16 @@ import {
   getPopularLocalitiesController,
   updateArticleController,
   deleteArticleController,
+  importPdfController,
 } from './content.controller';
-import { authenticate, authorizeRoles, validateRequest, cacheResponse, optionalAuth } from '../../middlewares';
+import {
+  authenticate,
+  authorizeRoles,
+  validateRequest,
+  cacheResponse,
+  optionalAuth,
+  uploadDocumentMemory,
+} from '../../middlewares';
 import {
   createArticleSchema,
   updateArticleSchema,
@@ -68,6 +76,25 @@ router.post('/:id/like', authenticate, toggleArticleLikeController);
 router.get('/', cacheResponse('content:article', 300), validateRequest({ query: articleQuerySchema }), getArticlesController);
 router.get('/:slug/pdf', downloadArticlePdfController);
 router.get('/:slug', optionalAuth, cacheResponse('content:article', 300), getArticleBySlugController);
+
+// PDF Import to HTML for Rich Text Editor
+const pdfUploadMiddleware = (req: Request, res: Response, next: NextFunction) => {
+  uploadDocumentMemory.any()(req, res, (err: any) => {
+    if (err) return next(err);
+    if (!req.file && Array.isArray(req.files) && req.files.length > 0) {
+      req.file = req.files[0];
+    }
+    next();
+  });
+};
+
+router.post(
+  '/import-pdf',
+  authenticate,
+  authorizeRoles('admin'),
+  pdfUploadMiddleware,
+  importPdfController
+);
 
 // Admin management routes
 router.post(
