@@ -7,17 +7,23 @@ import {
   getFeaturedArticlesController,
   getTrendingArticlesController,
   getMagazineCategoriesController,
+  createCategoryController,
+  updateCategoryController,
+  deleteCategoryController,
+  toggleArticleLikeController,
   publishArticleController,
   suggestLocationsController,
   getPopularLocalitiesController,
   updateArticleController,
   deleteArticleController,
 } from './content.controller';
-import { authenticate, authorizeRoles, validateRequest, cacheResponse } from '../../middlewares';
+import { authenticate, authorizeRoles, validateRequest, cacheResponse, optionalAuth } from '../../middlewares';
 import {
   createArticleSchema,
   updateArticleSchema,
   articleQuerySchema,
+  createCategorySchema,
+  updateCategorySchema,
 } from './content.validator';
 
 const router = Router();
@@ -31,10 +37,37 @@ router.get('/featured', cacheResponse('content:featured', 300), getFeaturedArtic
 router.get('/trending', cacheResponse('content:trending', 300), getTrendingArticlesController);
 router.get('/categories', cacheResponse('content:categories', 600), getMagazineCategoriesController);
 
+// Category Admin CRUD
+router.post(
+  '/categories',
+  authenticate,
+  authorizeRoles('admin'),
+  validateRequest({ body: createCategorySchema }),
+  createCategoryController
+);
+
+router.patch(
+  '/categories/:id',
+  authenticate,
+  authorizeRoles('admin'),
+  validateRequest({ body: updateCategorySchema }),
+  updateCategoryController
+);
+
+router.delete(
+  '/categories/:id',
+  authenticate,
+  authorizeRoles('admin'),
+  deleteCategoryController
+);
+
+// Toggle like on article
+router.post('/:id/like', authenticate, toggleArticleLikeController);
+
 // Main articles feed & detail
 router.get('/', cacheResponse('content:article', 300), validateRequest({ query: articleQuerySchema }), getArticlesController);
 router.get('/:slug/pdf', downloadArticlePdfController);
-router.get('/:slug', cacheResponse('content:article', 300), getArticleBySlugController);
+router.get('/:slug', optionalAuth, cacheResponse('content:article', 300), getArticleBySlugController);
 
 // Admin management routes
 router.post(
@@ -76,3 +109,4 @@ router.delete(
 );
 
 export const contentRoutes = router;
+

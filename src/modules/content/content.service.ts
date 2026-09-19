@@ -1,6 +1,13 @@
 import { Article } from './article.model';
+import { MagazineCategory, DEFAULT_MAGAZINE_CATEGORIES } from './category.model';
 import { Property } from '../property/property.model';
-import { CreateArticleInput, UpdateArticleInput, ArticleQueryInput } from './content.validator';
+import {
+  CreateArticleInput,
+  UpdateArticleInput,
+  ArticleQueryInput,
+  CreateCategoryInput,
+  UpdateCategoryInput,
+} from './content.validator';
 import { AppError, createSafeSearchRegExp } from '../../utils';
 import { Types } from 'mongoose';
 
@@ -26,7 +33,7 @@ export class ContentService {
     return `${cleanTitle}-${randomSuffix}`;
   }
 
-  static formatArticle(doc: any): any {
+  static formatArticle(doc: any, userId?: string): any {
     const article = typeof doc?.toObject === 'function' ? doc.toObject() : { ...doc };
     const cover =
       article.coverImage ||
@@ -35,6 +42,14 @@ export class ContentService {
       DEFAULT_COVER;
     article.coverImage = cover;
     article.image = cover;
+
+    let isLiked = false;
+    if (userId && article.likedBy && Array.isArray(article.likedBy)) {
+      isLiked = article.likedBy.some((id: any) => id?.toString() === userId.toString());
+    }
+    article.isLiked = isLiked;
+    article.likes = typeof article.likes === 'number' ? article.likes : (article.likedBy ? article.likedBy.length : 0);
+
     return article;
   }
 
@@ -120,15 +135,21 @@ export class ContentService {
   }
 
   static async getMagazineCategories() {
-    const categories = [
-      { key: 'news', label: 'Real Estate News', description: 'Latest property market updates and regulatory news' },
-      { key: 'buying_guide', label: 'Home Buying Guides', description: 'Comprehensive guides for first-time buyers and investors' },
-      { key: 'market_trends', label: 'Market Trends & Analytics', description: 'Price trends, rental yield data, and locality insights' },
-      { key: 'magazine_edition', label: 'Magazine Editions', description: 'Monthly digital print editions and exclusive features' },
-      { key: 'market_reports', label: 'Market Reports', description: 'In-depth market research and quarterly price movements' },
-      { key: 'investment_tips', label: 'Investment Tips', description: 'Smart property investment strategies and high-yield opportunities' },
-      { key: 'area_insights', label: 'Area Insights', description: 'Neighborhood spotlights, infrastructure, and livability scores' },
-    ];
+    let categories: any[] = [];
+    try {
+      categories = await MagazineCategory.find({ isActive: true }).sort({ displayOrder: 1, name: 1 }).lean();
+    } catch {
+      // Ignore if collection not ready
+    }
+
+    if (!categories || categories.length === 0) {
+      try {
+        await MagazineCategory.insertMany(DEFAULT_MAGAZINE_CATEGORIES, { ordered: false });
+        categories = await MagazineCategory.find({ isActive: true }).sort({ displayOrder: 1, name: 1 }).lean();
+      } catch {
+        categories = DEFAULT_MAGAZINE_CATEGORIES.map((c) => ({ ...c, _id: new Types.ObjectId() }));
+      }
+    }
 
     const counts = await Article.aggregate([
       { $match: { status: 'published' } },
@@ -137,13 +158,123 @@ export class ContentService {
 
     const countMap = new Map(counts.map((c) => [c._id, c.count]));
 
-    return categories.map((cat) => ({
-      ...cat,
-      articleCount: countMap.get(cat.key) || 0,
+    return categories.map((cat: any) => ({
+      _id: cat._id,
+      id: cat.slug,
+      key: cat.slug,
+      slug: cat.slug,
+      name: cat.name,
+      label: cat.name,
+      description: cat.description || '',
+      icon: cat.icon || null,
+      displayOrder: cat.displayOrder || 0,
+      articleCount: countMap.get(cat.slug) || 0,
     }));
   }
 
-  static async getArticleBySlug(slug: string) {
+  static async createCategory(input: CreateCategoryInput) {
+    const rawSlug = input.slug || input.name;
+    const slug = rawSlug
+      .toLowerCase()
+      .trim()
+      .replace(/[^a-z0-9]+/g, '_')
+      .replace(/(^_|_$)+/g, '');
+
+    const existing = await MagazineCategory.findOne({ slug });
+    if (existing) {
+      throw new AppError('A magazine category with this slug already exists', 400);
+    }
+
+    const category = await MagazineCategory.create({
+      ...input,
+      slug,
+    });
+
+    return category;
+  }
+
+  static async updateCategory(id: string, input: UpdateCategoryInput) {
+    const isObjectId = Types.ObjectId.isValid(id);
+    const filter = isObjectId ? { _id: id } : { slug: id };
+
+    if (input.slug) {
+      input.slug = input.slug.toLowerCase().trim().replace(/[^a-z0-9]+/g, '_').replace(/(^_|_$)+/g, '');
+    }
+
+    const category = await MagazineCategory.findOneAndUpdate(filter, input, { new: true });
+    if (!category) {
+      throw new AppError('Magazine category not found', 404);
+    }
+    return category;
+  }
+
+  static async deleteCategory(id: string) {
+    const isObjectId = Types.ObjectId.isValid(id);
+    const filter = isObjectId ? { _id: id } : { slug: id };
+
+    const category = await MagazineCategory.findOne(filter);
+    if (!category) {
+      throw new AppError('Magazine category not found', 404);
+    }
+
+    const articleCount = await Article.countDocuments({ category: category.slug });
+    if (articleCount > 0) {
+      category.isActive = false;
+      await category.save();
+      return { message: `Category deactivated because it contains ${articleCount} articles` };
+    }
+
+    await MagazineCategory.deleteOne({ _id: category._id });
+    return { message: 'Magazine category deleted successfully' };
+  }
+
+  static async toggleLike(articleId: string, userId: string) {
+    if (!Types.ObjectId.isValid(articleId)) {
+      throw new AppError('Invalid article ID', 400);
+    }
+
+    const article = await Article.findById(articleId);
+    if (!article) {
+      throw new AppError('Article not found', 404);
+    }
+
+    const userObjId = new Types.ObjectId(userId);
+    const hasLiked = article.likedBy?.some((id) => id.toString() === userId.toString());
+
+    let updatedArticle;
+    if (hasLiked) {
+      updatedArticle = await Article.findByIdAndUpdate(
+        articleId,
+        {
+          $pull: { likedBy: userObjId },
+          $inc: { likes: -1 },
+        },
+        { new: true }
+      );
+    } else {
+      updatedArticle = await Article.findByIdAndUpdate(
+        articleId,
+        {
+          $addToSet: { likedBy: userObjId },
+          $inc: { likes: 1 },
+        },
+        { new: true }
+      );
+    }
+
+    const finalLikes = Math.max(0, updatedArticle?.likes ?? 0);
+    if (updatedArticle && updatedArticle.likes < 0) {
+      updatedArticle.likes = 0;
+      await updatedArticle.save();
+    }
+
+    return {
+      likes: finalLikes,
+      isLiked: !hasLiked,
+    };
+  }
+
+  static async getArticleBySlug(slug: string, userId?: string) {
     const isObjectId = Types.ObjectId.isValid(slug);
     const query = isObjectId ? { _id: slug } : { slug: slug.toLowerCase() };
     const article = await Article.findOne(query).populate('author', 'name avatar');
@@ -154,7 +285,11 @@ export class ContentService {
     // Increment view count asynchronously
     Article.updateOne({ _id: article._id }, { $inc: { views: 1 } }).catch(() => {});
 
-    return this.formatArticle(article);
+    return this.formatArticle(article, userId);
+  }
+
+  static async getArticleById(id: string, userId?: string) {
+    return this.getArticleBySlug(id, userId);
   }
 
   static async publishArticle(id: string, authorId: string, userRole: string) {

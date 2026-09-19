@@ -7,7 +7,8 @@ export type ArticleCategory =
   | 'magazine_edition'
   | 'market_reports'
   | 'investment_tips'
-  | 'area_insights';
+  | 'area_insights'
+  | string;
 export type ArticleStatus = 'draft' | 'published';
 
 export interface IArticleDocument extends Document<Types.ObjectId> {
@@ -16,11 +17,13 @@ export interface IArticleDocument extends Document<Types.ObjectId> {
   content: string;
   summary?: string;
   coverImage?: string;
-  category: ArticleCategory;
+  category: string;
   author: Types.ObjectId;
   status: ArticleStatus;
   isFeatured: boolean;
   views: number;
+  likes: number;
+  likedBy: Types.ObjectId[];
   pdfUrl?: string;
   digitalEditionUrl?: string;
   totalPages?: number;
@@ -39,15 +42,9 @@ const articleSchema = new Schema<IArticleDocument>(
     coverImage: { type: String, trim: true },
     category: {
       type: String,
-      enum: [
-        'news',
-        'buying_guide',
-        'market_trends',
-        'magazine_edition',
-        'market_reports',
-        'investment_tips',
-        'area_insights',
-      ],
+      required: true,
+      trim: true,
+      lowercase: true,
       default: 'news',
       index: true,
     },
@@ -60,6 +57,8 @@ const articleSchema = new Schema<IArticleDocument>(
     },
     isFeatured: { type: Boolean, default: false, index: true },
     views: { type: Number, default: 0, min: 0 },
+    likes: { type: Number, default: 0, min: 0 },
+    likedBy: [{ type: Schema.Types.ObjectId, ref: 'User' }],
     pdfUrl: { type: String, trim: true },
     digitalEditionUrl: { type: String, trim: true },
     totalPages: { type: Number, min: 1 },
@@ -72,3 +71,4 @@ const articleSchema = new Schema<IArticleDocument>(
 articleSchema.index({ title: 'text', summary: 'text', content: 'text' });
 
 export const Article = model<IArticleDocument>('Article', articleSchema);
+

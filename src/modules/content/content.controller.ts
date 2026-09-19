@@ -32,9 +32,39 @@ export const getMagazineCategoriesController = asyncHandler(async (_req: Request
 });
 
 export const getArticleBySlugController = asyncHandler(async (req: Request, res: Response) => {
-  const article = await ContentService.getArticleBySlug(req.params.slug);
+  const article = await ContentService.getArticleBySlug(req.params.slug, req.user?.id);
   return sendSuccess(res, 200, 'Article details retrieved', article);
 });
+
+export const toggleArticleLikeController = asyncHandler(async (req: Request, res: Response) => {
+  const result = await ContentService.toggleLike(req.params.id, req.user!.id);
+  await cacheInvalidateNamespace(CACHE_KEYS.content);
+  return sendSuccess(
+    res,
+    200,
+    result.isLiked ? 'Article liked successfully' : 'Article unliked successfully',
+    result
+  );
+});
+
+export const createCategoryController = asyncHandler(async (req: Request, res: Response) => {
+  const category = await ContentService.createCategory(req.body);
+  await cacheInvalidateNamespace(CACHE_KEYS.content);
+  return sendSuccess(res, 201, 'Magazine category created successfully', category);
+});
+
+export const updateCategoryController = asyncHandler(async (req: Request, res: Response) => {
+  const category = await ContentService.updateCategory(req.params.id, req.body);
+  await cacheInvalidateNamespace(CACHE_KEYS.content);
+  return sendSuccess(res, 200, 'Magazine category updated successfully', category);
+});
+
+export const deleteCategoryController = asyncHandler(async (req: Request, res: Response) => {
+  const result = await ContentService.deleteCategory(req.params.id);
+  await cacheInvalidateNamespace(CACHE_KEYS.content);
+  return sendSuccess(res, 200, result.message);
+});
+
 
 export const downloadArticlePdfController = asyncHandler(async (req: Request, res: Response) => {
   const article = await ContentService.getArticleBySlug(req.params.slug);

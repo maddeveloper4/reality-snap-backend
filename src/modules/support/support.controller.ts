@@ -4,9 +4,11 @@ import { sendSuccess, asyncHandler } from '../../utils';
 
 export const createTicketController = asyncHandler(async (req: Request, res: Response) => {
   const userId = req.user?.id;
-  const ticket = await SupportService.createTicket(userId, req.body);
+  const userRole = req.user?.role;
+  const ticket = await SupportService.createTicket(userId, req.body, userRole);
   return sendSuccess(res, 201, 'Support ticket created successfully', ticket);
 });
+
 
 export const getUserTicketsController = asyncHandler(async (req: Request, res: Response) => {
   const { tickets, meta } = await SupportService.getUserTickets(req.user!.id, req.query as any);

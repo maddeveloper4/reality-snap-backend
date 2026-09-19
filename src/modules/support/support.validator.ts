@@ -26,10 +26,13 @@ export const ticketQuerySchema = z.object({
   status: z.enum(['open', 'in_progress', 'resolved', 'closed']).optional(),
   category: z.enum(['general', 'technical', 'billing', 'property', 'auction', 'other']).optional(),
   priority: z.enum(['low', 'medium', 'high', 'urgent']).optional(),
+  role: z.enum(['buyer', 'agent', 'owner', 'builder', 'vendor', 'admin']).optional(),
+  userRole: z.enum(['buyer', 'agent', 'owner', 'builder', 'vendor', 'admin']).optional(),
   search: z.string().optional(),
   page: z.coerce.number().min(1).default(1),
   limit: z.coerce.number().min(1).max(100).default(10),
 });
+
 
 export const escalateTicketSchema = z.object({
   reason: z.string().min(5, 'Escalation reason must be at least 5 characters').max(1000),

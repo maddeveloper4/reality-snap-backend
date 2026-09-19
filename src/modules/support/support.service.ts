@@ -55,13 +55,24 @@ export class SupportService {
     }
   }
 
-  static async createTicket(userId: string | undefined, data: CreateTicketInput) {
+  static async createTicket(userId: string | undefined, data: CreateTicketInput, userRole?: string) {
     const ticketId = this.generateTicketId();
     const slaDueAt = this.calculateSlaDue(data.priority);
+
+    let resolvedRole = userRole;
+    if (!resolvedRole && userId) {
+      try {
+        const user = await User.findById(userId).select('role').lean();
+        if (user?.role) resolvedRole = user.role;
+      } catch {
+        // Continue if lookup fails
+      }
+    }
 
     const ticket = await SupportTicket.create({
       ticketId,
       user: userId ? new Types.ObjectId(userId) : undefined,
+      userRole: resolvedRole,
       name: data.name,
       email: data.email,
       phone: data.phone,
@@ -76,6 +87,7 @@ export class SupportService {
       isEscalated: false,
       escalationLevel: 0,
     });
+
 
     if (ticket.email) {
       const emailData = getNewTicketReceivedEmail({
@@ -158,6 +170,7 @@ export class SupportService {
     ticket.responses.push({
       sender: userId ? new Types.ObjectId(userId) : undefined,
       senderType: isAdmin ? 'admin' : 'user',
+      senderRole: role || (isAdmin ? 'admin' : 'user'),
       senderName,
       message: data.message,
       attachments: data.attachments || [],
@@ -278,6 +291,8 @@ export class SupportService {
     if (query.status) filter.status = query.status;
     if (query.category) filter.category = query.category;
     if (query.priority) filter.priority = query.priority;
+    const roleFilter = (query as any).role || (query as any).userRole;
+    if (roleFilter) filter.userRole = roleFilter;
     if (query.search) {
       const regex = createSafeSearchRegExp(query.search.trim());
       filter.$or = [
@@ -289,7 +304,12 @@ export class SupportService {
     }
 
     const [tickets, total] = await Promise.all([
-      SupportTicket.find(filter).sort({ updatedAt: -1 }).skip(skip).limit(limit).lean(),
+      SupportTicket.find(filter)
+        .populate('user', 'name email role avatar customId')
+        .sort({ updatedAt: -1 })
+        .skip(skip)
+        .limit(limit)
+        .lean(),
       SupportTicket.countDocuments(filter),
     ]);
 

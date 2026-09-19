@@ -16,29 +16,35 @@ describe('Unit: SupportService', () => {
   });
 
   describe('createTicket', () => {
-    it('should create a support ticket with generated ticket ID and open status', async () => {
+    it('should create a support ticket with generated ticket ID, userRole, and open status', async () => {
       const mockTicket = {
         _id: ticketMongoId,
         ticketId,
         subject: 'Payment failed',
         status: 'open',
+        userRole: 'builder',
       };
       (SupportTicket.create as jest.Mock).mockResolvedValue(mockTicket);
 
-      const result = await SupportService.createTicket(userId, {
-        name: 'John Doe',
-        email: 'john@example.com',
-        subject: 'Payment failed',
-        category: 'billing',
-        priority: 'high',
-        message: 'My card was charged but subscription is inactive',
-      });
+      const result = await SupportService.createTicket(
+        userId,
+        {
+          name: 'John Doe',
+          email: 'john@example.com',
+          subject: 'Payment failed',
+          category: 'billing',
+          priority: 'high',
+          message: 'My card was charged but subscription is inactive',
+        },
+        'builder'
+      );
 
       expect(SupportTicket.create).toHaveBeenCalledWith(
         expect.objectContaining({
           subject: 'Payment failed',
           category: 'billing',
           status: 'open',
+          userRole: 'builder',
         })
       );
       expect(result).toBeDefined();
@@ -126,13 +132,15 @@ describe('Unit: SupportService', () => {
   });
 
   describe('getAllTickets', () => {
-    it('should query tickets with sanitized regex for ReDoS safety', async () => {
-      const mockTickets = [{ _id: ticketMongoId, ticketId, subject: 'Payment query' }];
+    it('should query tickets with sanitized regex for ReDoS safety and filter by userRole', async () => {
+      const mockTickets = [{ _id: ticketMongoId, ticketId, subject: 'Payment query', userRole: 'vendor' }];
       (SupportTicket.find as jest.Mock).mockReturnValue({
-        sort: jest.fn().mockReturnValue({
-          skip: jest.fn().mockReturnValue({
-            limit: jest.fn().mockReturnValue({
-              lean: jest.fn().mockResolvedValue(mockTickets),
+        populate: jest.fn().mockReturnValue({
+          sort: jest.fn().mockReturnValue({
+            skip: jest.fn().mockReturnValue({
+              limit: jest.fn().mockReturnValue({
+                lean: jest.fn().mockResolvedValue(mockTickets),
+              }),
             }),
           }),
         }),
@@ -141,12 +149,14 @@ describe('Unit: SupportService', () => {
 
       const result = await SupportService.getAllTickets({
         search: 'test*+?(unsafe)',
+        role: 'vendor',
         page: 1,
         limit: 10,
       });
 
       expect(SupportTicket.find).toHaveBeenCalledWith(
         expect.objectContaining({
+          userRole: 'vendor',
           $or: expect.arrayContaining([
             expect.objectContaining({ ticketId: expect.any(RegExp) }),
           ]),
@@ -155,6 +165,7 @@ describe('Unit: SupportService', () => {
       expect(result.tickets.length).toBe(1);
     });
   });
+
 
   describe('addReply & escalateTicket senderName resolution', () => {
     it('should sanitize "undefined undefined" and fallback to ticket name for user replies', async () => {

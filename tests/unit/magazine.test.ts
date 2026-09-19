@@ -1,10 +1,11 @@
 import {
   createArticleSchema,
   articleQuerySchema,
+  createCategorySchema,
 } from '../../src/modules/content/content.validator';
 
 describe('Unit: Magazine & Content Validator', () => {
-  it('should validate valid article creation payload with isFeatured flag', () => {
+  it('should validate valid article creation payload with dynamic category and isFeatured flag', () => {
     const payload = {
       title: 'Hyderabad Real Estate Market Outlook 2026',
       content:
@@ -12,13 +13,25 @@ describe('Unit: Magazine & Content Validator', () => {
       summary: 'Comprehensive analysis of residential real estate trends in Hyderabad.',
       category: 'market_trends',
       isFeatured: true,
-      status: 'published',
+      status: 'published' as const,
     };
 
     const parsed = createArticleSchema.parse(payload);
     expect(parsed.title).toBe('Hyderabad Real Estate Market Outlook 2026');
     expect(parsed.category).toBe('market_trends');
     expect(parsed.isFeatured).toBe(true);
+  });
+
+  it('should accept dynamic custom category in article creation payload', () => {
+    const payload = {
+      title: 'Smart Cities and Sustainable Architecture in 2026',
+      content: 'Detailed article content discussing modern sustainable architectural frameworks.',
+      category: 'smart_cities_and_architecture',
+      status: 'published' as const,
+    };
+
+    const parsed = createArticleSchema.parse(payload);
+    expect(parsed.category).toBe('smart_cities_and_architecture');
   });
 
   it('should validate query parameters with limit and category filters', () => {
@@ -34,13 +47,33 @@ describe('Unit: Magazine & Content Validator', () => {
     expect(parsed.limit).toBe(10);
   });
 
-  it('should reject invalid article category', () => {
+  it('should reject invalid article category that is too short or empty', () => {
     expect(() =>
       createArticleSchema.parse({
         title: 'Invalid Category Article Title',
         content: 'Content that is long enough for validation purposes.',
-        category: 'gossip_column',
+        category: 'a',
       })
     ).toThrow();
+
+    expect(() =>
+      createArticleSchema.parse({
+        title: 'Invalid Category Article Title',
+        content: 'Content that is long enough for validation purposes.',
+        category: ' ',
+      })
+    ).toThrow();
+  });
+
+  it('should validate category creation schema', () => {
+    const catPayload = {
+      name: 'Smart Infrastructure',
+      slug: 'smart_infrastructure',
+      description: 'Coverage of smart infrastructure advancements in Telangana',
+    };
+
+    const parsed = createCategorySchema.parse(catPayload);
+    expect(parsed.name).toBe('Smart Infrastructure');
+    expect(parsed.slug).toBe('smart_infrastructure');
   });
 });
