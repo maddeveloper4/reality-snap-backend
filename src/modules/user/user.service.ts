@@ -25,12 +25,17 @@ export class UserService {
     }
 
     let assignedId: string | null = null;
-    const roleSlug =
-      typeof user.role === 'object' && user.role !== null && 'slug' in user.role
-        ? user.role.slug
-        : typeof user.role === 'string'
-        ? user.role
-        : 'buyer';
+    let roleSlug = 'buyer';
+    if (user.role && typeof user.role === 'object' && 'slug' in user.role) {
+      roleSlug = (user.role as any).slug;
+    } else if (typeof user.role === 'string' && !Types.ObjectId.isValid(user.role)) {
+      roleSlug = user.role;
+    } else if (user.role && Types.ObjectId.isValid(user.role)) {
+      try {
+        const roleDoc: any = await Role.findById(user.role).select('slug').lean();
+        if (roleDoc?.slug) roleSlug = roleDoc.slug;
+      } catch {}
+    }
 
     try {
       if (roleSlug === 'vendor') {
@@ -62,7 +67,7 @@ export class UserService {
   }
 
   static async getUserById(userId: string) {
-    const user = await User.findById(userId).populate('savedProperties');
+    const user = await User.findById(userId).populate('savedProperties').populate('role');
     if (!user) {
       throw new AppError('User not found', 404);
     }

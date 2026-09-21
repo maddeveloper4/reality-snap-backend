@@ -9,6 +9,11 @@ export const getProfileController = asyncHandler(async (req: Request, res: Respo
   const userObj = user.toObject ? user.toObject() : { ...user };
   delete (userObj as any).password;
   (userObj as any).customId = user.customId || userObj.customId || null;
+  if (userObj.role && typeof userObj.role === 'object' && 'slug' in userObj.role) {
+    (userObj as any).roleId = userObj.role._id?.toString();
+    (userObj as any).permissions = userObj.role.permissions || [];
+    (userObj as any).role = userObj.role.slug;
+  }
   return sendSuccess(res, 200, 'Profile retrieved successfully', userObj);
 });
 
@@ -17,6 +22,11 @@ export const updateProfileController = asyncHandler(async (req: Request, res: Re
   const userObj = user.toObject ? user.toObject() : { ...user };
   delete (userObj as any).password;
   (userObj as any).customId = user.customId || userObj.customId || null;
+  if (userObj.role && typeof userObj.role === 'object' && 'slug' in userObj.role) {
+    (userObj as any).roleId = userObj.role._id?.toString();
+    (userObj as any).permissions = userObj.role.permissions || [];
+    (userObj as any).role = userObj.role.slug;
+  }
   return sendSuccess(res, 200, 'Profile updated successfully', userObj);
 });
 

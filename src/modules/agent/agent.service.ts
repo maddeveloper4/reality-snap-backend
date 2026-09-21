@@ -81,6 +81,14 @@ export class AgentService {
     return agent;
   }
 
+  static async getAgentByUserId(userId: string) {
+    const agent = await Agent.findOne({ user: userId }).populate('user', 'name email phone avatar customId');
+    if (!agent) {
+      throw new AppError('Agent profile not found for this user', 404);
+    }
+    return agent;
+  }
+
   static async getAgentProperties(
     id: string,
     query: AgentPropertiesQueryInput,

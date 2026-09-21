@@ -24,8 +24,14 @@ export class IdGeneratorService {
    * @param sequenceType Role or entity type (e.g., 'vendor', 'agent', 'buyer', etc.)
    * @returns Formatted ID string (e.g., 'VND-1042')
    */
-  public static async getNextId(sequenceType: string): Promise<string> {
-    const key = sequenceType.toLowerCase();
+  public static async getNextId(sequenceType: string | any): Promise<string> {
+    const rawKey =
+      typeof sequenceType === 'string'
+        ? sequenceType
+        : sequenceType && typeof sequenceType === 'object' && 'slug' in sequenceType
+        ? sequenceType.slug
+        : String(sequenceType || 'buyer');
+    const key = rawKey.toLowerCase();
     const config = ROLE_SEQUENCE_CONFIGS[key] || {
       prefix: key.toUpperCase().slice(0, 3),
       startSeq: 1000,

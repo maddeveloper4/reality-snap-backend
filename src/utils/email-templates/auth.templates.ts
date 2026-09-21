@@ -171,7 +171,8 @@ export function getVerificationOtpEmail(options: VerificationOtpEmailOptions): R
  */
 export function getWelcomeUserEmail(options: WelcomeUserEmailOptions): RenderedEmail {
   const name = options.name ? escapeHtml(options.name) : 'there';
-  const role = options.role ? escapeHtml(options.role.toLowerCase()) : 'buyer';
+  const rawRole = typeof options.role === 'object' && options.role !== null ? (options.role as any).slug : options.role;
+  const role = rawRole ? escapeHtml(String(rawRole).toLowerCase()) : 'buyer';
   const subject = 'Welcome to Reality Snap — Hyderabad Premier Real Estate Marketplace';
 
   const clientUrl = config.app?.frontendUrl || 'https://realitysnap.in';
