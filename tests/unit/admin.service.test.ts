@@ -143,5 +143,109 @@ describe('Unit: AdminService', () => {
       expect(AuditLog.create).toHaveBeenCalled();
     });
   });
+
+  describe('getAuditLogs', () => {
+    it('should query audit logs with pagination and normalize response fields', async () => {
+      const mockLogs = [
+        {
+          _id: 'log1',
+          user: { _id: 'u1', name: 'Admin One', email: 'admin@test.com' },
+          action: 'UPDATE_ENTITY_USERS',
+          details: { entityId: 'e1', entityType: 'users' },
+          createdAt: new Date(),
+        },
+      ];
+
+      const mockQuery = {
+        populate: jest.fn().mockReturnThis(),
+        sort: jest.fn().mockReturnThis(),
+        skip: jest.fn().mockReturnThis(),
+        limit: jest.fn().mockReturnThis(),
+        lean: jest.fn().mockResolvedValue(mockLogs),
+      };
+
+      (AuditLog.find as jest.Mock).mockReturnValue(mockQuery);
+      (AuditLog.countDocuments as jest.Mock).mockResolvedValue(1);
+
+      const result = await AdminService.getAuditLogs({ page: 1, limit: 10 });
+
+      expect(AuditLog.find).toHaveBeenCalledWith({});
+      expect(mockQuery.skip).toHaveBeenCalledWith(0);
+      expect(mockQuery.limit).toHaveBeenCalledWith(10);
+      expect(result.logs).toHaveLength(1);
+      expect(result.logs[0].targetModel).toBe('Users');
+      expect(result.logs[0].targetId).toBe('e1');
+      expect(result.logs[0].admin).toBeDefined();
+      expect(result.meta.total).toBe(1);
+    });
+
+    it('should build action category regex when action is "update"', async () => {
+      const mockQuery = {
+        populate: jest.fn().mockReturnThis(),
+        sort: jest.fn().mockReturnThis(),
+        skip: jest.fn().mockReturnThis(),
+        limit: jest.fn().mockReturnThis(),
+        lean: jest.fn().mockResolvedValue([]),
+      };
+
+      (AuditLog.find as jest.Mock).mockReturnValue(mockQuery);
+      (AuditLog.countDocuments as jest.Mock).mockResolvedValue(0);
+
+      await AdminService.getAuditLogs({ action: 'update', target: '' });
+
+      expect(AuditLog.find).toHaveBeenCalledWith(
+        expect.objectContaining({
+          $and: expect.arrayContaining([
+            expect.objectContaining({
+              action: expect.any(Object),
+            }),
+          ]),
+        })
+      );
+    });
+
+    it('should filter by target when provided and ignore empty target', async () => {
+      const mockQuery = {
+        populate: jest.fn().mockReturnThis(),
+        sort: jest.fn().mockReturnThis(),
+        skip: jest.fn().mockReturnThis(),
+        limit: jest.fn().mockReturnThis(),
+        lean: jest.fn().mockResolvedValue([]),
+      };
+
+      (AuditLog.find as jest.Mock).mockReturnValue(mockQuery);
+      (AuditLog.countDocuments as jest.Mock).mockResolvedValue(0);
+
+      await AdminService.getAuditLogs({ target: 'users' });
+
+      expect(AuditLog.find).toHaveBeenCalledWith(
+        expect.objectContaining({
+          $and: expect.arrayContaining([
+            expect.objectContaining({
+              $or: expect.any(Array),
+            }),
+          ]),
+        })
+      );
+    });
+
+    it('should support legacy numeric arguments for backward compatibility', async () => {
+      const mockQuery = {
+        populate: jest.fn().mockReturnThis(),
+        sort: jest.fn().mockReturnThis(),
+        skip: jest.fn().mockReturnThis(),
+        limit: jest.fn().mockReturnThis(),
+        lean: jest.fn().mockResolvedValue([]),
+      };
+
+      (AuditLog.find as jest.Mock).mockReturnValue(mockQuery);
+      (AuditLog.countDocuments as jest.Mock).mockResolvedValue(0);
+
+      const result = await AdminService.getAuditLogs(2, 15);
+      expect(mockQuery.skip).toHaveBeenCalledWith(15);
+      expect(mockQuery.limit).toHaveBeenCalledWith(15);
+      expect(result.meta.page).toBe(2);
+    });
+  });
 });
 

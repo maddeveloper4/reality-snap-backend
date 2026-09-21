@@ -6,12 +6,32 @@ import { Builder } from '../builder/builder.model';
 import { Vendor } from '../vendor/vendor.model';
 import { Subscription } from '../payment/subscription.model';
 import { Transaction } from '../payment/transaction.model';
-import { AuditLog } from './audit-log.model';
+import { AuditLog, IAuditLogDocument } from './audit-log.model';
 import { AdminRole } from './admin-role.model';
 import { RoleService } from '../role/role.service';
 import { NewsletterSubscription } from '../newsletter/newsletter.model';
-import { AppError, createSafeSearchRegExp, sendEmail, getPropertyApprovedEmail, getPropertyRejectedEmail } from '../../utils';
-import { Types, Model } from 'mongoose';
+import {
+  AppError,
+  createSafeSearchRegExp,
+  sendEmail,
+  getPropertyApprovedEmail,
+  getPropertyRejectedEmail,
+  buildPaginationMeta,
+  buildDeterministicSort,
+} from '../../utils';
+import { Types, Model, FilterQuery } from 'mongoose';
+
+export interface GetAuditLogsParams {
+  page?: number;
+  limit?: number;
+  skip?: number;
+  action?: string;
+  target?: string;
+  userId?: string;
+  startDate?: string;
+  endDate?: string;
+  search?: string;
+}
 
 interface EntityConfig {
   model: Model<any>;
@@ -243,28 +263,181 @@ export class AdminService {
     }
   }
 
-  static async getAuditLogs(page: number = 1, limit: number = 20) {
-    const skip = (page - 1) * limit;
+  static async getAuditLogs(
+    paramsOrPage: GetAuditLogsParams | number = 1,
+    legacyLimit: number = 20
+  ) {
+    let page = 1;
+    let limit = 20;
+    let skip = 0;
+    let action: string | undefined;
+    let target: string | undefined;
+    let userId: string | undefined;
+    let startDate: string | undefined;
+    let endDate: string | undefined;
+    let search: string | undefined;
 
-    const [logs, total] = await Promise.all([
-      AuditLog.find()
+    if (typeof paramsOrPage === 'number') {
+      page = Math.max(1, paramsOrPage);
+      limit = Math.max(1, Math.min(100, legacyLimit));
+      skip = (page - 1) * limit;
+    } else if (paramsOrPage && typeof paramsOrPage === 'object') {
+      page = paramsOrPage.page ? Math.max(1, paramsOrPage.page) : 1;
+      limit = paramsOrPage.limit ? Math.max(1, Math.min(100, paramsOrPage.limit)) : 20;
+      skip = paramsOrPage.skip !== undefined ? paramsOrPage.skip : (page - 1) * limit;
+      action = paramsOrPage.action;
+      target = paramsOrPage.target;
+      userId = paramsOrPage.userId;
+      startDate = paramsOrPage.startDate;
+      endDate = paramsOrPage.endDate;
+      search = paramsOrPage.search;
+    }
+
+    const andConditions: FilterQuery<IAuditLogDocument>[] = [];
+
+    // 1. Filter by action category or exact/safe regex pattern
+    if (action && action.trim() !== '') {
+      const trimmedAction = action.trim();
+      const lowerAction = trimmedAction.toLowerCase();
+      if (lowerAction === 'moderate') {
+        andConditions.push({ action: { $regex: /(verify|moderate|approve|reject)/i } });
+      } else if (lowerAction === 'create') {
+        andConditions.push({ action: { $regex: /create/i } });
+      } else if (lowerAction === 'update') {
+        andConditions.push({ action: { $regex: /(update|assign)/i } });
+      } else if (lowerAction === 'delete') {
+        andConditions.push({ action: { $regex: /(delete|remove)/i } });
+      } else {
+        andConditions.push({ action: createSafeSearchRegExp(trimmedAction) });
+      }
+    }
+
+    // 2. Filter by target entity / ID
+    if (target && target.trim() !== '') {
+      const trimmedTarget = target.trim();
+      const targetRegex = createSafeSearchRegExp(trimmedTarget);
+      const targetOr: FilterQuery<IAuditLogDocument>[] = [
+        { 'details.entityType': targetRegex },
+        { 'details.name': targetRegex },
+        { 'details.slug': targetRegex },
+      ];
+
+      if (Types.ObjectId.isValid(trimmedTarget)) {
+        const objId = new Types.ObjectId(trimmedTarget);
+        targetOr.push(
+          { 'details.entityId': trimmedTarget },
+          { 'details.roleId': trimmedTarget },
+          { 'details.propertyId': trimmedTarget },
+          { 'details.userId': trimmedTarget },
+          { 'details.targetUserId': trimmedTarget },
+          { 'details.entityId': objId },
+          { 'details.roleId': objId },
+          { 'details.propertyId': objId },
+          { 'details.userId': objId },
+          { 'details.targetUserId': objId }
+        );
+      } else {
+        targetOr.push(
+          { 'details.entityId': targetRegex },
+          { 'details.roleId': targetRegex },
+          { 'details.propertyId': targetRegex },
+          { 'details.userId': targetRegex },
+          { 'details.targetUserId': targetRegex }
+        );
+      }
+      andConditions.push({ $or: targetOr });
+    }
+
+    // 3. Filter by admin/actor userId
+    if (userId && userId.trim() !== '' && Types.ObjectId.isValid(userId.trim())) {
+      andConditions.push({ user: new Types.ObjectId(userId.trim()) });
+    }
+
+    // 4. Filter by date range
+    if (startDate || endDate) {
+      const dateQuery: Record<string, Date> = {};
+      if (startDate && startDate.trim() !== '') {
+        const s = new Date(startDate.trim());
+        if (!isNaN(s.getTime())) {
+          dateQuery.$gte = s;
+        }
+      }
+      if (endDate && endDate.trim() !== '') {
+        const e = new Date(endDate.trim());
+        if (!isNaN(e.getTime())) {
+          if (endDate.trim().length === 10) {
+            e.setUTCHours(23, 59, 59, 999);
+          }
+          dateQuery.$lte = e;
+        }
+      }
+      if (Object.keys(dateQuery).length > 0) {
+        andConditions.push({ createdAt: dateQuery as any });
+      }
+    }
+
+    // 5. Search keyword
+    if (search && search.trim() !== '') {
+      const searchRegex = createSafeSearchRegExp(search.trim());
+      andConditions.push({
+        $or: [
+          { action: searchRegex },
+          { ipAddress: searchRegex },
+          { 'details.name': searchRegex },
+          { 'details.slug': searchRegex },
+          { 'details.entityType': searchRegex },
+        ],
+      });
+    }
+
+    const query = andConditions.length > 0 ? { $and: andConditions } : {};
+    const sort = buildDeterministicSort({ createdAt: -1 });
+
+    const [rawLogs, total] = await Promise.all([
+      AuditLog.find(query)
         .populate('user', 'name email role')
-        .sort({ createdAt: -1 })
+        .sort(sort)
         .skip(skip)
-        .limit(limit),
-      AuditLog.countDocuments(),
+        .limit(limit)
+        .lean(),
+      AuditLog.countDocuments(query),
     ]);
 
-    const totalPages = Math.ceil(total / limit);
+    const meta = buildPaginationMeta(page, limit, total);
+
+    const logs = rawLogs.map((log: any) => {
+      const details = log.details || {};
+      const targetModel =
+        log.targetModel ||
+        log.targetType ||
+        (details.entityType
+          ? details.entityType.charAt(0).toUpperCase() + details.entityType.slice(1)
+          : undefined) ||
+        (details.roleId ? 'Role' : undefined) ||
+        (details.propertyId ? 'Property' : undefined) ||
+        (details.userId || details.targetUserId ? 'User' : undefined) ||
+        'System';
+
+      const targetId =
+        log.targetId ||
+        details.entityId ||
+        details.roleId ||
+        details.propertyId ||
+        details.targetUserId ||
+        details.userId ||
+        '';
+
+      return {
+        ...log,
+        admin: log.admin || log.user,
+        targetModel,
+        targetId: String(targetId || ''),
+      };
+    });
 
     return {
       logs,
-      meta: {
-        page,
-        limit,
-        total,
-        totalPages,
-      },
+      meta,
     };
   }
 

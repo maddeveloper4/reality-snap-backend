@@ -72,9 +72,38 @@ export const getExportDataController = asyncHandler(async (req: Request, res: Re
 });
 
 export const getAuditLogsController = asyncHandler(async (req: Request, res: Response) => {
-  const page = Number(req.query.page) || 1;
-  const limit = Number(req.query.limit) || 20;
-  const { logs, meta } = await AdminService.getAuditLogs(page, limit);
+  const { page, limit, skip } = parsePaginationParams(req.query, 20, 100);
+  const action = typeof req.query.action === 'string' ? req.query.action : undefined;
+  const target = typeof req.query.target === 'string' ? req.query.target : undefined;
+  const userId =
+    typeof req.query.userId === 'string'
+      ? req.query.userId
+      : typeof req.query.user === 'string'
+      ? req.query.user
+      : typeof req.query.adminId === 'string'
+      ? req.query.adminId
+      : undefined;
+  const startDate = typeof req.query.startDate === 'string' ? req.query.startDate : undefined;
+  const endDate = typeof req.query.endDate === 'string' ? req.query.endDate : undefined;
+  const search =
+    typeof req.query.search === 'string'
+      ? req.query.search
+      : typeof req.query.q === 'string'
+      ? req.query.q
+      : undefined;
+
+  const { logs, meta } = await AdminService.getAuditLogs({
+    page,
+    limit,
+    skip,
+    action,
+    target,
+    userId,
+    startDate,
+    endDate,
+    search,
+  });
+
   return sendSuccess(res, 200, 'Audit logs retrieved', logs, meta);
 });
 
