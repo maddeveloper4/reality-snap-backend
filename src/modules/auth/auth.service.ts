@@ -69,13 +69,7 @@ export class AuthService {
       permissions = user.role.permissions || [];
     } else if (typeof user.role === 'string' && !Types.ObjectId.isValid(user.role)) {
       roleSlug = user.role;
-      try {
-        const roleDoc: any = await Role.findOne({ slug: user.role.toLowerCase() }).lean();
-        if (roleDoc) {
-          roleId = roleDoc._id?.toString();
-          permissions = roleDoc.permissions || [];
-        }
-      } catch {}
+      permissions = DEFAULT_ROLE_PERMISSIONS[user.role] || [];
     } else if (user.role && Types.ObjectId.isValid(user.role)) {
       try {
         const roleDoc: any = await Role.findById(user.role).lean();
@@ -130,28 +124,26 @@ export class AuthService {
     }
     const roleSlug: string = input.role && allowedRoles.includes(input.role) ? input.role : 'buyer';
 
-    let roleDoc: any = await Role.findOne({ slug: roleSlug });
-    if (!roleDoc) {
-      roleDoc = await Role.create({
-        name: roleSlug.charAt(0).toUpperCase() + roleSlug.slice(1),
-        slug: roleSlug,
-        isSystem: true,
-        permissions: DEFAULT_ROLE_PERMISSIONS[roleSlug] || [],
-      });
-    }
+    let roleDoc: any = null;
+    try {
+      roleDoc = await Role.findOne({ slug: roleSlug });
+    } catch {}
+
+    const roleRef = roleDoc?._id || new Types.ObjectId();
+    const permissions = roleDoc?.permissions || DEFAULT_ROLE_PERMISSIONS[roleSlug] || [];
 
     const user = await User.create({
       name: input.name,
       email: input.email.toLowerCase(),
       password: input.password,
       phone: input.phone,
-      role: roleDoc._id,
+      role: roleRef,
     });
 
     const tokens = await this.generateTokenPair(user, {
-      slug: roleDoc.slug,
-      id: roleDoc._id.toString(),
-      permissions: roleDoc.permissions,
+      slug: roleSlug,
+      id: roleRef.toString(),
+      permissions,
     });
     const refreshTokenHash = hashToken(tokens.refreshToken);
 
