@@ -1,6 +1,6 @@
 import crypto from 'crypto';
 import jwt from 'jsonwebtoken';
-import { Types } from 'mongoose';
+import mongoose, { Types } from 'mongoose';
 import { OAuth2Client } from 'google-auth-library';
 import { User, IUserDocument, UserRole } from '../user/user.model';
 import { Role } from '../role/role.model';
@@ -71,14 +71,16 @@ export class AuthService {
       roleSlug = user.role;
       permissions = DEFAULT_ROLE_PERMISSIONS[user.role] || [];
     } else if (user.role && Types.ObjectId.isValid(user.role)) {
-      try {
-        const roleDoc: any = await Role.findById(user.role).lean();
-        if (roleDoc) {
-          roleSlug = roleDoc.slug;
-          roleId = roleDoc._id.toString();
-          permissions = roleDoc.permissions || [];
-        }
-      } catch {}
+      if (mongoose.connection.readyState === 1) {
+        try {
+          const roleDoc: any = await Role.findById(user.role).lean();
+          if (roleDoc) {
+            roleSlug = roleDoc.slug;
+            roleId = roleDoc._id.toString();
+            permissions = roleDoc.permissions || [];
+          }
+        } catch {}
+      }
     }
 
     const payload = {
@@ -124,13 +126,17 @@ export class AuthService {
     }
     const roleSlug: string = input.role && allowedRoles.includes(input.role) ? input.role : 'buyer';
 
-    let roleDoc: any = null;
-    try {
-      roleDoc = await Role.findOne({ slug: roleSlug });
-    } catch {}
-
-    const roleRef = roleDoc?._id || new Types.ObjectId();
-    const permissions = roleDoc?.permissions || DEFAULT_ROLE_PERMISSIONS[roleSlug] || [];
+    let roleRef: any = roleSlug;
+    let permissions: string[] = DEFAULT_ROLE_PERMISSIONS[roleSlug] || [];
+    if (mongoose.connection.readyState === 1) {
+      try {
+        const roleDoc = await Role.findOne({ slug: roleSlug });
+        if (roleDoc) {
+          roleRef = roleDoc._id;
+          permissions = roleDoc.permissions || permissions;
+        }
+      } catch {}
+    }
 
     const user = await User.create({
       name: input.name,
@@ -303,21 +309,29 @@ export class AuthService {
       await user.save();
     } else {
       const randomPassword = `${Math.random().toString(36).slice(-10)}A1!`;
-      let roleDoc: any = await Role.findOne({ slug: input.role || 'buyer' });
-      if (!roleDoc) {
-        roleDoc = await Role.create({
-          name: (input.role || 'buyer').charAt(0).toUpperCase() + (input.role || 'buyer').slice(1),
-          slug: input.role || 'buyer',
-          isSystem: true,
-          permissions: DEFAULT_ROLE_PERMISSIONS[input.role || 'buyer'] || [],
-        });
+      let roleRef: any = input.role || 'buyer';
+      if (mongoose.connection.readyState === 1) {
+        try {
+          let roleDoc: any = await Role.findOne({ slug: input.role || 'buyer' });
+          if (!roleDoc) {
+            roleDoc = await Role.create({
+              name: (input.role || 'buyer').charAt(0).toUpperCase() + (input.role || 'buyer').slice(1),
+              slug: input.role || 'buyer',
+              isSystem: true,
+              permissions: DEFAULT_ROLE_PERMISSIONS[input.role || 'buyer'] || [],
+            });
+          }
+          if (roleDoc) {
+            roleRef = roleDoc._id;
+          }
+        } catch {}
       }
       user = await User.create({
         name,
         email,
         password: randomPassword,
         avatar,
-        role: roleDoc._id,
+        role: roleRef,
         isEmailVerified: true,
         lastLogin: new Date(),
       });
