@@ -215,10 +215,12 @@ The User API manages account profiles, preferences, saved property bookmarks, ad
 ---
 
 ### 9. Staff / Admin User Administration (`authorize('admin')`)
-- `GET /api/v1/users`: List users with pagination, role filter, and ReDoS-safe search.
-- `GET /api/v1/users/:id`: Admin view full user details.
-- `PATCH /api/v1/users/:id`: Update user parameters/roles.
-- `POST /api/v1/users/:id/ban`: Ban user account with reason.
-- `POST /api/v1/users/:id/unban`: Restore user account.
-- `DELETE /api/v1/users/:id`: Permanently delete user.
+- `GET /api/v1/users`: List users with pagination, role filter, and ReDoS-safe search. Populates full dynamic `Role` object.
+- `POST /api/v1/users`: Admin creation of new user accounts with specific roles.
+- `GET /api/v1/users/:id`: Admin view full user details with populated saved properties and dynamic role.
+- `PATCH /api/v1/users/:id`: Update user parameters, email, name, or reassign `role` (accepts Role ObjectId or slug).
+- `POST /api/v1/users/:id/ban`: Ban user account with mandatory reason.
+- `POST /api/v1/users/:id/unban`: Restore banned user account.
+- `DELETE /api/v1/users/:id`: Permanently delete user account and clean up active sessions.
+- `POST /api/v1/users/backfill-ids`: Administrative maintenance task to lazily evaluate and assign missing sequential `customId` values (`BYR-10001`, `AGT-1001`, etc.) to legacy accounts.
 

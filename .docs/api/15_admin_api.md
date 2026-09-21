@@ -263,18 +263,47 @@ Retrieves all subscription records with populated user profile details.
 
 ---
 
-## 8. Granular RBAC Roles & Permissions Management
+## 8. Dynamic RBAC Roles & Permissions Management
 
-Allows superadministrators to define and manage custom admin roles with modular capability toggles across 8 core domains (`properties`, `users`, `kyc`, `finance`, `moderation`, `content`, `support`, `auditLogs`), and assign them to staff accounts.
+Allows superadministrators to inspect, define, and manage custom roles with granular capability toggles across all platform domains, and assign them to staff or user accounts. 
+
+> [!NOTE]
+> For the complete standalone specification of role structures, permissions taxonomy, and public dropdown discovery endpoints, refer to [27_role_api.md](file:///e:/Workspace/MAD/Reality-Snap/server/.docs/api/27_role_api.md).
+
+### Base Routes:
+- `/api/v1/admin/roles` (Aliased to `/api/v1/roles`)
+- `/api/v1/admin/users/:userId/assign-role` (Aliased to `/api/v1/roles/users/:userId/assign`)
 
 ### A. List Admin Roles (`GET /api/v1/admin/roles`)
 - **Authentication**: Bearer Token (`admin` only)
-- Returns all defined roles with their permission matrices.
+- Returns all defined roles enriched with active `userCount`.
 
-### B. Create Custom Admin Role (`POST /api/v1/admin/roles`)
+### B. Get System Permissions Metadata (`GET /api/v1/admin/roles/permissions`)
 - **Authentication**: Bearer Token (`admin` only)
+- Returns the complete catalog of system permission modules and `<module>:<action>` keys for populating admin checkboxes.
 
-#### Request Body
+### C. Create Custom Admin Role (`POST /api/v1/admin/roles`)
+- **Authentication**: Bearer Token (`admin` only)
+- Supports both standard string arrays (`['properties:verify', 'kyc:approve']`) and legacy nested domain objects:
+
+#### Request Body (Standard String Array)
+```json
+{
+  "name": "Listing Moderator",
+  "description": "Specialized role for property approvals and KYC review",
+  "permissions": [
+    "properties:read",
+    "properties:verify",
+    "kyc:read",
+    "kyc:approve",
+    "kyc:reject",
+    "support:read",
+    "support:reply"
+  ]
+}
+```
+
+#### Request Body (Legacy Object Format Supported)
 ```json
 {
   "name": "Listing Moderator",
@@ -289,16 +318,17 @@ Allows superadministrators to define and manage custom admin roles with modular 
 }
 ```
 
-### C. Update Admin Role (`PUT /api/v1/admin/roles/:id`)
+### D. Update Admin Role (`PUT /api/v1/admin/roles/:id`)
 - **Authentication**: Bearer Token (`admin` only)
-- Supports partial updates to descriptions and nested domain permission flags.
+- Supports updates to `name`, `description`, and `permissions` (accepts string array or object matrix).
 
-### D. Delete Custom Role (`DELETE /api/v1/admin/roles/:id`)
+### E. Delete Custom Role (`DELETE /api/v1/admin/roles/:id`)
 - **Authentication**: Bearer Token (`admin` only)
-- Note: Built-in system roles (`isSystem: true`) are protected against deletion.
+- Built-in system roles (`isSystem: true`) are protected against deletion. Roles currently assigned to users cannot be deleted until users are reassigned.
 
-### E. Assign Role to User (`POST /api/v1/admin/users/:userId/assign-role`)
+### F. Assign Role to User (`POST /api/v1/admin/users/:userId/assign-role` or `POST /api/v1/admin/roles/users/:userId/assign`)
 - **Authentication**: Bearer Token (`admin` only)
+- Updates target user's primary `role` reference to the specified role ID or slug, and records an immutable audit log entry.
 
 #### Request Body
 ```json
@@ -306,4 +336,6 @@ Allows superadministrators to define and manage custom admin roles with modular 
   "roleId": "650000000000000000000088"
 }
 ```
+*(Or by slug: `{"roleId": "listing-moderator"}`)*
+
 

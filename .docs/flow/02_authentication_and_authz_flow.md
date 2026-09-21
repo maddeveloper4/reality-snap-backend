@@ -57,6 +57,39 @@ graph TD
 
 ---
 
+## 🛡️ Dynamic RBAC & Granular Permission Evaluation Flow
+
+In addition to coarse role guards (`authorizeRoles`), route endpoints enforce capability permissions (`requirePermission('properties:verify')` or `requireAnyPermission(...)`) with real-time database fallbacks.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor Client
+    participant MW as requirePermission Middleware
+    participant JWT as Verified Token Claims
+    participant RoleDB as Role Collection (MongoDB)
+    participant Ctrl as Route Controller
+
+    Client->>MW: Request protected endpoint (e.g. PATCH /properties/:id/verify)
+    MW->>JWT: Inspect req.user claims
+    
+    alt Admin Superuser Bypass (req.user.role == 'admin' OR '*' in permissions)
+        MW->>Ctrl: Proceed next()
+    else Fast In-Memory Match (hasPermission(req.user.permissions, 'properties:verify'))
+        MW->>Ctrl: Proceed next()
+    else In-Memory Missing (Role modified post-token issue)
+        MW->>RoleDB: Fallback: Role.findById(req.user.roleId)
+        alt Role Grants Permission (or wildcard 'properties:*')
+            MW->>MW: Sync req.user.permissions = role.permissions
+            MW->>Ctrl: Proceed next()
+        else Role Denies Permission
+            MW-->>Client: HTTP 403 Forbidden ("Forbidden: Missing required permission")
+        end
+    end
+```
+
+---
+
 ## 🆔 Role-Based Custom Identifier & Dual Login Resolution Flow
 
 The platform provides human-readable auto-incrementing serial identifiers across all roles (`VND-1042`, `AGT-1001`, `BLD-1001`, `OWN-1001`, `BYR-10001`, `ADM-1001`), powered by an atomic `counters` collection.

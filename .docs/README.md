@@ -38,11 +38,12 @@ server/.docs/
 │   ├── 23_websocket_api.md             <- Real-time Socket.io Gateway Events
 │   ├── 24_ad_api.md                    <- Banner Advertisements & Monetization
 │   ├── 25_backup_api.md                <- Database Snapshots, Cloud Backups & Point-in-time Restore
-│   └── 26_qa_api.md                    <- Community Q&A, Builder & Agent Inquiries, FAQs & Verified Answers
+│   ├── 26_qa_api.md                    <- Community Q&A, Builder & Agent Inquiries, FAQs & Verified Answers
+│   └── 27_role_api.md                  <- Dynamic Platform Roles, Granular RBAC Matrix & Role Assignments
 ├── flow/                               <- Process & Architectural Flow Diagrams
 │   ├── README.md                       <- Overview of System Workflows & Mermaid Notation
 │   ├── 01_architecture_overview.md     <- System Monolith Architecture & Request Lifecycle
-│   ├── 02_authentication_and_authz_flow.md <- JWT Dual Token Rotation & RBAC Flow
+│   ├── 02_authentication_and_authz_flow.md <- JWT Dual Token Rotation, RBAC & Permissions
 │   ├── 03_property_listing_lifecycle_flow.md <- Property Submission, Approval & Expiration
 │   ├── 04_realtime_auction_and_bidding_flow.md <- Real-time Socket Bidding & Winner Settlement
 │   ├── 05_lead_generation_and_routing_flow.md <- Lead Capture, Marketplace Routing & Webhooks
@@ -55,8 +56,8 @@ server/.docs/
 
 └── guidance/                           <- Developer & Operational Guidance Playbooks
     ├── README.md                       <- Guidance Index & Operational Summary
-    ├── 01_getting_started_and_setup.md <- Local Development Setup & Environment Config
-    ├── 02_coding_standards_and_architecture.md <- TypeScript Monolith Design & Zod Patterns
+    ├── 01_getting_started_and_setup.md <- Local Development Setup, Dynamic Role Migrations & Environment
+    ├── 02_coding_standards_and_architecture.md <- TypeScript Monolith Design, Zod & RBAC Patterns
     ├── 03_security_and_compliance.md   <- Security Controls, Helmet, CORS & Rate Limits
     ├── 04_testing_strategy.md          <- Unit, Integration, API Testing & Testcontainers
     ├── 05_deployment_and_operations.md <- Production Build, Docker, Pino Logging & Monitoring
@@ -67,6 +68,7 @@ server/.docs/
 
 ## 🔑 Key Platform Features
 
+- **Dynamic Role-Based Access Control (RBAC)**: Decoupled database `Role` collection with granular `<resource>:<action>` permissions taxonomy, wildcard matching (`*`, `resource:*`), staff permission management UI, and real-time middleware validation.
 - **Role-Based Custom Identifiers**: Every account and profile entity receives an auto-incrementing, collision-proof sequential code:
   - `buyer`: `BYR-10001` (5-digit padded sequence)
   - `agent`: `AGT-1001` (4-digit padded sequence, synced to `agentId`)
