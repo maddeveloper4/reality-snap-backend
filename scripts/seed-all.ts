@@ -19,6 +19,8 @@ import { ARTICLES_DATA } from './data/articles.data';
 import { REVIEWS_DATA } from './data/reviews.data';
 import { ADS_DATA } from './data/ads.data';
 import { LEADS_DATA } from './data/leads.data';
+import { Role } from '../src/modules/role/role.model';
+import { DEFAULT_ROLE_PERMISSIONS } from '../src/constants/permissions.constant';
 
 const MONGODB_URI = process.env.MONGODB_URI || 'mongodb://localhost:27017/real_estate_marketplace';
 
@@ -45,6 +47,7 @@ async function seedAll() {
   const KYCColl = db.collection('kycsubmissions');
 
   // In-memory maps for relational ID resolution
+  const roleMap = new Map<string, mongoose.Types.ObjectId>();
   const userMap = new Map<string, mongoose.Types.ObjectId>();
   const builderMap = new Map<string, mongoose.Types.ObjectId>();
   const projectMap = new Map<string, mongoose.Types.ObjectId>();
@@ -52,10 +55,28 @@ async function seedAll() {
   const vendorMap = new Map<string, mongoose.Types.ObjectId>();
 
   // ============================================================================
-  // 1. SEED USERS & KYC
+  // 1. SEED SYSTEM ROLES, USERS & KYC
   // ============================================================================
-  console.log('\n[1/10] Seeding Users and Approved KYC...');
+  console.log('\n[1/10] Seeding System Roles, Users and Approved KYC...');
+  const SYSTEM_ROLES = [
+    { name: 'Administrator', slug: 'admin', isSystem: true, permissions: DEFAULT_ROLE_PERMISSIONS.admin || ['*'] },
+    { name: 'Buyer', slug: 'buyer', isSystem: true, permissions: DEFAULT_ROLE_PERMISSIONS.buyer },
+    { name: 'Owner', slug: 'owner', isSystem: true, permissions: DEFAULT_ROLE_PERMISSIONS.owner },
+    { name: 'Agent', slug: 'agent', isSystem: true, permissions: DEFAULT_ROLE_PERMISSIONS.agent },
+    { name: 'Builder', slug: 'builder', isSystem: true, permissions: DEFAULT_ROLE_PERMISSIONS.builder },
+    { name: 'Vendor', slug: 'vendor', isSystem: true, permissions: DEFAULT_ROLE_PERMISSIONS.vendor },
+  ];
+
+  for (const sr of SYSTEM_ROLES) {
+    let roleDoc = await Role.findOne({ slug: sr.slug });
+    if (!roleDoc) {
+      roleDoc = await Role.create(sr);
+    }
+    roleMap.set(sr.slug, roleDoc._id);
+  }
+
   for (const u of USERS_DATA) {
+    const roleId = roleMap.get(u.role) || roleMap.get('buyer')!;
     const hashedPassword = await bcrypt.hash(u.password, 12);
     let existing = await UserColl.findOne({ email: u.email });
     let userId: mongoose.Types.ObjectId;
@@ -68,7 +89,7 @@ async function seedAll() {
           $set: {
             name: u.name,
             password: hashedPassword,
-            role: u.role,
+            role: roleId,
             phone: u.phone,
             avatar: u.avatar,
             isEmailVerified: true,
@@ -85,7 +106,7 @@ async function seedAll() {
         name: u.name,
         email: u.email,
         password: hashedPassword,
-        role: u.role,
+        role: roleId,
         phone: u.phone,
         avatar: u.avatar,
         isEmailVerified: true,

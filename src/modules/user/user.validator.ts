@@ -65,7 +65,7 @@ export const adminCreateUserSchema = z.object({
   name: z.string().min(2, 'Name must be at least 2 characters'),
   email: z.string().email('Invalid email address'),
   password: z.string().min(6, 'Password must be at least 6 characters'),
-  role: z.enum(['buyer', 'owner', 'agent', 'builder', 'vendor', 'admin']).default('buyer'),
+  role: z.string().min(1).default('buyer'),
   phone: z.string().optional(),
   isEmailVerified: z.boolean().default(true),
 });
@@ -74,7 +74,7 @@ export const adminUserQuerySchema = z.object({
   page: z.coerce.number().min(1).default(1),
   limit: z.coerce.number().min(1).max(100).default(20),
   search: z.string().optional(),
-  role: z.preprocess((v) => (v === 'all' ? undefined : v), z.enum(['buyer', 'agent', 'owner', 'builder', 'vendor', 'admin']).optional()),
+  role: z.preprocess((v) => (v === 'all' || !v ? undefined : v), z.string().optional()),
   status: z.preprocess((v) => (v === 'all' ? undefined : v), z.string().optional()),
   isBanned: z.coerce.boolean().optional(),
 });
@@ -82,7 +82,7 @@ export const adminUserQuerySchema = z.object({
 export const adminUpdateUserSchema = z.object({
   name: z.string().min(2).max(120).optional(),
   phone: z.string().optional(),
-  role: z.enum(['buyer', 'agent', 'owner', 'builder', 'vendor', 'admin']).optional(),
+  role: z.string().min(1).optional(),
   isBanned: z.boolean().optional(),
   isActive: z.boolean().optional(),
 });

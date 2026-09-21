@@ -1,8 +1,9 @@
 import { Schema, model, Document, Types } from 'mongoose';
 import bcrypt from 'bcryptjs';
 import { IdGeneratorService } from '../../services/id-generator.service';
+import { IRole } from '../role/role.model';
 
-export type UserRole = 'buyer' | 'agent' | 'owner' | 'builder' | 'vendor' | 'admin';
+export type UserRole = string | Types.ObjectId | IRole;
 
 export interface ISavedAddress {
   _id?: Types.ObjectId;
@@ -52,7 +53,7 @@ export interface IUserDocument extends Document<Types.ObjectId> {
   email: string;
   phone?: string;
   password?: string;
-  role: UserRole;
+  role: Types.ObjectId | IRole | any;
   customId?: string;
   avatar?: string;
   isEmailVerified: boolean;
@@ -122,9 +123,8 @@ const userSchema = new Schema<IUserDocument>(
     phone: { type: String, trim: true, maxlength: 20, sparse: true },
     password: { type: String, required: true, select: false },
     role: {
-      type: String,
-      enum: ['buyer', 'agent', 'owner', 'builder', 'vendor', 'admin'],
-      default: 'buyer',
+      type: Schema.Types.ObjectId,
+      ref: 'Role',
       required: true,
       index: true,
     },
@@ -181,11 +181,23 @@ const userSchema = new Schema<IUserDocument>(
   { timestamps: true }
 );
 
-// Auto-generate unique customId for users if not provided
 userSchema.pre('validate', async function (next) {
   if (!this.customId) {
     try {
-      this.customId = await IdGeneratorService.getNextId(this.role || 'buyer');
+      let roleKey = 'buyer';
+      if (this.role) {
+        if (typeof this.role === 'object' && 'slug' in this.role) {
+          roleKey = (this.role as any).slug;
+        } else if (typeof this.role === 'string') {
+          roleKey = this.role;
+        } else if (Types.ObjectId.isValid(this.role)) {
+          const roleDoc: any = await model('Role').findById(this.role).select('slug').lean();
+          if (roleDoc?.slug) {
+            roleKey = roleDoc.slug;
+          }
+        }
+      }
+      this.customId = await IdGeneratorService.getNextId(roleKey);
     } catch (error: any) {
       return next(error);
     }

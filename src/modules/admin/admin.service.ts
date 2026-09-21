@@ -8,6 +8,7 @@ import { Subscription } from '../payment/subscription.model';
 import { Transaction } from '../payment/transaction.model';
 import { AuditLog } from './audit-log.model';
 import { AdminRole } from './admin-role.model';
+import { RoleService } from '../role/role.service';
 import { NewsletterSubscription } from '../newsletter/newsletter.model';
 import { AppError, createSafeSearchRegExp, sendEmail, getPropertyApprovedEmail, getPropertyRejectedEmail } from '../../utils';
 import { Types, Model } from 'mongoose';
@@ -392,40 +393,26 @@ export class AdminService {
   // --- Granular Admin Role & Permission Matrix Management ---
 
   static async listRoles() {
-    return AdminRole.find().sort({ createdAt: -1 }).lean();
+    const result = await RoleService.listRoles({ page: 1, limit: 100 });
+    return result.roles;
   }
 
   static async getRoleById(roleId: string) {
-    const role = await AdminRole.findById(roleId).lean();
-    if (!role) {
-      throw new AppError('Admin role not found', 404);
-    }
-    return role;
+    return RoleService.getRoleById(roleId);
   }
 
   static async createRole(data: { name: string; description?: string; permissions?: any }, adminUserId: string) {
-    const slug = data.name.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-');
-    const existing = await AdminRole.findOne({ slug });
-    if (existing) {
-      throw new AppError(`Admin role with slug '${slug}' already exists`, 409);
+    let perms: string[] = [];
+    if (Array.isArray(data.permissions)) {
+      perms = data.permissions;
+    } else if (data.permissions && typeof data.permissions === 'object') {
+      for (const [mod, acts] of Object.entries(data.permissions)) {
+        for (const [act, val] of Object.entries(acts as any)) {
+          if (val) perms.push(`${mod}:${act}`);
+        }
+      }
     }
-
-    const role = await AdminRole.create({
-      name: data.name.trim(),
-      slug,
-      description: data.description,
-      permissions: data.permissions || {},
-      isSystem: false,
-      createdBy: new Types.ObjectId(adminUserId),
-    });
-
-    await AuditLog.create({
-      user: new Types.ObjectId(adminUserId),
-      action: 'CREATE_ADMIN_ROLE',
-      details: { roleId: role._id, roleName: role.name, slug },
-    });
-
-    return role;
+    return RoleService.createRole({ name: data.name, description: data.description, permissions: perms }, adminUserId);
   }
 
   static async updateRole(
@@ -433,102 +420,29 @@ export class AdminService {
     data: { name?: string; description?: string; permissions?: any },
     adminUserId: string
   ) {
-    const role = await AdminRole.findById(roleId);
-    if (!role) {
-      throw new AppError('Admin role not found', 404);
-    }
-
-    if (data.name) {
-      role.name = data.name.trim();
-      if (!role.isSystem) {
-        role.slug = data.name.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-');
-      }
-    }
-    if (data.description !== undefined) {
-      role.description = data.description;
-    }
-    if (data.permissions) {
-      for (const [domain, perms] of Object.entries(data.permissions)) {
-        if (role.permissions && (role.permissions as any)[domain]) {
-          (role.permissions as any)[domain] = {
-            ...(role.permissions as any)[domain],
-            ...(perms as any),
-          };
-        } else {
-          (role.permissions as any)[domain] = perms;
+    let perms: string[] | undefined = undefined;
+    if (Array.isArray(data.permissions)) {
+      perms = data.permissions;
+    } else if (data.permissions && typeof data.permissions === 'object') {
+      perms = [];
+      for (const [mod, acts] of Object.entries(data.permissions)) {
+        for (const [act, val] of Object.entries(acts as any)) {
+          if (val) perms.push(`${mod}:${act}`);
         }
       }
-      role.markModified('permissions');
     }
-
-    await role.save();
-
-    await AuditLog.create({
-      user: new Types.ObjectId(adminUserId),
-      action: 'UPDATE_ADMIN_ROLE',
-      details: { roleId: role._id, updates: Object.keys(data) },
-    });
-
-    return role;
+    return RoleService.updateRole(
+      roleId,
+      { name: data.name, description: data.description, permissions: perms },
+      adminUserId
+    );
   }
 
   static async deleteRole(roleId: string, adminUserId: string) {
-    const role = await AdminRole.findById(roleId);
-    if (!role) {
-      throw new AppError('Admin role not found', 404);
-    }
-    if (role.isSystem) {
-      throw new AppError('System admin roles cannot be deleted', 400);
-    }
-
-    await AdminRole.deleteOne({ _id: roleId });
-
-    await AuditLog.create({
-      user: new Types.ObjectId(adminUserId),
-      action: 'DELETE_ADMIN_ROLE',
-      details: { roleId, roleName: role.name },
-    });
-
-    return { message: 'Admin role deleted successfully' };
+    return RoleService.deleteRole(roleId, adminUserId);
   }
 
   static async assignRoleToUser(targetUserId: string, roleId: string, adminUserId: string) {
-    const role = await AdminRole.findById(roleId);
-    if (!role) {
-      throw new AppError('Admin role not found', 404);
-    }
-
-    const targetUser = await User.findById(targetUserId);
-    if (!targetUser) {
-      throw new AppError('Target user not found', 404);
-    }
-
-    // Elevate user role to admin if regular user
-    if (targetUser.role !== 'admin') {
-      targetUser.role = 'admin';
-    }
-    await targetUser.save();
-
-    await AuditLog.create({
-      user: new Types.ObjectId(adminUserId),
-      action: 'ASSIGN_ADMIN_ROLE',
-      details: { targetUserId, roleId, roleName: role.name, userRole: targetUser.role },
-    });
-
-    return {
-      message: `Assigned role '${role.name}' to user '${targetUser.name}'`,
-      user: {
-        id: targetUser._id,
-        name: targetUser.name,
-        email: targetUser.email,
-        role: targetUser.role,
-      },
-      assignedRole: {
-        id: role._id,
-        name: role.name,
-        slug: role.slug,
-        permissions: role.permissions,
-      },
-    };
+    return RoleService.assignRoleToUser(targetUserId, roleId, adminUserId);
   }
 }

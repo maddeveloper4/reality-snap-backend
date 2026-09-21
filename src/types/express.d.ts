@@ -4,7 +4,9 @@ export interface UserPayload extends JwtPayload {
   id: string;
   customId?: string;
   email: string;
-  role: 'buyer' | 'agent' | 'owner' | 'builder' | 'vendor' | 'admin';
+  role: string;
+  roleId?: string;
+  permissions?: string[];
   name?: string;
 }
 
