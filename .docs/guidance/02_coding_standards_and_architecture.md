@@ -34,4 +34,9 @@ src/modules/property/
    - Services throw `AppError` instances for expected failure conditions (e.g. `new AppError('Property not found', 404)`).
 
 4. **Response Utilities**:
-   - Use `sendSuccessResponse(res, statusCode, message, data, meta)` for all HTTP responses to guarantee consistent JSON structure.
+   - Use `sendSuccessResponse(res, statusCode, message, data, meta)` (or `sendSuccess`) for all HTTP responses to guarantee consistent JSON structure.
+
+5. **Authorization & RBAC Middleware**:
+   - Endpoints requiring specific administrative or domain capabilities MUST use `requirePermission('<module>:<action>')` (e.g. `requirePermission('properties:verify')`) or `requireAnyPermission(...)` rather than hardcoding user roles.
+   - For role-level gating across high-level user types, use `authorizeRoles('admin', 'agent')`.
+   - Super Admin accounts and wildcard permissions (`*`, `<module>:*`) automatically bypass granular constraints.

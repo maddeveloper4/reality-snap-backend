@@ -124,6 +124,36 @@
       "key": "customId",
       "value": "VND-1001",
       "type": "string"
+    },
+    {
+      "key": "roleId",
+      "value": "650000000000000000000010",
+      "type": "string"
+    },
+    {
+      "key": "backupId",
+      "value": "backup-2026-09-21-001",
+      "type": "string"
+    },
+    {
+      "key": "questionId",
+      "value": "650000000000000000000077",
+      "type": "string"
+    },
+    {
+      "key": "answerId",
+      "value": "650000000000000000000088",
+      "type": "string"
+    },
+    {
+      "key": "faqId",
+      "value": "650000000000000000000099",
+      "type": "string"
+    },
+    {
+      "key": "categoryId",
+      "value": "650000000000000000000055",
+      "type": "string"
     }
   ],
   "auth": {
@@ -774,6 +804,155 @@
               "query": [],
               "variable": []
             }
+          }
+        },
+        {
+          "name": "Google OAuth 2.0 Social Login",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/google",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "google"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"credential\": \"eyJhbGciOiJSUzI1NiIsImtpZCI6...\",\n  \"role\": \"buyer\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Authenticates or provisions user account using cryptographically verified Google ID token"
+          }
+        },
+        {
+          "name": "Biometric Login & Token Rotation",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/biometric/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "biometric",
+                "login"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"deviceId\": \"iphone-15-pro-device-id\",\n  \"biometricToken\": \"7f8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Authenticates mobile client via hardware biometrics and rotates single-use biometric token"
+          }
+        },
+        {
+          "name": "Enable Biometric Authentication",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/biometric/enable",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "biometric",
+                "enable"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"deviceId\": \"iphone-15-pro-device-id\",\n  \"deviceName\": \"My iPhone 15 Pro\",\n  \"publicKey\": \"optional-device-public-key\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Pairs authenticated user account with mobile hardware biometric credentials"
+          }
+        },
+        {
+          "name": "Disable Biometric Authentication",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/biometric/disable",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "biometric",
+                "disable"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"deviceId\": \"iphone-15-pro-device-id\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Unlinks biometric device from authenticated user profile"
           }
         }
       ]
@@ -4873,6 +5052,66 @@
           }
         },
         {
+          "name": "Get Featured Articles",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/content/featured?limit=5",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "content",
+                "featured"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "5",
+                  "description": "Number of featured articles",
+                  "disabled": false
+                }
+              ],
+              "variable": []
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Returns curated pinned articles flagged with isFeatured: true"
+          }
+        },
+        {
+          "name": "Get Trending Articles",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/content/trending?limit=5",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "content",
+                "trending"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "5",
+                  "description": "Number of trending articles",
+                  "disabled": false
+                }
+              ],
+              "variable": []
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Returns articles sorted by highest viewer engagement and reads"
+          }
+        },
+        {
           "name": "Get Articles List",
           "request": {
             "method": "GET",
@@ -5085,6 +5324,203 @@
                 }
               ]
             }
+          }
+        },
+        {
+          "name": "Download Article PDF Brochure",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/content/:slug/pdf",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "content",
+                ":slug",
+                "pdf"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "slug",
+                  "value": "hyderabad-real-estate-market-trends-2026",
+                  "description": "Article slug"
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Renders and downloads high-resolution branded PDF generated via Puppeteer"
+          }
+        },
+        {
+          "name": "Toggle Article Like",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/content/:id/like",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "content",
+                ":id",
+                "like"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{articleId}}",
+                  "description": "Article ID"
+                }
+              ]
+            },
+            "description": "Toggles user like on specified article and updates atomic counter"
+          }
+        },
+        {
+          "name": "Import PDF to Rich Text HTML (Admin Only)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "multipart/form-data",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/content/import-pdf",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "content",
+                "import-pdf"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "description": "PDF issue file to parse into HTML"
+                }
+              ]
+            },
+            "description": "Parses uploaded PDF document stream into semantic HTML ready for editor injection"
+          }
+        },
+        {
+          "name": "Create Category (Admin Only)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/content/categories",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "content",
+                "categories"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Investment Strategies\",\n  \"slug\": \"investment-strategies\",\n  \"description\": \"Actionable investment insights and growth corridor projections\",\n  \"icon\": \"trending-up\",\n  \"color\": \"#10B981\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Creates a new digital magazine topic category"
+          }
+        },
+        {
+          "name": "Update Category (Admin Only)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/content/categories/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "content",
+                "categories",
+                ":id"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{categoryId}}",
+                  "description": "Category ID"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Prime Investment Strategies\",\n  \"color\": \"#059669\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Updates digital magazine topic category"
+          }
+        },
+        {
+          "name": "Delete Category (Admin Only)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/content/categories/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "content",
+                "categories",
+                ":id"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{categoryId}}",
+                  "description": "Category ID"
+                }
+              ]
+            },
+            "description": "Removes custom magazine category"
           }
         }
       ]
@@ -5618,6 +6054,139 @@
               "query": [],
               "variable": []
             }
+          }
+        },
+        {
+          "name": "List Platform Subscriptions",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/subscriptions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "subscriptions"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "description": "Retrieves all user subscription records with populated profile and tier info"
+          }
+        },
+        {
+          "name": "Manage Platform Banners",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/banners",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "banners"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Hyderabad Mega Property Expo 2026\",\n  \"imageUrl\": \"https://cdn.realitysnap.com/banners/expo-2026.jpg\",\n  \"linkUrl\": \"/events/expo-2026\",\n  \"isActive\": true,\n  \"priority\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Configures promotional platform hero banners"
+          }
+        },
+        {
+          "name": "Manage Global SEO Settings",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/seo",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "seo"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"page\": \"home\",\n  \"title\": \"Reality Snap - Hyderabad Real Estate, Properties & Auctions\",\n  \"metaDescription\": \"Find verified apartments, villas, commercial plots, and participate in live real-time property auctions.\",\n  \"keywords\": [\n    \"real estate hyderabad\",\n    \"buy apartment\",\n    \"property auctions\",\n    \"rera approved\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Updates site-wide SEO metadata tags"
+          }
+        },
+        {
+          "name": "Assign Role to User (Admin Alias)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/users/:userId/assign-role",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "users",
+                ":userId",
+                "assign-role"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "userId",
+                  "value": "{{userId}}",
+                  "description": "Target user ID"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"roleId\": \"{{roleId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Assigns custom or system role to target user account"
           }
         }
       ]
@@ -7381,6 +7950,1071 @@
                 }
               ]
             }
+          }
+        }
+      ]
+    },
+    {
+      "name": "26. Dynamic Roles & RBAC",
+      "description": "Dynamic role definition, granular permissions catalog (<resource>:<action>), and user role assignments",
+      "item": [
+        {
+          "name": "List Platform Roles",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/roles?page=1&limit=50&search=&isSystem=",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "roles"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "Page index",
+                  "disabled": false
+                },
+                {
+                  "key": "limit",
+                  "value": "50",
+                  "description": "Records per page",
+                  "disabled": false
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "description": "Search term by name, slug or description",
+                  "disabled": false
+                },
+                {
+                  "key": "isSystem",
+                  "value": "",
+                  "description": "Filter system default roles (true/false)",
+                  "disabled": false
+                }
+              ],
+              "variable": []
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Lists all available roles enriched with active assigned user count"
+          }
+        },
+        {
+          "name": "Get System Permissions Metadata Catalog",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/roles/permissions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "roles",
+                "permissions"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Returns all system permissions grouped by functional module for admin UI matrix"
+          }
+        },
+        {
+          "name": "Get Role Details by ID or Slug",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/roles/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "roles",
+                ":id"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{roleId}}",
+                  "description": "Role ObjectId or slug (e.g. buyer, builder)"
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Fetches role definition and its assigned permission matrix"
+          }
+        },
+        {
+          "name": "Create Custom Role (Admin Only)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/roles",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "roles"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Listing Moderator\",\n  \"description\": \"Specialized staff role for property verification and KYC review\",\n  \"permissions\": [\n    \"properties:read\",\n    \"properties:verify\",\n    \"kyc:read\",\n    \"kyc:approve\",\n    \"kyc:reject\",\n    \"support:read\",\n    \"support:reply\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Creates custom role with designated capabilities"
+          }
+        },
+        {
+          "name": "Update Custom Role (Admin Only)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/roles/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "roles",
+                ":id"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{roleId}}",
+                  "description": "Role ID or slug"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Senior Listing Moderator\",\n  \"description\": \"Elevated moderation authority with user badge verification\",\n  \"permissions\": [\n    \"properties:read\",\n    \"properties:verify\",\n    \"kyc:read\",\n    \"kyc:approve\",\n    \"kyc:reject\",\n    \"users:verify\",\n    \"support:read\",\n    \"support:reply\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Updates role attributes and assigned permission array"
+          }
+        },
+        {
+          "name": "Delete Custom Role (Admin Only)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/roles/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "roles",
+                ":id"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{roleId}}",
+                  "description": "Role ID or slug"
+                }
+              ]
+            },
+            "description": "Deletes an unused custom role (system roles and in-use roles are protected)"
+          }
+        },
+        {
+          "name": "Assign Role to User (Admin Only)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/roles/users/:userId/assign",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "roles",
+                "users",
+                ":userId",
+                "assign"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "userId",
+                  "value": "{{userId}}",
+                  "description": "Target user ID"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"roleId\": \"{{roleId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Reassigns target user primary role and records immutable audit log"
+          }
+        }
+      ]
+    },
+    {
+      "name": "27. Database Backups",
+      "description": "Automated and manual database snapshots, cloud uploads, streaming archive downloads, and disaster restore",
+      "item": [
+        {
+          "name": "Create Manual Database Backup (Admin Only)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/backups",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "backups"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"backupType\": \"manual\",\n  \"description\": \"Pre-deployment database snapshot\",\n  \"compress\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Triggers mongodump execution and generates compressed tarball archive"
+          }
+        },
+        {
+          "name": "List Database Backups (Admin Only)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/backups?page=1&limit=20&type=manual&status=completed",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "backups"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "Page number",
+                  "disabled": false
+                },
+                {
+                  "key": "limit",
+                  "value": "20",
+                  "description": "Records per page",
+                  "disabled": false
+                },
+                {
+                  "key": "type",
+                  "value": "manual",
+                  "description": "Filter: manual | automated",
+                  "disabled": false
+                },
+                {
+                  "key": "status",
+                  "value": "completed",
+                  "description": "Filter: pending | running | completed | failed",
+                  "disabled": false
+                }
+              ],
+              "variable": []
+            },
+            "description": "Lists all recorded platform database backup snapshots"
+          }
+        },
+        {
+          "name": "Get Backup Statistics (Admin Only)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/backups/stats",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "backups",
+                "stats"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "description": "Returns aggregated backup storage size, frequency metrics, and success rates"
+          }
+        },
+        {
+          "name": "Get Backup Details by ID (Admin Only)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/backups/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "backups",
+                ":id"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{backupId}}",
+                  "description": "Backup record ID"
+                }
+              ]
+            },
+            "description": "Retrieves metadata, file sizes, collection counts, and verification status"
+          }
+        },
+        {
+          "name": "Download Backup Archive File (Admin Only)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/backups/:id/download",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "backups",
+                ":id",
+                "download"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{backupId}}",
+                  "description": "Backup record ID"
+                }
+              ]
+            },
+            "description": "Streams backup tar.gz archive directly from local storage or presigned cloud S3"
+          }
+        },
+        {
+          "name": "Restore Database from Backup (Admin Only)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/backups/:id/restore",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "backups",
+                ":id",
+                "restore"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{backupId}}",
+                  "description": "Backup record ID"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"dropExisting\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Restores collections and indices from specified snapshot using mongorestore"
+          }
+        },
+        {
+          "name": "Delete Backup Snapshot (Admin Only)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/backups/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "backups",
+                ":id"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{backupId}}",
+                  "description": "Backup record ID"
+                }
+              ]
+            },
+            "description": "Purges backup metadata and associated disk archive file"
+          }
+        },
+        {
+          "name": "Trigger Retention Cleanup (Admin Only)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/backups/cleanup",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "backups",
+                "cleanup"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "description": "Enforces retention lifecycle policy, deleting backups exceeding age or quota limits"
+          }
+        }
+      ]
+    },
+    {
+      "name": "28. Community Q&A",
+      "description": "Community real estate inquiries, developer FAQs, verified answers, and upvoting",
+      "item": [
+        {
+          "name": "List Questions",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/qa/questions?page=1&limit=10&category=property&status=answered&sortBy=recent",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "qa",
+                "questions"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "Page index",
+                  "disabled": false
+                },
+                {
+                  "key": "limit",
+                  "value": "10",
+                  "description": "Items per page",
+                  "disabled": false
+                },
+                {
+                  "key": "category",
+                  "value": "property",
+                  "description": "Filter: property | project | locality | legal | loan | general",
+                  "disabled": false
+                },
+                {
+                  "key": "status",
+                  "value": "answered",
+                  "description": "Filter: open | answered | resolved | closed",
+                  "disabled": false
+                },
+                {
+                  "key": "sortBy",
+                  "value": "recent",
+                  "description": "Sort: recent | upvotes | views | answers",
+                  "disabled": false
+                }
+              ],
+              "variable": []
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Public listing of real estate community questions with filtering and sorting"
+          }
+        },
+        {
+          "name": "Create Question",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/qa/questions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "qa",
+                "questions"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"What are the TS-RERA approval requirements for Financial District projects?\",\n  \"content\": \"I am planning to invest in Phase 2 commercial development. How can buyers verify valid RERA registration and sanctioned floor plans before paying EMD?\",\n  \"category\": \"legal\",\n  \"propertyId\": \"{{propertyId}}\",\n  \"builderId\": \"{{builderId}}\",\n  \"tags\": [\n    \"rera\",\n    \"financial-district\",\n    \"commercial\",\n    \"investment\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Publishes a new community question linked to properties or builder projects"
+          }
+        },
+        {
+          "name": "Get Question Details by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/qa/questions/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "qa",
+                "questions",
+                ":id"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{questionId}}",
+                  "description": "Question ID"
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Fetches question body, author, and all community/verified developer answers"
+          }
+        },
+        {
+          "name": "Update Question",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/qa/questions/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "qa",
+                "questions",
+                ":id"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{questionId}}",
+                  "description": "Question ID"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"What are the TS-RERA approval and occupancy certificate requirements for Financial District?\",\n  \"content\": \"Updated inquiry regarding OC validation timelines.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Author or admin updates question details"
+          }
+        },
+        {
+          "name": "Delete Question",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/qa/questions/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "qa",
+                "questions",
+                ":id"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{questionId}}",
+                  "description": "Question ID"
+                }
+              ]
+            },
+            "description": "Removes question and associated answers from forum"
+          }
+        },
+        {
+          "name": "Submit Answer to Question",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/qa/questions/:id/answers",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "qa",
+                "questions",
+                ":id",
+                "answers"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{questionId}}",
+                  "description": "Question ID"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"content\": \"All sanctioned projects have their TS-RERA certificate publicly downloadable on the rera.telangana.gov.in portal. You should cross-check the surveyed land coordinates and approved tower phase numbers.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Submits an answer to the specified question"
+          }
+        },
+        {
+          "name": "Update Answer",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/qa/questions/:id/answers/:answerId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "qa",
+                "questions",
+                ":id",
+                "answers",
+                ":answerId"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{questionId}}",
+                  "description": "Question ID"
+                },
+                {
+                  "key": "answerId",
+                  "value": "{{answerId}}",
+                  "description": "Answer ID"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"content\": \"Updated answer with portal direct hyperlink and step-by-step verification checklist.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Author or admin updates answer content"
+          }
+        },
+        {
+          "name": "Delete Answer",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/qa/questions/:id/answers/:answerId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "qa",
+                "questions",
+                ":id",
+                "answers",
+                ":answerId"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{questionId}}",
+                  "description": "Question ID"
+                },
+                {
+                  "key": "answerId",
+                  "value": "{{answerId}}",
+                  "description": "Answer ID"
+                }
+              ]
+            },
+            "description": "Removes answer from question discussion thread"
+          }
+        },
+        {
+          "name": "Upvote Answer",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/qa/questions/:id/answers/:answerId/upvote",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "qa",
+                "questions",
+                ":id",
+                "answers",
+                ":answerId",
+                "upvote"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{questionId}}",
+                  "description": "Question ID"
+                },
+                {
+                  "key": "answerId",
+                  "value": "{{answerId}}",
+                  "description": "Answer ID"
+                }
+              ]
+            },
+            "description": "Toggles helpful upvote on answer with vote counter update"
+          }
+        },
+        {
+          "name": "Accept Best Answer",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/qa/questions/:id/answers/:answerId/accept",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "qa",
+                "questions",
+                ":id",
+                "answers",
+                ":answerId",
+                "accept"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{questionId}}",
+                  "description": "Question ID"
+                },
+                {
+                  "key": "answerId",
+                  "value": "{{answerId}}",
+                  "description": "Answer ID"
+                }
+              ]
+            },
+            "description": "Question author marks this response as accepted best answer"
+          }
+        },
+        {
+          "name": "Verify Official Answer (Admin / Builder / Agent)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/qa/questions/:id/answers/:answerId/verify",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "qa",
+                "questions",
+                ":id",
+                "answers",
+                ":answerId",
+                "verify"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{questionId}}",
+                  "description": "Question ID"
+                },
+                {
+                  "key": "answerId",
+                  "value": "{{answerId}}",
+                  "description": "Answer ID"
+                }
+              ]
+            },
+            "description": "Designates response with official Developer / Verified Professional badge"
+          }
+        },
+        {
+          "name": "List FAQs",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/qa/faqs?category=general&page=1&limit=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "qa",
+                "faqs"
+              ],
+              "query": [
+                {
+                  "key": "category",
+                  "value": "general",
+                  "description": "Filter: general | buying | selling | auctions | payments",
+                  "disabled": false
+                },
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "Page index",
+                  "disabled": false
+                },
+                {
+                  "key": "limit",
+                  "value": "20",
+                  "description": "Items per page",
+                  "disabled": false
+                }
+              ],
+              "variable": []
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Public listing of platform frequently asked questions"
+          }
+        },
+        {
+          "name": "Create FAQ (Admin Only)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/qa/faqs",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "qa",
+                "faqs"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"question\": \"What is the earnest money deposit (EMD) requirement for live property auctions?\",\n  \"answer\": \"The platform requires a refundable 10% EMD held in escrow prior to bid qualification. Unsuccessful bidders receive full refunds within 24 hours of auction settlement.\",\n  \"category\": \"auctions\",\n  \"order\": 1,\n  \"isPublished\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Adds an official FAQ entry to knowledge center"
+          }
+        },
+        {
+          "name": "Update FAQ (Admin Only)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/qa/faqs/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "qa",
+                "faqs",
+                ":id"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{faqId}}",
+                  "description": "FAQ ID"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"question\": \"What is the earnest money deposit (EMD) policy for live property auctions?\",\n  \"answer\": \"Updated refund SLA policy and payment gateway guidelines.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Updates FAQ question, response, category, or publish state"
+          }
+        },
+        {
+          "name": "Delete FAQ (Admin Only)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/qa/faqs/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "qa",
+                "faqs",
+                ":id"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{faqId}}",
+                  "description": "FAQ ID"
+                }
+              ]
+            },
+            "description": "Removes FAQ entry"
           }
         }
       ]

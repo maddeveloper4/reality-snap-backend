@@ -38,14 +38,24 @@ JWT_REFRESH_SECRET=dev_refresh_secret_key_32_characters_long
 COOKIE_SECRET=dev_cookie_secret_key_32_characters
 ```
 
-### 3. Run Development Server
+### 3. Database Seeding & Role Migrations
+Initialize database collections, dynamic RBAC roles, and seed sample dataset:
+```bash
+npm run seed             # Seeds core roles, users, properties, builders, and vendors
+npm run migrate:roles    # Migrates existing users to dynamic Role ObjectIds & syncs system roles
+npm run backfill:ids     # Backfills sequential customId identifiers (BYR-10001, AGT-1001, etc.)
+```
+
+### 4. Run Development Server
 ```bash
 npm run dev
 ```
 The server will start at `http://localhost:5001/api/v1/health`.
 
-### 4. Running Tests & Type Checks
+### 5. Running Tests & Type Checks
 ```bash
 npm run type-check   # Verify TypeScript types
 npm test             # Execute Jest test suite
+npm run test:unit    # Execute unit test suites (including rbac.test.ts)
 ```
+

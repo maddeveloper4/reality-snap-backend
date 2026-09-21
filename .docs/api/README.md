@@ -103,4 +103,5 @@ All API endpoints return JSON conforming to the `ApiResponse<T>` contract:
 | 24 | **Ad & Monetization** | `/ads` | Banner Ads, Placement Slot Serving & Click Tracking | [24_ad_api.md](file:///e:/Workspace/MAD/Reality-Snap/server/.docs/api/24_ad_api.md) |
 | 25 | **Backup & Disaster Recovery** | `/admin/backups` (alias `/backups`) | Database Snapshots, S3 Archives, Streaming Downloads & Point-in-time Restore | [25_backup_api.md](file:///e:/Workspace/MAD/Reality-Snap/server/.docs/api/25_backup_api.md) |
 | 26 | **Q&A Community (Builder & Agent)** | `/qa` | Direct Builder/Agent Inquiries, Verified Answers, Helpful Upvotes & FAQs | [26_qa_api.md](file:///e:/Workspace/MAD/Reality-Snap/server/.docs/api/26_qa_api.md) |
+| 27 | **Dynamic Roles & RBAC** | `/roles` (alias `/admin/roles`) | Custom Roles, Granular `<resource>:<action>` Permission Matrix & Staff Role Assignments | [27_role_api.md](file:///e:/Workspace/MAD/Reality-Snap/server/.docs/api/27_role_api.md) |
 

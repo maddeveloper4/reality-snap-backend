@@ -56,7 +56,6 @@ const supportTicketSchema = new Schema<ISupportTicketDocument>(
     user: { type: Schema.Types.ObjectId, ref: 'User', index: true },
     userRole: {
       type: String,
-      enum: ['buyer', 'agent', 'owner', 'builder', 'vendor', 'admin'],
       index: true,
     },
     name: { type: String, required: true, trim: true },

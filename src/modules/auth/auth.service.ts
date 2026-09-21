@@ -1,7 +1,10 @@
 import crypto from 'crypto';
 import jwt from 'jsonwebtoken';
+import mongoose, { Types } from 'mongoose';
 import { OAuth2Client } from 'google-auth-library';
 import { User, IUserDocument, UserRole } from '../user/user.model';
+import { Role } from '../role/role.model';
+import { DEFAULT_ROLE_PERMISSIONS } from '../../constants/permissions.constant';
 import { Vendor } from '../vendor/vendor.model';
 import { Agent } from '../agent/agent.model';
 import { Builder } from '../builder/builder.model';
@@ -48,12 +51,45 @@ export class AuthService {
   /**
    * Generates JWT Access and Refresh Token pair for a given user.
    */
-  private static generateTokenPair(user: IUserDocument): TokenPair {
+  private static async generateTokenPair(
+    user: IUserDocument | any,
+    roleMeta?: { slug: string; id?: string; permissions?: string[] }
+  ): Promise<TokenPair> {
+    let roleSlug = 'buyer';
+    let roleId: string | undefined = undefined;
+    let permissions: string[] = [];
+
+    if (roleMeta) {
+      roleSlug = roleMeta.slug;
+      roleId = roleMeta.id;
+      permissions = roleMeta.permissions || [];
+    } else if (user.role && typeof user.role === 'object' && user.role.slug) {
+      roleSlug = user.role.slug;
+      roleId = user.role._id ? user.role._id.toString() : undefined;
+      permissions = user.role.permissions || [];
+    } else if (typeof user.role === 'string' && !Types.ObjectId.isValid(user.role)) {
+      roleSlug = user.role;
+      permissions = DEFAULT_ROLE_PERMISSIONS[user.role] || [];
+    } else if (user.role && Types.ObjectId.isValid(user.role)) {
+      if (mongoose.connection.readyState === 1) {
+        try {
+          const roleDoc: any = await Role.findById(user.role).lean();
+          if (roleDoc) {
+            roleSlug = roleDoc.slug;
+            roleId = roleDoc._id.toString();
+            permissions = roleDoc.permissions || [];
+          }
+        } catch {}
+      }
+    }
+
     const payload = {
       id: user._id.toString(),
       customId: user.customId,
       email: user.email,
-      role: user.role,
+      role: roleSlug,
+      roleId,
+      permissions,
       name: user.name,
     };
 
@@ -84,21 +120,37 @@ export class AuthService {
       throw new AppError('An account with this email address already exists', 409);
     }
 
-    const allowedRoles: UserRole[] = ['buyer', 'owner', 'agent', 'builder', 'vendor'];
+    const allowedRoles: string[] = ['buyer', 'owner', 'agent', 'builder', 'vendor'];
     if (config.isTest || process.env.NODE_ENV === 'test') {
       allowedRoles.push('admin');
     }
-    const role: UserRole = input.role && allowedRoles.includes(input.role) ? input.role : 'buyer';
+    const roleSlug: string = input.role && allowedRoles.includes(input.role) ? input.role : 'buyer';
+
+    let roleRef: any = roleSlug;
+    let permissions: string[] = DEFAULT_ROLE_PERMISSIONS[roleSlug] || [];
+    if (mongoose.connection.readyState === 1) {
+      try {
+        const roleDoc = await Role.findOne({ slug: roleSlug });
+        if (roleDoc) {
+          roleRef = roleDoc._id;
+          permissions = roleDoc.permissions || permissions;
+        }
+      } catch {}
+    }
 
     const user = await User.create({
       name: input.name,
       email: input.email.toLowerCase(),
       password: input.password,
       phone: input.phone,
-      role,
+      role: roleRef,
     });
 
-    const tokens = this.generateTokenPair(user);
+    const tokens = await this.generateTokenPair(user, {
+      slug: roleSlug,
+      id: roleRef.toString(),
+      permissions,
+    });
     const refreshTokenHash = hashToken(tokens.refreshToken);
 
     // Expire session in 7 days
@@ -189,7 +241,7 @@ export class AuthService {
     user.lastLogin = new Date();
     await user.save();
 
-    const tokens = this.generateTokenPair(user);
+    const tokens = await this.generateTokenPair(user);
     const refreshTokenHash = hashToken(tokens.refreshToken);
 
     const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
@@ -257,18 +309,35 @@ export class AuthService {
       await user.save();
     } else {
       const randomPassword = `${Math.random().toString(36).slice(-10)}A1!`;
+      let roleRef: any = input.role || 'buyer';
+      if (mongoose.connection.readyState === 1) {
+        try {
+          let roleDoc: any = await Role.findOne({ slug: input.role || 'buyer' });
+          if (!roleDoc) {
+            roleDoc = await Role.create({
+              name: (input.role || 'buyer').charAt(0).toUpperCase() + (input.role || 'buyer').slice(1),
+              slug: input.role || 'buyer',
+              isSystem: true,
+              permissions: DEFAULT_ROLE_PERMISSIONS[input.role || 'buyer'] || [],
+            });
+          }
+          if (roleDoc) {
+            roleRef = roleDoc._id;
+          }
+        } catch {}
+      }
       user = await User.create({
         name,
         email,
         password: randomPassword,
         avatar,
-        role: input.role || 'buyer',
+        role: roleRef,
         isEmailVerified: true,
         lastLogin: new Date(),
       });
     }
 
-    const tokens = this.generateTokenPair(user);
+    const tokens = await this.generateTokenPair(user);
     const refreshTokenHash = hashToken(tokens.refreshToken);
 
     const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
@@ -371,7 +440,7 @@ export class AuthService {
     // Revoke all existing sessions on password reset for security
     await Session.deleteMany({ userId: user._id });
 
-    const tokens = this.generateTokenPair(user);
+    const tokens = await this.generateTokenPair(user);
     return { message: 'Password has been reset successfully', tokens };
   }
 
@@ -584,7 +653,7 @@ export class AuthService {
     await Session.deleteOne({ _id: session._id });
 
     // Issue new tokens & create new session
-    const tokens = this.generateTokenPair(user);
+    const tokens = await this.generateTokenPair(user);
     const newRefreshTokenHash = hashToken(tokens.refreshToken);
     const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
 
@@ -685,7 +754,7 @@ export class AuthService {
     await user.save();
 
     // Generate JWT access & refresh tokens
-    const tokens = this.generateTokenPair(user);
+    const tokens = await this.generateTokenPair(user);
     const newRefreshTokenHash = hashToken(tokens.refreshToken);
     const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
 

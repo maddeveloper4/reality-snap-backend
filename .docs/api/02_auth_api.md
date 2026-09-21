@@ -168,9 +168,54 @@ Exchanges a valid Refresh Cookie or header for a new JWT Access & Refresh Token 
 }
 ```
 
+> [!NOTE]
+> **JWT Claims & Dynamic RBAC Payload**:
+> The decoded `accessToken` contains user identity along with granular role metadata:
+> ```json
+> {
+>   "id": "650000000000000000000001",
+>   "customId": "BYR-10001",
+>   "email": "jane.doe@example.com",
+>   "name": "Jane Doe",
+>   "role": "buyer",
+>   "roleId": "650000000000000000000002",
+>   "permissions": ["properties:read", "projects:read", "vendors:read", "agents:read", "leads:write", "reviews:write", "qa:read", "qa:write", "saved:manage"]
+> }
+> ```
+
 ---
 
-### 4. Logout
+### 5. Get Current User Profile (`GET /api/v1/auth/me`)
+Retrieves the currently authenticated user profile from verified JWT credentials or session store.
+
+- **Method**: `GET`
+- **Path**: `/api/v1/auth/me`
+- **Authentication**: Bearer Token (`authenticate`)
+
+#### Response `200 OK`
+```json
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "User profile retrieved successfully",
+  "data": {
+    "user": {
+      "_id": "650000000000000000000001",
+      "customId": "BYR-10001",
+      "name": "Jane Doe",
+      "email": "jane.doe@example.com",
+      "phone": "+919876543210",
+      "role": "buyer",
+      "isEmailVerified": true,
+      "isPhoneVerified": true
+    }
+  }
+}
+```
+
+---
+
+### 6. Logout
 Revokes current session in database and clears the `refreshToken` cookie.
 
 - **Method**: `POST`
@@ -188,7 +233,7 @@ Revokes current session in database and clears the `refreshToken` cookie.
 
 ---
 
-### 5. Forgot Password
+### 7. Forgot Password
 Sends a 6-digit password reset OTP code wrapped in a branded HTML email template (valid for 10 minutes).
 
 - **Method**: `POST`

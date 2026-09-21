@@ -26,12 +26,15 @@ import { chatRoutes } from '../modules/chat';
 import { adRoutes } from '../modules/ad/ad.routes';
 import { backupRoutes } from '../modules/backup/backup.routes';
 import { qaRoutes } from '../modules/qa';
+import { roleRoutes } from '../modules/role/role.routes';
 
 const apiRouter = Router();
 
 apiRouter.use('/health', healthRoutes);
 apiRouter.use('/auth', authRoutes);
 apiRouter.use('/users', userRoutes);
+apiRouter.use('/roles', roleRoutes);
+apiRouter.use('/admin/roles', roleRoutes);
 apiRouter.use('/properties', propertyRoutes);
 apiRouter.use('/builders', builderRoutes);
 apiRouter.use('/projects', projectRoutes);

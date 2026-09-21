@@ -14,6 +14,7 @@ import { Types } from 'mongoose';
 import { Vendor } from '../vendor/vendor.model';
 import { Agent } from '../agent/agent.model';
 import { Builder } from '../builder/builder.model';
+import { Role } from '../role/role.model';
 import { IdGeneratorService } from '../../services/id-generator.service';
 
 
@@ -24,20 +25,27 @@ export class UserService {
     }
 
     let assignedId: string | null = null;
+    const roleSlug =
+      typeof user.role === 'object' && user.role !== null && 'slug' in user.role
+        ? user.role.slug
+        : typeof user.role === 'string'
+        ? user.role
+        : 'buyer';
+
     try {
-      if (user.role === 'vendor') {
+      if (roleSlug === 'vendor') {
         const vendor = await Vendor.findOne({ owner: user._id }).select('vendorId');
         if (vendor?.vendorId) assignedId = vendor.vendorId;
-      } else if (user.role === 'agent') {
+      } else if (roleSlug === 'agent') {
         const agent = await Agent.findOne({ user: user._id }).select('agentId');
         if (agent?.agentId) assignedId = agent.agentId;
-      } else if (user.role === 'builder') {
+      } else if (roleSlug === 'builder') {
         const builder = await Builder.findOne({ owner: user._id }).select('builderId');
         if (builder?.builderId) assignedId = builder.builderId;
       }
 
       if (!assignedId) {
-        assignedId = await IdGeneratorService.getNextId(user.role || 'buyer');
+        assignedId = await IdGeneratorService.getNextId(roleSlug);
       }
 
       await User.updateOne({ _id: user._id }, { $set: { customId: assignedId } });
@@ -324,7 +332,18 @@ export class UserService {
     const { page, limit, search, role, isBanned } = input;
     const filter: Record<string, any> = {};
 
-    if (role) filter.role = role;
+    if (role) {
+      if (Types.ObjectId.isValid(role)) {
+        filter.role = new Types.ObjectId(role);
+      } else {
+        const roleDoc = await Role.findOne({ slug: role.toLowerCase().trim() }).select('_id');
+        if (roleDoc) {
+          filter.role = roleDoc._id;
+        } else {
+          filter.role = role;
+        }
+      }
+    }
     if (isBanned !== undefined) filter.isBanned = isBanned;
     if (search && search.trim()) {
       const safeRegex = createSafeSearchRegExp(search.trim());
@@ -336,10 +355,13 @@ export class UserService {
       ];
     }
 
-
     const skip = (page - 1) * limit;
+    let findQuery: any = User.find(filter);
+    if (typeof findQuery.populate === 'function') {
+      findQuery = findQuery.populate('role');
+    }
     const [users, total] = await Promise.all([
-      User.find(filter).sort({ createdAt: -1 }).skip(skip).limit(limit),
+      findQuery.sort({ createdAt: -1 }).skip(skip).limit(limit),
       User.countDocuments(filter),
     ]);
 
@@ -371,7 +393,15 @@ export class UserService {
   }
 
   static async updateUserAdmin(id: string, input: AdminUpdateUserInput) {
-    const user = await User.findByIdAndUpdate(id, input, { new: true, runValidators: true });
+    const updateData: any = { ...input };
+    if (updateData.role && !Types.ObjectId.isValid(updateData.role)) {
+      const roleDoc = await Role.findOne({ slug: updateData.role.toLowerCase().trim() });
+      if (roleDoc) {
+        updateData.role = roleDoc._id;
+      }
+    }
+
+    const user = await User.findByIdAndUpdate(id, updateData, { new: true, runValidators: true }).populate('role');
     if (!user) throw new AppError('User not found', 404);
     if (!user.customId) {
       await this.ensureCustomId(user);
@@ -410,11 +440,20 @@ export class UserService {
     if (existing) {
       throw new AppError('An account with this email address already exists', 409);
     }
+
+    let roleId: any = input.role;
+    if (input.role && !Types.ObjectId.isValid(input.role)) {
+      const roleDoc = await Role.findOne({ slug: input.role.toLowerCase().trim() });
+      if (roleDoc) {
+        roleId = roleDoc._id;
+      }
+    }
+
     const user = await User.create({
       name: input.name,
       email: input.email.toLowerCase(),
       password: input.password,
-      role: input.role,
+      role: roleId,
       phone: input.phone,
       isEmailVerified: input.isEmailVerified ?? true,
     });
