@@ -21,6 +21,8 @@ import { NewsletterSubscription } from '../../src/modules/newsletter/newsletter.
 import { KYCSubmission } from '../../src/modules/user/kyc.model';
 import { Subscription } from '../../src/modules/payment/subscription.model';
 import { AuditLog } from '../../src/modules/admin/audit-log.model';
+import { Role } from '../../src/modules/role/role.model';
+import { DEFAULT_ROLE_PERMISSIONS } from '../../src/constants/permissions.constant';
 
 describe('E2E: Full-System Filters & Pagination Verification Suite', () => {
   const timestamp = Date.now();
@@ -49,13 +51,29 @@ describe('E2E: Full-System Filters & Pagination Verification Suite', () => {
   beforeAll(async () => {
     await TestMongoContainer.connect();
 
+    // 0. Seed dynamic system roles
+    const rolesToSeed = ['admin', 'owner', 'buyer', 'builder', 'vendor'];
+    const roleDocs: Record<string, any> = {};
+    for (const slug of rolesToSeed) {
+      let r = await Role.findOne({ slug });
+      if (!r) {
+        r = await Role.create({
+          name: slug.charAt(0).toUpperCase() + slug.slice(1),
+          slug,
+          isSystem: true,
+          permissions: DEFAULT_ROLE_PERMISSIONS[slug] || (slug === 'admin' ? ['*'] : []),
+        });
+      }
+      roleDocs[slug] = r._id;
+    }
+
     // 1. Create Admin User
     const adminUser = await User.create({
       name: `Admin User ${timestamp}`,
       email: `admin.fp.${timestamp}@test.realitysnap.com`,
       password: 'AdminPassword123!',
       phone: '+919999900001',
-      role: 'admin',
+      role: roleDocs['admin'],
       isEmailVerified: true,
       isActive: true,
     });
@@ -72,7 +90,7 @@ describe('E2E: Full-System Filters & Pagination Verification Suite', () => {
       email: `seller.fp.${timestamp}@test.realitysnap.com`,
       password: 'SellerPassword123!',
       phone: '+919999900002',
-      role: 'owner',
+      role: roleDocs['owner'],
       isEmailVerified: true,
       isActive: true,
     });
@@ -89,7 +107,7 @@ describe('E2E: Full-System Filters & Pagination Verification Suite', () => {
       email: `buyer.fp.${timestamp}@test.realitysnap.com`,
       password: 'BuyerPassword123!',
       phone: '+919999900003',
-      role: 'buyer',
+      role: roleDocs['buyer'],
       isEmailVerified: true,
       isActive: true,
     });
@@ -106,7 +124,7 @@ describe('E2E: Full-System Filters & Pagination Verification Suite', () => {
       email: `builder.fp.${timestamp}@test.realitysnap.com`,
       password: 'BuilderPassword123!',
       phone: '+919999900004',
-      role: 'builder',
+      role: roleDocs['builder'],
       isEmailVerified: true,
       isActive: true,
     });
@@ -123,7 +141,7 @@ describe('E2E: Full-System Filters & Pagination Verification Suite', () => {
       email: `vendor.fp.${timestamp}@test.realitysnap.com`,
       password: 'VendorPassword123!',
       phone: '+919999900005',
-      role: 'vendor',
+      role: roleDocs['vendor'],
       isEmailVerified: true,
       isActive: true,
     });
@@ -392,10 +410,18 @@ describe('E2E: Full-System Filters & Pagination Verification Suite', () => {
 
     // 22. Seed Audit Log
     await AuditLog.create({
+      user: adminUser._id,
       adminUser: adminUser._id,
       action: 'UPDATE_PLATFORM_CONFIG',
       targetType: 'system',
       details: { configKey: 'FEATURE_FLAGS' },
+    });
+    await AuditLog.create({
+      user: adminUser._id,
+      adminUser: adminUser._id,
+      action: 'CREATE_ROLE',
+      targetType: 'system',
+      details: { roleName: 'Tester' },
     });
   }, 120000);
 
@@ -936,6 +962,7 @@ describe('E2E: Full-System Filters & Pagination Verification Suite', () => {
         .set('Authorization', `Bearer ${adminToken}`);
 
       expect(res.status).toBe(200);
+      expect(res.body.data.length).toBeGreaterThan(0);
       expect(res.body.data.every((l: any) => l.action === 'UPDATE_PLATFORM_CONFIG')).toBe(true);
       expect(res.body.meta).toBeDefined();
     });
