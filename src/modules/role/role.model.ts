@@ -57,8 +57,4 @@ const roleSchema = new Schema<IRoleDocument>(
   }
 );
 
-// Optimize slug and isSystem lookup
-roleSchema.index({ slug: 1 });
-roleSchema.index({ isSystem: 1 });
-
 export const Role = model<IRoleDocument>('Role', roleSchema);

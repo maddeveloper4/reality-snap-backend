@@ -356,8 +356,12 @@ export class UserService {
     }
 
     const skip = (page - 1) * limit;
+    let findQuery: any = User.find(filter);
+    if (typeof findQuery.populate === 'function') {
+      findQuery = findQuery.populate('role');
+    }
     const [users, total] = await Promise.all([
-      User.find(filter).populate('role').sort({ createdAt: -1 }).skip(skip).limit(limit),
+      findQuery.sort({ createdAt: -1 }).skip(skip).limit(limit),
       User.countDocuments(filter),
     ]);
 
