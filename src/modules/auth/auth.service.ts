@@ -49,47 +49,56 @@ export class AuthService {
     return this.googleOAuthClient;
   }
   /**
-   * Generates JWT Access and Refresh Token pair for a given user.
+   * Resolves a user's role slug, roleId, and permissions cleanly across ObjectId, object, or legacy string.
    */
-  private static async generateTokenPair(
-    user: IUserDocument | any,
-    roleMeta?: { slug: string; id?: string; permissions?: string[] }
-  ): Promise<TokenPair> {
-    let roleSlug = 'buyer';
-    let roleId: string | undefined = undefined;
+  public static async resolveRoleDetails(role: any): Promise<{ slug: string; id?: string; permissions: string[] }> {
+    let slug = 'buyer';
+    let id: string | undefined = undefined;
     let permissions: string[] = [];
 
-    if (roleMeta) {
-      roleSlug = roleMeta.slug;
-      roleId = roleMeta.id;
-      permissions = roleMeta.permissions || [];
-    } else if (user.role && typeof user.role === 'object' && user.role.slug) {
-      roleSlug = user.role.slug;
-      roleId = user.role._id ? user.role._id.toString() : undefined;
-      permissions = user.role.permissions || [];
-    } else if (typeof user.role === 'string' && !Types.ObjectId.isValid(user.role)) {
-      roleSlug = user.role;
-      permissions = DEFAULT_ROLE_PERMISSIONS[user.role] || [];
-    } else if (user.role && Types.ObjectId.isValid(user.role)) {
+    if (role && typeof role === 'object' && 'slug' in role) {
+      slug = role.slug;
+      id = role._id ? role._id.toString() : undefined;
+      permissions = role.permissions || [];
+    } else if (typeof role === 'string' && !Types.ObjectId.isValid(role)) {
+      slug = role;
+      permissions = DEFAULT_ROLE_PERMISSIONS[role] || [];
+    } else if (role && Types.ObjectId.isValid(role)) {
+      id = role.toString();
       if (mongoose.connection.readyState === 1) {
         try {
-          const roleDoc: any = await Role.findById(user.role).lean();
+          const roleDoc: any = await Role.findById(role).lean();
           if (roleDoc) {
-            roleSlug = roleDoc.slug;
-            roleId = roleDoc._id.toString();
+            slug = roleDoc.slug;
             permissions = roleDoc.permissions || [];
           }
         } catch {}
       }
     }
 
+    if (permissions.length === 0 && DEFAULT_ROLE_PERMISSIONS[slug]) {
+      permissions = DEFAULT_ROLE_PERMISSIONS[slug];
+    }
+
+    return { slug, id, permissions };
+  }
+
+  /**
+   * Generates JWT Access and Refresh Token pair for a given user.
+   */
+  private static async generateTokenPair(
+    user: IUserDocument | any,
+    roleMeta?: { slug: string; id?: string; permissions?: string[] }
+  ): Promise<TokenPair> {
+    const meta = roleMeta || (await this.resolveRoleDetails(user.role));
+
     const payload = {
       id: user._id.toString(),
       customId: user.customId,
       email: user.email,
-      role: roleSlug,
-      roleId,
-      permissions,
+      role: meta.slug,
+      roleId: meta.id,
+      permissions: meta.permissions,
       name: user.name,
     };
 
@@ -163,14 +172,17 @@ export class AuthService {
       expiresAt,
     });
 
-    const userObj = user.toObject();
+    const userObj: any = user.toObject();
     delete userObj.password;
+    userObj.role = roleSlug;
+    userObj.roleId = roleRef.toString();
+    userObj.permissions = permissions;
 
     // Dispatch welcome email asynchronously
     const welcomeEmailData = getWelcomeUserEmail({
       name: user.name,
       email: user.email,
-      role: user.role,
+      role: roleSlug,
     });
     sendEmail({
       to: user.email,
@@ -234,14 +246,16 @@ export class AuthService {
       throw new AppError('Invalid email or password', 401);
     }
 
+    const roleDetails = await this.resolveRoleDetails(user.role);
+
     if (!user.customId) {
-      user.customId = await IdGeneratorService.getNextId(user.role || 'buyer');
+      user.customId = await IdGeneratorService.getNextId(roleDetails.slug);
     }
 
     user.lastLogin = new Date();
     await user.save();
 
-    const tokens = await this.generateTokenPair(user);
+    const tokens = await this.generateTokenPair(user, roleDetails);
     const refreshTokenHash = hashToken(tokens.refreshToken);
 
     const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
@@ -253,8 +267,11 @@ export class AuthService {
       expiresAt,
     });
 
-    const userObj = user.toObject();
+    const userObj: any = user.toObject();
     delete userObj.password;
+    userObj.role = roleDetails.slug;
+    if (roleDetails.id) userObj.roleId = roleDetails.id;
+    userObj.permissions = roleDetails.permissions;
 
     return { user: userObj, tokens };
   }
@@ -296,8 +313,9 @@ export class AuthService {
       if (user.isBanned) {
         throw new AppError(`Account is suspended: ${user.banReason || 'Terms violation'}`, 403);
       }
+      const existingRoleDetails = await this.resolveRoleDetails(user.role);
       if (!user.customId) {
-        user.customId = await IdGeneratorService.getNextId(user.role || 'buyer');
+        user.customId = await IdGeneratorService.getNextId(existingRoleDetails.slug);
       }
       user.lastLogin = new Date();
       if (!user.avatar && avatar) {
@@ -337,7 +355,8 @@ export class AuthService {
       });
     }
 
-    const tokens = await this.generateTokenPair(user);
+    const roleDetails = await this.resolveRoleDetails(user.role);
+    const tokens = await this.generateTokenPair(user, roleDetails);
     const refreshTokenHash = hashToken(tokens.refreshToken);
 
     const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
@@ -349,8 +368,11 @@ export class AuthService {
       expiresAt,
     });
 
-    const userObj = user.toObject();
+    const userObj: any = user.toObject();
     delete userObj.password;
+    userObj.role = roleDetails.slug;
+    if (roleDetails.id) userObj.roleId = roleDetails.id;
+    userObj.permissions = roleDetails.permissions;
 
     return { user: userObj, tokens };
   }

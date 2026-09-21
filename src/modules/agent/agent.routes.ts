@@ -16,6 +16,7 @@ import {
   updateAgentPortfolioItemController,
   deleteAgentPortfolioItemController,
   getAgentCompletionController,
+  getAgentMeController,
 } from './agent.controller';
 import { authenticate, optionalAuth, authorizeRoles, validateRequest, cacheResponse, writeRateLimiter } from '../../middlewares';
 import {
@@ -36,6 +37,7 @@ import { asyncHandler, AppError } from '../../utils';
 
 const router = Router();
 
+router.get('/me', authenticate, getAgentMeController);
 router.get('/', cacheResponse('agent:list', 300), validateRequest({ query: agentQuerySchema }), getAgentsController);
 router.get('/:id', cacheResponse('agent:detail', 300), getAgentByIdController);
 router.get('/:id/completion', optionalAuth, getAgentCompletionController);
