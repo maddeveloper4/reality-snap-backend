@@ -123,7 +123,7 @@ const userSchema = new Schema<IUserDocument>(
     phone: { type: String, trim: true, maxlength: 20, sparse: true },
     password: { type: String, required: true, select: false },
     role: {
-      type: Schema.Types.ObjectId,
+      type: Schema.Types.Mixed,
       ref: 'Role',
       required: true,
       index: true,
