@@ -2,13 +2,20 @@ import { CorsOptions } from 'cors';
 import { config } from './env.config';
 
 /**
+ * Hardcoded allowed origins that are always permitted across environments.
+ */
+const HARDCODED_ALLOWED_ORIGINS: string[] = [
+  'https://main.dde5okqpex8z6.amplifyapp.com',
+];
+
+/**
  * Parses and resolves allowed CORS origins.
  */
 const getAllowedOrigins = (): (string | RegExp)[] | boolean => {
   const originSetting = config?.security?.corsOrigin;
 
   if (config.isProduction) {
-    const origins: (string | RegExp)[] = [];
+    const origins: (string | RegExp)[] = [...HARDCODED_ALLOWED_ORIGINS];
     if (originSetting && originSetting !== '*') {
       origins.push(...originSetting.split(',').map((origin) => origin.trim()).filter(Boolean));
     }
@@ -34,10 +41,13 @@ const getAllowedOrigins = (): (string | RegExp)[] | boolean => {
     return true;
   }
 
-  const origins: (string | RegExp)[] = originSetting
-    .split(',')
-    .map((origin) => origin.trim())
-    .filter(Boolean);
+  const origins: (string | RegExp)[] = [
+    ...HARDCODED_ALLOWED_ORIGINS,
+    ...originSetting
+      .split(',')
+      .map((origin) => origin.trim())
+      .filter(Boolean),
+  ];
 
   // Automatically include configured frontend and admin URLs if not wildcard
   if (config.app.frontendUrl && !origins.includes(config.app.frontendUrl)) {
@@ -75,7 +85,7 @@ export const corsOptions: CorsOptions = {
     if (Array.isArray(allowed)) {
       const isAllowed = allowed.some((allowedOrigin) => {
         if (typeof allowedOrigin === 'string') {
-          return allowedOrigin === requestOrigin;
+          return allowedOrigin.replace(/\/$/, '') === requestOrigin.replace(/\/$/, '');
         }
         return allowedOrigin.test(requestOrigin);
       });
