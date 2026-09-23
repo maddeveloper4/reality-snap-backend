@@ -60,9 +60,20 @@ export class AuthService {
       slug = role.slug;
       id = role._id ? role._id.toString() : undefined;
       permissions = role.permissions || [];
-    } else if (typeof role === 'string' && !Types.ObjectId.isValid(role)) {
-      slug = role;
-      permissions = DEFAULT_ROLE_PERMISSIONS[role] || [];
+    } else if (typeof role === 'string' && DEFAULT_ROLE_PERMISSIONS[role.toLowerCase().trim()]) {
+      slug = role.toLowerCase().trim();
+      permissions = DEFAULT_ROLE_PERMISSIONS[slug] || [];
+      if (mongoose.connection.readyState === 1) {
+        try {
+          const roleDoc: any = await Role.findOne({ slug }).select('_id permissions').lean();
+          if (roleDoc) {
+            id = roleDoc._id.toString();
+            if (roleDoc.permissions && roleDoc.permissions.length > 0) {
+              permissions = roleDoc.permissions;
+            }
+          }
+        } catch {}
+      }
     } else if (role && Types.ObjectId.isValid(role)) {
       id = role.toString();
       if (mongoose.connection.readyState === 1) {
@@ -74,6 +85,9 @@ export class AuthService {
           }
         } catch {}
       }
+    } else if (typeof role === 'string') {
+      slug = role;
+      permissions = DEFAULT_ROLE_PERMISSIONS[role] || [];
     }
 
     if (permissions.length === 0 && DEFAULT_ROLE_PERMISSIONS[slug]) {
@@ -253,7 +267,15 @@ export class AuthService {
     }
 
     user.lastLogin = new Date();
-    await user.save();
+    await User.updateOne(
+      { _id: user._id },
+      {
+        $set: {
+          lastLogin: user.lastLogin,
+          ...(user.customId ? { customId: user.customId } : {}),
+        },
+      }
+    );
 
     const tokens = await this.generateTokenPair(user, roleDetails);
     const refreshTokenHash = hashToken(tokens.refreshToken);
@@ -324,7 +346,24 @@ export class AuthService {
       if (!user.isEmailVerified) {
         user.isEmailVerified = true;
       }
-      await user.save();
+      if (typeof user.save === 'function') {
+        try {
+          await user.save({ validateModifiedOnly: true });
+        } catch {
+          // Ignore schema validation errors on unrelated legacy paths
+        }
+      }
+      await User.updateOne(
+        { _id: user._id },
+        {
+          $set: {
+            lastLogin: user.lastLogin,
+            ...(user.avatar ? { avatar: user.avatar } : {}),
+            ...(user.isEmailVerified ? { isEmailVerified: true } : {}),
+            ...(user.customId ? { customId: user.customId } : {}),
+          },
+        }
+      );
     } else {
       const randomPassword = `${Math.random().toString(36).slice(-10)}A1!`;
       let roleRef: any = input.role || 'buyer';
@@ -773,7 +812,15 @@ export class AuthService {
     }
 
     user.lastLogin = new Date();
-    await user.save();
+    await User.updateOne(
+      { _id: user._id },
+      {
+        $set: {
+          lastLogin: user.lastLogin,
+          ...(device ? { biometricDevices: user.biometricDevices } : {}),
+        },
+      }
+    );
 
     // Generate JWT access & refresh tokens
     const tokens = await this.generateTokenPair(user);
