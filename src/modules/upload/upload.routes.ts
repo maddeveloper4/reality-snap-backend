@@ -52,7 +52,12 @@ router.post(
 // 3. Documents / Floorplans (PDF, JPEG, PNG)
 router.post(
   '/documents',
-  uploadDocumentMemory.array('documents', 5),
+  uploadDocumentMemory.fields([
+    { name: 'documents', maxCount: 10 },
+    { name: 'document', maxCount: 5 },
+    { name: 'file', maxCount: 5 },
+    { name: 'files', maxCount: 10 },
+  ]),
   validateMagicNumberMiddleware(['application/pdf', 'image/jpeg', 'image/png']),
   validateImageQualityMiddleware({ targetType: 'document', minDimension: 400, rejectWatermarks: false }),
   handleFileUploadController
@@ -61,7 +66,12 @@ router.post(
 // 4. Brochures (PDF, JPEG, PNG, WEBP)
 router.post(
   '/brochures',
-  uploadDocumentMemory.array('brochures', 5),
+  uploadDocumentMemory.fields([
+    { name: 'brochures', maxCount: 10 },
+    { name: 'brochure', maxCount: 5 },
+    { name: 'file', maxCount: 5 },
+    { name: 'files', maxCount: 10 },
+  ]),
   validateMagicNumberMiddleware(['application/pdf', 'image/jpeg', 'image/png', 'image/webp']),
   validateImageQualityMiddleware({ targetType: 'document', minDimension: 400, rejectWatermarks: false }),
   handleFileUploadController

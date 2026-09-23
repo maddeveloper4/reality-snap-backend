@@ -17,7 +17,11 @@ export const handleFileUploadController = asyncHandler(async (req: Request, res:
 
   const userId = req.user?.id || (req.user as any)?._id;
   const result = await UploadService.saveFiles(files, userId ? String(userId) : undefined);
-  return sendSuccess(res, 200, 'Files uploaded successfully', result);
+  const urls = result.map((item) => item.url);
+  return sendSuccess(res, 200, 'Files uploaded successfully', result, undefined, {
+    urls,
+    url: urls[0],
+  });
 });
 
 export const generatePresignedUrlController = asyncHandler(async (req: Request, res: Response) => {
