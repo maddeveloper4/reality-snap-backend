@@ -399,7 +399,11 @@ export class PropertyService {
     }
 
     if (query.listingType) {
-      filter.listingType = query.listingType;
+      if (query.listingType === 'sale' || query.listingType === 'sell' || query.listingType === 'buy') {
+        filter.listingType = { $in: ['sale', 'sell', 'buy'] };
+      } else {
+        filter.listingType = query.listingType;
+      }
     }
 
     if (query.propertyType) {
@@ -595,7 +599,11 @@ export class PropertyService {
     }
 
     if (input.listingType) {
-      filter.listingType = input.listingType;
+      if (input.listingType === 'sale' || input.listingType === 'sell' || input.listingType === 'buy') {
+        filter.listingType = { $in: ['sale', 'sell', 'buy'] };
+      } else {
+        filter.listingType = input.listingType;
+      }
     }
 
     if (input.propertyType) {

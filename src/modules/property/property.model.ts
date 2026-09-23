@@ -166,7 +166,7 @@ const propertySchema = new Schema<IPropertyDocument>(
       required: function (this: any) {
         return this.status !== 'draft';
       },
-      default: 'sell',
+      default: 'sale',
       index: true,
     },
     propertyType: {
