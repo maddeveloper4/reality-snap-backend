@@ -14821,6 +14821,93 @@
             }
           },
           "response": []
+        },
+        {
+          "name": "Evaluate Standalone Vastu Compliance",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"primaryFacing\": \"North-East\",\n  \"entranceDirection\": \"North-East\",\n  \"kitchenDirection\": \"South-East\",\n  \"masterBedroomDirection\": \"South-West\",\n  \"poojaRoomDirection\": \"North-East\",\n  \"locality\": \"Gachibowli\",\n  \"city\": \"Hyderabad\",\n  \"propertyType\": \"apartment\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/ai/vastu-analysis",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "ai",
+                "vastu-analysis"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Calculate Standalone Rental Yield & Cashflow",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"price\": 18000000,\n  \"areaSqFt\": 2200,\n  \"locality\": \"Gachibowli\",\n  \"city\": \"Hyderabad\",\n  \"bedrooms\": 3,\n  \"furnishing\": \"fully-furnished\",\n  \"propertyType\": \"apartment\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/ai/rental-forecast",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "ai",
+                "rental-forecast"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Property Negotiation Insights",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/ai/negotiation-insights/:propertyId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "ai",
+                "negotiation-insights",
+                ":propertyId"
+              ],
+              "variable": [
+                {
+                  "key": "propertyId",
+                  "value": "{{propertyId}}",
+                  "description": "Property ID"
+                }
+              ]
+            }
+          }
         }
       ]
     },

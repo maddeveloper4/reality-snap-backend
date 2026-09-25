@@ -82,7 +82,7 @@ describe('Unit: AIService Comprehensive Test Suite', () => {
   });
 
   describe('analyzeVastuCompliance', () => {
-    it('should compute directional scores, quadrant analysis, and remedies', async () => {
+    it('should compute directional scores, quadrant analysis, and remedies for property', async () => {
       const vastu = await AIService.analyzeVastuCompliance(dummyProperty);
 
       expect(vastu.vastuScore).toBeGreaterThanOrEqual(80);
@@ -90,6 +90,22 @@ describe('Unit: AIService Comprehensive Test Suite', () => {
       expect(vastu.directionalScores.entrance).toBeDefined();
       expect(vastu.quadrantAnalysis.northEast).toBeDefined();
       expect(vastu.remedies.length).toBeGreaterThan(0);
+    });
+
+    it('should analyze standalone custom Vastu input with specific room directions', async () => {
+      const customVastu = await AIService.analyzeVastuCompliance({
+        primaryFacing: 'North-East',
+        entranceDirection: 'North-East',
+        kitchenDirection: 'South-East',
+        masterBedroomDirection: 'South-West',
+        poojaRoomDirection: 'North-East',
+        locality: 'Financial District',
+        city: 'Hyderabad',
+      });
+
+      expect(customVastu.vastuScore).toBeGreaterThanOrEqual(85);
+      expect(customVastu.complianceStatus).toBe('Highly Auspicious');
+      expect(customVastu.directionalScores.kitchen).toBeGreaterThan(80);
     });
   });
 
@@ -102,6 +118,23 @@ describe('Unit: AIService Comprehensive Test Suite', () => {
       expect(forecast.estimatedMonthlyRent).toBeGreaterThan(0);
       expect(forecast.threeYearCashflowForecast.length).toBe(3);
       expect(forecast.targetTenantProfile).toBeDefined();
+      expect(forecast.monthlyMaintenanceEst).toBeGreaterThan(0);
+    });
+
+    it('should support standalone rental forecast input with furnishing adjustments', async () => {
+      const forecast = await AIService.forecastRentalYield({
+        price: 15000000,
+        areaSqFt: 1800,
+        locality: 'Gachibowli',
+        city: 'Hyderabad',
+        bedrooms: 3,
+        furnishing: 'fully-furnished',
+        propertyType: 'apartment',
+      });
+
+      expect(forecast.estimatedMonthlyRent).toBeGreaterThan(0);
+      expect(forecast.grossRentalYieldPercentage).toBeGreaterThan(0);
+      expect(forecast.threeYearCashflowForecast[0].projectedMonthlyRent).toBeGreaterThan(0);
     });
   });
 
@@ -119,6 +152,15 @@ describe('Unit: AIService Comprehensive Test Suite', () => {
       expect(insights.potentialSavings).toBeGreaterThan(0);
       expect(insights.sellerMotivationIndex).toBe('Moderate');
       expect(insights.negotiationTactics.length).toBeGreaterThan(0);
+      expect(insights.nonPriceConcessions.length).toBeGreaterThan(0);
+    });
+
+    it('should support property-bound negotiation resolution with DOM derivation', async () => {
+      const insights = await AIService.analyzeNegotiationInsights(dummyProperty);
+
+      expect(insights.recommendedInitialOffer).toBeLessThan(dummyProperty.price);
+      expect(insights.targetClosingPrice).toBeDefined();
+      expect(insights.maximumWalkawayPrice).toBeDefined();
     });
   });
 
@@ -129,7 +171,16 @@ describe('Unit: AIService Comprehensive Test Suite', () => {
       expect(score.overallLifestyleScore).toBeGreaterThan(0);
       expect(score.safetyScore).toBeGreaterThan(0);
       expect(score.transitConnectivity).toBeGreaterThan(0);
+      expect(score.commuteEstimates).toBeDefined();
       expect(score.keyHighlights.length).toBeGreaterThan(0);
+    });
+
+    it('should retrieve curated profile for Bangalore Whitefield locality', async () => {
+      const score = await AIService.getNeighborhoodScore('Whitefield', 'Bangalore');
+
+      expect(score.locality).toBe('Whitefield');
+      expect(score.city).toBe('Bangalore');
+      expect(score.commuteEstimates.toNearestMetro).toContain('Metro');
     });
   });
 

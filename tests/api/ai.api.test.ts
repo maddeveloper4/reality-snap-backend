@@ -119,11 +119,50 @@ describe('API: AI Endpoints Supertest with Real MongoDB Container', () => {
     expect(res.body.data.remedies.length).toBeGreaterThan(0);
   });
 
+  it('POST /api/v1/ai/vastu-analysis - standalone Vastu compliance evaluation', async () => {
+    const res = await request(app)
+      .post('/api/v1/ai/vastu-analysis')
+      .send({
+        primaryFacing: 'North-East',
+        entranceDirection: 'North-East',
+        kitchenDirection: 'South-East',
+        masterBedroomDirection: 'South-West',
+        poojaRoomDirection: 'North-East',
+        locality: 'Gachibowli',
+        city: 'Hyderabad',
+      });
+
+    expect(res.status).toBe(200);
+    expect(res.body.success).toBe(true);
+    expect(res.body.data.vastuScore).toBeGreaterThanOrEqual(85);
+    expect(res.body.data.directionalScores.kitchen).toBeDefined();
+  });
+
   it('GET /api/v1/ai/rental-forecast/:propertyId - rental yield & cashflow forecast', async () => {
     const res = await request(app).get(`/api/v1/ai/rental-forecast/${samplePropertyId}`);
 
     expect(res.status).toBe(200);
     expect(res.body.success).toBe(true);
+    expect(res.body.data.grossRentalYieldPercentage).toBeGreaterThan(0);
+    expect(res.body.data.threeYearCashflowForecast.length).toBe(3);
+  });
+
+  it('POST /api/v1/ai/rental-forecast - standalone rental forecast calculation', async () => {
+    const res = await request(app)
+      .post('/api/v1/ai/rental-forecast')
+      .send({
+        price: 18000000,
+        areaSqFt: 2200,
+        locality: 'Gachibowli',
+        city: 'Hyderabad',
+        bedrooms: 3,
+        furnishing: 'fully-furnished',
+        propertyType: 'apartment',
+      });
+
+    expect(res.status).toBe(200);
+    expect(res.body.success).toBe(true);
+    expect(res.body.data.estimatedMonthlyRent).toBeGreaterThan(0);
     expect(res.body.data.grossRentalYieldPercentage).toBeGreaterThan(0);
     expect(res.body.data.threeYearCashflowForecast.length).toBe(3);
   });
@@ -145,6 +184,18 @@ describe('API: AI Endpoints Supertest with Real MongoDB Container', () => {
     expect(res.status).toBe(200);
     expect(res.body.success).toBe(true);
     expect(res.body.data.transitConnectivity).toBeGreaterThan(0);
+  });
+
+  it('GET /api/v1/ai/negotiation-insights/:propertyId - property-bound negotiation insights', async () => {
+    const res = await request(app)
+      .get(`/api/v1/ai/negotiation-insights/${samplePropertyId}`)
+      .set('Authorization', `Bearer ${authToken}`);
+
+    expect(res.status).toBe(200);
+    expect(res.body.success).toBe(true);
+    expect(res.body.data.recommendedInitialOffer).toBeLessThan(25000000);
+    expect(res.body.data.targetClosingPrice).toBeDefined();
+    expect(res.body.data.negotiationTactics.length).toBeGreaterThan(0);
   });
 
   it('POST /api/v1/ai/negotiation-insights - deal negotiation insights', async () => {

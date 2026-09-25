@@ -4,8 +4,11 @@ import {
   getGrowthPredictionController,
   getLegalAnalysisController,
   getVastuAnalysisController,
+  getVastuAnalysisStandaloneController,
   getRentalForecastController,
+  getRentalForecastStandaloneController,
   getNegotiationInsightsController,
+  getNegotiationInsightsByPropertyController,
   getNeighborhoodScoreController,
   generateStagingController,
   getEMICalculatorController,
@@ -29,6 +32,8 @@ import {
   recommendationsSchema,
   negotiationInsightsSchema,
   neighborhoodScoreSchema,
+  vastuAnalysisSchema,
+  rentalForecastSchema,
 } from './ai.validator';
 
 const router = Router();
@@ -38,7 +43,21 @@ router.get('/investment-score/:propertyId', getInvestmentScoreController);
 router.get('/growth-prediction/:propertyId', optionalAuth, aiRateLimiter, getGrowthPredictionController);
 router.get('/legal-analysis/:propertyId', authenticate, aiRateLimiter, getLegalAnalysisController);
 router.get('/vastu-analysis/:propertyId', optionalAuth, aiRateLimiter, getVastuAnalysisController);
+router.post(
+  '/vastu-analysis',
+  optionalAuth,
+  aiRateLimiter,
+  validateRequest({ body: vastuAnalysisSchema }),
+  getVastuAnalysisStandaloneController
+);
 router.get('/rental-forecast/:propertyId', optionalAuth, aiRateLimiter, getRentalForecastController);
+router.post(
+  '/rental-forecast',
+  optionalAuth,
+  aiRateLimiter,
+  validateRequest({ body: rentalForecastSchema }),
+  getRentalForecastStandaloneController
+);
 router.get('/neighborhood-score/:propertyId', getNeighborhoodScoreController);
 
 // Locality / Micro-Market Analysis
@@ -54,6 +73,12 @@ router.post(
 );
 
 // Smart Negotiation & Deal Valuation (LLM secured)
+router.get(
+  '/negotiation-insights/:propertyId',
+  authenticate,
+  aiRateLimiter,
+  getNegotiationInsightsByPropertyController
+);
 router.post(
   '/negotiation-insights',
   authenticate,

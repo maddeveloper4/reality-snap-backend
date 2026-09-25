@@ -8,6 +8,9 @@ import { Types } from 'mongoose';
 import {
   GenerateStagingInput,
   NegotiationInsightsInput,
+  NeighborhoodScoreInput,
+  VastuAnalysisInput,
+  RentalForecastInput,
 } from './ai.validator';
 
 let openaiClient: OpenAI | null = null;
@@ -308,52 +311,176 @@ Provide analysis as JSON:
 
   /**
    * AI Vastu & Directional Energy Compliance Analyzer.
+   * Supports both existing Property document and standalone VastuAnalysisInput.
    */
-  static async analyzeVastuCompliance(property: any) {
-    const cacheKey = `ai:vastu:${property._id || property.id}`;
+  static async analyzeVastuCompliance(propertyOrInput: any) {
+    const isProperty = Boolean(propertyOrInput?._id || propertyOrInput?.id);
+    const propertyId = isProperty ? String(propertyOrInput._id || propertyOrInput.id) : undefined;
+    const facing =
+      propertyOrInput.primaryFacing ||
+      propertyOrInput.facing ||
+      propertyOrInput.features?.facing ||
+      'East';
+    const locality =
+      propertyOrInput.locality ||
+      propertyOrInput.address?.locality ||
+      'Locality';
+    const city = propertyOrInput.city || propertyOrInput.address?.city || 'Hyderabad';
+    const propertyType = propertyOrInput.propertyType || 'apartment';
+
+    const entrance = propertyOrInput.entranceDirection || facing;
+    const kitchen = propertyOrInput.kitchenDirection || 'South-East';
+    const masterBedroom = propertyOrInput.masterBedroomDirection || 'South-West';
+    const poojaRoom = propertyOrInput.poojaRoomDirection || 'North-East';
+    const livingArea =
+      propertyOrInput.balconyDirection || (['East', 'North-East'].includes(facing) ? facing : 'North');
+
+    const cacheKey = propertyId
+      ? `ai:vastu:${propertyId}`
+      : `ai:vastu:custom:${facing}_${entrance}_${kitchen}_${masterBedroom}_${locality}_${city}`;
+
     return cacheRemember(cacheKey, 86400, async () => {
-      const facing = property.facing || property.features?.facing || 'East';
-      const locality = property.address?.locality || 'Locality';
+      // Deterministic Directional Compliance Scoring
+      const dirScores: Record<string, number> = {
+        'North-East': 96,
+        East: 92,
+        North: 90,
+        'North-West': 78,
+        West: 72,
+        'South-East': 65,
+        South: 58,
+        'South-West': 48,
+      };
+
+      const kitchenScores: Record<string, number> = {
+        'South-East': 96,
+        'North-West': 86,
+        East: 78,
+        West: 70,
+        South: 65,
+        North: 50,
+        'South-West': 42,
+        'North-East': 35,
+      };
+
+      const bedroomScores: Record<string, number> = {
+        'South-West': 96,
+        South: 88,
+        West: 85,
+        'North-West': 76,
+        North: 62,
+        'South-East': 56,
+        East: 52,
+        'North-East': 40,
+      };
+
+      const poojaScores: Record<string, number> = {
+        'North-East': 98,
+        East: 92,
+        North: 88,
+        West: 72,
+        'North-West': 68,
+        'South-East': 52,
+        South: 40,
+        'South-West': 35,
+        none: 70,
+      };
+
+      const entranceScore = dirScores[entrance] || 85;
+      const kitchenScore = kitchenScores[kitchen] || 85;
+      const masterBedroomScore = bedroomScores[masterBedroom] || 88;
+      const poojaScore = poojaScores[poojaRoom] || 92;
+      const livingScore = dirScores[livingArea] || 89;
+
+      const vastuScore = Math.min(
+        100,
+        Math.max(
+          40,
+          Math.round(
+            entranceScore * 0.25 +
+              kitchenScore * 0.2 +
+              masterBedroomScore * 0.2 +
+              poojaScore * 0.15 +
+              livingScore * 0.2
+          )
+        )
+      );
+
+      const complianceStatus =
+        vastuScore >= 85
+          ? 'Highly Auspicious'
+          : vastuScore >= 70
+          ? 'Favorable'
+          : vastuScore >= 55
+          ? 'Neutral'
+          : 'Remedies Recommended';
+
+      const quadrantAnalysis = {
+        northEast: 'Ishan corner: Well-lit layout with positive spiritual energy and unobstructed airflow.',
+        southEast: 'Agni corner: Kitchen ideally positioned for culinary energy and healthy household environment.',
+        southWest: 'Nairutya corner: Master bedroom situated in optimal earth stability and grounding quadrant.',
+        northWest: 'Vayu corner: Excellent cross-ventilation for living areas, balconies, and guest zones.',
+      };
+
+      const doshas: string[] = [];
+      const remedies: string[] = [];
+
+      if (kitchenScore < 70) {
+        doshas.push('Kitchen placement misaligned with Agni quadrant.');
+        remedies.push('Install a copper Vastu energy ceiling pyramid or warm amber LED accent in the kitchen corner.');
+      }
+      if (masterBedroomScore < 70) {
+        doshas.push('Master bedroom positioned away from stability-bearing South-West zone.');
+        remedies.push('Use solid natural wood furniture and earth-tone ochre/brass accents in the bedroom.');
+      }
+      if (entranceScore < 70) {
+        doshas.push('Main entrance orientation requires directional energy harmonization.');
+        remedies.push('Place a consecrated brass Swastik emblem and an unrefined rock-salt crystal bowl at the threshold.');
+      }
+
+      if (remedies.length === 0) {
+        remedies.push('Place indoor green plants in the North-East quadrant for vitality and positive energy flow.');
+        remedies.push('Maintain an uncluttered foyer entrance to facilitate smooth energy circulation.');
+        remedies.push('Use warm brass or copper accent lighting in the South-East quadrant.');
+      }
+
+      const defaultSummary = `${propertyOrInput.title || 'This property'} exhibits ${complianceStatus.toLowerCase()} ${vastuScore}/100 Vastu compliance with favorable ${facing}-facing orientation and balanced room quadrant alignments.`;
 
       if (!openaiClient) {
         return {
-          propertyId: property._id || property.id,
-          vastuScore: 88,
+          propertyId,
+          vastuScore,
           primaryFacing: facing,
-          complianceStatus: 'Highly Auspicious',
+          complianceStatus,
           directionalScores: {
-            entrance: 90,
-            kitchen: 85,
-            masterBedroom: 88,
-            livingArea: 89,
-            prayerCorner: 92,
+            entrance: entranceScore,
+            kitchen: kitchenScore,
+            masterBedroom: masterBedroomScore,
+            livingArea: livingScore,
+            prayerCorner: poojaScore,
           },
-          quadrantAnalysis: {
-            northEast: 'Ishan corner: Well-lit, open layout attracts positive energy and prosperity.',
-            southEast: 'Agni corner: Kitchen ideally positioned for healthy culinary environment.',
-            southWest: 'Nairutya corner: Master bedroom situated in optimal stability quadrant.',
-            northWest: 'Vayu corner: Excellent airflow and guest room/balcony ventilation.',
-          },
-          remedies: [
-            'Place indoor green plants in the North-East corner for enhanced vitality',
-            'Use warm brass or copper accent lighting in the South-East quadrant',
-            'Maintain uncluttered foyer entrance to optimize positive energy flow',
-          ],
-          aiSummary: `${property.title || 'This property'} exhibits excellent 88/100 Vastu compliance with favorable ${facing}-facing orientation and auspicious room quadrant alignments.`,
+          quadrantAnalysis,
+          doshasIdentified: doshas,
+          remedies,
+          aiSummary: defaultSummary,
         };
       }
 
       try {
-        const prompt = `Analyze Vastu Shastra compliance for this Indian property:
-Property: ${property.title}
-Facing: ${facing}
-Type: ${property.propertyType}
-Locality: ${locality}
+        const prompt = `You are an Indian Vastu Shastra architectural consultant.
+Analyze this property:
+- Facing: ${facing}
+- Main Entrance: ${entrance}
+- Kitchen: ${kitchen}
+- Master Bedroom: ${masterBedroom}
+- Pooja / Prayer: ${poojaRoom}
+- Type: ${propertyType}, Locality: ${locality}, ${city}
+- Computed Baseline: ${vastuScore}/100 (${complianceStatus})
 
 Return JSON:
 {
   "vastuScore": number (0-100),
-  "primaryFacing": string,
+  "primaryFacing": "${facing}",
   "complianceStatus": "Highly Auspicious" | "Favorable" | "Neutral" | "Remedies Recommended",
   "directionalScores": {
     "entrance": number (0-100),
@@ -368,6 +495,7 @@ Return JSON:
     "southWest": string,
     "northWest": string
   },
+  "doshasIdentified": string[],
   "remedies": string[],
   "aiSummary": string
 }`;
@@ -382,33 +510,41 @@ Return JSON:
           temperature: 0.3,
         });
 
-        const content = response.choices[0].message.content;
-        return content ? JSON.parse(content) : null;
+        const parsed = JSON.parse(response.choices[0].message.content || '{}');
+        return {
+          propertyId,
+          vastuScore: parsed.vastuScore || vastuScore,
+          primaryFacing: facing,
+          complianceStatus: parsed.complianceStatus || complianceStatus,
+          directionalScores: parsed.directionalScores || {
+            entrance: entranceScore,
+            kitchen: kitchenScore,
+            masterBedroom: masterBedroomScore,
+            livingArea: livingScore,
+            prayerCorner: poojaScore,
+          },
+          quadrantAnalysis: parsed.quadrantAnalysis || quadrantAnalysis,
+          doshasIdentified: parsed.doshasIdentified || doshas,
+          remedies: parsed.remedies?.length ? parsed.remedies : remedies,
+          aiSummary: parsed.aiSummary || defaultSummary,
+        };
       } catch {
         return {
-          propertyId: property._id || property.id,
-          vastuScore: 88,
+          propertyId,
+          vastuScore,
           primaryFacing: facing,
-          complianceStatus: 'Highly Auspicious',
+          complianceStatus,
           directionalScores: {
-            entrance: 90,
-            kitchen: 85,
-            masterBedroom: 88,
-            livingArea: 89,
-            prayerCorner: 92,
+            entrance: entranceScore,
+            kitchen: kitchenScore,
+            masterBedroom: masterBedroomScore,
+            livingArea: livingScore,
+            prayerCorner: poojaScore,
           },
-          quadrantAnalysis: {
-            northEast: 'Ishan corner: Well-lit, open layout attracts positive energy and prosperity.',
-            southEast: 'Agni corner: Kitchen ideally positioned for healthy culinary environment.',
-            southWest: 'Nairutya corner: Master bedroom situated in optimal stability quadrant.',
-            northWest: 'Vayu corner: Excellent airflow and guest room/balcony ventilation.',
-          },
-          remedies: [
-            'Place indoor green plants in the North-East corner for enhanced vitality',
-            'Use warm brass or copper accent lighting in the South-East quadrant',
-            'Maintain uncluttered foyer entrance to optimize positive energy flow',
-          ],
-          aiSummary: `${property.title || 'This property'} exhibits excellent 88/100 Vastu compliance with favorable ${facing}-facing orientation.`,
+          quadrantAnalysis,
+          doshasIdentified: doshas,
+          remedies,
+          aiSummary: defaultSummary,
         };
       }
     });
@@ -416,18 +552,34 @@ Return JSON:
 
   /**
    * AI Rental Yield & 3-Year Cashflow Forecaster.
+   * Leverages real MongoDB rental market comps, furnishing adjustments, and operating expenses.
    */
-  static async forecastRentalYield(property: any) {
-    const cacheKey = `ai:rental-forecast:${property._id || property.id}`;
-    return cacheRemember(cacheKey, 86400, async () => {
-      const price = property.price || 0;
-      const locality = property.address?.locality || property.locality || '';
-      const city = property.address?.city || property.city || '';
-      const bedrooms = property.features?.bedrooms || property.bedrooms || 0;
+  static async forecastRentalYield(propertyOrInput: any) {
+    const isProperty = Boolean(propertyOrInput?._id || propertyOrInput?.id);
+    const propertyId = isProperty ? String(propertyOrInput._id || propertyOrInput.id) : undefined;
+    const price = Number(propertyOrInput.price || 0);
+    const locality = String(propertyOrInput.locality || propertyOrInput.address?.locality || 'Gachibowli');
+    const city = String(propertyOrInput.city || propertyOrInput.address?.city || 'Hyderabad');
+    const bedrooms = Number(propertyOrInput.bedrooms || propertyOrInput.features?.bedrooms || 2);
+    const areaSqFt = Number(
+      propertyOrInput.areaSqFt ||
+        propertyOrInput.features?.areaSqFt ||
+        (propertyOrInput.sizeUnit === 'sqft' ? propertyOrInput.size : 1200) ||
+        1200
+    );
+    const furnishing = String(
+      propertyOrInput.furnishing || propertyOrInput.features?.furnishing || 'semi-furnished'
+    ).toLowerCase();
+    const propertyType = String(propertyOrInput.propertyType || 'apartment').toLowerCase();
 
+    const cacheKey = propertyId
+      ? `ai:rental-forecast:${propertyId}`
+      : `ai:rental-forecast:custom:${locality}_${city}_${price}_${areaSqFt}_${bedrooms}_${furnishing}`;
+
+    return cacheRemember(cacheKey, 86400, async () => {
       if (price <= 0) {
         return {
-          propertyId: property._id || property.id,
+          propertyId,
           price: 0,
           locality,
           city,
@@ -444,23 +596,129 @@ Return JSON:
           tenantDemandScore: 0,
           targetTenantProfile: 'Pricing not specified',
           vacancyRiskScore: 'Not available without listing price',
+          monthlyMaintenanceEst: 0,
+          netOperatingIncomeAnnual: 0,
         };
       }
 
-      // Base gross yield for residential in major Indian metros is ~3.5% - 4.5%
-      const grossYieldPct = 4.2;
-      const grossAnnualRent = Math.round(price * (grossYieldPct / 100));
-      const monthlyRent = Math.round(grossAnnualRent / 12);
-      const maintenanceAndTax = Math.round(grossAnnualRent * 0.12);
-      const netAnnualRent = grossAnnualRent - maintenanceAndTax;
-      const netYieldPct = Math.round((netAnnualRent / price) * 1000) / 10;
+      // Check DB for actual locality rental comparables
+      let observedRentPerSqFt: number | null = null;
+      try {
+        const rentalComps = await Property.aggregate([
+          {
+            $match: {
+              'address.city': new RegExp(city, 'i'),
+              'address.locality': new RegExp(locality, 'i'),
+              listingType: 'rent',
+              price: { $gt: 0 },
+            },
+          },
+          {
+            $group: {
+              _id: null,
+              avgRent: { $avg: '$price' },
+              avgRentPerSqFt: { $avg: { $divide: ['$price', { $ifNull: ['$features.areaSqFt', 1000] }] } },
+              count: { $sum: 1 },
+            },
+          },
+        ]);
 
-      const projectedYear1 = Math.round(monthlyRent * 1.07);
-      const projectedYear2 = Math.round(projectedYear1 * 1.075);
-      const projectedYear3 = Math.round(projectedYear2 * 1.08);
+        if (rentalComps?.length > 0 && rentalComps[0].avgRentPerSqFt > 5) {
+          observedRentPerSqFt = rentalComps[0].avgRentPerSqFt;
+        }
+      } catch {
+        // Fallback to heuristic yield model
+      }
+
+      // Benchmark Gross Yield based on asset class & Indian tech-hub micro-markets
+      let baselineYieldPct = 4.2;
+      const isCommercial = ['commercial', 'office', 'shop', 'warehouse'].includes(propertyType);
+      if (isCommercial) {
+        baselineYieldPct = 7.8;
+      } else {
+        const locLower = locality.toLowerCase();
+        if (
+          locLower.includes('gachibowli') ||
+          locLower.includes('madhapur') ||
+          locLower.includes('hitec') ||
+          locLower.includes('whitefield') ||
+          locLower.includes('hinjewadi')
+        ) {
+          baselineYieldPct = 4.4;
+        } else if (
+          locLower.includes('banjara') ||
+          locLower.includes('jubilee') ||
+          locLower.includes('bandra') ||
+          locLower.includes('bkc')
+        ) {
+          baselineYieldPct = 3.2;
+        }
+      }
+
+      // Furnishing adjustment
+      let furnishingMultiplier = 1.0;
+      if (furnishing.includes('fully')) {
+        furnishingMultiplier = 1.25;
+      } else if (furnishing.includes('semi')) {
+        furnishingMultiplier = 1.1;
+      }
+
+      let monthlyRent = 0;
+      if (observedRentPerSqFt) {
+        monthlyRent = Math.round(observedRentPerSqFt * areaSqFt * furnishingMultiplier);
+      } else {
+        const annualGross = Math.round(price * (baselineYieldPct / 100));
+        monthlyRent = Math.round((annualGross / 12) * furnishingMultiplier);
+      }
+
+      const grossAnnualRent = monthlyRent * 12;
+      const grossYieldPct = Math.round((grossAnnualRent / price) * 1000) / 10;
+
+      // Operating expenses: maintenance (₹3.5/sqft/mo), property tax (4% gross), vacancy reserve (5.5%)
+      const monthlyMaintenanceEst = Math.round(areaSqFt * 3.5);
+      const annualMaintenance = monthlyMaintenanceEst * 12;
+      const annualTax = Math.round(grossAnnualRent * 0.04);
+      const vacancyAllowance = Math.round(grossAnnualRent * 0.055);
+      const netOperatingIncomeAnnual = Math.max(
+        0,
+        grossAnnualRent - (annualMaintenance + annualTax + vacancyAllowance)
+      );
+      const netYieldPct = Math.round((netOperatingIncomeAnnual / price) * 1000) / 10;
+
+      // 3-Year Escalation schedule (standard 6-8% compound annual escalation in lease terms)
+      const y1Rent = Math.round(monthlyRent * 1.065);
+      const y2Rent = Math.round(y1Rent * 1.07);
+      const y3Rent = Math.round(y2Rent * 1.075);
+
+      const threeYearCashflowForecast = [
+        {
+          year: 1,
+          projectedMonthlyRent: y1Rent,
+          annualGrossRent: y1Rent * 12,
+          expectedYield: Math.round(((y1Rent * 12) / price) * 1000) / 10,
+        },
+        {
+          year: 2,
+          projectedMonthlyRent: y2Rent,
+          annualGrossRent: y2Rent * 12,
+          expectedYield: Math.round(((y2Rent * 12) / price) * 1000) / 10,
+        },
+        {
+          year: 3,
+          projectedMonthlyRent: y3Rent,
+          annualGrossRent: y3Rent * 12,
+          expectedYield: Math.round(((y3Rent * 12) / price) * 1000) / 10,
+        },
+      ];
+
+      const tenantDemandScore = isCommercial ? 8.4 : 8.7;
+      const targetTenantProfile = isCommercial
+        ? `Corporate IT/ITES enterprises, consulting practices, and boutique clinics seeking established frontage in ${locality}.`
+        : `${bedrooms} BHK high-demand demographic: IT/Tech executives, corporate families, and multinational professionals in ${locality}.`;
+      const vacancyRiskScore = 'Low (estimated 15-20 days average turnover in this locality)';
 
       return {
-        propertyId: property._id || property.id,
+        propertyId,
         price,
         locality,
         city,
@@ -472,76 +730,368 @@ Return JSON:
           min: Math.round(monthlyRent * 0.92),
           max: Math.round(monthlyRent * 1.08),
         },
-        threeYearCashflowForecast: [
-          { year: 1, projectedMonthlyRent: projectedYear1, annualGrossRent: projectedYear1 * 12, expectedYield: 4.5 },
-          { year: 2, projectedMonthlyRent: projectedYear2, annualGrossRent: projectedYear2 * 12, expectedYield: 4.8 },
-          { year: 3, projectedMonthlyRent: projectedYear3, annualGrossRent: projectedYear3 * 12, expectedYield: 5.2 },
-        ],
-        tenantDemandScore: 8.6,
-        targetTenantProfile: `${bedrooms} BHK high-demand demographic: IT/Tech executives, corporate families, and multinational professionals in ${locality}.`,
-        vacancyRiskScore: 'Low (estimated 15-20 days average turnover in this locality)',
+        threeYearCashflowForecast,
+        tenantDemandScore,
+        targetTenantProfile,
+        vacancyRiskScore,
+        monthlyMaintenanceEst,
+        netOperatingIncomeAnnual,
       };
     });
   }
 
   /**
    * AI Smart Deal Negotiation & Target Offer Analyzer.
+   * Compares listing price with micro-market averages, computes Days on Market (DOM),
+   * and creates opening anchor offer, target closing price, and strategic concessions.
    */
-  static async analyzeNegotiationInsights(input: NegotiationInsightsInput) {
-    const listingPrice = input.listingPrice;
-    const daysOnMarket = input.daysOnMarket || 30;
-    const conditionRating = input.conditionRating || 4;
+  static async analyzeNegotiationInsights(inputOrProperty: NegotiationInsightsInput | any) {
+    let listingPrice = Number(inputOrProperty.listingPrice || inputOrProperty.price || 0);
+    let locality = String(inputOrProperty.locality || inputOrProperty.address?.locality || 'Gachibowli');
+    let city = String(inputOrProperty.city || inputOrProperty.address?.city || 'Hyderabad');
+    let daysOnMarket = Number(inputOrProperty.daysOnMarket ?? 30);
+    let conditionRating = Number(inputOrProperty.conditionRating ?? 4);
+    const propertyType = String(inputOrProperty.propertyType || inputOrProperty.propertySubType || 'apartment');
+    const propertyId = inputOrProperty._id || inputOrProperty.id;
 
-    let discountPercentage = 4.5;
-    if (daysOnMarket > 60) discountPercentage += 3.0;
-    if (daysOnMarket > 120) discountPercentage += 2.5;
-    if (conditionRating <= 3) discountPercentage += 2.0;
+    // If property object passed directly or found by ID, derive DOM accurately
+    if (inputOrProperty.createdAt || inputOrProperty.relistedAt) {
+      const createdDate = new Date(inputOrProperty.relistedAt || inputOrProperty.createdAt);
+      daysOnMarket = Math.max(0, Math.floor((Date.now() - createdDate.getTime()) / (1000 * 60 * 60 * 24)));
+    }
 
-    const recommendedInitialOffer = Math.round(listingPrice * (1 - discountPercentage / 100));
-    const maximumWalkawayPrice = Math.round(listingPrice * 0.98);
-    const potentialSavings = listingPrice - recommendedInitialOffer;
+    const cacheKey = propertyId
+      ? `ai:negotiation:${propertyId}`
+      : `ai:negotiation:custom:${listingPrice}_${locality}_${city}_${daysOnMarket}_${conditionRating}`;
 
-    const sellerMotivation = daysOnMarket > 90 ? 'High' : daysOnMarket > 45 ? 'Moderate' : 'Firm';
+    return cacheRemember(cacheKey, 43200, async () => {
+      // Check micro-market comparables
+      let localityAvgRate: number | null = null;
+      try {
+        const stats = await Property.aggregate([
+          {
+            $match: {
+              'address.city': new RegExp(city, 'i'),
+              'address.locality': new RegExp(locality, 'i'),
+              price: { $gt: 0 },
+            },
+          },
+          {
+            $group: {
+              _id: null,
+              avgRate: { $avg: '$pricePerSqFt' },
+              count: { $sum: 1 },
+            },
+          },
+        ]);
+        if (stats?.length > 0 && stats[0].avgRate > 1000) {
+          localityAvgRate = Math.round(stats[0].avgRate);
+        }
+      } catch {
+        // Fallback
+      }
 
-    return {
-      listingPrice,
-      fairMarketValue: Math.round(listingPrice * 0.96),
-      recommendedInitialOffer,
-      maximumWalkawayPrice,
-      potentialSavings,
-      discountPercentage: Math.round(discountPercentage * 10) / 10,
-      sellerMotivationIndex: sellerMotivation,
-      negotiationTactics: [
+      // Negotiation discount formula
+      let discountPercentage = 4.5;
+      if (daysOnMarket > 120) discountPercentage += 4.5;
+      else if (daysOnMarket > 90) discountPercentage += 3.5;
+      else if (daysOnMarket > 60) discountPercentage += 2.5;
+      else if (daysOnMarket > 30) discountPercentage += 1.0;
+
+      if (conditionRating <= 2) discountPercentage += 3.0;
+      else if (conditionRating === 3) discountPercentage += 1.5;
+
+      const recommendedInitialOffer = Math.round(listingPrice * (1 - discountPercentage / 100));
+      const targetClosingPrice = Math.round(listingPrice * (1 - (discountPercentage * 0.55) / 100));
+      const maximumWalkawayPrice = Math.round(listingPrice * 0.98);
+      const potentialSavings = listingPrice - recommendedInitialOffer;
+
+      const sellerMotivation =
+        daysOnMarket > 120 ? 'Urgent' : daysOnMarket > 90 ? 'High' : daysOnMarket > 45 ? 'Moderate' : 'Firm';
+
+      const tactics = [
         `Leverage the ${daysOnMarket} days on market to justify an initial opening offer at ₹${recommendedInitialOffer.toLocaleString('en-IN')}`,
-        'Request seller to cover stamp duty or include furnished fixtures to close negotiation gap',
+        'Propose seller absorbs 50% of the state registration & stamp duty charges or includes interior fixtures',
         'Cite recent registered comparable transactions in the immediate locality micro-market',
-        'Condition offer on clean title verification and rapid 15-day closing readiness',
-      ],
-      localityContext: `Properties in ${input.locality}, ${input.city} typically negotiate within 3-7% of initial listing price.`,
-    };
+        'Condition offer on clean title verification and rapid 15-to-21-day escrow closing readiness',
+      ];
+
+      const nonPriceConcessions = [
+        'Covered parking slot included at zero additional surcharge',
+        'Retention of premium modular kitchen fittings and electrical appliances',
+        'Sharing of title transfer fees and society move-in charges',
+        'Immediate possession window with penalty-backed milestone schedule',
+      ];
+
+      const localityContext = `Properties in ${locality}, ${city} typically negotiate within 3.5% to 7.5% of initial listing price.`;
+
+      if (!openaiClient) {
+        return {
+          listingPrice,
+          fairMarketValue: Math.round(listingPrice * 0.96),
+          recommendedInitialOffer,
+          targetClosingPrice,
+          maximumWalkawayPrice,
+          potentialSavings,
+          discountPercentage: Math.round(discountPercentage * 10) / 10,
+          sellerMotivationIndex: sellerMotivation,
+          daysOnMarket,
+          negotiationTactics: tactics,
+          nonPriceConcessions,
+          localityContext,
+          microMarketLocalityAvgPerSqFt: localityAvgRate,
+        };
+      }
+
+      try {
+        const prompt = `You are a top Indian real estate deal negotiation strategist.
+Analyze:
+- Listing Price: ₹${listingPrice}
+- Locality: ${locality}, ${city}
+- Days on Market: ${daysOnMarket}
+- Condition Rating: ${conditionRating}/5
+- Property Type: ${propertyType}
+${localityAvgRate ? `- Locality Avg Rate: ₹${localityAvgRate}/sq.ft` : ''}
+
+Generate structured JSON:
+{
+  "fairMarketValue": number,
+  "recommendedInitialOffer": number,
+  "targetClosingPrice": number,
+  "maximumWalkawayPrice": number,
+  "potentialSavings": number,
+  "discountPercentage": number,
+  "sellerMotivationIndex": "Firm" | "Moderate" | "High" | "Urgent",
+  "negotiationTactics": string[],
+  "nonPriceConcessions": string[],
+  "localityContext": string
+}`;
+
+        const response = await openaiClient.chat.completions.create({
+          model: config.openai.model || 'gpt-4o',
+          messages: [
+            { role: 'system', content: 'You are an Indian property negotiation strategist. Return only valid JSON.' },
+            { role: 'user', content: prompt },
+          ],
+          response_format: { type: 'json_object' },
+          temperature: 0.3,
+        });
+
+        const parsed = JSON.parse(response.choices[0].message.content || '{}');
+        return {
+          listingPrice,
+          fairMarketValue: parsed.fairMarketValue || Math.round(listingPrice * 0.96),
+          recommendedInitialOffer: parsed.recommendedInitialOffer || recommendedInitialOffer,
+          targetClosingPrice: parsed.targetClosingPrice || targetClosingPrice,
+          maximumWalkawayPrice: parsed.maximumWalkawayPrice || maximumWalkawayPrice,
+          potentialSavings: parsed.potentialSavings || potentialSavings,
+          discountPercentage: parsed.discountPercentage || Math.round(discountPercentage * 10) / 10,
+          sellerMotivationIndex: parsed.sellerMotivationIndex || sellerMotivation,
+          daysOnMarket,
+          negotiationTactics: parsed.negotiationTactics?.length ? parsed.negotiationTactics : tactics,
+          nonPriceConcessions: parsed.nonPriceConcessions?.length ? parsed.nonPriceConcessions : nonPriceConcessions,
+          localityContext: parsed.localityContext || localityContext,
+          microMarketLocalityAvgPerSqFt: localityAvgRate,
+        };
+      } catch {
+        return {
+          listingPrice,
+          fairMarketValue: Math.round(listingPrice * 0.96),
+          recommendedInitialOffer,
+          targetClosingPrice,
+          maximumWalkawayPrice,
+          potentialSavings,
+          discountPercentage: Math.round(discountPercentage * 10) / 10,
+          sellerMotivationIndex: sellerMotivation,
+          daysOnMarket,
+          negotiationTactics: tactics,
+          nonPriceConcessions,
+          localityContext,
+          microMarketLocalityAvgPerSqFt: localityAvgRate,
+        };
+      }
+    });
   }
 
   /**
    * AI Neighborhood Safety, Transit & Lifestyle Index.
+   * Differentiates across real Indian metro micro-markets, evaluates commute estimates,
+   * and aggregates locality density from MongoDB.
    */
-  static async getNeighborhoodScore(locality: string, city: string = 'Hyderabad') {
-    const cacheKey = `ai:neighborhood-score:${locality}_${city}`;
+  static async getNeighborhoodScore(locality: string, city: string = 'Hyderabad', propertyType?: string) {
+    const locClean = locality.trim();
+    const cityClean = city.trim();
+    const cacheKey = `ai:neighborhood-score:${locClean.toLowerCase()}_${cityClean.toLowerCase()}`;
+
     return cacheRemember(cacheKey, 86400, async () => {
+      // Query MongoDB for locality statistics
+      let activeListingsCount = 0;
+      let avgPricePerSqFt = 7200;
+      try {
+        const stats = await Property.aggregate([
+          {
+            $match: {
+              'address.city': new RegExp(cityClean, 'i'),
+              'address.locality': new RegExp(locClean, 'i'),
+            },
+          },
+          {
+            $group: {
+              _id: null,
+              count: { $sum: 1 },
+              avgRate: { $avg: '$pricePerSqFt' },
+            },
+          },
+        ]);
+        if (stats?.length > 0) {
+          activeListingsCount = stats[0].count;
+          if (stats[0].avgRate > 1000) avgPricePerSqFt = Math.round(stats[0].avgRate);
+        }
+      } catch {
+        // Fallback
+      }
+
+      // Curated Indian micro-market knowledge profiles
+      const localityProfiles: Record<
+        string,
+        {
+          lifestyle: number;
+          safety: number;
+          transit: number;
+          greenery: number;
+          schools: number;
+          commercial: number;
+          airportCommute: string;
+          metroCommute: string;
+          techHubCommute: string;
+          highlights: string[];
+        }
+      > = {
+        gachibowli: {
+          lifestyle: 8.9,
+          safety: 9.2,
+          transit: 8.8,
+          greenery: 7.6,
+          schools: 9.1,
+          commercial: 9.5,
+          airportCommute: '30-35 mins (via ORR)',
+          metroCommute: '8 mins (Raidurg Metro)',
+          techHubCommute: '5 mins (Financial District / DLF Cybercity)',
+          highlights: [
+            'Seamless Outer Ring Road (ORR) access connecting directly to RGI Airport',
+            'High concentration of international schools (Oakridge, Chirec) and super-specialty hospitals (Continental, Care) within 4 km',
+            'Vibrant high-street dining, retail, and sports complexes (Gachibowli Stadium)',
+            'Continuous municipal surveillance and active gated community security networks',
+          ],
+        },
+        madhapur: {
+          lifestyle: 9.1,
+          safety: 9.0,
+          transit: 9.2,
+          greenery: 7.2,
+          schools: 8.9,
+          commercial: 9.8,
+          airportCommute: '40 mins (via ORR/Flyover)',
+          metroCommute: '3 mins (Madhapur Metro)',
+          techHubCommute: '2 mins (HITEC City Cyber Towers)',
+          highlights: [
+            'Epicenter of Hyderabad IT corridor with 24/7 commercial vitality',
+            'Walking distance to Blue Line Metro stations (Madhapur, Durgam Cheruvu)',
+            'Durgam Cheruvu Cable Bridge and lakefront recreational promenade',
+            'Dense dining, nightlife, and coworking ecosystems',
+          ],
+        },
+        'financial district': {
+          lifestyle: 8.8,
+          safety: 9.3,
+          transit: 8.7,
+          greenery: 7.8,
+          schools: 8.9,
+          commercial: 9.6,
+          airportCommute: '25-30 mins (Direct ORR Exit)',
+          metroCommute: '10 mins (Raidurg Metro)',
+          techHubCommute: 'Walking distance (WaveRock, Google, Amazon campuses)',
+          highlights: [
+            'Home to global Fortune 500 headquarters and massive Grade-A tech campuses',
+            'Wide 6-lane master-planned road infrastructure with underground utility ducts',
+            'Ultra-luxury high-rise residential gated communities with private clubhouses',
+            'Uncongested connectivity to Gandipet nature corridors and RGI Airport',
+          ],
+        },
+        'banjara hills': {
+          lifestyle: 9.4,
+          safety: 9.5,
+          transit: 9.0,
+          greenery: 8.8,
+          schools: 9.5,
+          commercial: 9.2,
+          airportCommute: '45 mins (via PVNR Expressway)',
+          metroCommute: '7 mins (Road No. 5 Jubilee Hills Metro)',
+          techHubCommute: '20 mins (HITEC City)',
+          highlights: [
+            'Prestigious heritage residential address favored by industrialists and diplomats',
+            'Proximity to KBR National Park offering pristine urban greenery and walking trails',
+            'World-class medical institutions including Apollo, Care, and Basavatarakam',
+            'High security zone with multiple police outposts and exclusive private estates',
+          ],
+        },
+        whitefield: {
+          lifestyle: 8.9,
+          safety: 8.8,
+          transit: 8.5,
+          greenery: 8.0,
+          schools: 9.2,
+          commercial: 9.6,
+          airportCommute: '50-60 mins (via SH-104 / Whitefield-Hoskote)',
+          metroCommute: '5 mins (Purple Line Whitefield Metro)',
+          techHubCommute: '5 mins (ITPB / EPIP Zone)',
+          highlights: [
+            'Bangalore flagship tech enclave housing International Tech Park (ITPB)',
+            'Purple Line Namma Metro connectivity offering rapid commute to central CBD',
+            'Top-tier international schools (Inventure, Greenwood High) within short radius',
+            'Expansive integrated townships, malls (Phoenix Marketcity), and microbreweries',
+          ],
+        },
+      };
+
+      const matchedKey = Object.keys(localityProfiles).find((k) => locClean.toLowerCase().includes(k));
+      const profile = matchedKey ? localityProfiles[matchedKey] : null;
+
+      const overallLifestyleScore = profile?.lifestyle ?? 8.7;
+      const safetyScore = profile?.safety ?? 9.0;
+      const transitConnectivity = profile?.transit ?? 8.6;
+      const greeneryAndAirQuality = profile?.greenery ?? 7.8;
+      const schoolsAndHealthcare = profile?.schools ?? 8.9;
+      const commercialHubProximity = profile?.commercial ?? 8.8;
+
+      const commuteEstimates = {
+        toAirport: profile?.airportCommute || '35-45 mins (major highway / expressway)',
+        toNearestMetro: profile?.metroCommute || '10-15 mins (nearest transit hub)',
+        toTechHub: profile?.techHubCommute || '15-20 mins (commercial business corridor)',
+      };
+
+      const keyHighlights = profile?.highlights || [
+        `Rapidly expanding infrastructure corridor in ${locClean}, ${cityClean} with seamless arterial connectivity`,
+        `High density of accredited international schools and multi-specialty healthcare centers within 3-5 km`,
+        `Well-lit residential communities with active municipal surveillance and private security`,
+        `High liveability index with civic parks, retail centers, and dining hubs in surrounding vicinity`,
+      ];
+
       return {
-        locality,
-        city,
-        overallLifestyleScore: 8.8,
-        safetyScore: 9.1,
-        transitConnectivity: 8.7,
-        greeneryAndAirQuality: 7.9,
-        schoolsAndHealthcare: 9.0,
-        commercialHubProximity: 8.9,
-        keyHighlights: [
-          `Rapidly expanding infrastructure corridor with seamless arterial road connectivity`,
-          `High density of accredited international schools and multi-specialty hospitals within 3-5 km`,
-          `Well-lit gated communities and low reported incident density`,
-          `Dedicated bicycle lanes and urban civic parks in surrounding vicinity`,
-        ],
+        locality: locClean,
+        city: cityClean,
+        overallLifestyleScore,
+        safetyScore,
+        transitConnectivity,
+        greeneryAndAirQuality,
+        schoolsAndHealthcare,
+        commercialHubProximity,
+        commuteEstimates,
+        keyHighlights,
+        localityMarketStats: {
+          activeListingsCount,
+          averagePricePerSqFt: avgPricePerSqFt,
+        },
       };
     });
   }
