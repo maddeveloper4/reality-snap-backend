@@ -1,0 +1,146 @@
+[
+  {
+    "endpoint": "POST /api/v1/auth/logout",
+    "postmanName": "Logout User",
+    "issue": "Method requires body or has validator, but Postman has no body or empty body",
+    "hasValidatorBody": false
+  },
+  {
+    "endpoint": "POST /api/v1/auth/logout-all",
+    "postmanName": "Logout Everywhere (Revoke All Sessions)",
+    "issue": "Method requires body or has validator, but Postman has no body or empty body",
+    "hasValidatorBody": false
+  },
+  {
+    "endpoint": "POST /api/v1/users/save-property/:param",
+    "postmanName": "Toggle Save Property",
+    "issue": "Method requires body or has validator, but Postman has no body or empty body",
+    "hasValidatorBody": false
+  },
+  {
+    "endpoint": "POST /api/v1/users/:param/unban",
+    "postmanName": "Unban User (Admin Only)",
+    "issue": "Method requires body or has validator, but Postman has no body or empty body",
+    "hasValidatorBody": false
+  },
+  {
+    "endpoint": "POST /api/v1/vendors/logout",
+    "postmanName": "Vendor Logout",
+    "issue": "Method requires body or has validator, but Postman has no body or empty body",
+    "hasValidatorBody": false
+  },
+  {
+    "endpoint": "POST /api/v1/leads/webhooks/:param/test",
+    "postmanName": "Test Outbound Webhook Ping",
+    "issue": "Method requires body or has validator, but Postman has no body or empty body",
+    "hasValidatorBody": false
+  },
+  {
+    "endpoint": "POST /api/v1/leads/marketplace/:param/purchase",
+    "postmanName": "Purchase / Unlock Marketplace Lead",
+    "issue": "Method requires body or has validator, but Postman has no body or empty body",
+    "hasValidatorBody": false
+  },
+  {
+    "endpoint": "PATCH /api/v1/auctions/:param/complete",
+    "postmanName": "Complete Auction (Settle Winner)",
+    "issue": "Method requires body or has validator, but Postman has no body or empty body",
+    "hasValidatorBody": false
+  },
+  {
+    "endpoint": "POST /api/v1/payments/subscription/:param/renew",
+    "postmanName": "Renew Subscription by ID",
+    "issue": "Method requires body or has validator, but Postman has no body or empty body",
+    "hasValidatorBody": false
+  },
+  {
+    "endpoint": "PUT /api/v1/payments/subscription/:param/cancel",
+    "postmanName": "Cancel Active Subscription",
+    "issue": "Method requires body or has validator, but Postman has no body or empty body",
+    "hasValidatorBody": false
+  },
+  {
+    "endpoint": "POST /api/v1/reviews/:param/helpful",
+    "postmanName": "Mark Review as Helpful",
+    "issue": "Method requires body or has validator, but Postman has no body or empty body",
+    "hasValidatorBody": false
+  },
+  {
+    "endpoint": "POST /api/v1/content/:param/publish",
+    "postmanName": "Publish Article (Admin Only)",
+    "issue": "Method requires body or has validator, but Postman has no body or empty body",
+    "hasValidatorBody": false
+  },
+  {
+    "endpoint": "PATCH /api/v1/notifications/read-all",
+    "postmanName": "Mark All Notifications as Read",
+    "issue": "Method requires body or has validator, but Postman has no body or empty body",
+    "hasValidatorBody": false
+  },
+  {
+    "endpoint": "PUT /api/v1/notifications/read-all",
+    "postmanName": "Mark All Notifications Read (PUT)",
+    "issue": "Method requires body or has validator, but Postman has no body or empty body",
+    "hasValidatorBody": false
+  },
+  {
+    "endpoint": "PATCH /api/v1/notifications/:param/read",
+    "postmanName": "Mark Notification as Read by ID",
+    "issue": "Method requires body or has validator, but Postman has no body or empty body",
+    "hasValidatorBody": false
+  },
+  {
+    "endpoint": "PUT /api/v1/notifications/:param/read",
+    "postmanName": "Mark Single Notification Read (PUT)",
+    "issue": "Method requires body or has validator, but Postman has no body or empty body",
+    "hasValidatorBody": false
+  },
+  {
+    "endpoint": "PUT /api/v1/admin/users/:param/verify-badge",
+    "postmanName": "Toggle User Verification Badge",
+    "issue": "Method requires body or has validator, but Postman has no body or empty body",
+    "hasValidatorBody": false
+  },
+  {
+    "endpoint": "POST /api/v1/admin/backups/run",
+    "postmanName": "Trigger Manual Database Backup",
+    "issue": "Method requires body or has validator, but Postman has no body or empty body",
+    "hasValidatorBody": false
+  },
+  {
+    "endpoint": "POST /api/v1/admin/backups/:param/restore",
+    "postmanName": "Restore Database from Backup",
+    "issue": "Method requires body or has validator, but Postman has no body or empty body",
+    "hasValidatorBody": false
+  },
+  {
+    "endpoint": "PATCH /api/v1/chat/conversations/:param/read",
+    "postmanName": "Mark Conversation as Read",
+    "issue": "Method requires body or has validator, but Postman has no body or empty body",
+    "hasValidatorBody": false
+  },
+  {
+    "endpoint": "POST /api/v1/ads/:param/click",
+    "postmanName": "Record Ad Click Beacon",
+    "issue": "Method requires body or has validator, but Postman has no body or empty body",
+    "hasValidatorBody": false
+  },
+  {
+    "endpoint": "POST /api/v1/ads/:param/impression",
+    "postmanName": "Record Ad Impression Beacon",
+    "issue": "Method requires body or has validator, but Postman has no body or empty body",
+    "hasValidatorBody": false
+  },
+  {
+    "endpoint": "POST /api/v1/ads/:param/creatives/:param/click",
+    "postmanName": "Record Variant Click Beacon",
+    "issue": "Method requires body or has validator, but Postman has no body or empty body",
+    "hasValidatorBody": false
+  },
+  {
+    "endpoint": "POST /api/v1/ads/:param/creatives/:param/impression",
+    "postmanName": "Record Variant Impression Beacon",
+    "issue": "Method requires body or has validator, but Postman has no body or empty body",
+    "hasValidatorBody": false
+  }
+]

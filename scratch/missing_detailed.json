@@ -1,0 +1,930 @@
+[
+  {
+    "method": "POST",
+    "fullPath": "/api/v1/users/saved-vendors/:vendorId",
+    "normalized": "POST /api/v1/users/saved-vendors/:param",
+    "module": "/api/v1/users",
+    "file": "modules/user/user.routes.ts",
+    "snippet": ", validateRequest({ params: savedVendorParamsSchema }), saveVendorController ); "
+  },
+  {
+    "method": "DELETE",
+    "fullPath": "/api/v1/users/saved-vendors/:vendorId",
+    "normalized": "DELETE /api/v1/users/saved-vendors/:param",
+    "module": "/api/v1/users",
+    "file": "modules/user/user.routes.ts",
+    "snippet": ", validateRequest({ params: savedVendorParamsSchema }), unsaveVendorController ); "
+  },
+  {
+    "method": "GET",
+    "fullPath": "/api/v1/users/saved-vendors",
+    "normalized": "GET /api/v1/users/saved-vendors",
+    "module": "/api/v1/users",
+    "file": "modules/user/user.routes.ts",
+    "snippet": ", validateRequest({ query: savedVendorsQuerySchema }), getSavedVendorsController ); "
+  },
+  {
+    "method": "POST",
+    "fullPath": "/api/v1/users",
+    "normalized": "POST /api/v1/users",
+    "module": "/api/v1/users",
+    "file": "modules/user/user.routes.ts",
+    "snippet": ", authorize('admin'), validateRequest({ body: adminCreateUserSchema }), createUserAdminController ); "
+  },
+  {
+    "method": "POST",
+    "fullPath": "/api/v1/users/backfill-ids",
+    "normalized": "POST /api/v1/users/backfill-ids",
+    "module": "/api/v1/users",
+    "file": "modules/user/user.routes.ts",
+    "snippet": ", authorize('admin'), backfillCustomIdsController); "
+  },
+  {
+    "method": "GET",
+    "fullPath": "/api/v1/roles",
+    "normalized": "GET /api/v1/roles",
+    "module": "/api/v1/roles",
+    "file": "modules/role/role.routes.ts",
+    "snippet": ", listRolesController); "
+  },
+  {
+    "method": "GET",
+    "fullPath": "/api/v1/roles/permissions",
+    "normalized": "GET /api/v1/roles/permissions",
+    "module": "/api/v1/roles",
+    "file": "modules/role/role.routes.ts",
+    "snippet": ", getPermissionsController); "
+  },
+  {
+    "method": "GET",
+    "fullPath": "/api/v1/roles/:id",
+    "normalized": "GET /api/v1/roles/:param",
+    "module": "/api/v1/roles",
+    "file": "modules/role/role.routes.ts",
+    "snippet": ", getRoleByIdController); // Protected management routes for Admins / Privileged roles router.use(authenticate, authorizeRoles('admin')); "
+  },
+  {
+    "method": "POST",
+    "fullPath": "/api/v1/roles",
+    "normalized": "POST /api/v1/roles",
+    "module": "/api/v1/roles",
+    "file": "modules/role/role.routes.ts",
+    "snippet": ", createRoleController); "
+  },
+  {
+    "method": "PUT",
+    "fullPath": "/api/v1/roles/:id",
+    "normalized": "PUT /api/v1/roles/:param",
+    "module": "/api/v1/roles",
+    "file": "modules/role/role.routes.ts",
+    "snippet": ", updateRoleController); "
+  },
+  {
+    "method": "DELETE",
+    "fullPath": "/api/v1/roles/:id",
+    "normalized": "DELETE /api/v1/roles/:param",
+    "module": "/api/v1/roles",
+    "file": "modules/role/role.routes.ts",
+    "snippet": ", deleteRoleController); "
+  },
+  {
+    "method": "POST",
+    "fullPath": "/api/v1/roles/users/:userId/assign",
+    "normalized": "POST /api/v1/roles/users/:param/assign",
+    "module": "/api/v1/roles",
+    "file": "modules/role/role.routes.ts",
+    "snippet": ", assignUserRoleController); "
+  },
+  {
+    "method": "GET",
+    "fullPath": "/api/v1/admin/roles/permissions",
+    "normalized": "GET /api/v1/admin/roles/permissions",
+    "module": "/api/v1/admin/roles",
+    "file": "modules/role/role.routes.ts",
+    "snippet": ", getPermissionsController); "
+  },
+  {
+    "method": "POST",
+    "fullPath": "/api/v1/admin/roles/users/:userId/assign",
+    "normalized": "POST /api/v1/admin/roles/users/:param/assign",
+    "module": "/api/v1/admin/roles",
+    "file": "modules/role/role.routes.ts",
+    "snippet": ", assignUserRoleController); "
+  },
+  {
+    "method": "GET",
+    "fullPath": "/api/v1/properties/:id/similar",
+    "normalized": "GET /api/v1/properties/:param/similar",
+    "module": "/api/v1/properties",
+    "file": "modules/property/property.routes.ts",
+    "snippet": ", optionalAuth, cacheResponse('property:similar', 120), getSimilarPropertiesController); "
+  },
+  {
+    "method": "GET",
+    "fullPath": "/api/v1/properties/:id/brochure",
+    "normalized": "GET /api/v1/properties/:param/brochure",
+    "module": "/api/v1/properties",
+    "file": "modules/property/property.routes.ts",
+    "snippet": ", downloadPropertyBrochureController); // User-scoped draft endpoints "
+  },
+  {
+    "method": "POST",
+    "fullPath": "/api/v1/properties/draft",
+    "normalized": "POST /api/v1/properties/draft",
+    "module": "/api/v1/properties",
+    "file": "modules/property/property.routes.ts",
+    "snippet": ", authenticate, writeRateLimiter, validateRequest({ body: savePropertyDraftSchema }), savePropertyDraftController ); "
+  },
+  {
+    "method": "PUT",
+    "fullPath": "/api/v1/properties/draft/:id",
+    "normalized": "PUT /api/v1/properties/draft/:param",
+    "module": "/api/v1/properties",
+    "file": "modules/property/property.routes.ts",
+    "snippet": ", authenticate, writeRateLimiter, validateRequest({ body: savePropertyDraftSchema }), savePropertyDraftController ); "
+  },
+  {
+    "method": "PATCH",
+    "fullPath": "/api/v1/properties/draft/:id",
+    "normalized": "PATCH /api/v1/properties/draft/:param",
+    "module": "/api/v1/properties",
+    "file": "modules/property/property.routes.ts",
+    "snippet": ", authenticate, writeRateLimiter, validateRequest({ body: savePropertyDraftSchema }), savePropertyDraftController ); "
+  },
+  {
+    "method": "POST",
+    "fullPath": "/api/v1/properties/:id/publish",
+    "normalized": "POST /api/v1/properties/:param/publish",
+    "module": "/api/v1/properties",
+    "file": "modules/property/property.routes.ts",
+    "snippet": ", authenticate, enforceListingQuota(), writeRateLimiter, validateRequest({ body: publishPropertySchema }), publishPropertyDraftControll"
+  },
+  {
+    "method": "POST",
+    "fullPath": "/api/v1/properties/:id/renew",
+    "normalized": "POST /api/v1/properties/:param/renew",
+    "module": "/api/v1/properties",
+    "file": "modules/property/property.routes.ts",
+    "snippet": ", authenticate, writeRateLimiter, renewPropertyController ); "
+  },
+  {
+    "method": "POST",
+    "fullPath": "/api/v1/properties/:id/relist",
+    "normalized": "POST /api/v1/properties/:param/relist",
+    "module": "/api/v1/properties",
+    "file": "modules/property/property.routes.ts",
+    "snippet": ", authenticate, writeRateLimiter, relistPropertyController ); "
+  },
+  {
+    "method": "GET",
+    "fullPath": "/api/v1/properties/:id/completion",
+    "normalized": "GET /api/v1/properties/:param/completion",
+    "module": "/api/v1/properties",
+    "file": "modules/property/property.routes.ts",
+    "snippet": ", optionalAuth, getPropertyCompletionController ); "
+  },
+  {
+    "method": "GET",
+    "fullPath": "/api/v1/properties/:id/questions",
+    "normalized": "GET /api/v1/properties/:param/questions",
+    "module": "/api/v1/properties",
+    "file": "modules/property/property.routes.ts",
+    "snippet": ", optionalAuth, cacheResponse('qa:list', 120), (req, res, next) => { req.query.targetType = 'property'; req.query.targetId = req.params.id; r"
+  },
+  {
+    "method": "POST",
+    "fullPath": "/api/v1/properties/:id/questions",
+    "normalized": "POST /api/v1/properties/:param/questions",
+    "module": "/api/v1/properties",
+    "file": "modules/property/property.routes.ts",
+    "snippet": ", authenticate, writeRateLimiter, (req, res, next) => { req.body.targetType = 'property'; req.body.targetId = req.params.id; req.body.propert"
+  },
+  {
+    "method": "GET",
+    "fullPath": "/api/v1/properties/:id/qa-stats",
+    "normalized": "GET /api/v1/properties/:param/qa-stats",
+    "module": "/api/v1/properties",
+    "file": "modules/property/property.routes.ts",
+    "snippet": ", cacheResponse('qa:stats', 300), (req, res, next) => { req.params.targetType = 'property'; req.params.targetId = req.params.id; return getQA"
+  },
+  {
+    "method": "GET",
+    "fullPath": "/api/v1/builders/:id/completion",
+    "normalized": "GET /api/v1/builders/:param/completion",
+    "module": "/api/v1/builders",
+    "file": "modules/builder/builder.routes.ts",
+    "snippet": ", optionalAuth, getBuilderCompletionController); "
+  },
+  {
+    "method": "POST",
+    "fullPath": "/api/v1/builders/:id/inquire",
+    "normalized": "POST /api/v1/builders/:param/inquire",
+    "module": "/api/v1/builders",
+    "file": "modules/builder/builder.routes.ts",
+    "snippet": ", optionalAuth, writeRateLimiter, asyncHandler(async (req, _res, next) => { if (!Types.ObjectId.isValid(req.params.id)) { throw n"
+  },
+  {
+    "method": "GET",
+    "fullPath": "/api/v1/builders/:id/questions",
+    "normalized": "GET /api/v1/builders/:param/questions",
+    "module": "/api/v1/builders",
+    "file": "modules/builder/builder.routes.ts",
+    "snippet": ", optionalAuth, cacheResponse('qa:list', 120), (req, res, next) => { req.query.targetType = 'builder'; req.query.targetId = req.params.id; re"
+  },
+  {
+    "method": "POST",
+    "fullPath": "/api/v1/builders/:id/questions",
+    "normalized": "POST /api/v1/builders/:param/questions",
+    "module": "/api/v1/builders",
+    "file": "modules/builder/builder.routes.ts",
+    "snippet": ", authenticate, writeRateLimiter, (req, res, next) => { req.body.targetType = 'builder'; req.body.targetId = req.params.id; return createQues"
+  },
+  {
+    "method": "GET",
+    "fullPath": "/api/v1/builders/:id/qa-stats",
+    "normalized": "GET /api/v1/builders/:param/qa-stats",
+    "module": "/api/v1/builders",
+    "file": "modules/builder/builder.routes.ts",
+    "snippet": ", cacheResponse('qa:stats', 300), (req, res, next) => { req.params.targetType = 'builder'; req.params.targetId = req.params.id; return getQAS"
+  },
+  {
+    "method": "POST",
+    "fullPath": "/api/v1/builders/:id/portfolio",
+    "normalized": "POST /api/v1/builders/:param/portfolio",
+    "module": "/api/v1/builders",
+    "file": "modules/builder/builder.routes.ts",
+    "snippet": ", authenticate, authorizeRoles('builder', 'admin'), validateRequest({ body: builderPortfolioItemSchema }), addBuilderPortfolioItemControll"
+  },
+  {
+    "method": "PUT",
+    "fullPath": "/api/v1/builders/:id/portfolio/:portfolioId",
+    "normalized": "PUT /api/v1/builders/:param/portfolio/:param",
+    "module": "/api/v1/builders",
+    "file": "modules/builder/builder.routes.ts",
+    "snippet": ", authenticate, authorizeRoles('builder', 'admin'), validateRequest({ body: builderPortfolioItemSchema.partial() }), updateBuilderPortfoli"
+  },
+  {
+    "method": "DELETE",
+    "fullPath": "/api/v1/builders/:id/portfolio/:portfolioId",
+    "normalized": "DELETE /api/v1/builders/:param/portfolio/:param",
+    "module": "/api/v1/builders",
+    "file": "modules/builder/builder.routes.ts",
+    "snippet": ", authenticate, authorizeRoles('builder', 'admin'), deleteBuilderPortfolioItemController ); "
+  },
+  {
+    "method": "POST",
+    "fullPath": "/api/v1/vendors/draft",
+    "normalized": "POST /api/v1/vendors/draft",
+    "module": "/api/v1/vendors",
+    "file": "modules/vendor/vendor.routes.ts",
+    "snippet": ", authenticate, authorizeRoles('vendor', 'admin'), writeRateLimiter, validateRequest({ body: saveVendorDraftSchema }), saveVendorDraftC"
+  },
+  {
+    "method": "PUT",
+    "fullPath": "/api/v1/vendors/draft/:id",
+    "normalized": "PUT /api/v1/vendors/draft/:param",
+    "module": "/api/v1/vendors",
+    "file": "modules/vendor/vendor.routes.ts",
+    "snippet": ", authenticate, authorizeRoles('vendor', 'admin'), writeRateLimiter, validateRequest({ body: saveVendorDraftSchema }), saveVendorDraftC"
+  },
+  {
+    "method": "PATCH",
+    "fullPath": "/api/v1/vendors/draft/:id",
+    "normalized": "PATCH /api/v1/vendors/draft/:param",
+    "module": "/api/v1/vendors",
+    "file": "modules/vendor/vendor.routes.ts",
+    "snippet": ", authenticate, authorizeRoles('vendor', 'admin'), writeRateLimiter, validateRequest({ body: saveVendorDraftSchema }), saveVendorDraftC"
+  },
+  {
+    "method": "POST",
+    "fullPath": "/api/v1/vendors/:id/publish",
+    "normalized": "POST /api/v1/vendors/:param/publish",
+    "module": "/api/v1/vendors",
+    "file": "modules/vendor/vendor.routes.ts",
+    "snippet": ", authenticate, authorizeRoles('vendor', 'admin'), writeRateLimiter, validateRequest({ body: publishVendorSchema }), publishVendorDraft"
+  },
+  {
+    "method": "GET",
+    "fullPath": "/api/v1/vendors/:id/completion",
+    "normalized": "GET /api/v1/vendors/:param/completion",
+    "module": "/api/v1/vendors",
+    "file": "modules/vendor/vendor.routes.ts",
+    "snippet": ", optionalAuth, getVendorCompletionController); "
+  },
+  {
+    "method": "GET",
+    "fullPath": "/api/v1/vendors/:id/questions",
+    "normalized": "GET /api/v1/vendors/:param/questions",
+    "module": "/api/v1/vendors",
+    "file": "modules/vendor/vendor.routes.ts",
+    "snippet": ", optionalAuth, cacheResponse('qa:list', 120), (req, res, next) => { req.query.targetType = 'vendor'; req.query.targetId = req.params.id; ret"
+  },
+  {
+    "method": "POST",
+    "fullPath": "/api/v1/vendors/:id/questions",
+    "normalized": "POST /api/v1/vendors/:param/questions",
+    "module": "/api/v1/vendors",
+    "file": "modules/vendor/vendor.routes.ts",
+    "snippet": ", authenticate, writeRateLimiter, (req, res, next) => { req.body.targetType = 'vendor'; req.body.targetId = req.params.id; return createQuest"
+  },
+  {
+    "method": "GET",
+    "fullPath": "/api/v1/vendors/:id/qa-stats",
+    "normalized": "GET /api/v1/vendors/:param/qa-stats",
+    "module": "/api/v1/vendors",
+    "file": "modules/vendor/vendor.routes.ts",
+    "snippet": ", cacheResponse('qa:stats', 300), (req, res, next) => { req.params.targetType = 'vendor'; req.params.targetId = req.params.id; return getQASt"
+  },
+  {
+    "method": "GET",
+    "fullPath": "/api/v1/agents/me",
+    "normalized": "GET /api/v1/agents/me",
+    "module": "/api/v1/agents",
+    "file": "modules/agent/agent.routes.ts",
+    "snippet": ", authenticate, getAgentMeController); "
+  },
+  {
+    "method": "GET",
+    "fullPath": "/api/v1/agents/:id/completion",
+    "normalized": "GET /api/v1/agents/:param/completion",
+    "module": "/api/v1/agents",
+    "file": "modules/agent/agent.routes.ts",
+    "snippet": ", optionalAuth, getAgentCompletionController); "
+  },
+  {
+    "method": "GET",
+    "fullPath": "/api/v1/agents/:id/properties",
+    "normalized": "GET /api/v1/agents/:param/properties",
+    "module": "/api/v1/agents",
+    "file": "modules/agent/agent.routes.ts",
+    "snippet": ", optionalAuth, cacheResponse('agent:properties', 120), validateRequest({ query: agentPropertiesQuerySchema }), getAgentPropertiesControll"
+  },
+  {
+    "method": "POST",
+    "fullPath": "/api/v1/agents/:id/inquire",
+    "normalized": "POST /api/v1/agents/:param/inquire",
+    "module": "/api/v1/agents",
+    "file": "modules/agent/agent.routes.ts",
+    "snippet": ", optionalAuth, writeRateLimiter, asyncHandler(async (req, _res, next) => { if (!Types.ObjectId.isValid(req.params.id)) { throw n"
+  },
+  {
+    "method": "GET",
+    "fullPath": "/api/v1/agents/:id/questions",
+    "normalized": "GET /api/v1/agents/:param/questions",
+    "module": "/api/v1/agents",
+    "file": "modules/agent/agent.routes.ts",
+    "snippet": ", optionalAuth, cacheResponse('qa:list', 120), (req, res, next) => { req.query.targetType = 'agent'; req.query.targetId = req.params.id; retu"
+  },
+  {
+    "method": "POST",
+    "fullPath": "/api/v1/agents/:id/questions",
+    "normalized": "POST /api/v1/agents/:param/questions",
+    "module": "/api/v1/agents",
+    "file": "modules/agent/agent.routes.ts",
+    "snippet": ", authenticate, writeRateLimiter, (req, res, next) => { req.body.targetType = 'agent'; req.body.targetId = req.params.id; return createQuesti"
+  },
+  {
+    "method": "GET",
+    "fullPath": "/api/v1/agents/:id/qa-stats",
+    "normalized": "GET /api/v1/agents/:param/qa-stats",
+    "module": "/api/v1/agents",
+    "file": "modules/agent/agent.routes.ts",
+    "snippet": ", cacheResponse('qa:stats', 300), (req, res, next) => { req.params.targetType = 'agent'; req.params.targetId = req.params.id; return getQASta"
+  },
+  {
+    "method": "POST",
+    "fullPath": "/api/v1/agents/:id/portfolio",
+    "normalized": "POST /api/v1/agents/:param/portfolio",
+    "module": "/api/v1/agents",
+    "file": "modules/agent/agent.routes.ts",
+    "snippet": ", authenticate, authorizeRoles('agent', 'admin'), validateRequest({ body: agentPortfolioItemSchema }), addAgentPortfolioItemController );"
+  },
+  {
+    "method": "PUT",
+    "fullPath": "/api/v1/agents/:id/portfolio/:portfolioId",
+    "normalized": "PUT /api/v1/agents/:param/portfolio/:param",
+    "module": "/api/v1/agents",
+    "file": "modules/agent/agent.routes.ts",
+    "snippet": ", authenticate, authorizeRoles('agent', 'admin'), validateRequest({ body: agentPortfolioItemSchema.partial() }), updateAgentPortfolioItemC"
+  },
+  {
+    "method": "DELETE",
+    "fullPath": "/api/v1/agents/:id/portfolio/:portfolioId",
+    "normalized": "DELETE /api/v1/agents/:param/portfolio/:param",
+    "module": "/api/v1/agents",
+    "file": "modules/agent/agent.routes.ts",
+    "snippet": ", authenticate, authorizeRoles('agent', 'admin'), deleteAgentPortfolioItemController ); "
+  },
+  {
+    "method": "DELETE",
+    "fullPath": "/api/v1/auctions/:id",
+    "normalized": "DELETE /api/v1/auctions/:param",
+    "module": "/api/v1/auctions",
+    "file": "modules/auction/auction.routes.ts",
+    "snippet": ", authenticate, authorize('admin'), deleteAuctionController ); "
+  },
+  {
+    "method": "POST",
+    "fullPath": "/api/v1/auctions/:id/complete",
+    "normalized": "POST /api/v1/auctions/:param/complete",
+    "module": "/api/v1/auctions",
+    "file": "modules/auction/auction.routes.ts",
+    "snippet": ", authenticate, completeAuctionController); // --- Auction Document Management --- "
+  },
+  {
+    "method": "GET",
+    "fullPath": "/api/v1/payments/invoice/:transactionId/pdf",
+    "normalized": "GET /api/v1/payments/invoice/:param/pdf",
+    "module": "/api/v1/payments",
+    "file": "modules/payment/payment.routes.ts",
+    "snippet": ", downloadTaxInvoicePdfController); // 6. Promote / Upgrade Listing Tier (2-Step Verified Checkout) "
+  },
+  {
+    "method": "GET",
+    "fullPath": "/api/v1/qa/my-questions",
+    "normalized": "GET /api/v1/qa/my-questions",
+    "module": "/api/v1/qa",
+    "file": "modules/qa/qa.routes.ts",
+    "snippet": ", authenticate, getMyQuestionsController); "
+  },
+  {
+    "method": "GET",
+    "fullPath": "/api/v1/qa/my-assigned",
+    "normalized": "GET /api/v1/qa/my-assigned",
+    "module": "/api/v1/qa",
+    "file": "modules/qa/qa.routes.ts",
+    "snippet": ", authenticate, getMyAssignedQuestionsController); // --- Aggregate Statistics --- "
+  },
+  {
+    "method": "GET",
+    "fullPath": "/api/v1/qa/stats/:targetType/:targetId",
+    "normalized": "GET /api/v1/qa/stats/:param/:param",
+    "module": "/api/v1/qa",
+    "file": "modules/qa/qa.routes.ts",
+    "snippet": ", validateRequest({ params: qaStatsParamsSchema }), cacheResponse('qa:stats', 300), getQAStatsController ); // --- Questions Browsing ---"
+  },
+  {
+    "method": "GET",
+    "fullPath": "/api/v1/qa/questions",
+    "normalized": "GET /api/v1/qa/questions",
+    "module": "/api/v1/qa",
+    "file": "modules/qa/qa.routes.ts",
+    "snippet": ", optionalAuth, cacheResponse('qa:list', 120), validateRequest({ query: questionQuerySchema }), getQuestionsController ); "
+  },
+  {
+    "method": "GET",
+    "fullPath": "/api/v1/qa/questions/:id",
+    "normalized": "GET /api/v1/qa/questions/:param",
+    "module": "/api/v1/qa",
+    "file": "modules/qa/qa.routes.ts",
+    "snippet": ", optionalAuth, cacheResponse('qa:detail', 120), getQuestionByIdController); // --- Question Modification & Actions --- "
+  },
+  {
+    "method": "POST",
+    "fullPath": "/api/v1/qa/questions",
+    "normalized": "POST /api/v1/qa/questions",
+    "module": "/api/v1/qa",
+    "file": "modules/qa/qa.routes.ts",
+    "snippet": ", authenticate, writeRateLimiter, validateRequest({ body: createQuestionSchema }), createQuestionController ); "
+  },
+  {
+    "method": "PATCH",
+    "fullPath": "/api/v1/qa/questions/:id",
+    "normalized": "PATCH /api/v1/qa/questions/:param",
+    "module": "/api/v1/qa",
+    "file": "modules/qa/qa.routes.ts",
+    "snippet": ", authenticate, writeRateLimiter, validateRequest({ body: updateQuestionSchema }), updateQuestionController ); "
+  },
+  {
+    "method": "DELETE",
+    "fullPath": "/api/v1/qa/questions/:id",
+    "normalized": "DELETE /api/v1/qa/questions/:param",
+    "module": "/api/v1/qa",
+    "file": "modules/qa/qa.routes.ts",
+    "snippet": ", authenticate, writeRateLimiter, deleteQuestionController); "
+  },
+  {
+    "method": "POST",
+    "fullPath": "/api/v1/qa/questions/:id/helpful",
+    "normalized": "POST /api/v1/qa/questions/:param/helpful",
+    "module": "/api/v1/qa",
+    "file": "modules/qa/qa.routes.ts",
+    "snippet": ", authenticate, toggleHelpfulQuestionController); "
+  },
+  {
+    "method": "PATCH",
+    "fullPath": "/api/v1/qa/questions/:id/pin",
+    "normalized": "PATCH /api/v1/qa/questions/:param/pin",
+    "module": "/api/v1/qa",
+    "file": "modules/qa/qa.routes.ts",
+    "snippet": ", authenticate, validateRequest({ body: pinQuestionSchema }), pinQuestionController ); "
+  },
+  {
+    "method": "PATCH",
+    "fullPath": "/api/v1/qa/questions/:id/status",
+    "normalized": "PATCH /api/v1/qa/questions/:param/status",
+    "module": "/api/v1/qa",
+    "file": "modules/qa/qa.routes.ts",
+    "snippet": ", authenticate, validateRequest({ body: updateQAStatusSchema }), updateQuestionStatusController ); "
+  },
+  {
+    "method": "POST",
+    "fullPath": "/api/v1/qa/questions/:id/report",
+    "normalized": "POST /api/v1/qa/questions/:param/report",
+    "module": "/api/v1/qa",
+    "file": "modules/qa/qa.routes.ts",
+    "snippet": ", authenticate, validateRequest({ body: reportQASchema }), reportQuestionController ); // --- Answers Management --- "
+  },
+  {
+    "method": "POST",
+    "fullPath": "/api/v1/qa/questions/:id/answers",
+    "normalized": "POST /api/v1/qa/questions/:param/answers",
+    "module": "/api/v1/qa",
+    "file": "modules/qa/qa.routes.ts",
+    "snippet": ", authenticate, writeRateLimiter, validateRequest({ body: createAnswerSchema }), addAnswerController ); "
+  },
+  {
+    "method": "PATCH",
+    "fullPath": "/api/v1/qa/questions/:id/answers/:answerId",
+    "normalized": "PATCH /api/v1/qa/questions/:param/answers/:param",
+    "module": "/api/v1/qa",
+    "file": "modules/qa/qa.routes.ts",
+    "snippet": ", authenticate, writeRateLimiter, validateRequest({ body: updateAnswerSchema }), updateAnswerController ); "
+  },
+  {
+    "method": "DELETE",
+    "fullPath": "/api/v1/qa/questions/:id/answers/:answerId",
+    "normalized": "DELETE /api/v1/qa/questions/:param/answers/:param",
+    "module": "/api/v1/qa",
+    "file": "modules/qa/qa.routes.ts",
+    "snippet": ", authenticate, writeRateLimiter, deleteAnswerController ); "
+  },
+  {
+    "method": "POST",
+    "fullPath": "/api/v1/qa/questions/:id/answers/:answerId/helpful",
+    "normalized": "POST /api/v1/qa/questions/:param/answers/:param/helpful",
+    "module": "/api/v1/qa",
+    "file": "modules/qa/qa.routes.ts",
+    "snippet": ", authenticate, toggleHelpfulAnswerController); "
+  },
+  {
+    "method": "POST",
+    "fullPath": "/api/v1/qa/questions/:id/answers/:answerId/accept",
+    "normalized": "POST /api/v1/qa/questions/:param/answers/:param/accept",
+    "module": "/api/v1/qa",
+    "file": "modules/qa/qa.routes.ts",
+    "snippet": ", authenticate, acceptAnswerController); "
+  },
+  {
+    "method": "POST",
+    "fullPath": "/api/v1/qa/questions/:id/answers/:answerId/report",
+    "normalized": "POST /api/v1/qa/questions/:param/answers/:param/report",
+    "module": "/api/v1/qa",
+    "file": "modules/qa/qa.routes.ts",
+    "snippet": ", authenticate, validateRequest({ body: reportQASchema }), reportAnswerController ); "
+  },
+  {
+    "method": "POST",
+    "fullPath": "/api/v1/content/categories",
+    "normalized": "POST /api/v1/content/categories",
+    "module": "/api/v1/content",
+    "file": "modules/content/content.routes.ts",
+    "snippet": ", authenticate, authorizeRoles('admin'), validateRequest({ body: createCategorySchema }), createCategoryController ); "
+  },
+  {
+    "method": "PATCH",
+    "fullPath": "/api/v1/content/categories/:id",
+    "normalized": "PATCH /api/v1/content/categories/:param",
+    "module": "/api/v1/content",
+    "file": "modules/content/content.routes.ts",
+    "snippet": ", authenticate, authorizeRoles('admin'), validateRequest({ body: updateCategorySchema }), updateCategoryController ); "
+  },
+  {
+    "method": "DELETE",
+    "fullPath": "/api/v1/content/categories/:id",
+    "normalized": "DELETE /api/v1/content/categories/:param",
+    "module": "/api/v1/content",
+    "file": "modules/content/content.routes.ts",
+    "snippet": ", authenticate, authorizeRoles('admin'), deleteCategoryController ); // Toggle like on article "
+  },
+  {
+    "method": "POST",
+    "fullPath": "/api/v1/content/:id/like",
+    "normalized": "POST /api/v1/content/:param/like",
+    "module": "/api/v1/content",
+    "file": "modules/content/content.routes.ts",
+    "snippet": ", authenticate, toggleArticleLikeController); // Main articles feed & detail "
+  },
+  {
+    "method": "GET",
+    "fullPath": "/api/v1/content/:slug/pdf",
+    "normalized": "GET /api/v1/content/:param/pdf",
+    "module": "/api/v1/content",
+    "file": "modules/content/content.routes.ts",
+    "snippet": ", downloadArticlePdfController); "
+  },
+  {
+    "method": "POST",
+    "fullPath": "/api/v1/content/import-pdf",
+    "normalized": "POST /api/v1/content/import-pdf",
+    "module": "/api/v1/content",
+    "file": "modules/content/content.routes.ts",
+    "snippet": ", authenticate, authorizeRoles('admin'), pdfUploadMiddleware, importPdfController ); // Admin management routes "
+  },
+  {
+    "method": "GET",
+    "fullPath": "/api/v1/magazine/locations/suggest",
+    "normalized": "GET /api/v1/magazine/locations/suggest",
+    "module": "/api/v1/magazine",
+    "file": "modules/content/content.routes.ts",
+    "snippet": ", cacheResponse('content:location', 600), suggestLocationsController); "
+  },
+  {
+    "method": "GET",
+    "fullPath": "/api/v1/magazine/locations/popular",
+    "normalized": "GET /api/v1/magazine/locations/popular",
+    "module": "/api/v1/magazine",
+    "file": "modules/content/content.routes.ts",
+    "snippet": ", cacheResponse('content:location', 600), getPopularLocalitiesController); // Magazine & Content featured / trending / categories sub-routes (Must "
+  },
+  {
+    "method": "POST",
+    "fullPath": "/api/v1/magazine/categories",
+    "normalized": "POST /api/v1/magazine/categories",
+    "module": "/api/v1/magazine",
+    "file": "modules/content/content.routes.ts",
+    "snippet": ", authenticate, authorizeRoles('admin'), validateRequest({ body: createCategorySchema }), createCategoryController ); "
+  },
+  {
+    "method": "PATCH",
+    "fullPath": "/api/v1/magazine/categories/:id",
+    "normalized": "PATCH /api/v1/magazine/categories/:param",
+    "module": "/api/v1/magazine",
+    "file": "modules/content/content.routes.ts",
+    "snippet": ", authenticate, authorizeRoles('admin'), validateRequest({ body: updateCategorySchema }), updateCategoryController ); "
+  },
+  {
+    "method": "DELETE",
+    "fullPath": "/api/v1/magazine/categories/:id",
+    "normalized": "DELETE /api/v1/magazine/categories/:param",
+    "module": "/api/v1/magazine",
+    "file": "modules/content/content.routes.ts",
+    "snippet": ", authenticate, authorizeRoles('admin'), deleteCategoryController ); // Toggle like on article "
+  },
+  {
+    "method": "POST",
+    "fullPath": "/api/v1/magazine/:id/like",
+    "normalized": "POST /api/v1/magazine/:param/like",
+    "module": "/api/v1/magazine",
+    "file": "modules/content/content.routes.ts",
+    "snippet": ", authenticate, toggleArticleLikeController); // Main articles feed & detail "
+  },
+  {
+    "method": "GET",
+    "fullPath": "/api/v1/magazine/:slug/pdf",
+    "normalized": "GET /api/v1/magazine/:param/pdf",
+    "module": "/api/v1/magazine",
+    "file": "modules/content/content.routes.ts",
+    "snippet": ", downloadArticlePdfController); "
+  },
+  {
+    "method": "GET",
+    "fullPath": "/api/v1/magazine/:slug",
+    "normalized": "GET /api/v1/magazine/:param",
+    "module": "/api/v1/magazine",
+    "file": "modules/content/content.routes.ts",
+    "snippet": ", optionalAuth, cacheResponse('content:article', 300), getArticleBySlugController); // PDF Import to HTML for Rich Text Editor const pdfUploadMidd"
+  },
+  {
+    "method": "POST",
+    "fullPath": "/api/v1/magazine/import-pdf",
+    "normalized": "POST /api/v1/magazine/import-pdf",
+    "module": "/api/v1/magazine",
+    "file": "modules/content/content.routes.ts",
+    "snippet": ", authenticate, authorizeRoles('admin'), pdfUploadMiddleware, importPdfController ); // Admin management routes "
+  },
+  {
+    "method": "POST",
+    "fullPath": "/api/v1/magazine",
+    "normalized": "POST /api/v1/magazine",
+    "module": "/api/v1/magazine",
+    "file": "modules/content/content.routes.ts",
+    "snippet": ", authenticate, authorizeRoles('admin'), validateRequest({ body: createArticleSchema }), createArticleController ); "
+  },
+  {
+    "method": "POST",
+    "fullPath": "/api/v1/magazine/:id/publish",
+    "normalized": "POST /api/v1/magazine/:param/publish",
+    "module": "/api/v1/magazine",
+    "file": "modules/content/content.routes.ts",
+    "snippet": ", authenticate, authorizeRoles('admin'), publishArticleController ); "
+  },
+  {
+    "method": "PATCH",
+    "fullPath": "/api/v1/magazine/:id",
+    "normalized": "PATCH /api/v1/magazine/:param",
+    "module": "/api/v1/magazine",
+    "file": "modules/content/content.routes.ts",
+    "snippet": ", authenticate, authorizeRoles('admin'), validateRequest({ body: updateArticleSchema }), updateArticleController ); "
+  },
+  {
+    "method": "PUT",
+    "fullPath": "/api/v1/magazine/:id",
+    "normalized": "PUT /api/v1/magazine/:param",
+    "module": "/api/v1/magazine",
+    "file": "modules/content/content.routes.ts",
+    "snippet": ", authenticate, authorizeRoles('admin'), validateRequest({ body: updateArticleSchema }), updateArticleController ); "
+  },
+  {
+    "method": "DELETE",
+    "fullPath": "/api/v1/magazine/:id",
+    "normalized": "DELETE /api/v1/magazine/:param",
+    "module": "/api/v1/magazine",
+    "file": "modules/content/content.routes.ts",
+    "snippet": ", authenticate, authorizeRoles('admin'), deleteArticleController ); "
+  },
+  {
+    "method": "GET",
+    "fullPath": "/api/v1/notifications/unread-count",
+    "normalized": "GET /api/v1/notifications/unread-count",
+    "module": "/api/v1/notifications",
+    "file": "modules/notification/notification.routes.ts",
+    "snippet": ", getUnreadCountController); "
+  },
+  {
+    "method": "GET",
+    "fullPath": "/api/v1/admin/reported-entities",
+    "normalized": "GET /api/v1/admin/reported-entities",
+    "module": "/api/v1/admin",
+    "file": "modules/admin/admin.routes.ts",
+    "snippet": ", getModerationQueueController); "
+  },
+  {
+    "method": "POST",
+    "fullPath": "/api/v1/admin/backups",
+    "normalized": "POST /api/v1/admin/backups",
+    "module": "/api/v1/admin/backups",
+    "file": "modules/backup/backup.routes.ts",
+    "snippet": ", runBackupController); "
+  },
+  {
+    "method": "POST",
+    "fullPath": "/api/v1/upload/property-images",
+    "normalized": "POST /api/v1/upload/property-images",
+    "module": "/api/v1/upload",
+    "file": "modules/upload/upload.routes.ts",
+    "snippet": ", uploadImageMemory.array('images', MEDIA_LIMITS.PROPERTY_MAX_IMAGES), validateMagicNumberMiddleware(['image/jpeg', 'image/png', 'image/webp']),"
+  },
+  {
+    "method": "POST",
+    "fullPath": "/api/v1/upload/property-videos",
+    "normalized": "POST /api/v1/upload/property-videos",
+    "module": "/api/v1/upload",
+    "file": "modules/upload/upload.routes.ts",
+    "snippet": ", uploadVideoMemory.array('videos', MEDIA_LIMITS.PROPERTY_MAX_VIDEOS), validateMagicNumberMiddleware(['video/mp4']), handleFileUploadControll"
+  },
+  {
+    "method": "POST",
+    "fullPath": "/api/v1/upload/price-sheet",
+    "normalized": "POST /api/v1/upload/price-sheet",
+    "module": "/api/v1/upload",
+    "file": "modules/upload/upload.routes.ts",
+    "snippet": ", uploadDocumentMemory.single('priceSheet'), validateMagicNumberMiddleware(['application/pdf']), handleFileUploadController ); // 3. Docu"
+  },
+  {
+    "method": "POST",
+    "fullPath": "/api/v1/upload/documents",
+    "normalized": "POST /api/v1/upload/documents",
+    "module": "/api/v1/upload",
+    "file": "modules/upload/upload.routes.ts",
+    "snippet": ", uploadDocumentMemory.fields([ { name: 'documents', maxCount: 10 }, { name: 'document', maxCount: 5 }, { name: 'file', maxCount: 5 "
+  },
+  {
+    "method": "POST",
+    "fullPath": "/api/v1/upload/brochures",
+    "normalized": "POST /api/v1/upload/brochures",
+    "module": "/api/v1/upload",
+    "file": "modules/upload/upload.routes.ts",
+    "snippet": ", uploadDocumentMemory.fields([ { name: 'brochures', maxCount: 10 }, { name: 'brochure', maxCount: 5 }, { name: 'file', maxCount: 5 "
+  },
+  {
+    "method": "POST",
+    "fullPath": "/api/v1/upload/profile-image",
+    "normalized": "POST /api/v1/upload/profile-image",
+    "module": "/api/v1/upload",
+    "file": "modules/upload/upload.routes.ts",
+    "snippet": ", uploadImageMemory.single('image'), validateMagicNumberMiddleware(['image/jpeg', 'image/png', 'image/webp']), validateImageQualityMiddleware"
+  },
+  {
+    "method": "POST",
+    "fullPath": "/api/v1/upload/presigned-url",
+    "normalized": "POST /api/v1/upload/presigned-url",
+    "module": "/api/v1/upload",
+    "file": "modules/upload/upload.routes.ts",
+    "snippet": ", validateRequest({ body: presignedUrlSchema }), generatePresignedUrlController ); // 7. Secure Legal Document Upload (with SHA-256 integrit"
+  },
+  {
+    "method": "POST",
+    "fullPath": "/api/v1/upload/document-secure",
+    "normalized": "POST /api/v1/upload/document-secure",
+    "module": "/api/v1/upload",
+    "file": "modules/upload/upload.routes.ts",
+    "snippet": ", uploadDocumentMemory.single('document'), validateMagicNumberMiddleware(['application/pdf', 'image/jpeg', 'image/png']), validateRequest({ b"
+  },
+  {
+    "method": "DELETE",
+    "fullPath": "/api/v1/upload/:key(*)",
+    "normalized": "DELETE /api/v1/upload/:param(*)",
+    "module": "/api/v1/upload",
+    "file": "modules/upload/upload.routes.ts",
+    "snippet": ", deleteUploadedFileController ); "
+  },
+  {
+    "method": "DELETE",
+    "fullPath": "/api/v1/upload",
+    "normalized": "DELETE /api/v1/upload",
+    "module": "/api/v1/upload",
+    "file": "modules/upload/upload.routes.ts",
+    "snippet": ", validateRequest({ body: deleteFileSchema }), deleteUploadedFileController ); "
+  },
+  {
+    "method": "POST",
+    "fullPath": "/api/v1/uploads/price-sheet",
+    "normalized": "POST /api/v1/uploads/price-sheet",
+    "module": "/api/v1/uploads",
+    "file": "modules/upload/upload.routes.ts",
+    "snippet": ", uploadDocumentMemory.single('priceSheet'), validateMagicNumberMiddleware(['application/pdf']), handleFileUploadController ); // 3. Docu"
+  },
+  {
+    "method": "DELETE",
+    "fullPath": "/api/v1/uploads/:key(*)",
+    "normalized": "DELETE /api/v1/uploads/:param(*)",
+    "module": "/api/v1/uploads",
+    "file": "modules/upload/upload.routes.ts",
+    "snippet": ", deleteUploadedFileController ); "
+  },
+  {
+    "method": "GET",
+    "fullPath": "/api/v1/backups",
+    "normalized": "GET /api/v1/backups",
+    "module": "/api/v1/backups",
+    "file": "modules/backup/backup.routes.ts",
+    "snippet": ", listBackupsController); "
+  },
+  {
+    "method": "POST",
+    "fullPath": "/api/v1/backups",
+    "normalized": "POST /api/v1/backups",
+    "module": "/api/v1/backups",
+    "file": "modules/backup/backup.routes.ts",
+    "snippet": ", runBackupController); "
+  },
+  {
+    "method": "POST",
+    "fullPath": "/api/v1/backups/run",
+    "normalized": "POST /api/v1/backups/run",
+    "module": "/api/v1/backups",
+    "file": "modules/backup/backup.routes.ts",
+    "snippet": ", runBackupController); "
+  },
+  {
+    "method": "GET",
+    "fullPath": "/api/v1/backups/:id",
+    "normalized": "GET /api/v1/backups/:param",
+    "module": "/api/v1/backups",
+    "file": "modules/backup/backup.routes.ts",
+    "snippet": ", getBackupController); "
+  },
+  {
+    "method": "GET",
+    "fullPath": "/api/v1/backups/:id/download",
+    "normalized": "GET /api/v1/backups/:param/download",
+    "module": "/api/v1/backups",
+    "file": "modules/backup/backup.routes.ts",
+    "snippet": ", downloadBackupController); "
+  },
+  {
+    "method": "GET",
+    "fullPath": "/api/v1/backups/:id/download-file",
+    "normalized": "GET /api/v1/backups/:param/download-file",
+    "module": "/api/v1/backups",
+    "file": "modules/backup/backup.routes.ts",
+    "snippet": ", downloadBackupFileController); "
+  },
+  {
+    "method": "POST",
+    "fullPath": "/api/v1/backups/:id/restore",
+    "normalized": "POST /api/v1/backups/:param/restore",
+    "module": "/api/v1/backups",
+    "file": "modules/backup/backup.routes.ts",
+    "snippet": ", restoreBackupController); "
+  },
+  {
+    "method": "DELETE",
+    "fullPath": "/api/v1/backups/:id",
+    "normalized": "DELETE /api/v1/backups/:param",
+    "module": "/api/v1/backups",
+    "file": "modules/backup/backup.routes.ts",
+    "snippet": ", deleteBackupController); "
+  }
+]
