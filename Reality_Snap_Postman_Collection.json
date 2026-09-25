@@ -14850,8 +14850,26 @@
                 "ai",
                 "vastu-analysis"
               ]
+            },
+            "description": "Evaluates Vastu Shastra compliance score (0-100), room directional alignments, and non-destructive remedies for on-demand custom floor plan parameters."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Success is true\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.success).to.eql(true);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
             }
-          }
+          ]
         },
         {
           "name": "Calculate Standalone Rental Yield & Cashflow",
@@ -14881,14 +14899,38 @@
                 "ai",
                 "rental-forecast"
               ]
+            },
+            "description": "Calculates gross/net rental yields, expected monthly rent ranges, operating expenses, and 3-year escalation cashflow projections for custom deal inputs."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Success is true\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.success).to.eql(true);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
             }
-          }
+          ]
         },
         {
           "name": "Get Property Negotiation Insights",
           "request": {
             "method": "GET",
-            "header": [],
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}",
+                "type": "text"
+              }
+            ],
             "url": {
               "raw": "{{baseUrl}}/ai/negotiation-insights/:propertyId",
               "host": [
@@ -14906,8 +14948,26 @@
                   "description": "Property ID"
                 }
               ]
+            },
+            "description": "Calculates Days on Market (DOM), compares listing price/sqft with locality comps, and generates recommended opening anchor offer, target closing price, and strategic non-price concessions."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Success is true\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.success).to.eql(true);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
             }
-          }
+          ]
         }
       ]
     },
