@@ -1,0 +1,4779 @@
+[
+  {
+    "folder": "01. Health",
+    "name": "Check Health Status",
+    "method": "GET",
+    "rawUrl": "{{baseUrl}}/health",
+    "cleanPath": "/api/v1/health",
+    "pathPattern": "/api/v1/health",
+    "hasBody": false,
+    "auth": {
+      "type": "noauth"
+    }
+  },
+  {
+    "folder": "02. Authentication > 01. Role Logins (Quick Switch)",
+    "name": "Login as Buyer (Demo)",
+    "method": "POST",
+    "rawUrl": "{{baseUrl}}/auth/login",
+    "cleanPath": "/api/v1/auth/login",
+    "pathPattern": "/api/v1/auth/login",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"email\": \"buyer@demo.com\",\n  \"password\": \"Demo@123\"\n}",
+    "auth": {
+      "type": "noauth"
+    }
+  },
+  {
+    "folder": "02. Authentication > 01. Role Logins (Quick Switch)",
+    "name": "Login as Agent (Demo)",
+    "method": "POST",
+    "rawUrl": "{{baseUrl}}/auth/login",
+    "cleanPath": "/api/v1/auth/login",
+    "pathPattern": "/api/v1/auth/login",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"email\": \"agent@demo.com\",\n  \"password\": \"Demo@123\"\n}",
+    "auth": {
+      "type": "noauth"
+    }
+  },
+  {
+    "folder": "02. Authentication > 01. Role Logins (Quick Switch)",
+    "name": "Login as Owner (Demo)",
+    "method": "POST",
+    "rawUrl": "{{baseUrl}}/auth/login",
+    "cleanPath": "/api/v1/auth/login",
+    "pathPattern": "/api/v1/auth/login",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"email\": \"owner@demo.com\",\n  \"password\": \"Demo@123\"\n}",
+    "auth": {
+      "type": "noauth"
+    }
+  },
+  {
+    "folder": "02. Authentication > 01. Role Logins (Quick Switch)",
+    "name": "Login as Builder (Demo)",
+    "method": "POST",
+    "rawUrl": "{{baseUrl}}/auth/login",
+    "cleanPath": "/api/v1/auth/login",
+    "pathPattern": "/api/v1/auth/login",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"email\": \"builder@demo.com\",\n  \"password\": \"Demo@123\"\n}",
+    "auth": {
+      "type": "noauth"
+    }
+  },
+  {
+    "folder": "02. Authentication > 01. Role Logins (Quick Switch)",
+    "name": "Login as Vendor (Demo)",
+    "method": "POST",
+    "rawUrl": "{{baseUrl}}/auth/login",
+    "cleanPath": "/api/v1/auth/login",
+    "pathPattern": "/api/v1/auth/login",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"email\": \"vendor@demo.com\",\n  \"password\": \"Demo@123\"\n}",
+    "auth": {
+      "type": "noauth"
+    }
+  },
+  {
+    "folder": "02. Authentication > 01. Role Logins (Quick Switch)",
+    "name": "Login as Admin (Demo)",
+    "method": "POST",
+    "rawUrl": "{{baseUrl}}/auth/login",
+    "cleanPath": "/api/v1/auth/login",
+    "pathPattern": "/api/v1/auth/login",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"email\": \"admin@demo.com\",\n  \"password\": \"Admin@123\"\n}",
+    "auth": {
+      "type": "noauth"
+    }
+  },
+  {
+    "folder": "02. Authentication > 01. Role Logins (Quick Switch)",
+    "name": "Google OAuth 2.0 Login / Sign-up",
+    "method": "POST",
+    "rawUrl": "{{baseUrl}}/auth/google",
+    "cleanPath": "/api/v1/auth/google",
+    "pathPattern": "/api/v1/auth/google",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"credential\": \"eyJhbGciOiJSUzI1NiIsImtpZCI6...\",\n  \"role\": \"buyer\"\n}",
+    "auth": {
+      "type": "noauth"
+    }
+  },
+  {
+    "folder": "02. Authentication > 01. Role Logins (Quick Switch)",
+    "name": "Login User (Generic / Custom)",
+    "method": "POST",
+    "rawUrl": "{{baseUrl}}/auth/login",
+    "cleanPath": "/api/v1/auth/login",
+    "pathPattern": "/api/v1/auth/login",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"email\": \"john.doe@example.com\",\n  \"password\": \"Password123!\"\n}",
+    "auth": {
+      "type": "noauth"
+    }
+  },
+  {
+    "folder": "02. Authentication > 02. Role Registrations",
+    "name": "Register Buyer Account",
+    "method": "POST",
+    "rawUrl": "{{baseUrl}}/auth/register",
+    "cleanPath": "/api/v1/auth/register",
+    "pathPattern": "/api/v1/auth/register",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"name\": \"Demo Buyer\",\n  \"email\": \"buyer.new@example.com\",\n  \"password\": \"Demo@123\",\n  \"phone\": \"+919876543210\",\n  \"role\": \"buyer\"\n}",
+    "auth": {
+      "type": "noauth"
+    }
+  },
+  {
+    "folder": "02. Authentication > 02. Role Registrations",
+    "name": "Register Agent Account",
+    "method": "POST",
+    "rawUrl": "{{baseUrl}}/auth/register",
+    "cleanPath": "/api/v1/auth/register",
+    "pathPattern": "/api/v1/auth/register",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"name\": \"Demo Agent\",\n  \"email\": \"agent.new@example.com\",\n  \"password\": \"Demo@123\",\n  \"phone\": \"+919876543211\",\n  \"role\": \"agent\"\n}",
+    "auth": {
+      "type": "noauth"
+    }
+  },
+  {
+    "folder": "02. Authentication > 02. Role Registrations",
+    "name": "Register Owner Account",
+    "method": "POST",
+    "rawUrl": "{{baseUrl}}/auth/register",
+    "cleanPath": "/api/v1/auth/register",
+    "pathPattern": "/api/v1/auth/register",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"name\": \"Demo Owner\",\n  \"email\": \"owner.new@example.com\",\n  \"password\": \"Demo@123\",\n  \"phone\": \"+919876543212\",\n  \"role\": \"owner\"\n}",
+    "auth": {
+      "type": "noauth"
+    }
+  },
+  {
+    "folder": "02. Authentication > 02. Role Registrations",
+    "name": "Register Builder Account",
+    "method": "POST",
+    "rawUrl": "{{baseUrl}}/auth/register",
+    "cleanPath": "/api/v1/auth/register",
+    "pathPattern": "/api/v1/auth/register",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"name\": \"Demo Builder\",\n  \"email\": \"builder.new@example.com\",\n  \"password\": \"Demo@123\",\n  \"phone\": \"+919876543213\",\n  \"role\": \"builder\"\n}",
+    "auth": {
+      "type": "noauth"
+    }
+  },
+  {
+    "folder": "02. Authentication > 02. Role Registrations",
+    "name": "Register Vendor Account",
+    "method": "POST",
+    "rawUrl": "{{baseUrl}}/auth/register",
+    "cleanPath": "/api/v1/auth/register",
+    "pathPattern": "/api/v1/auth/register",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"name\": \"Demo Vendor\",\n  \"email\": \"vendor.new@example.com\",\n  \"password\": \"Demo@123\",\n  \"phone\": \"+919876543214\",\n  \"role\": \"vendor\"\n}",
+    "auth": {
+      "type": "noauth"
+    }
+  },
+  {
+    "folder": "02. Authentication > 02. Role Registrations",
+    "name": "Register Admin Account (Dev/Test)",
+    "method": "POST",
+    "rawUrl": "{{baseUrl}}/auth/register",
+    "cleanPath": "/api/v1/auth/register",
+    "pathPattern": "/api/v1/auth/register",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"name\": \"Demo Admin\",\n  \"email\": \"admin.new@example.com\",\n  \"password\": \"Admin@123\",\n  \"phone\": \"+919876543215\",\n  \"role\": \"admin\"\n}",
+    "auth": {
+      "type": "noauth"
+    }
+  },
+  {
+    "folder": "02. Authentication > 02. Role Registrations",
+    "name": "Register User (Generic)",
+    "method": "POST",
+    "rawUrl": "{{baseUrl}}/auth/register",
+    "cleanPath": "/api/v1/auth/register",
+    "pathPattern": "/api/v1/auth/register",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"name\": \"John Doe\",\n  \"email\": \"john.doe@example.com\",\n  \"password\": \"Password123!\",\n  \"phone\": \"+919876543210\",\n  \"role\": \"buyer\"\n}",
+    "auth": {
+      "type": "noauth"
+    }
+  },
+  {
+    "folder": "02. Authentication > 03. Profile & Session Management",
+    "name": "Get Authenticated User Profile (Me)",
+    "method": "GET",
+    "rawUrl": "{{baseUrl}}/auth/me",
+    "cleanPath": "/api/v1/auth/me",
+    "pathPattern": "/api/v1/auth/me",
+    "hasBody": false
+  },
+  {
+    "folder": "02. Authentication > 03. Profile & Session Management",
+    "name": "Update Profile (PUT Alias)",
+    "method": "PUT",
+    "rawUrl": "{{baseUrl}}/auth/update-profile",
+    "cleanPath": "/api/v1/auth/update-profile",
+    "pathPattern": "/api/v1/auth/update-profile",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"name\": \"Updated Name User\",\n  \"phone\": \"+919876543299\",\n  \"preferences\": {\n    \"notifications\": true,\n    \"currency\": \"INR\",\n    \"language\": \"en\"\n  }\n}"
+  },
+  {
+    "folder": "02. Authentication > 03. Profile & Session Management",
+    "name": "Update Profile (PATCH Alias)",
+    "method": "PATCH",
+    "rawUrl": "{{baseUrl}}/auth/update-profile",
+    "cleanPath": "/api/v1/auth/update-profile",
+    "pathPattern": "/api/v1/auth/update-profile",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"name\": \"Patched User Name\"\n}"
+  },
+  {
+    "folder": "02. Authentication > 03. Profile & Session Management",
+    "name": "Refresh Access Token",
+    "method": "POST",
+    "rawUrl": "{{baseUrl}}/auth/refresh",
+    "cleanPath": "/api/v1/auth/refresh",
+    "pathPattern": "/api/v1/auth/refresh",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}",
+    "auth": {
+      "type": "noauth"
+    }
+  },
+  {
+    "folder": "02. Authentication > 03. Profile & Session Management",
+    "name": "Change Password (Authenticated)",
+    "method": "POST",
+    "rawUrl": "{{baseUrl}}/auth/password/change",
+    "cleanPath": "/api/v1/auth/password/change",
+    "pathPattern": "/api/v1/auth/password/change",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"currentPassword\": \"Password123!\",\n  \"newPassword\": \"NewSecurePassword123!\"\n}"
+  },
+  {
+    "folder": "02. Authentication > 03. Profile & Session Management",
+    "name": "Change Password (POST Alias)",
+    "method": "POST",
+    "rawUrl": "{{baseUrl}}/auth/change-password",
+    "cleanPath": "/api/v1/auth/change-password",
+    "pathPattern": "/api/v1/auth/change-password",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"currentPassword\": \"Password123!\",\n  \"newPassword\": \"NewSecurePassword123!\"\n}"
+  },
+  {
+    "folder": "02. Authentication > 03. Profile & Session Management",
+    "name": "Change Password (PUT Alias)",
+    "method": "PUT",
+    "rawUrl": "{{baseUrl}}/auth/change-password",
+    "cleanPath": "/api/v1/auth/change-password",
+    "pathPattern": "/api/v1/auth/change-password",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"currentPassword\": \"Password123!\",\n  \"newPassword\": \"NewSecurePassword123!\"\n}"
+  },
+  {
+    "folder": "02. Authentication > 03. Profile & Session Management",
+    "name": "List Active User Sessions",
+    "method": "GET",
+    "rawUrl": "{{baseUrl}}/auth/sessions",
+    "cleanPath": "/api/v1/auth/sessions",
+    "pathPattern": "/api/v1/auth/sessions",
+    "hasBody": false
+  },
+  {
+    "folder": "02. Authentication > 03. Profile & Session Management",
+    "name": "Revoke Specific Session",
+    "method": "DELETE",
+    "rawUrl": "{{baseUrl}}/auth/sessions/:sessionId",
+    "cleanPath": "/api/v1/auth/sessions/:sessionId",
+    "pathPattern": "/api/v1/auth/sessions/:id",
+    "hasBody": false
+  },
+  {
+    "folder": "02. Authentication > 03. Profile & Session Management",
+    "name": "Logout Everywhere (Revoke All Sessions)",
+    "method": "POST",
+    "rawUrl": "{{baseUrl}}/auth/logout-all",
+    "cleanPath": "/api/v1/auth/logout-all",
+    "pathPattern": "/api/v1/auth/logout-all",
+    "hasBody": false
+  },
+  {
+    "folder": "02. Authentication > 03. Profile & Session Management",
+    "name": "Logout User",
+    "method": "POST",
+    "rawUrl": "{{baseUrl}}/auth/logout",
+    "cleanPath": "/api/v1/auth/logout",
+    "pathPattern": "/api/v1/auth/logout",
+    "hasBody": false
+  },
+  {
+    "folder": "02. Authentication > 04. OTP & Email Verification Flow",
+    "name": "Request OTP (Email / Phone)",
+    "method": "POST",
+    "rawUrl": "{{baseUrl}}/auth/otp/request",
+    "cleanPath": "/api/v1/auth/otp/request",
+    "pathPattern": "/api/v1/auth/otp/request",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"identifier\": \"buyer@demo.com\",\n  \"type\": \"email\"\n}",
+    "auth": {
+      "type": "noauth"
+    }
+  },
+  {
+    "folder": "02. Authentication > 04. OTP & Email Verification Flow",
+    "name": "Send Phone OTP (Alias)",
+    "method": "POST",
+    "rawUrl": "{{baseUrl}}/auth/send-phone-otp",
+    "cleanPath": "/api/v1/auth/send-phone-otp",
+    "pathPattern": "/api/v1/auth/send-phone-otp",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"identifier\": \"+919876543210\",\n  \"type\": \"phone\"\n}",
+    "auth": {
+      "type": "noauth"
+    }
+  },
+  {
+    "folder": "02. Authentication > 04. OTP & Email Verification Flow",
+    "name": "Verify OTP",
+    "method": "POST",
+    "rawUrl": "{{baseUrl}}/auth/otp/verify",
+    "cleanPath": "/api/v1/auth/otp/verify",
+    "pathPattern": "/api/v1/auth/otp/verify",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"identifier\": \"buyer@demo.com\",\n  \"otp\": \"123456\",\n  \"type\": \"email\"\n}",
+    "auth": {
+      "type": "noauth"
+    }
+  },
+  {
+    "folder": "02. Authentication > 04. OTP & Email Verification Flow",
+    "name": "Verify Phone OTP (Alias)",
+    "method": "POST",
+    "rawUrl": "{{baseUrl}}/auth/verify-phone",
+    "cleanPath": "/api/v1/auth/verify-phone",
+    "pathPattern": "/api/v1/auth/verify-phone",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"identifier\": \"+919876543210\",\n  \"otp\": \"123456\",\n  \"type\": \"phone\"\n}",
+    "auth": {
+      "type": "noauth"
+    }
+  },
+  {
+    "folder": "02. Authentication > 04. OTP & Email Verification Flow",
+    "name": "Verify Email with OTP (Authenticated)",
+    "method": "POST",
+    "rawUrl": "{{baseUrl}}/auth/email/verify",
+    "cleanPath": "/api/v1/auth/email/verify",
+    "pathPattern": "/api/v1/auth/email/verify",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"otp\": \"123456\"\n}"
+  },
+  {
+    "folder": "02. Authentication > 04. OTP & Email Verification Flow",
+    "name": "Verify Email (Alias)",
+    "method": "POST",
+    "rawUrl": "{{baseUrl}}/auth/verify-email",
+    "cleanPath": "/api/v1/auth/verify-email",
+    "pathPattern": "/api/v1/auth/verify-email",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"otp\": \"123456\"\n}"
+  },
+  {
+    "folder": "02. Authentication > 05. Password Recovery Flow",
+    "name": "Forgot Password - Request OTP",
+    "method": "POST",
+    "rawUrl": "{{baseUrl}}/auth/password/forgot",
+    "cleanPath": "/api/v1/auth/password/forgot",
+    "pathPattern": "/api/v1/auth/password/forgot",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"email\": \"buyer@demo.com\"\n}",
+    "auth": {
+      "type": "noauth"
+    }
+  },
+  {
+    "folder": "02. Authentication > 05. Password Recovery Flow",
+    "name": "Forgot Password (Alias)",
+    "method": "POST",
+    "rawUrl": "{{baseUrl}}/auth/forgot-password",
+    "cleanPath": "/api/v1/auth/forgot-password",
+    "pathPattern": "/api/v1/auth/forgot-password",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"email\": \"buyer@demo.com\"\n}",
+    "auth": {
+      "type": "noauth"
+    }
+  },
+  {
+    "folder": "02. Authentication > 05. Password Recovery Flow",
+    "name": "Reset Password with OTP",
+    "method": "POST",
+    "rawUrl": "{{baseUrl}}/auth/password/reset",
+    "cleanPath": "/api/v1/auth/password/reset",
+    "pathPattern": "/api/v1/auth/password/reset",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"email\": \"buyer@demo.com\",\n  \"otp\": \"123456\",\n  \"newPassword\": \"NewSecurePassword123!\"\n}",
+    "auth": {
+      "type": "noauth"
+    }
+  },
+  {
+    "folder": "02. Authentication > 05. Password Recovery Flow",
+    "name": "Reset Password (Alias)",
+    "method": "POST",
+    "rawUrl": "{{baseUrl}}/auth/reset-password",
+    "cleanPath": "/api/v1/auth/reset-password",
+    "pathPattern": "/api/v1/auth/reset-password",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"email\": \"buyer@demo.com\",\n  \"otp\": \"123456\",\n  \"newPassword\": \"NewSecurePassword123!\"\n}",
+    "auth": {
+      "type": "noauth"
+    }
+  },
+  {
+    "folder": "02. Authentication > 06. Biometric Authentication",
+    "name": "Enable Biometric Authentication (Authenticated)",
+    "method": "POST",
+    "rawUrl": "{{baseUrl}}/auth/biometric/enable",
+    "cleanPath": "/api/v1/auth/biometric/enable",
+    "pathPattern": "/api/v1/auth/biometric/enable",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"deviceId\": \"iphone-15-pro-device-uid\",\n  \"deviceName\": \"My iPhone 15 Pro\",\n  \"publicKey\": \"optional-device-public-key\"\n}"
+  },
+  {
+    "folder": "02. Authentication > 06. Biometric Authentication",
+    "name": "Biometric Login & Session Refresh (Public)",
+    "method": "POST",
+    "rawUrl": "{{baseUrl}}/auth/biometric/login",
+    "cleanPath": "/api/v1/auth/biometric/login",
+    "pathPattern": "/api/v1/auth/biometric/login",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"deviceId\": \"iphone-15-pro-device-uid\",\n  \"biometricToken\": \"7f8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b\"\n}",
+    "auth": {
+      "type": "noauth"
+    }
+  },
+  {
+    "folder": "02. Authentication > 06. Biometric Authentication",
+    "name": "Disable Biometric Authentication (Authenticated)",
+    "method": "POST",
+    "rawUrl": "{{baseUrl}}/auth/biometric/disable",
+    "cleanPath": "/api/v1/auth/biometric/disable",
+    "pathPattern": "/api/v1/auth/biometric/disable",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"deviceId\": \"iphone-15-pro-device-uid\"\n}"
+  },
+  {
+    "folder": "03. User Management",
+    "name": "Get User Profile",
+    "method": "GET",
+    "rawUrl": "{{baseUrl}}/users/profile",
+    "cleanPath": "/api/v1/users/profile",
+    "pathPattern": "/api/v1/users/profile",
+    "hasBody": false
+  },
+  {
+    "folder": "03. User Management",
+    "name": "Update User Profile",
+    "method": "PATCH",
+    "rawUrl": "{{baseUrl}}/users/profile",
+    "cleanPath": "/api/v1/users/profile",
+    "pathPattern": "/api/v1/users/profile",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"name\": \"John Updated Doe\",\n  \"phone\": \"+919876543211\",\n  \"avatar\": \"https://example.com/images/avatar.jpg\"\n}"
+  },
+  {
+    "folder": "03. User Management",
+    "name": "Delete My Account",
+    "method": "DELETE",
+    "rawUrl": "{{baseUrl}}/users/me",
+    "cleanPath": "/api/v1/users/me",
+    "pathPattern": "/api/v1/users/me",
+    "hasBody": false
+  },
+  {
+    "folder": "03. User Management",
+    "name": "Change Password (User Route)",
+    "method": "POST",
+    "rawUrl": "{{baseUrl}}/users/change-password",
+    "cleanPath": "/api/v1/users/change-password",
+    "pathPattern": "/api/v1/users/change-password",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"currentPassword\": \"Password123!\",\n  \"newPassword\": \"NewSecurePassword123!\"\n}"
+  },
+  {
+    "folder": "03. User Management",
+    "name": "Toggle Save Property",
+    "method": "POST",
+    "rawUrl": "{{baseUrl}}/users/save-property/:propertyId",
+    "cleanPath": "/api/v1/users/save-property/:propertyId",
+    "pathPattern": "/api/v1/users/save-property/:id",
+    "hasBody": false
+  },
+  {
+    "folder": "03. User Management",
+    "name": "Save Search Criteria",
+    "method": "POST",
+    "rawUrl": "{{baseUrl}}/users/save-search",
+    "cleanPath": "/api/v1/users/save-search",
+    "pathPattern": "/api/v1/users/save-search",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"title\": \"3BHK Apartments in Gachibowli\",\n  \"query\": {\n    \"city\": \"Hyderabad\",\n    \"locality\": \"Gachibowli\",\n    \"bedrooms\": 3,\n    \"propertyType\": \"apartment\"\n  }\n}"
+  },
+  {
+    "folder": "03. User Management",
+    "name": "Get Saved Addresses",
+    "method": "GET",
+    "rawUrl": "{{baseUrl}}/users/addresses",
+    "cleanPath": "/api/v1/users/addresses",
+    "pathPattern": "/api/v1/users/addresses",
+    "hasBody": false
+  },
+  {
+    "folder": "03. User Management",
+    "name": "Add Saved Address",
+    "method": "POST",
+    "rawUrl": "{{baseUrl}}/users/addresses",
+    "cleanPath": "/api/v1/users/addresses",
+    "pathPattern": "/api/v1/users/addresses",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"label\": \"home\",\n  \"line1\": \"Flat 402, Highrise Heights\",\n  \"landmark\": \"Near Cyber Towers\",\n  \"locality\": \"HITECH City\",\n  \"city\": \"Hyderabad\",\n  \"state\": \"Telangana\",\n  \"pincode\": \"500081\",\n  \"isDefault\": true,\n  \"lat\": 17.4435,\n  \"lng\": 78.3772\n}"
+  },
+  {
+    "folder": "03. User Management",
+    "name": "Delete Saved Address",
+    "method": "DELETE",
+    "rawUrl": "{{baseUrl}}/users/addresses/:addressId",
+    "cleanPath": "/api/v1/users/addresses/:addressId",
+    "pathPattern": "/api/v1/users/addresses/:id",
+    "hasBody": false
+  },
+  {
+    "folder": "03. User Management",
+    "name": "Update Preferences",
+    "method": "PUT",
+    "rawUrl": "{{baseUrl}}/users/preferences",
+    "cleanPath": "/api/v1/users/preferences",
+    "pathPattern": "/api/v1/users/preferences",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"notifications\": true,\n  \"currency\": \"INR\",\n  \"language\": \"en\"\n}"
+  },
+  {
+    "folder": "03. User Management",
+    "name": "Get Search History",
+    "method": "GET",
+    "rawUrl": "{{baseUrl}}/users/search-history",
+    "cleanPath": "/api/v1/users/search-history",
+    "pathPattern": "/api/v1/users/search-history",
+    "hasBody": false
+  },
+  {
+    "folder": "03. User Management",
+    "name": "Submit KYC Document",
+    "method": "POST",
+    "rawUrl": "{{baseUrl}}/users/kyc",
+    "cleanPath": "/api/v1/users/kyc",
+    "pathPattern": "/api/v1/users/kyc",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"docType\": \"aadhaar\",\n  \"docNumberMasked\": \"XXXXXXXX1234\",\n  \"frontImageUrl\": \"https://cdn.realitysnap.com/documents/kyc-front.jpg\",\n  \"backImageUrl\": \"https://cdn.realitysnap.com/documents/kyc-back.jpg\"\n}"
+  },
+  {
+    "folder": "03. User Management",
+    "name": "Get KYC Verification Status",
+    "method": "GET",
+    "rawUrl": "{{baseUrl}}/users/kyc/status",
+    "cleanPath": "/api/v1/users/kyc/status",
+    "pathPattern": "/api/v1/users/kyc/status",
+    "hasBody": false
+  },
+  {
+    "folder": "03. User Management",
+    "name": "List Users (Admin Only)",
+    "method": "GET",
+    "rawUrl": "{{baseUrl}}/users?page=1&limit=20&search=john&role=buyer&isBanned=false",
+    "cleanPath": "/api/v1/users",
+    "pathPattern": "/api/v1/users",
+    "hasBody": false
+  },
+  {
+    "folder": "03. User Management",
+    "name": "Get User By ID (Admin Only)",
+    "method": "GET",
+    "rawUrl": "{{baseUrl}}/users/:id",
+    "cleanPath": "/api/v1/users/:id",
+    "pathPattern": "/api/v1/users/:id",
+    "hasBody": false
+  },
+  {
+    "folder": "03. User Management",
+    "name": "Update User (Admin Only)",
+    "method": "PATCH",
+    "rawUrl": "{{baseUrl}}/users/:id",
+    "cleanPath": "/api/v1/users/:id",
+    "pathPattern": "/api/v1/users/:id",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"name\": \"John Admin Update\",\n  \"phone\": \"+919876543210\",\n  \"role\": \"agent\",\n  \"isBanned\": false,\n  \"isActive\": true\n}"
+  },
+  {
+    "folder": "03. User Management",
+    "name": "Ban User (Admin Only)",
+    "method": "POST",
+    "rawUrl": "{{baseUrl}}/users/:id/ban",
+    "cleanPath": "/api/v1/users/:id/ban",
+    "pathPattern": "/api/v1/users/:id/ban",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"reason\": \"Violation of terms of service\"\n}"
+  },
+  {
+    "folder": "03. User Management",
+    "name": "Unban User (Admin Only)",
+    "method": "POST",
+    "rawUrl": "{{baseUrl}}/users/:id/unban",
+    "cleanPath": "/api/v1/users/:id/unban",
+    "pathPattern": "/api/v1/users/:id/unban",
+    "hasBody": false
+  },
+  {
+    "folder": "03. User Management",
+    "name": "Delete User (Admin Only)",
+    "method": "DELETE",
+    "rawUrl": "{{baseUrl}}/users/:id",
+    "cleanPath": "/api/v1/users/:id",
+    "pathPattern": "/api/v1/users/:id",
+    "hasBody": false
+  },
+  {
+    "folder": "03. User Management",
+    "name": "Clear Search History",
+    "method": "DELETE",
+    "rawUrl": "{{baseUrl}}/users/search-history",
+    "cleanPath": "/api/v1/users/search-history",
+    "pathPattern": "/api/v1/users/search-history",
+    "hasBody": false
+  },
+  {
+    "folder": "03. User Management",
+    "name": "Update User Profile (Full Replace)",
+    "method": "PUT",
+    "rawUrl": "{{baseUrl}}/users/profile",
+    "cleanPath": "/api/v1/users/profile",
+    "pathPattern": "/api/v1/users/profile",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"name\": \"John Doe Updated\",\n  \"phone\": \"+919876543210\",\n  \"avatar\": \"https://example.com/avatar.jpg\",\n  \"city\": \"Hyderabad\",\n  \"bio\": \"Active property investor looking for residential and commercial assets in Telangana.\",\n  \"preferences\": {\n    \"propertyTypes\": [\n      \"apartment\",\n      \"villa\"\n    ],\n    \"preferredCities\": [\n      \"Hyderabad\",\n      \"Bangalore\"\n    ],\n    \"priceRange\": {\n      \"min\": 5000000,\n      \"max\": 25000000\n    }\n  }\n}",
+    "auth": {
+      "type": "bearer",
+      "bearer": [
+        {
+          "key": "token",
+          "value": "{{authToken}}",
+          "type": "string"
+        }
+      ]
+    }
+  },
+  {
+    "folder": "04. Properties",
+    "name": "Search Properties by Custom Drawn Polygon (POST)",
+    "method": "POST",
+    "rawUrl": "{{baseUrl}}/properties/search-polygon",
+    "cleanPath": "/api/v1/properties/search-polygon",
+    "pathPattern": "/api/v1/properties/search-polygon",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"polygon\": [\n    [78.3200, 17.3900],\n    [78.3600, 17.3900],\n    [78.3600, 17.4300],\n    [78.3200, 17.4300],\n    [78.3200, 17.3900]\n  ],\n  \"city\": \"Hyderabad\",\n  \"listingType\": \"sale\",\n  \"propertyType\": \"apartment\",\n  \"bedrooms\": 3,\n  \"limit\": 50\n}"
+  },
+  {
+    "folder": "04. Properties",
+    "name": "Get Properties List (Catalogue with Filters)",
+    "method": "GET",
+    "rawUrl": "{{baseUrl}}/properties?status=available&city=Hyderabad&locality=Gachibowli&listingType=sale&propertyType=apartment&minPrice=5000000&maxPrice=25000000&bedrooms=3&search=luxury&nearLat=17.4401&nearLng=78.3489&radiusKm=10&page=1&limit=10&sort=newest",
+    "cleanPath": "/api/v1/properties",
+    "pathPattern": "/api/v1/properties",
+    "hasBody": false,
+    "auth": {
+      "type": "noauth"
+    }
+  },
+  {
+    "folder": "04. Properties",
+    "name": "Get Consolidated Explore Bundle",
+    "method": "GET",
+    "rawUrl": "{{baseUrl}}/properties/explore-bundle?city=Hyderabad",
+    "cleanPath": "/api/v1/properties/explore-bundle",
+    "pathPattern": "/api/v1/properties/explore-bundle",
+    "hasBody": false,
+    "auth": {
+      "type": "noauth"
+    }
+  },
+  {
+    "folder": "04. Properties",
+    "name": "Get Featured Properties",
+    "method": "GET",
+    "rawUrl": "{{baseUrl}}/properties/featured",
+    "cleanPath": "/api/v1/properties/featured",
+    "pathPattern": "/api/v1/properties/featured",
+    "hasBody": false,
+    "auth": {
+      "type": "noauth"
+    }
+  },
+  {
+    "folder": "04. Properties",
+    "name": "Get Nearby Properties",
+    "method": "GET",
+    "rawUrl": "{{baseUrl}}/properties/nearby?lat=17.4401&lng=78.3489&maxDistanceKm=10",
+    "cleanPath": "/api/v1/properties/nearby",
+    "pathPattern": "/api/v1/properties/nearby",
+    "hasBody": false,
+    "auth": {
+      "type": "noauth"
+    }
+  },
+  {
+    "folder": "04. Properties",
+    "name": "Get Properties in Map Bounding Box",
+    "method": "GET",
+    "rawUrl": "{{baseUrl}}/properties/map?swLat=17.4000&swLng=78.3000&neLat=17.5000&neLng=78.4000",
+    "cleanPath": "/api/v1/properties/map",
+    "pathPattern": "/api/v1/properties/map",
+    "hasBody": false,
+    "auth": {
+      "type": "noauth"
+    }
+  },
+  {
+    "folder": "04. Properties",
+    "name": "Compare Properties by Query IDs",
+    "method": "GET",
+    "rawUrl": "{{baseUrl}}/properties/compare?ids=650000000000000000000002,650000000000000000000099",
+    "cleanPath": "/api/v1/properties/compare",
+    "pathPattern": "/api/v1/properties/compare",
+    "hasBody": false,
+    "auth": {
+      "type": "noauth"
+    }
+  },
+  {
+    "folder": "04. Properties",
+    "name": "Get Locality Statistics",
+    "method": "GET",
+    "rawUrl": "{{baseUrl}}/properties/locality-stats",
+    "cleanPath": "/api/v1/properties/locality-stats",
+    "pathPattern": "/api/v1/properties/locality-stats",
+    "hasBody": false,
+    "auth": {
+      "type": "noauth"
+    }
+  },
+  {
+    "folder": "04. Properties",
+    "name": "Get My Listings (Seller / Agent)",
+    "method": "GET",
+    "rawUrl": "{{baseUrl}}/properties/my-listings",
+    "cleanPath": "/api/v1/properties/my-listings",
+    "pathPattern": "/api/v1/properties/my-listings",
+    "hasBody": false
+  },
+  {
+    "folder": "04. Properties",
+    "name": "Get My Saved Properties",
+    "method": "GET",
+    "rawUrl": "{{baseUrl}}/properties/saved",
+    "cleanPath": "/api/v1/properties/saved",
+    "pathPattern": "/api/v1/properties/saved",
+    "hasBody": false
+  },
+  {
+    "folder": "04. Properties",
+    "name": "Get Property Details by ID",
+    "method": "GET",
+    "rawUrl": "{{baseUrl}}/properties/:id",
+    "cleanPath": "/api/v1/properties/:id",
+    "pathPattern": "/api/v1/properties/:id",
+    "hasBody": false,
+    "auth": {
+      "type": "noauth"
+    }
+  },
+  {
+    "folder": "04. Properties",
+    "name": "Create New Property Listing",
+    "method": "POST",
+    "rawUrl": "{{baseUrl}}/properties",
+    "cleanPath": "/api/v1/properties",
+    "pathPattern": "/api/v1/properties",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"title\": \"Luxurious 3BHK Apartment in Gachibowli\",\n  \"description\": \"Spacious 3 BHK apartment with high-end amenities, club house, and 24/7 security.\",\n  \"price\": 12500000,\n  \"listingType\": \"sale\",\n  \"propertyType\": \"apartment\",\n  \"propertySubType\": \"penthouse\",\n  \"address\": {\n    \"line1\": \"Flat 501, Oak Tower\",\n    \"locality\": \"Gachibowli\",\n    \"city\": \"Hyderabad\",\n    \"state\": \"Telangana\",\n    \"pincode\": \"500032\",\n    \"country\": \"India\",\n    \"street\": \"ISB Road\",\n    \"landmark\": \"Near DLF Cybercity\"\n  },\n  \"location\": {\n    \"type\": \"Point\",\n    \"coordinates\": [\n      78.3489,\n      17.4401\n    ]\n  },\n  \"features\": {\n    \"bedrooms\": 3,\n    \"bathrooms\": 3,\n    \"balconies\": 2,\n    \"areaSqFt\": 1850,\n    \"furnishing\": \"semi-furnished\",\n    \"parking\": 2,\n    \"floor\": 5,\n    \"floorNumber\": 5,\n    \"totalFloors\": 15,\n    \"facing\": \"north_east\",\n    \"age\": \"1_to_3\",\n    \"possessionStatus\": \"ready_to_move\"\n  },\n  \"amenities\": [\n    \"Swimming Pool\",\n    \"Gym\",\n    \"Clubhouse\",\n    \"24x7 Power Backup\",\n    \"Security\"\n  ],\n  \"media\": [\n    {\n      \"url\": \"https://images.unsplash.com/photo-1545324418-cc1a3fa10c00\",\n      \"thumbnailUrl\": \"https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?w=200\",\n      \"caption\": \"Living Room View\",\n      \"order\": 1\n    }\n  ],\n  \"videoUrl\": \"https://www.youtube.com/watch?v=sample\",\n  \"builder\": \"{{builderId}}\",\n  \"project\": \"{{projectId}}\"\n}"
+  },
+  {
+    "folder": "04. Properties",
+    "name": "Create Property with Parcel Polygon (Aerial Outline)",
+    "method": "POST",
+    "rawUrl": "{{baseUrl}}/properties",
+    "cleanPath": "/api/v1/properties",
+    "pathPattern": "/api/v1/properties",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"title\": \"Commercial Plot in Kokapet Financial District\",\n  \"description\": \"Prime 2.5 acre commercial plot with satellite parcel boundary outline, clear title, and RERA approval.\",\n  \"price\": 85000000,\n  \"listingType\": \"sale\",\n  \"propertyType\": \"commercial_plot\",\n  \"address\": {\n    \"line1\": \"Plot 42, Sector 2\",\n    \"locality\": \"Kokapet\",\n    \"city\": \"Hyderabad\",\n    \"state\": \"Telangana\",\n    \"pincode\": \"500075\",\n    \"country\": \"India\"\n  },\n  \"location\": {\n    \"type\": \"Point\",\n    \"coordinates\": [\n      78.3305,\n      17.4005\n    ]\n  },\n  \"parcelPolygon\": {\n    \"type\": \"Polygon\",\n    \"coordinates\": [\n      [\n        [78.3300, 17.4000],\n        [78.33094, 17.4000],\n        [78.33094, 17.4009],\n        [78.3300, 17.4009],\n        [78.3300, 17.4000]\n      ]\n    ]\n  },\n  \"features\": {\n    \"areaSqFt\": 108000,\n    \"facing\": \"north_east\",\n    \"possessionStatus\": \"ready_to_construct\"\n  },\n  \"amenities\": [\n    \"60ft Main Road Access\",\n    \"Underground Electricity\",\n    \"Clear Title\",\n    \"RERA Approved\"\n  ]\n}"
+  },
+  {
+    "folder": "04. Properties",
+    "name": "Update Property Listing (Full - PUT)",
+    "method": "PUT",
+    "rawUrl": "{{baseUrl}}/properties/:id",
+    "cleanPath": "/api/v1/properties/:id",
+    "pathPattern": "/api/v1/properties/:id",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"title\": \"Updated Luxury 3BHK Apartment in Gachibowli\",\n  \"price\": 13000000,\n  \"features\": {\n    \"bedrooms\": 3,\n    \"bathrooms\": 3,\n    \"areaSqFt\": 1850,\n    \"furnishing\": \"fully-furnished\",\n    \"floorNumber\": 5,\n    \"facing\": \"north_east\",\n    \"age\": \"1_to_3\",\n    \"possessionStatus\": \"ready_to_move\"\n  }\n}"
+  },
+  {
+    "folder": "04. Properties",
+    "name": "Update Property Listing (Partial - PATCH)",
+    "method": "PATCH",
+    "rawUrl": "{{baseUrl}}/properties/:id",
+    "cleanPath": "/api/v1/properties/:id",
+    "pathPattern": "/api/v1/properties/:id",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"title\": \"Updated Luxury 3BHK Apartment\",\n  \"price\": 13000000\n}"
+  },
+  {
+    "folder": "04. Properties",
+    "name": "Delete Property Listing",
+    "method": "DELETE",
+    "rawUrl": "{{baseUrl}}/properties/:id",
+    "cleanPath": "/api/v1/properties/:id",
+    "pathPattern": "/api/v1/properties/:id",
+    "hasBody": false
+  },
+  {
+    "folder": "04. Properties",
+    "name": "Get Property Listing Analytics",
+    "method": "GET",
+    "rawUrl": "{{baseUrl}}/properties/:id/analytics",
+    "cleanPath": "/api/v1/properties/:id/analytics",
+    "pathPattern": "/api/v1/properties/:id/analytics",
+    "hasBody": false
+  },
+  {
+    "folder": "04. Properties",
+    "name": "Update Listing Status (Available/Sold/Rented)",
+    "method": "PUT",
+    "rawUrl": "{{baseUrl}}/properties/:id/status",
+    "cleanPath": "/api/v1/properties/:id/status",
+    "pathPattern": "/api/v1/properties/:id/status",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"status\": \"available\"\n}"
+  },
+  {
+    "folder": "04. Properties",
+    "name": "Upgrade Listing Tier (Basic/Featured/Premium)",
+    "method": "PUT",
+    "rawUrl": "{{baseUrl}}/properties/:id/upgrade",
+    "cleanPath": "/api/v1/properties/:id/upgrade",
+    "pathPattern": "/api/v1/properties/:id/upgrade",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"listingTier\": \"featured\"\n}"
+  },
+  {
+    "folder": "04. Properties",
+    "name": "Report Listing (Spam/Fraud)",
+    "method": "POST",
+    "rawUrl": "{{baseUrl}}/properties/:id/report",
+    "cleanPath": "/api/v1/properties/:id/report",
+    "pathPattern": "/api/v1/properties/:id/report",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"reason\": \"Incorrect price information\",\n  \"description\": \"The quoted price is different from actual site visit quote.\"\n}"
+  },
+  {
+    "folder": "04. Properties",
+    "name": "Get Sold Properties (/properties/sold)",
+    "method": "GET",
+    "rawUrl": "{{baseUrl}}/properties/sold",
+    "cleanPath": "/api/v1/properties/sold",
+    "pathPattern": "/api/v1/properties/sold",
+    "hasBody": false,
+    "auth": {
+      "type": "noauth"
+    }
+  },
+  {
+    "folder": "04. Properties",
+    "name": "Get Rented Properties (/properties/rented)",
+    "method": "GET",
+    "rawUrl": "{{baseUrl}}/properties/rented",
+    "cleanPath": "/api/v1/properties/rented",
+    "pathPattern": "/api/v1/properties/rented",
+    "hasBody": false,
+    "auth": {
+      "type": "noauth"
+    }
+  },
+  {
+    "folder": "04. Properties",
+    "name": "Get In-Auction Properties (/properties/in-auction)",
+    "method": "GET",
+    "rawUrl": "{{baseUrl}}/properties/in-auction",
+    "cleanPath": "/api/v1/properties/in-auction",
+    "pathPattern": "/api/v1/properties/in-auction",
+    "hasBody": false,
+    "auth": {
+      "type": "noauth"
+    }
+  },
+  {
+    "folder": "04. Properties",
+    "name": "Get Property Hotspots & Locality Trends",
+    "method": "GET",
+    "rawUrl": "{{baseUrl}}/properties/hotspots?city=Hyderabad&limit=10",
+    "cleanPath": "/api/v1/properties/hotspots",
+    "pathPattern": "/api/v1/properties/hotspots",
+    "hasBody": false,
+    "auth": {
+      "type": "noauth"
+    }
+  },
+  {
+    "folder": "04. Properties",
+    "name": "Search Properties by Geo-Polygon Bounding",
+    "method": "GET",
+    "rawUrl": "{{baseUrl}}/properties/search-polygon?polygon=[[78.34,17.44],[78.38,17.44],[78.38,17.48],[78.34,17.48],[78.34,17.44]]",
+    "cleanPath": "/api/v1/properties/search-polygon",
+    "pathPattern": "/api/v1/properties/search-polygon",
+    "hasBody": false,
+    "auth": {
+      "type": "noauth"
+    }
+  },
+  {
+    "folder": "04. Properties",
+    "name": "Get Top Lending Banks for Properties",
+    "method": "GET",
+    "rawUrl": "{{baseUrl}}/properties/top-banks?limit=20&status=active",
+    "cleanPath": "/api/v1/properties/top-banks",
+    "pathPattern": "/api/v1/properties/top-banks",
+    "hasBody": false,
+    "auth": {
+      "type": "noauth"
+    }
+  },
+  {
+    "folder": "05. Builders",
+    "name": "Get Builders List",
+    "method": "GET",
+    "rawUrl": "{{baseUrl}}/builders?city=Hyderabad&search=Prestige&isVerified=true&page=1&limit=10",
+    "cleanPath": "/api/v1/builders",
+    "pathPattern": "/api/v1/builders",
+    "hasBody": false,
+    "auth": {
+      "type": "noauth"
+    }
+  },
+  {
+    "folder": "05. Builders",
+    "name": "Get Builder Details by ID",
+    "method": "GET",
+    "rawUrl": "{{baseUrl}}/builders/:id",
+    "cleanPath": "/api/v1/builders/:id",
+    "pathPattern": "/api/v1/builders/:id",
+    "hasBody": false,
+    "auth": {
+      "type": "noauth"
+    }
+  },
+  {
+    "folder": "05. Builders",
+    "name": "Create Builder Profile",
+    "method": "POST",
+    "rawUrl": "{{baseUrl}}/builders",
+    "cleanPath": "/api/v1/builders",
+    "pathPattern": "/api/v1/builders",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"name\": \"Aparna Constructions\",\n  \"logo\": \"https://example.com/logos/aparna.png\",\n  \"description\": \"Leading real estate builder in South India with over 25 years of experience.\",\n  \"establishedYear\": 1996,\n  \"contactEmail\": \"info@aparnaconstructions.com\",\n  \"contactPhone\": \"+914023351484\",\n  \"website\": \"https://www.aparnaconstructions.com\",\n  \"city\": \"Hyderabad\"\n}"
+  },
+  {
+    "folder": "05. Builders",
+    "name": "Update Builder Profile",
+    "method": "PATCH",
+    "rawUrl": "{{baseUrl}}/builders/:id",
+    "cleanPath": "/api/v1/builders/:id",
+    "pathPattern": "/api/v1/builders/:id",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"description\": \"Updated description for Aparna Constructions with new portfolio details.\",\n  \"contactPhone\": \"+914023351485\"\n}"
+  },
+  {
+    "folder": "05. Builders",
+    "name": "Verify Builder Badge (Admin Only)",
+    "method": "PATCH",
+    "rawUrl": "{{baseUrl}}/builders/:id/verify",
+    "cleanPath": "/api/v1/builders/:id/verify",
+    "pathPattern": "/api/v1/builders/:id/verify",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"isVerified\": true\n}"
+  },
+  {
+    "folder": "05. Builders",
+    "name": "Delete Builder Profile",
+    "method": "DELETE",
+    "rawUrl": "{{baseUrl}}/builders/:id",
+    "cleanPath": "/api/v1/builders/:id",
+    "pathPattern": "/api/v1/builders/:id",
+    "hasBody": false
+  },
+  {
+    "folder": "05. Builders",
+    "name": "Get My Builder Profile",
+    "method": "GET",
+    "rawUrl": "{{baseUrl}}/builders/my-profile",
+    "cleanPath": "/api/v1/builders/my-profile",
+    "pathPattern": "/api/v1/builders/my-profile",
+    "hasBody": false,
+    "auth": {
+      "type": "bearer",
+      "bearer": [
+        {
+          "key": "token",
+          "value": "{{authToken}}",
+          "type": "string"
+        }
+      ]
+    }
+  },
+  {
+    "folder": "05. Builders",
+    "name": "Get Builder Projects",
+    "method": "GET",
+    "rawUrl": "{{baseUrl}}/builders/{{builderId}}/projects",
+    "cleanPath": "/api/v1/builders/{{builderId}}/projects",
+    "pathPattern": "/api/v1/builders/:id/projects",
+    "hasBody": false
+  },
+  {
+    "folder": "05. Builders",
+    "name": "Update Builder Profile (PUT)",
+    "method": "PUT",
+    "rawUrl": "{{baseUrl}}/builders/{{builderId}}",
+    "cleanPath": "/api/v1/builders/{{builderId}}",
+    "pathPattern": "/api/v1/builders/:id",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"name\": \"Prestige Group Updated\",\n  \"city\": \"Bangalore\"\n}",
+    "auth": {
+      "type": "bearer",
+      "bearer": [
+        {
+          "key": "token",
+          "value": "{{authToken}}",
+          "type": "string"
+        }
+      ]
+    }
+  },
+  {
+    "folder": "05. Builders",
+    "name": "Add Builder Award",
+    "method": "POST",
+    "rawUrl": "{{baseUrl}}/builders/{{builderId}}/awards",
+    "cleanPath": "/api/v1/builders/{{builderId}}/awards",
+    "pathPattern": "/api/v1/builders/:id/awards",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"title\": \"CREDAI National Real Estate Excellence Award 2025\",\n  \"issuedBy\": \"CREDAI National Conclave\",\n  \"year\": 2025,\n  \"category\": \"architecture\",\n  \"certificateUrl\": \"https://example.com/certificates/credai-2025.pdf\"\n}"
+  },
+  {
+    "folder": "05. Builders",
+    "name": "Verify Builder Award (Admin)",
+    "method": "PATCH",
+    "rawUrl": "{{baseUrl}}/builders/{{builderId}}/awards/650000000000000000000099/verify",
+    "cleanPath": "/api/v1/builders/{{builderId}}/awards/650000000000000000000099/verify",
+    "pathPattern": "/api/v1/builders/:id/awards/650000000000000000000099/verify",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"isVerified\": true\n}"
+  },
+  {
+    "folder": "05. Builders",
+    "name": "Delete Builder Award",
+    "method": "DELETE",
+    "rawUrl": "{{baseUrl}}/builders/{{builderId}}/awards/650000000000000000000099",
+    "cleanPath": "/api/v1/builders/{{builderId}}/awards/650000000000000000000099",
+    "pathPattern": "/api/v1/builders/:id/awards/650000000000000000000099",
+    "hasBody": false
+  },
+  {
+    "folder": "05. Builders",
+    "name": "Add Builder Award",
+    "method": "POST",
+    "rawUrl": "{{baseUrl}}/builders/{{builderId}}/awards",
+    "cleanPath": "/api/v1/builders/{{builderId}}/awards",
+    "pathPattern": "/api/v1/builders/:id/awards",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"title\": \"Excellence in Sustainable Architecture 2026\",\n  \"issuedBy\": \"Indian Green Building Council (IGBC)\",\n  \"year\": 2026,\n  \"category\": \"sustainability\",\n  \"certificateUrl\": \"https://example.com/certificates/igbc_2026.pdf\"\n}",
+    "auth": {
+      "type": "bearer",
+      "bearer": [
+        {
+          "key": "token",
+          "value": "{{builderToken}}",
+          "type": "string"
+        }
+      ]
+    }
+  },
+  {
+    "folder": "05. Builders",
+    "name": "Remove Builder Award",
+    "method": "DELETE",
+    "rawUrl": "{{baseUrl}}/builders/{{builderId}}/awards/:awardId",
+    "cleanPath": "/api/v1/builders/{{builderId}}/awards/:awardId",
+    "pathPattern": "/api/v1/builders/:id/awards/:id",
+    "hasBody": false,
+    "auth": {
+      "type": "bearer",
+      "bearer": [
+        {
+          "key": "token",
+          "value": "{{builderToken}}",
+          "type": "string"
+        }
+      ]
+    }
+  },
+  {
+    "folder": "05. Builders",
+    "name": "Verify Builder Award (Admin)",
+    "method": "PATCH",
+    "rawUrl": "{{baseUrl}}/builders/{{builderId}}/awards/:awardId/verify",
+    "cleanPath": "/api/v1/builders/{{builderId}}/awards/:awardId/verify",
+    "pathPattern": "/api/v1/builders/:id/awards/:id/verify",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"isVerified\": true\n}",
+    "auth": {
+      "type": "bearer",
+      "bearer": [
+        {
+          "key": "token",
+          "value": "{{adminToken}}",
+          "type": "string"
+        }
+      ]
+    }
+  },
+  {
+    "folder": "05. Builders",
+    "name": "Add Builder Accreditation",
+    "method": "POST",
+    "rawUrl": "{{baseUrl}}/builders/{{builderId}}/accreditations",
+    "cleanPath": "/api/v1/builders/{{builderId}}/accreditations",
+    "pathPattern": "/api/v1/builders/:id/accreditations",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"name\": \"ISO 9001:2015 Quality Management\",\n  \"body\": \"International Organization for Standardization\",\n  \"certificateUrl\": \"https://example.com/certificates/iso9001.pdf\",\n  \"validUntil\": \"2028-12-31T23:59:59.999Z\"\n}",
+    "auth": {
+      "type": "bearer",
+      "bearer": [
+        {
+          "key": "token",
+          "value": "{{builderToken}}",
+          "type": "string"
+        }
+      ]
+    }
+  },
+  {
+    "folder": "05. Builders",
+    "name": "Remove Builder Accreditation",
+    "method": "DELETE",
+    "rawUrl": "{{baseUrl}}/builders/{{builderId}}/accreditations/:accreditationId",
+    "cleanPath": "/api/v1/builders/{{builderId}}/accreditations/:accreditationId",
+    "pathPattern": "/api/v1/builders/:id/accreditations/:id",
+    "hasBody": false,
+    "auth": {
+      "type": "bearer",
+      "bearer": [
+        {
+          "key": "token",
+          "value": "{{builderToken}}",
+          "type": "string"
+        }
+      ]
+    }
+  },
+  {
+    "folder": "05. Builders",
+    "name": "Verify Builder Accreditation (Admin)",
+    "method": "PATCH",
+    "rawUrl": "{{baseUrl}}/builders/{{builderId}}/accreditations/:accreditationId/verify",
+    "cleanPath": "/api/v1/builders/{{builderId}}/accreditations/:accreditationId/verify",
+    "pathPattern": "/api/v1/builders/:id/accreditations/:id/verify",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"isVerified\": true\n}",
+    "auth": {
+      "type": "bearer",
+      "bearer": [
+        {
+          "key": "token",
+          "value": "{{adminToken}}",
+          "type": "string"
+        }
+      ]
+    }
+  },
+  {
+    "folder": "06. Projects > 01. Public Discovery & Query Endpoints",
+    "name": "Get Projects List",
+    "method": "GET",
+    "rawUrl": "{{baseUrl}}/projects?city=Bangalore&locality=Whitefield&projectType=residential&status=under_construction&minPrice=5000000&maxPrice=20000000&isFeatured=true&sort=newest&page=1&limit=10",
+    "cleanPath": "/api/v1/projects",
+    "pathPattern": "/api/v1/projects",
+    "hasBody": false
+  },
+  {
+    "folder": "06. Projects > 01. Public Discovery & Query Endpoints",
+    "name": "Get Project Details by ID",
+    "method": "GET",
+    "rawUrl": "{{baseUrl}}/projects/{{projectId}}",
+    "cleanPath": "/api/v1/projects/{{projectId}}",
+    "pathPattern": "/api/v1/projects/:id",
+    "hasBody": false
+  },
+  {
+    "folder": "06. Projects > 01. Public Discovery & Query Endpoints",
+    "name": "Get Project Details by Slug",
+    "method": "GET",
+    "rawUrl": "{{baseUrl}}/projects/slug/:slug",
+    "cleanPath": "/api/v1/projects/slug/:slug",
+    "pathPattern": "/api/v1/projects/slug/:id",
+    "hasBody": false
+  },
+  {
+    "folder": "06. Projects > 01. Public Discovery & Query Endpoints",
+    "name": "Download Project PDF Brochure",
+    "method": "GET",
+    "rawUrl": "{{baseUrl}}/projects/{{projectId}}/brochure",
+    "cleanPath": "/api/v1/projects/{{projectId}}/brochure",
+    "pathPattern": "/api/v1/projects/:id/brochure",
+    "hasBody": false
+  },
+  {
+    "folder": "06. Projects > 01. Public Discovery & Query Endpoints",
+    "name": "Compare Projects Side-by-Side",
+    "method": "POST",
+    "rawUrl": "{{baseUrl}}/projects/compare",
+    "cleanPath": "/api/v1/projects/compare",
+    "pathPattern": "/api/v1/projects/compare",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"projectIds\": [\n    \"{{projectId}}\",\n    \"650000000000000000000005\"\n  ]\n}"
+  },
+  {
+    "folder": "06. Projects > 01. Public Discovery & Query Endpoints",
+    "name": "Search Projects by Map Polygon",
+    "method": "POST",
+    "rawUrl": "{{baseUrl}}/projects/search-polygon",
+    "cleanPath": "/api/v1/projects/search-polygon",
+    "pathPattern": "/api/v1/projects/search-polygon",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"polygon\": [\n    [77.74, 12.93],\n    [77.76, 12.93],\n    [77.76, 12.95],\n    [77.74, 12.95],\n    [77.74, 12.93]\n  ],\n  \"projectType\": \"residential\",\n  \"status\": \"under_construction\",\n  \"page\": 1,\n  \"limit\": 20\n}"
+  },
+  {
+    "folder": "06. Projects > 01. Public Discovery & Query Endpoints",
+    "name": "Get Project Properties / Units",
+    "method": "GET",
+    "rawUrl": "{{baseUrl}}/projects/{{projectId}}/properties?page=1&limit=10",
+    "cleanPath": "/api/v1/projects/{{projectId}}/properties",
+    "pathPattern": "/api/v1/projects/:id/properties",
+    "hasBody": false
+  },
+  {
+    "folder": "06. Projects > 01. Public Discovery & Query Endpoints",
+    "name": "Get Comparable Projects",
+    "method": "GET",
+    "rawUrl": "{{baseUrl}}/projects/{{projectId}}/comparable",
+    "cleanPath": "/api/v1/projects/{{projectId}}/comparable",
+    "pathPattern": "/api/v1/projects/:id/comparable",
+    "hasBody": false
+  },
+  {
+    "folder": "06. Projects > 01. Public Discovery & Query Endpoints",
+    "name": "Get Project Stats",
+    "method": "GET",
+    "rawUrl": "{{baseUrl}}/projects/stats",
+    "cleanPath": "/api/v1/projects/stats",
+    "pathPattern": "/api/v1/projects/stats",
+    "hasBody": false
+  },
+  {
+    "folder": "06. Projects > 02. Site Visit Booking & Scheduling",
+    "name": "Book Site Visit Appointment",
+    "method": "POST",
+    "rawUrl": "{{baseUrl}}/projects/{{projectId}}/visit",
+    "cleanPath": "/api/v1/projects/{{projectId}}/visit",
+    "pathPattern": "/api/v1/projects/:id/visit",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"name\": \"Rohan Sharma\",\n  \"email\": \"rohan.sharma@example.com\",\n  \"phone\": \"9876543210\",\n  \"preferredDate\": \"2026-09-15T00:00:00.000Z\",\n  \"preferredTimeSlot\": \"10:00 AM - 12:00 PM\",\n  \"attendeesCount\": 2,\n  \"notes\": \"Interested in 3 BHK lake-facing units.\"\n}"
+  },
+  {
+    "folder": "06. Projects > 02. Site Visit Booking & Scheduling",
+    "name": "Get Scheduled Site Visits (Builder)",
+    "method": "GET",
+    "rawUrl": "{{baseUrl}}/projects/{{projectId}}/visits?status=scheduled&page=1&limit=20",
+    "cleanPath": "/api/v1/projects/{{projectId}}/visits",
+    "pathPattern": "/api/v1/projects/:id/visits",
+    "hasBody": false
+  },
+  {
+    "folder": "06. Projects > 02. Site Visit Booking & Scheduling",
+    "name": "Update Site Visit Status (Builder)",
+    "method": "PATCH",
+    "rawUrl": "{{baseUrl}}/projects/{{projectId}}/visits/:visitId",
+    "cleanPath": "/api/v1/projects/{{projectId}}/visits/:visitId",
+    "pathPattern": "/api/v1/projects/:id/visits/:id",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"status\": \"completed\"\n}"
+  },
+  {
+    "folder": "06. Projects > 03. Project Lifecycle & Management (Builder / Admin)",
+    "name": "Get My Projects (Builder)",
+    "method": "GET",
+    "rawUrl": "{{baseUrl}}/projects/my-projects",
+    "cleanPath": "/api/v1/projects/my-projects",
+    "pathPattern": "/api/v1/projects/my-projects",
+    "hasBody": false
+  },
+  {
+    "folder": "06. Projects > 03. Project Lifecycle & Management (Builder / Admin)",
+    "name": "Get Project Traffic & Lead Analytics",
+    "method": "GET",
+    "rawUrl": "{{baseUrl}}/projects/{{projectId}}/analytics",
+    "cleanPath": "/api/v1/projects/{{projectId}}/analytics",
+    "pathPattern": "/api/v1/projects/:id/analytics",
+    "hasBody": false
+  },
+  {
+    "folder": "06. Projects > 03. Project Lifecycle & Management (Builder / Admin)",
+    "name": "Create Project Development",
+    "method": "POST",
+    "rawUrl": "{{baseUrl}}/projects",
+    "cleanPath": "/api/v1/projects",
+    "pathPattern": "/api/v1/projects",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"name\": \"Prestige Lakeside Habitat\",\n  \"builder\": \"{{builderId}}\",\n  \"description\": \"Massive luxury township overlooking scenic Varthur lake.\",\n  \"projectType\": \"residential\",\n  \"status\": \"under_construction\",\n  \"possessionDate\": \"2027-12-31T00:00:00.000Z\",\n  \"reraNumber\": \"PRM/KA/RERA/1251/310/PR/170915/000234\",\n  \"reraDetails\": {\n    \"reraNumber\": \"PRM/KA/RERA/1251/310/PR/170915/000234\",\n    \"reraState\": \"Karnataka\",\n    \"reraApproved\": true\n  },\n  \"location\": {\n    \"type\": \"Point\",\n    \"coordinates\": [77.7499, 12.9382]\n  },\n  \"parcelPolygon\": {\n    \"type\": \"Polygon\",\n    \"coordinates\": [\n      [\n        [77.749, 12.937],\n        [77.751, 12.937],\n        [77.751, 12.939],\n        [77.749, 12.939],\n        [77.749, 12.937]\n      ]\n    ]\n  },\n  \"address\": {\n    \"locality\": \"Varthur\",\n    \"city\": \"Bangalore\",\n    \"state\": \"Karnataka\",\n    \"pincode\": \"560087\"\n  },\n  \"amenities\": [\"Clubhouse\", \"Swimming Pool\", \"Tennis Court\", \"Gym\"],\n  \"unitConfigurations\": [\n    {\n      \"name\": \"2 BHK Luxury\",\n      \"minAreaSqFt\": 1195,\n      \"maxAreaSqFt\": 1250,\n      \"minPrice\": 8500000,\n      \"maxPrice\": 9500000\n    }\n  ],\n  \"media\": [\n    {\n      \"url\": \"https://images.unsplash.com/photo-1545324418-cc1a3fa10c00\",\n      \"caption\": \"Elevation View\",\n      \"order\": 0\n    }\n  ],\n  \"isFeatured\": true\n}"
+  },
+  {
+    "folder": "06. Projects > 03. Project Lifecycle & Management (Builder / Admin)",
+    "name": "Update Project Development (PATCH)",
+    "method": "PATCH",
+    "rawUrl": "{{baseUrl}}/projects/{{projectId}}",
+    "cleanPath": "/api/v1/projects/{{projectId}}",
+    "pathPattern": "/api/v1/projects/:id",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"description\": \"Updated township description with newest possession schedule.\",\n  \"status\": \"ready_to_move\",\n  \"isFeatured\": true\n}"
+  },
+  {
+    "folder": "06. Projects > 03. Project Lifecycle & Management (Builder / Admin)",
+    "name": "Update Project Development (PUT)",
+    "method": "PUT",
+    "rawUrl": "{{baseUrl}}/projects/{{projectId}}",
+    "cleanPath": "/api/v1/projects/{{projectId}}",
+    "pathPattern": "/api/v1/projects/:id",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"name\": \"Prestige Lakeside Habitat Prime\",\n  \"description\": \"Full update with revised master configurations.\",\n  \"status\": \"under_construction\",\n  \"address\": {\n    \"locality\": \"Varthur\",\n    \"city\": \"Bangalore\",\n    \"state\": \"Karnataka\",\n    \"pincode\": \"560087\"\n  }\n}"
+  },
+  {
+    "folder": "06. Projects > 03. Project Lifecycle & Management (Builder / Admin)",
+    "name": "Delete Project Development",
+    "method": "DELETE",
+    "rawUrl": "{{baseUrl}}/projects/{{projectId}}",
+    "cleanPath": "/api/v1/projects/{{projectId}}",
+    "pathPattern": "/api/v1/projects/:id",
+    "hasBody": false
+  },
+  {
+    "folder": "06. Projects > 04. Sub-Resources (Milestones, Floor Plans, Banks, Docs)",
+    "name": "Add Construction Milestone",
+    "method": "POST",
+    "rawUrl": "{{baseUrl}}/projects/{{projectId}}/milestones",
+    "cleanPath": "/api/v1/projects/{{projectId}}/milestones",
+    "pathPattern": "/api/v1/projects/:id/milestones",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"title\": \"Excavation & Substructure\",\n  \"description\": \"Completed basement foundations and drainage work.\",\n  \"targetDate\": \"2026-11-30T00:00:00.000Z\",\n  \"status\": \"completed\",\n  \"order\": 1\n}"
+  },
+  {
+    "folder": "06. Projects > 04. Sub-Resources (Milestones, Floor Plans, Banks, Docs)",
+    "name": "Update Construction Milestone",
+    "method": "PATCH",
+    "rawUrl": "{{baseUrl}}/projects/{{projectId}}/milestones/:milestoneId",
+    "cleanPath": "/api/v1/projects/{{projectId}}/milestones/:milestoneId",
+    "pathPattern": "/api/v1/projects/:id/milestones/:id",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"title\": \"Excavation & Substructure (Verified by Architect)\",\n  \"status\": \"completed\"\n}"
+  },
+  {
+    "folder": "06. Projects > 04. Sub-Resources (Milestones, Floor Plans, Banks, Docs)",
+    "name": "Delete Construction Milestone",
+    "method": "DELETE",
+    "rawUrl": "{{baseUrl}}/projects/{{projectId}}/milestones/:milestoneId",
+    "cleanPath": "/api/v1/projects/{{projectId}}/milestones/:milestoneId",
+    "pathPattern": "/api/v1/projects/:id/milestones/:id",
+    "hasBody": false
+  },
+  {
+    "folder": "06. Projects > 04. Sub-Resources (Milestones, Floor Plans, Banks, Docs)",
+    "name": "Add Floor Plan",
+    "method": "POST",
+    "rawUrl": "{{baseUrl}}/projects/{{projectId}}/floor-plans",
+    "cleanPath": "/api/v1/projects/{{projectId}}/floor-plans",
+    "pathPattern": "/api/v1/projects/:id/floor-plans",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"configurationName\": \"2 BHK Luxury East Facing\",\n  \"superBuiltUpAreaSqFt\": 1250,\n  \"carpetAreaSqFt\": 980,\n  \"bedrooms\": 2,\n  \"bathrooms\": 2,\n  \"floorPlanImage\": \"https://images.unsplash.com/photo-1545324418-cc1a3fa10c00\",\n  \"startingPrice\": 8500000\n}"
+  },
+  {
+    "folder": "06. Projects > 04. Sub-Resources (Milestones, Floor Plans, Banks, Docs)",
+    "name": "Delete Floor Plan",
+    "method": "DELETE",
+    "rawUrl": "{{baseUrl}}/projects/{{projectId}}/floor-plans/:floorPlanId",
+    "cleanPath": "/api/v1/projects/{{projectId}}/floor-plans/:floorPlanId",
+    "pathPattern": "/api/v1/projects/:id/floor-plans/:id",
+    "hasBody": false
+  },
+  {
+    "folder": "06. Projects > 04. Sub-Resources (Milestones, Floor Plans, Banks, Docs)",
+    "name": "Add Approved Bank Partner",
+    "method": "POST",
+    "rawUrl": "{{baseUrl}}/projects/{{projectId}}/bank-partners",
+    "cleanPath": "/api/v1/projects/{{projectId}}/bank-partners",
+    "pathPattern": "/api/v1/projects/:id/bank-partners",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"name\": \"HDFC Home Loans\",\n  \"logoUrl\": \"https://example.com/hdfc.png\",\n  \"maxLoanPercentage\": 80,\n  \"startingRoi\": 8.5,\n  \"preApproved\": true,\n  \"contactPerson\": \"Branch Loan Officer\",\n  \"contactPhone\": \"+919876543210\"\n}"
+  },
+  {
+    "folder": "06. Projects > 04. Sub-Resources (Milestones, Floor Plans, Banks, Docs)",
+    "name": "Delete Approved Bank Partner",
+    "method": "DELETE",
+    "rawUrl": "{{baseUrl}}/projects/{{projectId}}/bank-partners/:partnerId",
+    "cleanPath": "/api/v1/projects/{{projectId}}/bank-partners/:partnerId",
+    "pathPattern": "/api/v1/projects/:id/bank-partners/:id",
+    "hasBody": false
+  },
+  {
+    "folder": "06. Projects > 04. Sub-Resources (Milestones, Floor Plans, Banks, Docs)",
+    "name": "Attach Project Document",
+    "method": "POST",
+    "rawUrl": "{{baseUrl}}/projects/{{projectId}}/documents",
+    "cleanPath": "/api/v1/projects/{{projectId}}/documents",
+    "pathPattern": "/api/v1/projects/:id/documents",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"name\": \"RERA Approval Certificate\",\n  \"url\": \"https://example.com/rera_cert.pdf\",\n  \"fileType\": \"pdf\",\n  \"category\": \"rera_certificate\"\n}"
+  },
+  {
+    "folder": "06. Projects > 04. Sub-Resources (Milestones, Floor Plans, Banks, Docs)",
+    "name": "Delete Project Document",
+    "method": "DELETE",
+    "rawUrl": "{{baseUrl}}/projects/{{projectId}}/documents/:docId",
+    "cleanPath": "/api/v1/projects/{{projectId}}/documents/:docId",
+    "pathPattern": "/api/v1/projects/:id/documents/:id",
+    "hasBody": false
+  },
+  {
+    "folder": "06. Projects",
+    "name": "Download Project Brochure PDF",
+    "method": "GET",
+    "rawUrl": "{{baseUrl}}/projects/slug/:slug/brochure",
+    "cleanPath": "/api/v1/projects/slug/:slug/brochure",
+    "pathPattern": "/api/v1/projects/slug/:id/brochure",
+    "hasBody": false,
+    "auth": {
+      "type": "noauth"
+    }
+  },
+  {
+    "folder": "06. Projects",
+    "name": "Book Project Site Visit",
+    "method": "POST",
+    "rawUrl": "{{baseUrl}}/projects/{{projectId}}/site-visit",
+    "cleanPath": "/api/v1/projects/{{projectId}}/site-visit",
+    "pathPattern": "/api/v1/projects/:id/site-visit",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"name\": \"Rahul Sharma\",\n  \"email\": \"rahul.sharma@example.com\",\n  \"phone\": \"+919876543210\",\n  \"preferredDate\": \"2026-09-15T10:00:00.000Z\",\n  \"preferredTimeSlot\": \"10:00 AM - 12:00 PM\",\n  \"attendeesCount\": 2,\n  \"notes\": \"Interested in exploring 3BHK East-facing units in Tower B.\"\n}",
+    "auth": {
+      "type": "noauth"
+    }
+  },
+  {
+    "folder": "06. Projects",
+    "name": "Get Project Site Visits (Builder/Admin)",
+    "method": "GET",
+    "rawUrl": "{{baseUrl}}/projects/{{projectId}}/site-visits",
+    "cleanPath": "/api/v1/projects/{{projectId}}/site-visits",
+    "pathPattern": "/api/v1/projects/:id/site-visits",
+    "hasBody": false,
+    "auth": {
+      "type": "bearer",
+      "bearer": [
+        {
+          "key": "token",
+          "value": "{{builderToken}}",
+          "type": "string"
+        }
+      ]
+    }
+  },
+  {
+    "folder": "06. Projects",
+    "name": "Update Site Visit Status",
+    "method": "PATCH",
+    "rawUrl": "{{baseUrl}}/projects/{{projectId}}/site-visits/:visitId",
+    "cleanPath": "/api/v1/projects/{{projectId}}/site-visits/:visitId",
+    "pathPattern": "/api/v1/projects/:id/site-visits/:id",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"status\": \"completed\"\n}",
+    "auth": {
+      "type": "bearer",
+      "bearer": [
+        {
+          "key": "token",
+          "value": "{{builderToken}}",
+          "type": "string"
+        }
+      ]
+    }
+  },
+  {
+    "folder": "07. Vendors",
+    "name": "Get Vendors Directory",
+    "method": "GET",
+    "rawUrl": "{{baseUrl}}/vendors?category=interior_design&city=Hyderabad&search=Designers&page=1&limit=10",
+    "cleanPath": "/api/v1/vendors",
+    "pathPattern": "/api/v1/vendors",
+    "hasBody": false,
+    "auth": {
+      "type": "noauth"
+    }
+  },
+  {
+    "folder": "07. Vendors",
+    "name": "Get Vendor Details by ID",
+    "method": "GET",
+    "rawUrl": "{{baseUrl}}/vendors/:id",
+    "cleanPath": "/api/v1/vendors/:id",
+    "pathPattern": "/api/v1/vendors/:id",
+    "hasBody": false,
+    "auth": {
+      "type": "noauth"
+    }
+  },
+  {
+    "folder": "07. Vendors",
+    "name": "Create Vendor Profile",
+    "method": "POST",
+    "rawUrl": "{{baseUrl}}/vendors",
+    "cleanPath": "/api/v1/vendors",
+    "pathPattern": "/api/v1/vendors",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"name\": \"Livspace Interiors Hyderabad\",\n  \"category\": \"interior_design\",\n  \"description\": \"Complete modular kitchen and turnkey home interior solutions.\",\n  \"phone\": \"+919876543210\",\n  \"email\": \"hyderabad@livspace.com\",\n  \"website\": \"https://www.livspace.com\",\n  \"city\": \"Hyderabad\",\n  \"address\": \"Road No 36, Jubilee Hills, Hyderabad\",\n  \"portfolio\": [\n    {\n      \"title\": \"Modern 3BHK Interior at Financial District\",\n      \"url\": \"https://example.com/portfolio/livspace-1.jpg\"\n    }\n  ]\n}"
+  },
+  {
+    "folder": "07. Vendors",
+    "name": "Update Vendor Profile",
+    "method": "PATCH",
+    "rawUrl": "{{baseUrl}}/vendors/:id",
+    "cleanPath": "/api/v1/vendors/:id",
+    "pathPattern": "/api/v1/vendors/:id",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"description\": \"Award-winning modular kitchen and luxury interiors.\",\n  \"phone\": \"+919876543299\"\n}"
+  },
+  {
+    "folder": "07. Vendors",
+    "name": "Delete Vendor Profile",
+    "method": "DELETE",
+    "rawUrl": "{{baseUrl}}/vendors/:id",
+    "cleanPath": "/api/v1/vendors/:id",
+    "pathPattern": "/api/v1/vendors/:id",
+    "hasBody": false
+  },
+  {
+    "folder": "07. Vendors",
+    "name": "Verify Vendor Profile (Admin Badge)",
+    "method": "PATCH",
+    "rawUrl": "{{baseUrl}}/vendors/:id/verify",
+    "cleanPath": "/api/v1/vendors/:id/verify",
+    "pathPattern": "/api/v1/vendors/:id/verify",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"isVerified\": true\n}",
+    "auth": {
+      "type": "bearer",
+      "bearer": [
+        {
+          "key": "token",
+          "value": "{{adminToken}}",
+          "type": "string"
+        }
+      ]
+    }
+  },
+  {
+    "folder": "07. Vendors",
+    "name": "Register Vendor Account",
+    "method": "POST",
+    "rawUrl": "{{baseUrl}}/vendors/register",
+    "cleanPath": "/api/v1/vendors/register",
+    "pathPattern": "/api/v1/vendors/register",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"name\": \"Apex Interiors\",\n  \"email\": \"apex@example.com\",\n  \"password\": \"SecurePassword123!\",\n  \"phone\": \"+919876543210\"\n}"
+  },
+  {
+    "folder": "07. Vendors",
+    "name": "Get Vendor Categories",
+    "method": "GET",
+    "rawUrl": "{{baseUrl}}/vendors/categories",
+    "cleanPath": "/api/v1/vendors/categories",
+    "pathPattern": "/api/v1/vendors/categories",
+    "hasBody": false
+  },
+  {
+    "folder": "07. Vendors",
+    "name": "Get Vendors by Category",
+    "method": "GET",
+    "rawUrl": "{{baseUrl}}/vendors/category/interior_designer",
+    "cleanPath": "/api/v1/vendors/category/interior_designer",
+    "pathPattern": "/api/v1/vendors/category/interior_designer",
+    "hasBody": false
+  },
+  {
+    "folder": "07. Vendors",
+    "name": "Get My Vendor Profile",
+    "method": "GET",
+    "rawUrl": "{{baseUrl}}/vendors/my-profile",
+    "cleanPath": "/api/v1/vendors/my-profile",
+    "pathPattern": "/api/v1/vendors/my-profile",
+    "hasBody": false,
+    "auth": {
+      "type": "bearer",
+      "bearer": [
+        {
+          "key": "token",
+          "value": "{{authToken}}",
+          "type": "string"
+        }
+      ]
+    }
+  },
+  {
+    "folder": "07. Vendors",
+    "name": "Create Vendor Listing (Alias)",
+    "method": "POST",
+    "rawUrl": "{{baseUrl}}/vendors/listings",
+    "cleanPath": "/api/v1/vendors/listings",
+    "pathPattern": "/api/v1/vendors/listings",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"name\": \"Modern Living Interiors\",\n  \"category\": \"interior_designer\",\n  \"phone\": \"+919876543210\",\n  \"email\": \"modern@example.com\",\n  \"city\": \"Hyderabad\"\n}",
+    "auth": {
+      "type": "bearer",
+      "bearer": [
+        {
+          "key": "token",
+          "value": "{{authToken}}",
+          "type": "string"
+        }
+      ]
+    }
+  },
+  {
+    "folder": "07. Vendors",
+    "name": "Update Vendor Listing (PUT)",
+    "method": "PUT",
+    "rawUrl": "{{baseUrl}}/vendors/listings/{{vendorId}}",
+    "cleanPath": "/api/v1/vendors/listings/{{vendorId}}",
+    "pathPattern": "/api/v1/vendors/listings/:id",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"name\": \"Updated Studio Name\"\n}",
+    "auth": {
+      "type": "bearer",
+      "bearer": [
+        {
+          "key": "token",
+          "value": "{{authToken}}",
+          "type": "string"
+        }
+      ]
+    }
+  },
+  {
+    "folder": "07. Vendors",
+    "name": "Delete Vendor Listing (Alias)",
+    "method": "DELETE",
+    "rawUrl": "{{baseUrl}}/vendors/listings/{{vendorId}}",
+    "cleanPath": "/api/v1/vendors/listings/{{vendorId}}",
+    "pathPattern": "/api/v1/vendors/listings/:id",
+    "hasBody": false,
+    "auth": {
+      "type": "bearer",
+      "bearer": [
+        {
+          "key": "token",
+          "value": "{{authToken}}",
+          "type": "string"
+        }
+      ]
+    }
+  },
+  {
+    "folder": "07. Vendors",
+    "name": "Get Available Booking Slots",
+    "method": "GET",
+    "rawUrl": "{{baseUrl}}/vendors/{{vendorId}}/slots?date=2026-09-15",
+    "cleanPath": "/api/v1/vendors/{{vendorId}}/slots",
+    "pathPattern": "/api/v1/vendors/:id/slots",
+    "hasBody": false,
+    "auth": {
+      "type": "noauth"
+    }
+  },
+  {
+    "folder": "07. Vendors",
+    "name": "Add Vendor Booking Slots",
+    "method": "POST",
+    "rawUrl": "{{baseUrl}}/vendors/{{vendorId}}/slots",
+    "cleanPath": "/api/v1/vendors/{{vendorId}}/slots",
+    "pathPattern": "/api/v1/vendors/:id/slots",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"slots\": [\n    {\n      \"date\": \"2026-09-15\",\n      \"timeSlot\": \"10:00 AM - 11:00 AM\"\n    },\n    {\n      \"date\": \"2026-09-15\",\n      \"timeSlot\": \"02:00 PM - 03:00 PM\"\n    }\n  ]\n}"
+  },
+  {
+    "folder": "07. Vendors",
+    "name": "Book Vendor Consultation Slot",
+    "method": "POST",
+    "rawUrl": "{{baseUrl}}/vendors/{{vendorId}}/book-slot",
+    "cleanPath": "/api/v1/vendors/{{vendorId}}/book-slot",
+    "pathPattern": "/api/v1/vendors/:id/book-slot",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"slotId\": \"650000000000000000000099\",\n  \"clientName\": \"Jane Doe\",\n  \"clientPhone\": \"+919876543210\",\n  \"clientEmail\": \"jane@example.com\",\n  \"userNotes\": \"Looking for living room interior design consultation\"\n}"
+  },
+  {
+    "folder": "07. Vendors",
+    "name": "Update Slot Status",
+    "method": "PATCH",
+    "rawUrl": "{{baseUrl}}/vendors/{{vendorId}}/slots/650000000000000000000099",
+    "cleanPath": "/api/v1/vendors/{{vendorId}}/slots/650000000000000000000099",
+    "pathPattern": "/api/v1/vendors/:id/slots/650000000000000000000099",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"status\": \"available\"\n}"
+  },
+  {
+    "folder": "07. Vendors",
+    "name": "Vendor Logout",
+    "method": "POST",
+    "rawUrl": "{{baseUrl}}/vendors/logout",
+    "cleanPath": "/api/v1/vendors/logout",
+    "pathPattern": "/api/v1/vendors/logout",
+    "hasBody": false
+  },
+  {
+    "folder": "07. Vendors",
+    "name": "Get Vendors by Category",
+    "method": "GET",
+    "rawUrl": "{{baseUrl}}/vendors/category/:category",
+    "cleanPath": "/api/v1/vendors/category/:category",
+    "pathPattern": "/api/v1/vendors/category/:id",
+    "hasBody": false,
+    "auth": {
+      "type": "noauth"
+    }
+  },
+  {
+    "folder": "07. Vendors",
+    "name": "Get My Vendor Listings",
+    "method": "GET",
+    "rawUrl": "{{baseUrl}}/vendors/my-listings",
+    "cleanPath": "/api/v1/vendors/my-listings",
+    "pathPattern": "/api/v1/vendors/my-listings",
+    "hasBody": false
+  },
+  {
+    "folder": "07. Vendors",
+    "name": "Get Vendor Inquiries Received",
+    "method": "GET",
+    "rawUrl": "{{baseUrl}}/vendors/inquiries",
+    "cleanPath": "/api/v1/vendors/inquiries",
+    "pathPattern": "/api/v1/vendors/inquiries",
+    "hasBody": false
+  },
+  {
+    "folder": "07. Vendors",
+    "name": "Get Public Vendor Services List",
+    "method": "GET",
+    "rawUrl": "{{baseUrl}}/vendors/listings?page=1&limit=10",
+    "cleanPath": "/api/v1/vendors/listings",
+    "pathPattern": "/api/v1/vendors/listings",
+    "hasBody": false,
+    "auth": {
+      "type": "noauth"
+    }
+  },
+  {
+    "folder": "07. Vendors",
+    "name": "Get Vendor Service Detail by ID",
+    "method": "GET",
+    "rawUrl": "{{baseUrl}}/vendors/listings/:id",
+    "cleanPath": "/api/v1/vendors/listings/:id",
+    "pathPattern": "/api/v1/vendors/listings/:id",
+    "hasBody": false,
+    "auth": {
+      "type": "noauth"
+    }
+  },
+  {
+    "folder": "07. Vendors",
+    "name": "Vendor Login",
+    "method": "POST",
+    "rawUrl": "{{baseUrl}}/vendors/login",
+    "cleanPath": "/api/v1/vendors/login",
+    "pathPattern": "/api/v1/vendors/login",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"email\": \"vendor@demo.com\",\n  \"password\": \"VendorPassword@123\"\n}",
+    "auth": {
+      "type": "noauth"
+    }
+  },
+  {
+    "folder": "07. Vendors",
+    "name": "Submit Vendor KYC",
+    "method": "POST",
+    "rawUrl": "{{baseUrl}}/vendors/kyc",
+    "cleanPath": "/api/v1/vendors/kyc",
+    "pathPattern": "/api/v1/vendors/kyc",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"documentType\": \"gst\",\n  \"documentNumber\": \"36AAAAA0000A1Z5\",\n  \"documentUrl\": \"https://example.com/kyc/vendor_gst.pdf\"\n}",
+    "auth": {
+      "type": "bearer",
+      "bearer": [
+        {
+          "key": "token",
+          "value": "{{vendorToken}}",
+          "type": "string"
+        }
+      ]
+    }
+  },
+  {
+    "folder": "07. Vendors",
+    "name": "Request Vendor Quote (Lead)",
+    "method": "POST",
+    "rawUrl": "{{baseUrl}}/vendors/{{vendorId}}/quote",
+    "cleanPath": "/api/v1/vendors/{{vendorId}}/quote",
+    "pathPattern": "/api/v1/vendors/:id/quote",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"name\": \"Jane Doe\",\n  \"email\": \"jane@example.com\",\n  \"phone\": \"+919876543211\",\n  \"message\": \"Need turnkey interior design estimation for 3BHK flat in Gachibowli.\",\n  \"isMarketplaceEligible\": true\n}",
+    "auth": {
+      "type": "noauth"
+    }
+  },
+  {
+    "folder": "07. Vendors",
+    "name": "Update Vendor Profile (Full Replace)",
+    "method": "PUT",
+    "rawUrl": "{{baseUrl}}/vendors/{{vendorId}}",
+    "cleanPath": "/api/v1/vendors/{{vendorId}}",
+    "pathPattern": "/api/v1/vendors/:id",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"businessName\": \"Elite Interiors Pvt Ltd\",\n  \"category\": \"interior_design\",\n  \"description\": \"Premium turnkey residential interiors, modular carpentry and lighting.\",\n  \"services\": [\n    \"Modular Kitchen\",\n    \"False Ceiling\",\n    \"Custom Wardrobes\",\n    \"Home Automation\"\n  ],\n  \"experienceYears\": 12,\n  \"website\": \"https://eliteinteriors.com\",\n  \"serviceAreas\": [\n    \"Hyderabad\",\n    \"Secunderabad\"\n  ]\n}",
+    "auth": {
+      "type": "bearer",
+      "bearer": [
+        {
+          "key": "token",
+          "value": "{{vendorToken}}",
+          "type": "string"
+        }
+      ]
+    }
+  },
+  {
+    "folder": "07. Vendors",
+    "name": "Update Vendor Listing (Alias)",
+    "method": "PATCH",
+    "rawUrl": "{{baseUrl}}/vendors/listings/{{vendorId}}",
+    "cleanPath": "/api/v1/vendors/listings/{{vendorId}}",
+    "pathPattern": "/api/v1/vendors/listings/:id",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"businessName\": \"Elite Interiors & Architecture Studio\"\n}",
+    "auth": {
+      "type": "bearer",
+      "bearer": [
+        {
+          "key": "token",
+          "value": "{{vendorToken}}",
+          "type": "string"
+        }
+      ]
+    }
+  },
+  {
+    "folder": "07. Vendors",
+    "name": "Get Vendor Consultation Slots",
+    "method": "GET",
+    "rawUrl": "{{baseUrl}}/vendors/{{vendorId}}/slots",
+    "cleanPath": "/api/v1/vendors/{{vendorId}}/slots",
+    "pathPattern": "/api/v1/vendors/:id/slots",
+    "hasBody": false,
+    "auth": {
+      "type": "noauth"
+    }
+  },
+  {
+    "folder": "07. Vendors",
+    "name": "Add Consultation Slots (Vendor)",
+    "method": "POST",
+    "rawUrl": "{{baseUrl}}/vendors/{{vendorId}}/slots",
+    "cleanPath": "/api/v1/vendors/{{vendorId}}/slots",
+    "pathPattern": "/api/v1/vendors/:id/slots",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"date\": \"2026-09-20T00:00:00.000Z\",\n  \"slots\": [\n    {\n      \"startTime\": \"10:00\",\n      \"endTime\": \"11:00\",\n      \"maxCapacity\": 1\n    },\n    {\n      \"startTime\": \"11:00\",\n      \"endTime\": \"12:00\",\n      \"maxCapacity\": 1\n    },\n    {\n      \"startTime\": \"14:00\",\n      \"endTime\": \"15:00\",\n      \"maxCapacity\": 1\n    }\n  ]\n}",
+    "auth": {
+      "type": "bearer",
+      "bearer": [
+        {
+          "key": "token",
+          "value": "{{vendorToken}}",
+          "type": "string"
+        }
+      ]
+    }
+  },
+  {
+    "folder": "07. Vendors",
+    "name": "Book Vendor Consultation Slot",
+    "method": "POST",
+    "rawUrl": "{{baseUrl}}/vendors/{{vendorId}}/book-slot",
+    "cleanPath": "/api/v1/vendors/{{vendorId}}/book-slot",
+    "pathPattern": "/api/v1/vendors/:id/book-slot",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"slotId\": \"650000000000000000000060\",\n  \"notes\": \"Initial consultation on residential renovation budget and timeline.\"\n}",
+    "auth": {
+      "type": "bearer",
+      "bearer": [
+        {
+          "key": "token",
+          "value": "{{authToken}}",
+          "type": "string"
+        }
+      ]
+    }
+  },
+  {
+    "folder": "07. Vendors",
+    "name": "Update Vendor Slot Status",
+    "method": "PATCH",
+    "rawUrl": "{{baseUrl}}/vendors/{{vendorId}}/slots/:slotId",
+    "cleanPath": "/api/v1/vendors/{{vendorId}}/slots/:slotId",
+    "pathPattern": "/api/v1/vendors/:id/slots/:id",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"isAvailable\": false\n}",
+    "auth": {
+      "type": "bearer",
+      "bearer": [
+        {
+          "key": "token",
+          "value": "{{vendorToken}}",
+          "type": "string"
+        }
+      ]
+    }
+  },
+  {
+    "folder": "07. Vendors",
+    "name": "Delete Vendor Consultation Slot",
+    "method": "DELETE",
+    "rawUrl": "{{baseUrl}}/vendors/{{vendorId}}/slots/:slotId",
+    "cleanPath": "/api/v1/vendors/{{vendorId}}/slots/:slotId",
+    "pathPattern": "/api/v1/vendors/:id/slots/:id",
+    "hasBody": false,
+    "auth": {
+      "type": "bearer",
+      "bearer": [
+        {
+          "key": "token",
+          "value": "{{vendorToken}}",
+          "type": "string"
+        }
+      ]
+    }
+  },
+  {
+    "folder": "08. Agents",
+    "name": "Get Agents Directory",
+    "method": "GET",
+    "rawUrl": "{{baseUrl}}/agents?city=Hyderabad&locality=Kondapur&page=1&limit=10",
+    "cleanPath": "/api/v1/agents",
+    "pathPattern": "/api/v1/agents",
+    "hasBody": false,
+    "auth": {
+      "type": "noauth"
+    }
+  },
+  {
+    "folder": "08. Agents",
+    "name": "Get Agent Details by ID",
+    "method": "GET",
+    "rawUrl": "{{baseUrl}}/agents/:id",
+    "cleanPath": "/api/v1/agents/:id",
+    "pathPattern": "/api/v1/agents/:id",
+    "hasBody": false,
+    "auth": {
+      "type": "noauth"
+    }
+  },
+  {
+    "folder": "08. Agents",
+    "name": "Create Agent Profile",
+    "method": "POST",
+    "rawUrl": "{{baseUrl}}/agents",
+    "cleanPath": "/api/v1/agents",
+    "pathPattern": "/api/v1/agents",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"licenseNumber\": \"TS-RERA-AGT-2023-0042\",\n  \"experienceYears\": 8,\n  \"agencyName\": \"RE/MAX Premier Realty\",\n  \"city\": \"Hyderabad\",\n  \"operatingLocalities\": [\n    \"Gachibowli\",\n    \"Kondapur\",\n    \"HITECH City\",\n    \"Financial District\"\n  ]\n}"
+  },
+  {
+    "folder": "08. Agents",
+    "name": "Update Agent Profile",
+    "method": "PATCH",
+    "rawUrl": "{{baseUrl}}/agents/:id",
+    "cleanPath": "/api/v1/agents/:id",
+    "pathPattern": "/api/v1/agents/:id",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"experienceYears\": 9,\n  \"operatingLocalities\": [\n    \"Gachibowli\",\n    \"Kondapur\",\n    \"HITECH City\",\n    \"Financial District\",\n    \"Tellapur\"\n  ]\n}"
+  },
+  {
+    "folder": "08. Agents",
+    "name": "Delete Agent Profile",
+    "method": "DELETE",
+    "rawUrl": "{{baseUrl}}/agents/:id",
+    "cleanPath": "/api/v1/agents/:id",
+    "pathPattern": "/api/v1/agents/:id",
+    "hasBody": false
+  },
+  {
+    "folder": "08. Agents",
+    "name": "Verify Agent Profile (Admin Badge)",
+    "method": "PATCH",
+    "rawUrl": "{{baseUrl}}/agents/:id/verify",
+    "cleanPath": "/api/v1/agents/:id/verify",
+    "pathPattern": "/api/v1/agents/:id/verify",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"isVerified\": true\n}",
+    "auth": {
+      "type": "bearer",
+      "bearer": [
+        {
+          "key": "token",
+          "value": "{{adminToken}}",
+          "type": "string"
+        }
+      ]
+    }
+  },
+  {
+    "folder": "08. Agents",
+    "name": "Get Agent Team Roster",
+    "method": "GET",
+    "rawUrl": "{{baseUrl}}/agents/:id/team",
+    "cleanPath": "/api/v1/agents/:id/team",
+    "pathPattern": "/api/v1/agents/:id/team",
+    "hasBody": false,
+    "auth": {
+      "type": "noauth"
+    }
+  },
+  {
+    "folder": "08. Agents",
+    "name": "Add Agent Team Member",
+    "method": "POST",
+    "rawUrl": "{{baseUrl}}/agents/:id/team",
+    "cleanPath": "/api/v1/agents/:id/team",
+    "pathPattern": "/api/v1/agents/:id/team",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"name\": \"Rohan Sharma\",\n  \"role\": \"junior_agent\",\n  \"email\": \"rohan@apexrealty.com\",\n  \"phone\": \"+919876543210\",\n  \"designation\": \"Commercial Property Associate\",\n  \"dealsClosed\": 6\n}",
+    "auth": {
+      "type": "bearer",
+      "bearer": [
+        {
+          "key": "token",
+          "value": "{{authToken}}",
+          "type": "string"
+        }
+      ]
+    }
+  },
+  {
+    "folder": "08. Agents",
+    "name": "Update Team Member",
+    "method": "PATCH",
+    "rawUrl": "{{baseUrl}}/agents/:id/team/:memberId",
+    "cleanPath": "/api/v1/agents/:id/team/:memberId",
+    "pathPattern": "/api/v1/agents/:id/team/:id",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"designation\": \"Senior Commercial Lead\",\n  \"dealsClosed\": 12\n}",
+    "auth": {
+      "type": "bearer",
+      "bearer": [
+        {
+          "key": "token",
+          "value": "{{authToken}}",
+          "type": "string"
+        }
+      ]
+    }
+  },
+  {
+    "folder": "08. Agents",
+    "name": "Get Agent Performance & Sales Stats",
+    "method": "GET",
+    "rawUrl": "{{baseUrl}}/agents/:id/stats",
+    "cleanPath": "/api/v1/agents/:id/stats",
+    "pathPattern": "/api/v1/agents/:id/stats",
+    "hasBody": false,
+    "auth": {
+      "type": "noauth"
+    }
+  },
+  {
+    "folder": "08. Agents",
+    "name": "Remove Agent Team Member",
+    "method": "DELETE",
+    "rawUrl": "{{baseUrl}}/agents/{{agentId}}/team/:memberId",
+    "cleanPath": "/api/v1/agents/{{agentId}}/team/:memberId",
+    "pathPattern": "/api/v1/agents/:id/team/:id",
+    "hasBody": false,
+    "auth": {
+      "type": "bearer",
+      "bearer": [
+        {
+          "key": "token",
+          "value": "{{agentToken}}",
+          "type": "string"
+        }
+      ]
+    }
+  },
+  {
+    "folder": "09. Leads & Marketplace",
+    "name": "Submit Lead / Property Inquiry",
+    "method": "POST",
+    "rawUrl": "{{baseUrl}}/leads",
+    "cleanPath": "/api/v1/leads",
+    "pathPattern": "/api/v1/leads",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"property\": \"{{propertyId}}\",\n  \"name\": \"Alice Smith\",\n  \"email\": \"alice.smith@example.com\",\n  \"phone\": \"+919876500001\",\n  \"message\": \"I am interested in scheduling a site visit this weekend for this 3BHK flat.\"\n}",
+    "auth": {
+      "type": "noauth"
+    }
+  },
+  {
+    "folder": "09. Leads & Marketplace",
+    "name": "Submit Project Lead Inquiry",
+    "method": "POST",
+    "rawUrl": "{{baseUrl}}/leads",
+    "cleanPath": "/api/v1/leads",
+    "pathPattern": "/api/v1/leads",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"project\": \"{{projectId}}\",\n  \"name\": \"Bob Jones\",\n  \"email\": \"bob.jones@example.com\",\n  \"phone\": \"+919876500002\",\n  \"message\": \"Requesting master floor plans and payment schedule for 3BHK units.\"\n}",
+    "auth": {
+      "type": "noauth"
+    }
+  },
+  {
+    "folder": "09. Leads & Marketplace",
+    "name": "Get My Assigned / Purchased Leads",
+    "method": "GET",
+    "rawUrl": "{{baseUrl}}/leads?status=new&city=Hyderabad&page=1&limit=10",
+    "cleanPath": "/api/v1/leads",
+    "pathPattern": "/api/v1/leads",
+    "hasBody": false
+  },
+  {
+    "folder": "09. Leads & Marketplace",
+    "name": "Get Marketplace Leads Pool (Masked PII)",
+    "method": "GET",
+    "rawUrl": "{{baseUrl}}/leads/marketplace?city=Hyderabad&locality=Kondapur&minPrice=5000000&maxPrice=15000000&page=1&limit=20",
+    "cleanPath": "/api/v1/leads/marketplace",
+    "pathPattern": "/api/v1/leads/marketplace",
+    "hasBody": false
+  },
+  {
+    "folder": "09. Leads & Marketplace",
+    "name": "Purchase / Unlock Marketplace Lead",
+    "method": "POST",
+    "rawUrl": "{{baseUrl}}/leads/marketplace/:id/purchase",
+    "cleanPath": "/api/v1/leads/marketplace/:id/purchase",
+    "pathPattern": "/api/v1/leads/marketplace/:id/purchase",
+    "hasBody": false
+  },
+  {
+    "folder": "09. Leads & Marketplace",
+    "name": "Get Lead Details by ID",
+    "method": "GET",
+    "rawUrl": "{{baseUrl}}/leads/:id",
+    "cleanPath": "/api/v1/leads/:id",
+    "pathPattern": "/api/v1/leads/:id",
+    "hasBody": false
+  },
+  {
+    "folder": "09. Leads & Marketplace",
+    "name": "Update Lead Pipeline Status & Notes",
+    "method": "PATCH",
+    "rawUrl": "{{baseUrl}}/leads/:id/status",
+    "cleanPath": "/api/v1/leads/:id/status",
+    "pathPattern": "/api/v1/leads/:id/status",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"status\": \"contacted\",\n  \"notes\": \"Called buyer. Scheduled physical site visit on Saturday 11 AM.\"\n}"
+  },
+  {
+    "folder": "09. Leads & Marketplace",
+    "name": "Delete Lead Record",
+    "method": "DELETE",
+    "rawUrl": "{{baseUrl}}/leads/:id",
+    "cleanPath": "/api/v1/leads/:id",
+    "pathPattern": "/api/v1/leads/:id",
+    "hasBody": false
+  },
+  {
+    "folder": "09. Leads & Marketplace",
+    "name": "Export Leads (CSV/JSON)",
+    "method": "GET",
+    "rawUrl": "{{baseUrl}}/leads/export?format=csv",
+    "cleanPath": "/api/v1/leads/export",
+    "pathPattern": "/api/v1/leads/export",
+    "hasBody": false,
+    "auth": {
+      "type": "bearer",
+      "bearer": [
+        {
+          "key": "token",
+          "value": "{{authToken}}",
+          "type": "string"
+        }
+      ]
+    }
+  },
+  {
+    "folder": "09. Leads & Marketplace",
+    "name": "Register Outbound CRM Webhook",
+    "method": "POST",
+    "rawUrl": "{{baseUrl}}/leads/webhooks",
+    "cleanPath": "/api/v1/leads/webhooks",
+    "pathPattern": "/api/v1/leads/webhooks",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"targetUrl\": \"https://hooks.zapier.com/hooks/catch/123456/realitysnap\",\n  \"events\": [\"lead.created\", \"lead.status_updated\"],\n  \"provider\": \"zapier\"\n}"
+  },
+  {
+    "folder": "09. Leads & Marketplace",
+    "name": "List Configured CRM Webhooks",
+    "method": "GET",
+    "rawUrl": "{{baseUrl}}/leads/webhooks",
+    "cleanPath": "/api/v1/leads/webhooks",
+    "pathPattern": "/api/v1/leads/webhooks",
+    "hasBody": false
+  },
+  {
+    "folder": "09. Leads & Marketplace",
+    "name": "Test Outbound Webhook Ping",
+    "method": "POST",
+    "rawUrl": "{{baseUrl}}/leads/webhooks/{{webhookId}}/test",
+    "cleanPath": "/api/v1/leads/webhooks/{{webhookId}}/test",
+    "pathPattern": "/api/v1/leads/webhooks/:id/test",
+    "hasBody": false
+  },
+  {
+    "folder": "09. Leads & Marketplace",
+    "name": "Delete Outbound CRM Webhook",
+    "method": "DELETE",
+    "rawUrl": "{{baseUrl}}/leads/webhooks/{{webhookId}}",
+    "cleanPath": "/api/v1/leads/webhooks/{{webhookId}}",
+    "pathPattern": "/api/v1/leads/webhooks/:id",
+    "hasBody": false
+  },
+  {
+    "folder": "09. Leads & Marketplace",
+    "name": "Get My Inquired Leads",
+    "method": "GET",
+    "rawUrl": "{{baseUrl}}/leads/my-leads?page=1&limit=20",
+    "cleanPath": "/api/v1/leads/my-leads",
+    "pathPattern": "/api/v1/leads/my-leads",
+    "hasBody": false,
+    "auth": {
+      "type": "bearer",
+      "bearer": [
+        {
+          "key": "token",
+          "value": "{{authToken}}",
+          "type": "string"
+        }
+      ]
+    }
+  },
+  {
+    "folder": "10. Auctions",
+    "name": "List Auctions (Upcoming / Active / Completed)",
+    "method": "GET",
+    "rawUrl": "{{baseUrl}}/auctions?status=active&page=1&limit=10",
+    "cleanPath": "/api/v1/auctions",
+    "pathPattern": "/api/v1/auctions",
+    "hasBody": false,
+    "auth": {
+      "type": "noauth"
+    }
+  },
+  {
+    "folder": "10. Auctions",
+    "name": "Get My Auctions",
+    "method": "GET",
+    "rawUrl": "{{baseUrl}}/auctions/my-auctions",
+    "cleanPath": "/api/v1/auctions/my-auctions",
+    "pathPattern": "/api/v1/auctions/my-auctions",
+    "hasBody": false
+  },
+  {
+    "folder": "10. Auctions",
+    "name": "Get Auction Details by ID",
+    "method": "GET",
+    "rawUrl": "{{baseUrl}}/auctions/:id",
+    "cleanPath": "/api/v1/auctions/:id",
+    "pathPattern": "/api/v1/auctions/:id",
+    "hasBody": false,
+    "auth": {
+      "type": "noauth"
+    }
+  },
+  {
+    "folder": "10. Auctions",
+    "name": "Update Auction Listing",
+    "method": "PUT",
+    "rawUrl": "{{baseUrl}}/auctions/:id",
+    "cleanPath": "/api/v1/auctions/:id",
+    "pathPattern": "/api/v1/auctions/:id",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"reservePrice\": 32000000,\n  \"startTime\": \"2026-08-20T10:00:00.000Z\",\n  \"endTime\": \"2026-08-25T18:00:00.000Z\",\n  \"terms\": \"Updated terms: 10% earnest money deposit required before bidding.\"\n}"
+  },
+  {
+    "folder": "10. Auctions",
+    "name": "Create Auction Listing",
+    "method": "POST",
+    "rawUrl": "{{baseUrl}}/auctions",
+    "cleanPath": "/api/v1/auctions",
+    "pathPattern": "/api/v1/auctions",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"property\": \"{{propertyId}}\",\n  \"title\": \"Prime Commercial Land Auction - Gachibowli\",\n  \"startingBid\": 25000000,\n  \"reservePrice\": 30000000,\n  \"minBidIncrement\": 500000,\n  \"startTime\": \"2026-08-19T06:27:33.568Z\",\n  \"endTime\": \"2026-08-21T06:27:33.568Z\",\n  \"terms\": \"10% earnest money deposit required before bidding. Balance in 30 days.\"\n}"
+  },
+  {
+    "folder": "10. Auctions",
+    "name": "Register for Live Auction (EMD Deposit)",
+    "method": "POST",
+    "rawUrl": "{{baseUrl}}/auctions/:id/register",
+    "cleanPath": "/api/v1/auctions/:id/register",
+    "pathPattern": "/api/v1/auctions/:id/register",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"depositAmount\": 2500000,\n  \"depositTransactionId\": \"tx_emd_sample123\"\n}"
+  },
+  {
+    "folder": "10. Auctions",
+    "name": "Place Live Bid (HTTP Endpoint)",
+    "method": "POST",
+    "rawUrl": "{{baseUrl}}/auctions/:id/bid",
+    "cleanPath": "/api/v1/auctions/:id/bid",
+    "pathPattern": "/api/v1/auctions/:id/bid",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"amount\": 25500000\n}"
+  },
+  {
+    "folder": "10. Auctions",
+    "name": "Get Upcoming Auctions",
+    "method": "GET",
+    "rawUrl": "{{baseUrl}}/auctions/upcoming",
+    "cleanPath": "/api/v1/auctions/upcoming",
+    "pathPattern": "/api/v1/auctions/upcoming",
+    "hasBody": false
+  },
+  {
+    "folder": "10. Auctions",
+    "name": "Lock EMD Escrow Deposit",
+    "method": "POST",
+    "rawUrl": "{{baseUrl}}/auctions/{{auctionId}}/emd/lock",
+    "cleanPath": "/api/v1/auctions/{{auctionId}}/emd/lock",
+    "pathPattern": "/api/v1/auctions/:id/emd/lock",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"depositAmount\": 3000000,\n  \"depositTransactionId\": \"TXN_EMD_LOCK_101\"\n}"
+  },
+  {
+    "folder": "10. Auctions",
+    "name": "Get My Auction Registration & Bidder Badge",
+    "method": "GET",
+    "rawUrl": "{{baseUrl}}/auctions/{{auctionId}}/my-registration",
+    "cleanPath": "/api/v1/auctions/{{auctionId}}/my-registration",
+    "pathPattern": "/api/v1/auctions/:id/my-registration",
+    "hasBody": false
+  },
+  {
+    "folder": "10. Auctions",
+    "name": "List Auction Registrations (Owner / Admin)",
+    "method": "GET",
+    "rawUrl": "{{baseUrl}}/auctions/{{auctionId}}/registrations",
+    "cleanPath": "/api/v1/auctions/{{auctionId}}/registrations",
+    "pathPattern": "/api/v1/auctions/:id/registrations",
+    "hasBody": false
+  },
+  {
+    "folder": "10. Auctions",
+    "name": "Settle EMD Escrow (Refund / Release)",
+    "method": "POST",
+    "rawUrl": "{{baseUrl}}/auctions/{{auctionId}}/emd/settle/650000000000000000000099",
+    "cleanPath": "/api/v1/auctions/{{auctionId}}/emd/settle/650000000000000000000099",
+    "pathPattern": "/api/v1/auctions/:id/emd/settle/650000000000000000000099",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"decision\": \"refund\",\n  \"refundTransactionId\": \"REFUND_TXN_888\"\n}"
+  },
+  {
+    "folder": "10. Auctions",
+    "name": "Download Auction Brochure PDF (GET /auctions/:id/brochure)",
+    "method": "GET",
+    "rawUrl": "{{baseUrl}}/auctions/:id/brochure",
+    "cleanPath": "/api/v1/auctions/:id/brochure",
+    "pathPattern": "/api/v1/auctions/:id/brochure",
+    "hasBody": false,
+    "auth": {
+      "type": "noauth"
+    }
+  },
+  {
+    "folder": "10. Auctions",
+    "name": "Attach Document to Auction (POST /auctions/:id/documents)",
+    "method": "POST",
+    "rawUrl": "{{baseUrl}}/auctions/:id/documents",
+    "cleanPath": "/api/v1/auctions/:id/documents",
+    "pathPattern": "/api/v1/auctions/:id/documents",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"name\": \"Official Auction Notice & Guidelines\",\n  \"url\": \"https://example.com/auction-notice-2026.pdf\",\n  \"category\": \"auction_notice\"\n}"
+  },
+  {
+    "folder": "10. Auctions",
+    "name": "Delete Auction Document (DELETE /auctions/:id/documents/:docId)",
+    "method": "DELETE",
+    "rawUrl": "{{baseUrl}}/auctions/:id/documents/:docId",
+    "cleanPath": "/api/v1/auctions/:id/documents/:docId",
+    "pathPattern": "/api/v1/auctions/:id/documents/:id",
+    "hasBody": false
+  },
+  {
+    "folder": "10. Auctions",
+    "name": "Get Won Auctions",
+    "method": "GET",
+    "rawUrl": "{{baseUrl}}/auctions/won",
+    "cleanPath": "/api/v1/auctions/won",
+    "pathPattern": "/api/v1/auctions/won",
+    "hasBody": false,
+    "auth": {
+      "type": "bearer",
+      "bearer": [
+        {
+          "key": "token",
+          "value": "{{authToken}}",
+          "type": "string"
+        }
+      ]
+    }
+  },
+  {
+    "folder": "10. Auctions",
+    "name": "Get Top Auction Lending Banks",
+    "method": "GET",
+    "rawUrl": "{{baseUrl}}/auctions/top-banks?limit=20&status=active",
+    "cleanPath": "/api/v1/auctions/top-banks",
+    "pathPattern": "/api/v1/auctions/top-banks",
+    "hasBody": false,
+    "auth": {
+      "type": "noauth"
+    }
+  },
+  {
+    "folder": "10. Auctions",
+    "name": "Complete Auction (Settle Winner)",
+    "method": "PATCH",
+    "rawUrl": "{{baseUrl}}/auctions/{{auctionId}}/complete",
+    "cleanPath": "/api/v1/auctions/{{auctionId}}/complete",
+    "pathPattern": "/api/v1/auctions/:id/complete",
+    "hasBody": false,
+    "auth": {
+      "type": "bearer",
+      "bearer": [
+        {
+          "key": "token",
+          "value": "{{authToken}}",
+          "type": "string"
+        }
+      ]
+    }
+  },
+  {
+    "folder": "10. Auctions",
+    "name": "Lock EMD Deposit",
+    "method": "POST",
+    "rawUrl": "{{baseUrl}}/auctions/{{auctionId}}/lock-emd",
+    "cleanPath": "/api/v1/auctions/{{auctionId}}/lock-emd",
+    "pathPattern": "/api/v1/auctions/:id/lock-emd",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"depositAmount\": 500000,\n  \"depositTransactionId\": \"txn_emd_lock_12345\"\n}",
+    "auth": {
+      "type": "bearer",
+      "bearer": [
+        {
+          "key": "token",
+          "value": "{{authToken}}",
+          "type": "string"
+        }
+      ]
+    }
+  },
+  {
+    "folder": "10. Auctions",
+    "name": "Settle Bidder Registration Escrow",
+    "method": "POST",
+    "rawUrl": "{{baseUrl}}/auctions/{{auctionId}}/registrations/:registrationId/settle",
+    "cleanPath": "/api/v1/auctions/{{auctionId}}/registrations/:registrationId/settle",
+    "pathPattern": "/api/v1/auctions/:id/registrations/:id/settle",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"decision\": \"refund\",\n  \"refundTransactionId\": \"txn_settle_refund_99887\"\n}",
+    "auth": {
+      "type": "bearer",
+      "bearer": [
+        {
+          "key": "token",
+          "value": "{{authToken}}",
+          "type": "string"
+        }
+      ]
+    }
+  },
+  {
+    "folder": "10. Auctions",
+    "name": "Inquire on Auction Property",
+    "method": "POST",
+    "rawUrl": "{{baseUrl}}/auctions/{{auctionId}}/inquire",
+    "cleanPath": "/api/v1/auctions/{{auctionId}}/inquire",
+    "pathPattern": "/api/v1/auctions/:id/inquire",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"name\": \"Vikram Seth\",\n  \"email\": \"vikram.seth@example.com\",\n  \"phone\": \"+919876543212\",\n  \"message\": \"Requesting clarification on possession status and outstanding municipal dues.\"\n}",
+    "auth": {
+      "type": "noauth"
+    }
+  },
+  {
+    "folder": "11. Payments & Subscriptions",
+    "name": "Create Subscription Order",
+    "method": "POST",
+    "rawUrl": "{{baseUrl}}/payments/subscription/order",
+    "cleanPath": "/api/v1/payments/subscription/order",
+    "pathPattern": "/api/v1/payments/subscription/order",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"plan\": \"gold\",\n  \"billingCycle\": \"monthly\"\n}"
+  },
+  {
+    "folder": "11. Payments & Subscriptions",
+    "name": "Verify Subscription Payment",
+    "method": "POST",
+    "rawUrl": "{{baseUrl}}/payments/subscription/verify",
+    "cleanPath": "/api/v1/payments/subscription/verify",
+    "pathPattern": "/api/v1/payments/subscription/verify",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"razorpayOrderId\": \"order_sample123\",\n  \"razorpayPaymentId\": \"pay_sample456\",\n  \"razorpaySignature\": \"sample_signature_hash\",\n  \"plan\": \"gold\",\n  \"billingCycle\": \"monthly\"\n}"
+  },
+  {
+    "folder": "11. Payments & Subscriptions",
+    "name": "Upgrade Listing Tier via Payment",
+    "method": "POST",
+    "rawUrl": "{{baseUrl}}/payments/upgrade-listing",
+    "cleanPath": "/api/v1/payments/upgrade-listing",
+    "pathPattern": "/api/v1/payments/upgrade-listing",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"propertyId\": \"{{propertyId}}\",\n  \"tier\": \"featured\"\n}"
+  },
+  {
+    "folder": "11. Payments & Subscriptions",
+    "name": "Get My Active Subscription",
+    "method": "GET",
+    "rawUrl": "{{baseUrl}}/payments/subscription",
+    "cleanPath": "/api/v1/payments/subscription",
+    "pathPattern": "/api/v1/payments/subscription",
+    "hasBody": false
+  },
+  {
+    "folder": "11. Payments & Subscriptions",
+    "name": "Get My Subscription Details (Alias)",
+    "method": "GET",
+    "rawUrl": "{{baseUrl}}/payments/subscription/my",
+    "cleanPath": "/api/v1/payments/subscription/my",
+    "pathPattern": "/api/v1/payments/subscription/my",
+    "hasBody": false
+  },
+  {
+    "folder": "11. Payments & Subscriptions",
+    "name": "Get Billing & Transaction History",
+    "method": "GET",
+    "rawUrl": "{{baseUrl}}/payments/subscription/history",
+    "cleanPath": "/api/v1/payments/subscription/history",
+    "pathPattern": "/api/v1/payments/subscription/history",
+    "hasBody": false
+  },
+  {
+    "folder": "11. Payments & Subscriptions",
+    "name": "Cancel Active Subscription",
+    "method": "PUT",
+    "rawUrl": "{{baseUrl}}/payments/subscription/:id/cancel",
+    "cleanPath": "/api/v1/payments/subscription/:id/cancel",
+    "pathPattern": "/api/v1/payments/subscription/:id/cancel",
+    "hasBody": false
+  },
+  {
+    "folder": "11. Payments & Subscriptions",
+    "name": "Razorpay Webhook Handler",
+    "method": "POST",
+    "rawUrl": "{{baseUrl}}/payments/webhook",
+    "cleanPath": "/api/v1/payments/webhook",
+    "pathPattern": "/api/v1/payments/webhook",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"event\": \"payment.captured\",\n  \"payload\": {\n    \"payment\": {\n      \"entity\": {\n        \"id\": \"pay_sample123\",\n        \"order_id\": \"order_sample456\"\n      }\n    }\n  }\n}",
+    "auth": {
+      "type": "noauth"
+    }
+  },
+  {
+    "folder": "11. Payments & Subscriptions",
+    "name": "Get Active Promo Coupons",
+    "method": "GET",
+    "rawUrl": "{{baseUrl}}/payments/coupons/active",
+    "cleanPath": "/api/v1/payments/coupons/active",
+    "pathPattern": "/api/v1/payments/coupons/active",
+    "hasBody": false
+  },
+  {
+    "folder": "11. Payments & Subscriptions",
+    "name": "Apply Promo Discount Coupon",
+    "method": "POST",
+    "rawUrl": "{{baseUrl}}/payments/apply-coupon",
+    "cleanPath": "/api/v1/payments/apply-coupon",
+    "pathPattern": "/api/v1/payments/apply-coupon",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"couponCode\": \"REALITY50\",\n  \"plan\": \"gold\",\n  \"billingCycle\": \"monthly\"\n}"
+  },
+  {
+    "folder": "11. Payments & Subscriptions",
+    "name": "Create Razorpay Payment Order (with Coupon)",
+    "method": "POST",
+    "rawUrl": "{{baseUrl}}/payments/create-order",
+    "cleanPath": "/api/v1/payments/create-order",
+    "pathPattern": "/api/v1/payments/create-order",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"plan\": \"gold\",\n  \"billingCycle\": \"monthly\",\n  \"gateway\": \"razorpay\",\n  \"couponCode\": \"REALITY50\",\n  \"state\": \"Telangana\"\n}"
+  },
+  {
+    "folder": "11. Payments & Subscriptions",
+    "name": "Verify Payment & Activate Subscription",
+    "method": "POST",
+    "rawUrl": "{{baseUrl}}/payments/verify",
+    "cleanPath": "/api/v1/payments/verify",
+    "pathPattern": "/api/v1/payments/verify",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"razorpayOrderId\": \"order_mock_123456\",\n  \"razorpayPaymentId\": \"pay_mock_12345678\",\n  \"razorpaySignature\": \"mock_signature\",\n  \"plan\": \"gold\",\n  \"billingCycle\": \"monthly\"\n}"
+  },
+  {
+    "folder": "11. Payments & Subscriptions",
+    "name": "Verify Stripe International Payment",
+    "method": "POST",
+    "rawUrl": "{{baseUrl}}/payments/verify-stripe",
+    "cleanPath": "/api/v1/payments/verify-stripe",
+    "pathPattern": "/api/v1/payments/verify-stripe",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"paymentIntentId\": \"pi_mock_123456\",\n  \"plan\": \"silver\",\n  \"billingCycle\": \"monthly\"\n}"
+  },
+  {
+    "folder": "11. Payments & Subscriptions",
+    "name": "Get GST Tax Invoice",
+    "method": "GET",
+    "rawUrl": "{{baseUrl}}/payments/invoice/:transactionId",
+    "cleanPath": "/api/v1/payments/invoice/:transactionId",
+    "pathPattern": "/api/v1/payments/invoice/:id",
+    "hasBody": false
+  },
+  {
+    "folder": "11. Payments & Subscriptions",
+    "name": "Renew Subscription",
+    "method": "POST",
+    "rawUrl": "{{baseUrl}}/payments/subscription/renew",
+    "cleanPath": "/api/v1/payments/subscription/renew",
+    "pathPattern": "/api/v1/payments/subscription/renew",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"subscriptionId\": \"{{sampleSubscriptionId}}\"\n}"
+  },
+  {
+    "folder": "11. Payments & Subscriptions",
+    "name": "Submit Refund Request",
+    "method": "POST",
+    "rawUrl": "{{baseUrl}}/payments/transactions/:id/refund",
+    "cleanPath": "/api/v1/payments/transactions/:id/refund",
+    "pathPattern": "/api/v1/payments/transactions/:id/refund",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"reason\": \"Accidental plan checkout charged to card\"\n}"
+  },
+  {
+    "folder": "11. Payments & Subscriptions",
+    "name": "Get Available Subscription Plans (Public)",
+    "method": "GET",
+    "rawUrl": "{{baseUrl}}/payments/plans",
+    "cleanPath": "/api/v1/payments/plans",
+    "pathPattern": "/api/v1/payments/plans",
+    "hasBody": false,
+    "auth": {
+      "type": "noauth"
+    }
+  },
+  {
+    "folder": "11. Payments & Subscriptions",
+    "name": "Renew Subscription by ID",
+    "method": "POST",
+    "rawUrl": "{{baseUrl}}/payments/subscription/:id/renew",
+    "cleanPath": "/api/v1/payments/subscription/:id/renew",
+    "pathPattern": "/api/v1/payments/subscription/:id/renew",
+    "hasBody": false
+  },
+  {
+    "folder": "11. Payments & Subscriptions",
+    "name": "Get Platform Subscription & Revenue Analytics (Admin)",
+    "method": "GET",
+    "rawUrl": "{{baseUrl}}/payments/admin/analytics",
+    "cleanPath": "/api/v1/payments/admin/analytics",
+    "pathPattern": "/api/v1/payments/admin/analytics",
+    "hasBody": false
+  },
+  {
+    "folder": "11. Payments & Subscriptions",
+    "name": "Create Listing Upgrade Order",
+    "method": "POST",
+    "rawUrl": "{{baseUrl}}/payments/upgrade-listing/order",
+    "cleanPath": "/api/v1/payments/upgrade-listing/order",
+    "pathPattern": "/api/v1/payments/upgrade-listing/order",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"propertyId\": \"{{propertyId}}\",\n  \"tier\": \"featured\"\n}",
+    "auth": {
+      "type": "bearer",
+      "bearer": [
+        {
+          "key": "token",
+          "value": "{{authToken}}",
+          "type": "string"
+        }
+      ]
+    }
+  },
+  {
+    "folder": "11. Payments & Subscriptions",
+    "name": "Verify Listing Upgrade Payment",
+    "method": "POST",
+    "rawUrl": "{{baseUrl}}/payments/upgrade-listing/verify",
+    "cleanPath": "/api/v1/payments/upgrade-listing/verify",
+    "pathPattern": "/api/v1/payments/upgrade-listing/verify",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"propertyId\": \"{{propertyId}}\",\n  \"razorpayOrderId\": \"order_upgrade_123456\",\n  \"razorpayPaymentId\": \"pay_upgrade_654321\",\n  \"razorpaySignature\": \"razorpay_sig_test_abcdef123456\",\n  \"tier\": \"featured\"\n}",
+    "auth": {
+      "type": "bearer",
+      "bearer": [
+        {
+          "key": "token",
+          "value": "{{authToken}}",
+          "type": "string"
+        }
+      ]
+    }
+  },
+  {
+    "folder": "12. Reviews & Ratings",
+    "name": "Get Reviews List",
+    "method": "GET",
+    "rawUrl": "{{baseUrl}}/reviews?targetType=agent&targetId={{agentId}}&page=1&limit=10",
+    "cleanPath": "/api/v1/reviews",
+    "pathPattern": "/api/v1/reviews",
+    "hasBody": false,
+    "auth": {
+      "type": "noauth"
+    }
+  },
+  {
+    "folder": "12. Reviews & Ratings",
+    "name": "Post Review & Rating",
+    "method": "POST",
+    "rawUrl": "{{baseUrl}}/reviews",
+    "cleanPath": "/api/v1/reviews",
+    "pathPattern": "/api/v1/reviews",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"targetType\": \"agent\",\n  \"targetId\": \"{{agentId}}\",\n  \"rating\": 5,\n  \"comment\": \"Excellent support, highly professional guidance throughout the process!\"\n}",
+    "auth": {
+      "type": "bearer",
+      "bearer": [
+        {
+          "key": "token",
+          "value": "{{authToken}}",
+          "type": "string"
+        }
+      ]
+    }
+  },
+  {
+    "folder": "12. Reviews & Ratings",
+    "name": "Post Project Review (Verified Buyer)",
+    "method": "POST",
+    "rawUrl": "{{baseUrl}}/reviews",
+    "cleanPath": "/api/v1/reviews",
+    "pathPattern": "/api/v1/reviews",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"targetType\": \"project\",\n  \"targetId\": \"{{projectId}}\",\n  \"rating\": 5,\n  \"comment\": \"Outstanding construction progress and clubhouse facilities!\",\n  \"isVerifiedBuyer\": true\n}",
+    "auth": {
+      "type": "bearer",
+      "bearer": [
+        {
+          "key": "token",
+          "value": "{{authToken}}",
+          "type": "string"
+        }
+      ]
+    }
+  },
+  {
+    "folder": "12. Reviews & Ratings",
+    "name": "Reply to Review (Entity Owner / Admin)",
+    "method": "POST",
+    "rawUrl": "{{baseUrl}}/reviews/:id/reply",
+    "cleanPath": "/api/v1/reviews/:id/reply",
+    "pathPattern": "/api/v1/reviews/:id/reply",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"message\": \"Thank you for your valuable review and feedback!\"\n}"
+  },
+  {
+    "folder": "12. Reviews & Ratings",
+    "name": "Update Review (PUT)",
+    "method": "PUT",
+    "rawUrl": "{{baseUrl}}/reviews/{{reviewId}}",
+    "cleanPath": "/api/v1/reviews/{{reviewId}}",
+    "pathPattern": "/api/v1/reviews/:id",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"rating\": 5,\n  \"comment\": \"Updated review comment!\"\n}",
+    "auth": {
+      "type": "bearer",
+      "bearer": [
+        {
+          "key": "token",
+          "value": "{{authToken}}",
+          "type": "string"
+        }
+      ]
+    }
+  },
+  {
+    "folder": "12. Reviews & Ratings",
+    "name": "Delete Review",
+    "method": "DELETE",
+    "rawUrl": "{{baseUrl}}/reviews/{{reviewId}}",
+    "cleanPath": "/api/v1/reviews/{{reviewId}}",
+    "pathPattern": "/api/v1/reviews/:id",
+    "hasBody": false,
+    "auth": {
+      "type": "bearer",
+      "bearer": [
+        {
+          "key": "token",
+          "value": "{{authToken}}",
+          "type": "string"
+        }
+      ]
+    }
+  },
+  {
+    "folder": "12. Reviews & Ratings",
+    "name": "Mark Review as Helpful",
+    "method": "POST",
+    "rawUrl": "{{baseUrl}}/reviews/{{reviewId}}/helpful",
+    "cleanPath": "/api/v1/reviews/{{reviewId}}/helpful",
+    "pathPattern": "/api/v1/reviews/:id/helpful",
+    "hasBody": false,
+    "auth": {
+      "type": "bearer",
+      "bearer": [
+        {
+          "key": "token",
+          "value": "{{authToken}}",
+          "type": "string"
+        }
+      ]
+    }
+  },
+  {
+    "folder": "12. Reviews & Ratings",
+    "name": "Update Review (Partial)",
+    "method": "PATCH",
+    "rawUrl": "{{baseUrl}}/reviews/:id",
+    "cleanPath": "/api/v1/reviews/:id",
+    "pathPattern": "/api/v1/reviews/:id",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"rating\": 5,\n  \"comment\": \"Updated review: Excellent construction quality, proactive maintenance, and timely possession.\"\n}",
+    "auth": {
+      "type": "bearer",
+      "bearer": [
+        {
+          "key": "token",
+          "value": "{{authToken}}",
+          "type": "string"
+        }
+      ]
+    }
+  },
+  {
+    "folder": "13. Content & Articles",
+    "name": "Location Suggestions (Autocomplete)",
+    "method": "GET",
+    "rawUrl": "{{baseUrl}}/content/locations/suggest?q=Gachi",
+    "cleanPath": "/api/v1/content/locations/suggest",
+    "pathPattern": "/api/v1/content/locations/suggest",
+    "hasBody": false,
+    "auth": {
+      "type": "noauth"
+    }
+  },
+  {
+    "folder": "13. Content & Articles",
+    "name": "Get Popular Localities",
+    "method": "GET",
+    "rawUrl": "{{baseUrl}}/content/locations/popular",
+    "cleanPath": "/api/v1/content/locations/popular",
+    "pathPattern": "/api/v1/content/locations/popular",
+    "hasBody": false,
+    "auth": {
+      "type": "noauth"
+    }
+  },
+  {
+    "folder": "13. Content & Articles",
+    "name": "Get Magazine Articles Feed",
+    "method": "GET",
+    "rawUrl": "{{baseUrl}}/magazine?category=market_trends&page=1&limit=10",
+    "cleanPath": "/api/v1/magazine",
+    "pathPattern": "/api/v1/magazine",
+    "hasBody": false,
+    "auth": {
+      "type": "noauth"
+    }
+  },
+  {
+    "folder": "13. Content & Articles",
+    "name": "Get Featured Magazine Articles",
+    "method": "GET",
+    "rawUrl": "{{baseUrl}}/magazine/featured?limit=5",
+    "cleanPath": "/api/v1/magazine/featured",
+    "pathPattern": "/api/v1/magazine/featured",
+    "hasBody": false,
+    "auth": {
+      "type": "noauth"
+    }
+  },
+  {
+    "folder": "13. Content & Articles",
+    "name": "Get Trending Magazine Articles",
+    "method": "GET",
+    "rawUrl": "{{baseUrl}}/magazine/trending?limit=5",
+    "cleanPath": "/api/v1/magazine/trending",
+    "pathPattern": "/api/v1/magazine/trending",
+    "hasBody": false,
+    "auth": {
+      "type": "noauth"
+    }
+  },
+  {
+    "folder": "13. Content & Articles",
+    "name": "Get Magazine Categories",
+    "method": "GET",
+    "rawUrl": "{{baseUrl}}/magazine/categories",
+    "cleanPath": "/api/v1/magazine/categories",
+    "pathPattern": "/api/v1/magazine/categories",
+    "hasBody": false,
+    "auth": {
+      "type": "noauth"
+    }
+  },
+  {
+    "folder": "13. Content & Articles",
+    "name": "Get Articles List",
+    "method": "GET",
+    "rawUrl": "{{baseUrl}}/content?category=market_trends&search=Hyderabad&page=1&limit=10",
+    "cleanPath": "/api/v1/content",
+    "pathPattern": "/api/v1/content",
+    "hasBody": false,
+    "auth": {
+      "type": "noauth"
+    }
+  },
+  {
+    "folder": "13. Content & Articles",
+    "name": "Get Article by Slug",
+    "method": "GET",
+    "rawUrl": "{{baseUrl}}/content/:slug",
+    "cleanPath": "/api/v1/content/:slug",
+    "pathPattern": "/api/v1/content/:id",
+    "hasBody": false,
+    "auth": {
+      "type": "noauth"
+    }
+  },
+  {
+    "folder": "13. Content & Articles",
+    "name": "Create Article (Admin Only)",
+    "method": "POST",
+    "rawUrl": "{{baseUrl}}/content",
+    "cleanPath": "/api/v1/content",
+    "pathPattern": "/api/v1/content",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"title\": \"Hyderabad Real Estate Market Forecast 2026\",\n  \"content\": \"Detailed analysis on price appreciation across Financial District, Neopolis, and Kokapet...\",\n  \"summary\": \"Discover top performing localities in Hyderabad real estate market.\",\n  \"coverImage\": \"https://images.unsplash.com/photo-1486406146926-c627a92ad1ab\",\n  \"category\": \"market_trends\",\n  \"status\": \"published\"\n}"
+  },
+  {
+    "folder": "13. Content & Articles",
+    "name": "Publish Article (Admin Only)",
+    "method": "POST",
+    "rawUrl": "{{baseUrl}}/content/:id/publish",
+    "cleanPath": "/api/v1/content/:id/publish",
+    "pathPattern": "/api/v1/content/:id/publish",
+    "hasBody": false
+  },
+  {
+    "folder": "13. Content & Articles",
+    "name": "Update Article (Admin Only)",
+    "method": "PATCH",
+    "rawUrl": "{{baseUrl}}/content/:id",
+    "cleanPath": "/api/v1/content/:id",
+    "pathPattern": "/api/v1/content/:id",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"summary\": \"Updated market report summary for 2026.\"\n}"
+  },
+  {
+    "folder": "13. Content & Articles",
+    "name": "Delete Article (Admin Only)",
+    "method": "DELETE",
+    "rawUrl": "{{baseUrl}}/content/:id",
+    "cleanPath": "/api/v1/content/:id",
+    "pathPattern": "/api/v1/content/:id",
+    "hasBody": false
+  },
+  {
+    "folder": "13. Content & Articles",
+    "name": "Get Featured Magazine Articles",
+    "method": "GET",
+    "rawUrl": "{{baseUrl}}/content/featured",
+    "cleanPath": "/api/v1/content/featured",
+    "pathPattern": "/api/v1/content/featured",
+    "hasBody": false,
+    "auth": {
+      "type": "noauth"
+    }
+  },
+  {
+    "folder": "13. Content & Articles",
+    "name": "Get Trending News & Market Insights",
+    "method": "GET",
+    "rawUrl": "{{baseUrl}}/content/trending",
+    "cleanPath": "/api/v1/content/trending",
+    "pathPattern": "/api/v1/content/trending",
+    "hasBody": false,
+    "auth": {
+      "type": "noauth"
+    }
+  },
+  {
+    "folder": "13. Content & Articles",
+    "name": "Get Article Categories",
+    "method": "GET",
+    "rawUrl": "{{baseUrl}}/content/categories",
+    "cleanPath": "/api/v1/content/categories",
+    "pathPattern": "/api/v1/content/categories",
+    "hasBody": false,
+    "auth": {
+      "type": "noauth"
+    }
+  },
+  {
+    "folder": "13. Content & Articles",
+    "name": "Replace Content Article (Full Replace)",
+    "method": "PUT",
+    "rawUrl": "{{baseUrl}}/content/:id",
+    "cleanPath": "/api/v1/content/:id",
+    "pathPattern": "/api/v1/content/:id",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"title\": \"Hyderabad Real Estate Market Trends 2026\",\n  \"slug\": \"hyderabad-real-estate-market-trends-2026\",\n  \"category\": \"market_trends\",\n  \"summary\": \"In-depth quarterly review of Hyderabad micro-markets, IT corridor absorption rates and price appreciation.\",\n  \"content\": \"# Real Estate Outlook 2026\\nHyderabad continues to demonstrate robust capital appreciation in suburban corridors...\",\n  \"coverImage\": \"https://example.com/magazine/hyderabad-2026.jpg\",\n  \"tags\": [\n    \"hyderabad\",\n    \"investment\",\n    \"commercial\"\n  ],\n  \"isPublished\": true\n}",
+    "auth": {
+      "type": "bearer",
+      "bearer": [
+        {
+          "key": "token",
+          "value": "{{adminToken}}",
+          "type": "string"
+        }
+      ]
+    }
+  },
+  {
+    "folder": "14. Notifications",
+    "name": "Get User Notifications",
+    "method": "GET",
+    "rawUrl": "{{baseUrl}}/notifications",
+    "cleanPath": "/api/v1/notifications",
+    "pathPattern": "/api/v1/notifications",
+    "hasBody": false
+  },
+  {
+    "folder": "14. Notifications",
+    "name": "Mark All Notifications as Read",
+    "method": "PATCH",
+    "rawUrl": "{{baseUrl}}/notifications/read-all",
+    "cleanPath": "/api/v1/notifications/read-all",
+    "pathPattern": "/api/v1/notifications/read-all",
+    "hasBody": false
+  },
+  {
+    "folder": "14. Notifications",
+    "name": "Mark Notification as Read by ID",
+    "method": "PATCH",
+    "rawUrl": "{{baseUrl}}/notifications/:id/read",
+    "cleanPath": "/api/v1/notifications/:id/read",
+    "pathPattern": "/api/v1/notifications/:id/read",
+    "hasBody": false
+  },
+  {
+    "folder": "14. Notifications",
+    "name": "Mark All Notifications Read (PUT)",
+    "method": "PUT",
+    "rawUrl": "{{baseUrl}}/notifications/read-all",
+    "cleanPath": "/api/v1/notifications/read-all",
+    "pathPattern": "/api/v1/notifications/read-all",
+    "hasBody": false,
+    "auth": {
+      "type": "bearer",
+      "bearer": [
+        {
+          "key": "token",
+          "value": "{{authToken}}",
+          "type": "string"
+        }
+      ]
+    }
+  },
+  {
+    "folder": "14. Notifications",
+    "name": "Mark Single Notification Read (PUT)",
+    "method": "PUT",
+    "rawUrl": "{{baseUrl}}/notifications/{{notificationId}}/read",
+    "cleanPath": "/api/v1/notifications/{{notificationId}}/read",
+    "pathPattern": "/api/v1/notifications/:id/read",
+    "hasBody": false,
+    "auth": {
+      "type": "bearer",
+      "bearer": [
+        {
+          "key": "token",
+          "value": "{{authToken}}",
+          "type": "string"
+        }
+      ]
+    }
+  },
+  {
+    "folder": "14. Notifications",
+    "name": "Delete Notification",
+    "method": "DELETE",
+    "rawUrl": "{{baseUrl}}/notifications/{{notificationId}}",
+    "cleanPath": "/api/v1/notifications/{{notificationId}}",
+    "pathPattern": "/api/v1/notifications/:id",
+    "hasBody": false,
+    "auth": {
+      "type": "bearer",
+      "bearer": [
+        {
+          "key": "token",
+          "value": "{{authToken}}",
+          "type": "string"
+        }
+      ]
+    }
+  },
+  {
+    "folder": "14. Notifications",
+    "name": "Register FCM Push Token (Alias)",
+    "method": "POST",
+    "rawUrl": "{{baseUrl}}/notifications/fcm-token",
+    "cleanPath": "/api/v1/notifications/fcm-token",
+    "pathPattern": "/api/v1/notifications/fcm-token",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"token\": \"fcm_device_token_example\",\n  \"platform\": \"web\"\n}",
+    "auth": {
+      "type": "bearer",
+      "bearer": [
+        {
+          "key": "token",
+          "value": "{{authToken}}",
+          "type": "string"
+        }
+      ]
+    }
+  },
+  {
+    "folder": "14. Notifications",
+    "name": "Get Notification Preferences",
+    "method": "GET",
+    "rawUrl": "{{baseUrl}}/notifications/preferences",
+    "cleanPath": "/api/v1/notifications/preferences",
+    "pathPattern": "/api/v1/notifications/preferences",
+    "hasBody": false,
+    "auth": {
+      "type": "bearer",
+      "bearer": [
+        {
+          "key": "token",
+          "value": "{{authToken}}",
+          "type": "string"
+        }
+      ]
+    }
+  },
+  {
+    "folder": "14. Notifications",
+    "name": "Update Notification Preferences",
+    "method": "PUT",
+    "rawUrl": "{{baseUrl}}/notifications/preferences",
+    "cleanPath": "/api/v1/notifications/preferences",
+    "pathPattern": "/api/v1/notifications/preferences",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"channels\": {\n    \"whatsapp\": true,\n    \"email\": false\n  },\n  \"categories\": {\n    \"marketing\": false\n  },\n  \"frequency\": \"daily\"\n}",
+    "auth": {
+      "type": "bearer",
+      "bearer": [
+        {
+          "key": "token",
+          "value": "{{authToken}}",
+          "type": "string"
+        }
+      ]
+    }
+  },
+  {
+    "folder": "14. Notifications",
+    "name": "Register Web / FCM Push Notification Token",
+    "method": "POST",
+    "rawUrl": "{{baseUrl}}/notifications/push-token",
+    "cleanPath": "/api/v1/notifications/push-token",
+    "pathPattern": "/api/v1/notifications/push-token",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"token\": \"fcm_token_sample_abc123456789\",\n  \"deviceType\": \"web\"\n}"
+  },
+  {
+    "folder": "14. Notifications",
+    "name": "Unregister Push Token",
+    "method": "DELETE",
+    "rawUrl": "{{baseUrl}}/notifications/push-token",
+    "cleanPath": "/api/v1/notifications/push-token",
+    "pathPattern": "/api/v1/notifications/push-token",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"token\": \"fcm_token_sample_abc123456789\"\n}"
+  },
+  {
+    "folder": "14. Notifications",
+    "name": "Clear All In-App Notifications",
+    "method": "DELETE",
+    "rawUrl": "{{baseUrl}}/notifications/clear-all",
+    "cleanPath": "/api/v1/notifications/clear-all",
+    "pathPattern": "/api/v1/notifications/clear-all",
+    "hasBody": false
+  },
+  {
+    "folder": "14. Notifications",
+    "name": "Update Notification Preferences (Partial)",
+    "method": "PATCH",
+    "rawUrl": "{{baseUrl}}/notifications/preferences",
+    "cleanPath": "/api/v1/notifications/preferences",
+    "pathPattern": "/api/v1/notifications/preferences",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"emailNotifications\": true,\n  \"smsNotifications\": false,\n  \"pushNotifications\": true,\n  \"priceDropAlerts\": true,\n  \"savedSearchAlerts\": true,\n  \"marketingEmails\": false\n}",
+    "auth": {
+      "type": "bearer",
+      "bearer": [
+        {
+          "key": "token",
+          "value": "{{authToken}}",
+          "type": "string"
+        }
+      ]
+    }
+  },
+  {
+    "folder": "15. Admin Management",
+    "name": "List Generic Entities (properties, projects, builders, vendors, users, leads)",
+    "method": "GET",
+    "rawUrl": "{{baseUrl}}/admin/entities/:type?page=1&limit=25&q=",
+    "cleanPath": "/api/v1/admin/entities/:type",
+    "pathPattern": "/api/v1/admin/entities/:id",
+    "hasBody": false
+  },
+  {
+    "folder": "15. Admin Management",
+    "name": "Get Generic Entity By ID",
+    "method": "GET",
+    "rawUrl": "{{baseUrl}}/admin/entities/:type/:id",
+    "cleanPath": "/api/v1/admin/entities/:type/:id",
+    "pathPattern": "/api/v1/admin/entities/:id/:id",
+    "hasBody": false
+  },
+  {
+    "folder": "15. Admin Management",
+    "name": "Update Generic Entity By ID",
+    "method": "PUT",
+    "rawUrl": "{{baseUrl}}/admin/entities/:type/:id",
+    "cleanPath": "/api/v1/admin/entities/:type/:id",
+    "pathPattern": "/api/v1/admin/entities/:id/:id",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"isVerified\": true\n}"
+  },
+  {
+    "folder": "15. Admin Management",
+    "name": "Delete Generic Entity By ID",
+    "method": "DELETE",
+    "rawUrl": "{{baseUrl}}/admin/entities/:type/:id",
+    "cleanPath": "/api/v1/admin/entities/:type/:id",
+    "pathPattern": "/api/v1/admin/entities/:id/:id",
+    "hasBody": false
+  },
+  {
+    "folder": "15. Admin Management",
+    "name": "Get Admin Dashboard Statistics",
+    "method": "GET",
+    "rawUrl": "{{baseUrl}}/admin/dashboard-stats",
+    "cleanPath": "/api/v1/admin/dashboard-stats",
+    "pathPattern": "/api/v1/admin/dashboard-stats",
+    "hasBody": false
+  },
+  {
+    "folder": "15. Admin Management",
+    "name": "Get Moderation Queue (Pending Listings)",
+    "method": "GET",
+    "rawUrl": "{{baseUrl}}/admin/moderation-queue",
+    "cleanPath": "/api/v1/admin/moderation-queue",
+    "pathPattern": "/api/v1/admin/moderation-queue",
+    "hasBody": false
+  },
+  {
+    "folder": "15. Admin Management",
+    "name": "Verify / Approve Property Listing",
+    "method": "PATCH",
+    "rawUrl": "{{baseUrl}}/admin/properties/:propertyId/verify",
+    "cleanPath": "/api/v1/admin/properties/:propertyId/verify",
+    "pathPattern": "/api/v1/admin/properties/:id/verify",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"status\": \"verified\",\n  \"reason\": \"All property documents and physical inspection passed.\"\n}"
+  },
+  {
+    "folder": "15. Admin Management",
+    "name": "Toggle User Verification Badge",
+    "method": "PUT",
+    "rawUrl": "{{baseUrl}}/admin/users/:userId/verify-badge",
+    "cleanPath": "/api/v1/admin/users/:userId/verify-badge",
+    "pathPattern": "/api/v1/admin/users/:id/verify-badge",
+    "hasBody": false
+  },
+  {
+    "folder": "15. Admin Management",
+    "name": "Bulk Approve Properties",
+    "method": "POST",
+    "rawUrl": "{{baseUrl}}/admin/bulk-approve",
+    "cleanPath": "/api/v1/admin/bulk-approve",
+    "pathPattern": "/api/v1/admin/bulk-approve",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"propertyIds\": [\n    \"{{propertyId}}\"\n  ]\n}"
+  },
+  {
+    "folder": "15. Admin Management",
+    "name": "Get Pending KYC Submissions",
+    "method": "GET",
+    "rawUrl": "{{baseUrl}}/admin/kyc/pending",
+    "cleanPath": "/api/v1/admin/kyc/pending",
+    "pathPattern": "/api/v1/admin/kyc/pending",
+    "hasBody": false
+  },
+  {
+    "folder": "15. Admin Management",
+    "name": "Approve KYC Submission",
+    "method": "PATCH",
+    "rawUrl": "{{baseUrl}}/admin/kyc/:id/approve",
+    "cleanPath": "/api/v1/admin/kyc/:id/approve",
+    "pathPattern": "/api/v1/admin/kyc/:id/approve",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"remarks\": \"Documents verified against national registry\"\n}"
+  },
+  {
+    "folder": "15. Admin Management",
+    "name": "Reject KYC Submission",
+    "method": "PATCH",
+    "rawUrl": "{{baseUrl}}/admin/kyc/:id/reject",
+    "cleanPath": "/api/v1/admin/kyc/:id/reject",
+    "pathPattern": "/api/v1/admin/kyc/:id/reject",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"reason\": \"Document image is unclear or expired\"\n}"
+  },
+  {
+    "folder": "15. Admin Management",
+    "name": "Get Revenue Report Analytics",
+    "method": "GET",
+    "rawUrl": "{{baseUrl}}/admin/revenue",
+    "cleanPath": "/api/v1/admin/revenue",
+    "pathPattern": "/api/v1/admin/revenue",
+    "hasBody": false
+  },
+  {
+    "folder": "15. Admin Management",
+    "name": "Get System Export Data",
+    "method": "GET",
+    "rawUrl": "{{baseUrl}}/admin/export",
+    "cleanPath": "/api/v1/admin/export",
+    "pathPattern": "/api/v1/admin/export",
+    "hasBody": false
+  },
+  {
+    "folder": "15. Admin Management",
+    "name": "Get System Audit Logs",
+    "method": "GET",
+    "rawUrl": "{{baseUrl}}/admin/audit-logs",
+    "cleanPath": "/api/v1/admin/audit-logs",
+    "pathPattern": "/api/v1/admin/audit-logs",
+    "hasBody": false
+  },
+  {
+    "folder": "15. Admin Management",
+    "name": "Get All Subscriptions",
+    "method": "GET",
+    "rawUrl": "{{baseUrl}}/admin/subscriptions",
+    "cleanPath": "/api/v1/admin/subscriptions",
+    "pathPattern": "/api/v1/admin/subscriptions",
+    "hasBody": false,
+    "auth": {
+      "type": "bearer",
+      "bearer": [
+        {
+          "key": "token",
+          "value": "{{adminToken}}",
+          "type": "string"
+        }
+      ]
+    }
+  },
+  {
+    "folder": "15. Admin Management",
+    "name": "Manage Promotional Banners",
+    "method": "POST",
+    "rawUrl": "{{baseUrl}}/admin/banners",
+    "cleanPath": "/api/v1/admin/banners",
+    "pathPattern": "/api/v1/admin/banners",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"banners\": [\n    {\n      \"title\": \"Grand Festive Offer\",\n      \"imageUrl\": \"https://cdn.example.com/banner.jpg\",\n      \"link\": \"/properties\"\n    }\n  ]\n}",
+    "auth": {
+      "type": "bearer",
+      "bearer": [
+        {
+          "key": "token",
+          "value": "{{adminToken}}",
+          "type": "string"
+        }
+      ]
+    }
+  },
+  {
+    "folder": "15. Admin Management",
+    "name": "Manage Global SEO Settings",
+    "method": "POST",
+    "rawUrl": "{{baseUrl}}/admin/seo",
+    "cleanPath": "/api/v1/admin/seo",
+    "pathPattern": "/api/v1/admin/seo",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"title\": \"Reality Snap Real Estate\",\n  \"defaultMetaDescription\": \"Find luxury homes and commercial spaces\"\n}",
+    "auth": {
+      "type": "bearer",
+      "bearer": [
+        {
+          "key": "token",
+          "value": "{{adminToken}}",
+          "type": "string"
+        }
+      ]
+    }
+  },
+  {
+    "folder": "15. Admin Management",
+    "name": "List Admin Roles",
+    "method": "GET",
+    "rawUrl": "{{baseUrl}}/admin/roles",
+    "cleanPath": "/api/v1/admin/roles",
+    "pathPattern": "/api/v1/admin/roles",
+    "hasBody": false,
+    "auth": {
+      "type": "bearer",
+      "bearer": [
+        {
+          "key": "token",
+          "value": "{{adminToken}}",
+          "type": "string"
+        }
+      ]
+    }
+  },
+  {
+    "folder": "15. Admin Management",
+    "name": "Create Custom Admin Role",
+    "method": "POST",
+    "rawUrl": "{{baseUrl}}/admin/roles",
+    "cleanPath": "/api/v1/admin/roles",
+    "pathPattern": "/api/v1/admin/roles",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"name\": \"Listing Moderator\",\n  \"description\": \"Role responsible for property moderation and KYC approvals\",\n  \"permissions\": {\n    \"properties\": { \"view\": true, \"create\": true, \"edit\": true, \"delete\": false, \"verify\": true },\n    \"users\": { \"view\": true, \"edit\": false, \"ban\": false, \"verifyBadge\": true },\n    \"kyc\": { \"view\": true, \"approve\": true, \"reject\": true },\n    \"moderation\": { \"reviewQueue\": true, \"bulkApprove\": true }\n  }\n}",
+    "auth": {
+      "type": "bearer",
+      "bearer": [
+        {
+          "key": "token",
+          "value": "{{adminToken}}",
+          "type": "string"
+        }
+      ]
+    }
+  },
+  {
+    "folder": "15. Admin Management",
+    "name": "Assign Custom Role to User",
+    "method": "POST",
+    "rawUrl": "{{baseUrl}}/admin/users/:userId/assign-role",
+    "cleanPath": "/api/v1/admin/users/:userId/assign-role",
+    "pathPattern": "/api/v1/admin/users/:id/assign-role",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"roleId\": \"650000000000000000000099\"\n}",
+    "auth": {
+      "type": "bearer",
+      "bearer": [
+        {
+          "key": "token",
+          "value": "{{adminToken}}",
+          "type": "string"
+        }
+      ]
+    }
+  },
+  {
+    "folder": "15. Admin Management",
+    "name": "Get Custom Role by ID",
+    "method": "GET",
+    "rawUrl": "{{baseUrl}}/admin/roles/:id",
+    "cleanPath": "/api/v1/admin/roles/:id",
+    "pathPattern": "/api/v1/admin/roles/:id",
+    "hasBody": false
+  },
+  {
+    "folder": "15. Admin Management",
+    "name": "Update Custom Role by ID",
+    "method": "PUT",
+    "rawUrl": "{{baseUrl}}/admin/roles/:id",
+    "cleanPath": "/api/v1/admin/roles/:id",
+    "pathPattern": "/api/v1/admin/roles/:id",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"name\": \"Senior Content Moderator\",\n  \"permissions\": [\"content:read\", \"content:write\", \"content:delete\", \"reviews:moderate\"]\n}"
+  },
+  {
+    "folder": "15. Admin Management",
+    "name": "Delete Custom Role by ID",
+    "method": "DELETE",
+    "rawUrl": "{{baseUrl}}/admin/roles/:id",
+    "cleanPath": "/api/v1/admin/roles/:id",
+    "pathPattern": "/api/v1/admin/roles/:id",
+    "hasBody": false
+  },
+  {
+    "folder": "16. AI Services",
+    "name": "Get Property Investment Score",
+    "method": "GET",
+    "rawUrl": "{{baseUrl}}/ai/investment-score/:propertyId",
+    "cleanPath": "/api/v1/ai/investment-score/:propertyId",
+    "pathPattern": "/api/v1/ai/investment-score/:id",
+    "hasBody": false,
+    "auth": {
+      "type": "noauth"
+    }
+  },
+  {
+    "folder": "16. AI Services",
+    "name": "Get Price Growth Prediction",
+    "method": "GET",
+    "rawUrl": "{{baseUrl}}/ai/growth-prediction/:propertyId",
+    "cleanPath": "/api/v1/ai/growth-prediction/:propertyId",
+    "pathPattern": "/api/v1/ai/growth-prediction/:id",
+    "hasBody": false,
+    "auth": {
+      "type": "noauth"
+    }
+  },
+  {
+    "folder": "16. AI Services",
+    "name": "Get AI Legal Analysis Report",
+    "method": "GET",
+    "rawUrl": "{{baseUrl}}/ai/legal-analysis/:propertyId",
+    "cleanPath": "/api/v1/ai/legal-analysis/:propertyId",
+    "pathPattern": "/api/v1/ai/legal-analysis/:id",
+    "hasBody": false,
+    "auth": {
+      "type": "noauth"
+    }
+  },
+  {
+    "folder": "16. AI Services",
+    "name": "Predict Property Valuation",
+    "method": "POST",
+    "rawUrl": "{{baseUrl}}/ai/valuation",
+    "cleanPath": "/api/v1/ai/valuation",
+    "pathPattern": "/api/v1/ai/valuation",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"locality\": \"Gachibowli\",\n  \"city\": \"Hyderabad\",\n  \"areaSqFt\": 1850,\n  \"bedrooms\": 3,\n  \"propertyType\": \"apartment\"\n}",
+    "auth": {
+      "type": "noauth"
+    }
+  },
+  {
+    "folder": "16. AI Services",
+    "name": "Get Locality Market Trends",
+    "method": "GET",
+    "rawUrl": "{{baseUrl}}/ai/market-trends?locality=Gachibowli&city=Hyderabad",
+    "cleanPath": "/api/v1/ai/market-trends",
+    "pathPattern": "/api/v1/ai/market-trends",
+    "hasBody": false,
+    "auth": {
+      "type": "noauth"
+    }
+  },
+  {
+    "folder": "16. AI Services",
+    "name": "Generate AI Property Description",
+    "method": "POST",
+    "rawUrl": "{{baseUrl}}/ai/generate-description",
+    "cleanPath": "/api/v1/ai/generate-description",
+    "pathPattern": "/api/v1/ai/generate-description",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"title\": \"3 BHK Flat in Gachibowli\",\n  \"propertyType\": \"apartment\",\n  \"locality\": \"Gachibowli\",\n  \"city\": \"Hyderabad\",\n  \"bedrooms\": 3,\n  \"amenities\": [\n    \"Swimming Pool\",\n    \"Gym\",\n    \"Clubhouse\"\n  ]\n}",
+    "auth": {
+      "type": "noauth"
+    }
+  },
+  {
+    "folder": "16. AI Services",
+    "name": "Generate AI Virtual Staging",
+    "method": "POST",
+    "rawUrl": "{{baseUrl}}/ai/staging/:propertyId",
+    "cleanPath": "/api/v1/ai/staging/:propertyId",
+    "pathPattern": "/api/v1/ai/staging/:id",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"roomDescription\": \"Empty living room with large glass windows overlooking skyline\",\n  \"style\": \"scandinavian_modern\"\n}"
+  },
+  {
+    "folder": "16. AI Services",
+    "name": "Calculate Home Loan EMI",
+    "method": "GET",
+    "rawUrl": "{{baseUrl}}/ai/emi-calculator?principal=8000000&rateOfInterest=8.5&tenureYears=20",
+    "cleanPath": "/api/v1/ai/emi-calculator",
+    "pathPattern": "/api/v1/ai/emi-calculator",
+    "hasBody": false,
+    "auth": {
+      "type": "noauth"
+    }
+  },
+  {
+    "folder": "16. AI Services",
+    "name": "Calculate Home Affordability",
+    "method": "GET",
+    "rawUrl": "{{baseUrl}}/ai/affordability?monthlyIncome=200000&existingEmi=20000&downPayment=2000000&rateOfInterest=8.5&tenureYears=20",
+    "cleanPath": "/api/v1/ai/affordability",
+    "pathPattern": "/api/v1/ai/affordability",
+    "hasBody": false,
+    "auth": {
+      "type": "noauth"
+    }
+  },
+  {
+    "folder": "16. AI Services",
+    "name": "Get AI Property Recommendations (GET)",
+    "method": "GET",
+    "rawUrl": "{{baseUrl}}/ai/recommendations?city=Hyderabad&budget=15000000",
+    "cleanPath": "/api/v1/ai/recommendations",
+    "pathPattern": "/api/v1/ai/recommendations",
+    "hasBody": false
+  },
+  {
+    "folder": "16. AI Services",
+    "name": "Get AI Project Investment Report",
+    "method": "GET",
+    "rawUrl": "{{baseUrl}}/ai/project-report/{{projectId}}",
+    "cleanPath": "/api/v1/ai/project-report/{{projectId}}",
+    "pathPattern": "/api/v1/ai/project-report/:id",
+    "hasBody": false
+  },
+  {
+    "folder": "16. AI Services",
+    "name": "Get Vastu Shastra Compliance Analysis",
+    "method": "GET",
+    "rawUrl": "{{baseUrl}}/ai/vastu-analysis/:propertyId",
+    "cleanPath": "/api/v1/ai/vastu-analysis/:propertyId",
+    "pathPattern": "/api/v1/ai/vastu-analysis/:id",
+    "hasBody": false
+  },
+  {
+    "folder": "16. AI Services",
+    "name": "Get Rental Yield & Cashflow Forecast",
+    "method": "GET",
+    "rawUrl": "{{baseUrl}}/ai/rental-forecast/:propertyId",
+    "cleanPath": "/api/v1/ai/rental-forecast/:propertyId",
+    "pathPattern": "/api/v1/ai/rental-forecast/:id",
+    "hasBody": false
+  },
+  {
+    "folder": "16. AI Services",
+    "name": "Get Property Neighborhood Score",
+    "method": "GET",
+    "rawUrl": "{{baseUrl}}/ai/neighborhood-score/:propertyId",
+    "cleanPath": "/api/v1/ai/neighborhood-score/:propertyId",
+    "pathPattern": "/api/v1/ai/neighborhood-score/:id",
+    "hasBody": false
+  },
+  {
+    "folder": "16. AI Services",
+    "name": "Get Locality Neighborhood Score",
+    "method": "GET",
+    "rawUrl": "{{baseUrl}}/ai/neighborhood-score?locality=Gachibowli&city=Hyderabad",
+    "cleanPath": "/api/v1/ai/neighborhood-score",
+    "pathPattern": "/api/v1/ai/neighborhood-score",
+    "hasBody": false
+  },
+  {
+    "folder": "16. AI Services",
+    "name": "Analyze Deal Negotiation Insights",
+    "method": "POST",
+    "rawUrl": "{{baseUrl}}/ai/negotiation-insights",
+    "cleanPath": "/api/v1/ai/negotiation-insights",
+    "pathPattern": "/api/v1/ai/negotiation-insights",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"listingPrice\": 25000000,\n  \"locality\": \"Gachibowli\",\n  \"city\": \"Hyderabad\",\n  \"daysOnMarket\": 60,\n  \"conditionRating\": 4\n}"
+  },
+  {
+    "folder": "16. AI Services",
+    "name": "Chat with Real Estate AI Assistant",
+    "method": "POST",
+    "rawUrl": "{{baseUrl}}/ai/chat",
+    "cleanPath": "/api/v1/ai/chat",
+    "pathPattern": "/api/v1/ai/chat",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"message\": \"What should I verify before purchasing an apartment in Gachibowli?\",\n  \"propertyId\": \"{{samplePropertyId}}\"\n}"
+  },
+  {
+    "folder": "16. AI Services",
+    "name": "Get AI Property Recommendations",
+    "method": "POST",
+    "rawUrl": "{{baseUrl}}/ai/recommendations",
+    "cleanPath": "/api/v1/ai/recommendations",
+    "pathPattern": "/api/v1/ai/recommendations",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"city\": \"Hyderabad\",\n  \"locality\": \"Gachibowli\",\n  \"budget\": 30000000,\n  \"limit\": 5\n}"
+  },
+  {
+    "folder": "16. AI Services",
+    "name": "Get AI Project Investment Report",
+    "method": "GET",
+    "rawUrl": "{{baseUrl}}/ai/project-report/:id",
+    "cleanPath": "/api/v1/ai/project-report/:id",
+    "pathPattern": "/api/v1/ai/project-report/:id",
+    "hasBody": false
+  },
+  {
+    "folder": "16. AI Services",
+    "name": "Get Locality Neighborhood Score (POST Body)",
+    "method": "POST",
+    "rawUrl": "{{baseUrl}}/ai/neighborhood-score",
+    "cleanPath": "/api/v1/ai/neighborhood-score",
+    "pathPattern": "/api/v1/ai/neighborhood-score",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"city\": \"Hyderabad\",\n  \"locality\": \"Gachibowli\",\n  \"latitude\": 17.4401,\n  \"longitude\": 78.3489\n}",
+    "auth": {
+      "type": "noauth"
+    }
+  },
+  {
+    "folder": "17. Global Search",
+    "name": "Global Multi-Entity Search",
+    "method": "GET",
+    "rawUrl": "{{baseUrl}}/search?q=Gachibowli&type=properties",
+    "cleanPath": "/api/v1/search",
+    "pathPattern": "/api/v1/search",
+    "hasBody": false,
+    "auth": {
+      "type": "noauth"
+    }
+  },
+  {
+    "folder": "17. Global Search",
+    "name": "Autocomplete Search Suggestions",
+    "method": "GET",
+    "rawUrl": "{{baseUrl}}/search/autocomplete?q=Apar",
+    "cleanPath": "/api/v1/search/autocomplete",
+    "pathPattern": "/api/v1/search/autocomplete",
+    "hasBody": false,
+    "auth": {
+      "type": "noauth"
+    }
+  },
+  {
+    "folder": "17. Global Search",
+    "name": "Search Properties",
+    "method": "GET",
+    "rawUrl": "{{baseUrl}}/search/properties?city=Hyderabad&propertyType=apartment",
+    "cleanPath": "/api/v1/search/properties",
+    "pathPattern": "/api/v1/search/properties",
+    "hasBody": false
+  },
+  {
+    "folder": "17. Global Search",
+    "name": "Get Frequent / Trending Searches",
+    "method": "GET",
+    "rawUrl": "{{baseUrl}}/search/frequent",
+    "cleanPath": "/api/v1/search/frequent",
+    "pathPattern": "/api/v1/search/frequent",
+    "hasBody": false,
+    "auth": {
+      "type": "noauth"
+    }
+  },
+  {
+    "folder": "17. Global Search",
+    "name": "Search Nearby Places & Amenities (Google Places)",
+    "method": "GET",
+    "rawUrl": "{{baseUrl}}/search/nearby-places?lat=17.4401&lng=78.3489&type=school&radius=3000",
+    "cleanPath": "/api/v1/search/nearby-places",
+    "pathPattern": "/api/v1/search/nearby-places",
+    "hasBody": false,
+    "auth": {
+      "type": "noauth"
+    }
+  },
+  {
+    "folder": "18. Saved Searches",
+    "name": "Get User Saved Searches",
+    "method": "GET",
+    "rawUrl": "{{baseUrl}}/saved-searches",
+    "cleanPath": "/api/v1/saved-searches",
+    "pathPattern": "/api/v1/saved-searches",
+    "hasBody": false
+  },
+  {
+    "folder": "18. Saved Searches",
+    "name": "Create Saved Search",
+    "method": "POST",
+    "rawUrl": "{{baseUrl}}/saved-searches",
+    "cleanPath": "/api/v1/saved-searches",
+    "pathPattern": "/api/v1/saved-searches",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"title\": \"2BHK Apartments in Kondapur under 80L\",\n  \"filters\": {\n    \"city\": \"Hyderabad\",\n    \"locality\": \"Kondapur\",\n    \"maxPrice\": 8000000,\n    \"bedrooms\": 2\n  },\n  \"notifyEmail\": true,\n  \"frequency\": \"daily\"\n}"
+  },
+  {
+    "folder": "18. Saved Searches",
+    "name": "Update Saved Search",
+    "method": "PATCH",
+    "rawUrl": "{{baseUrl}}/saved-searches/:id",
+    "cleanPath": "/api/v1/saved-searches/:id",
+    "pathPattern": "/api/v1/saved-searches/:id",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"title\": \"Updated 2BHK Search Alert\",\n  \"frequency\": \"weekly\"\n}"
+  },
+  {
+    "folder": "18. Saved Searches",
+    "name": "Delete Saved Search",
+    "method": "DELETE",
+    "rawUrl": "{{baseUrl}}/saved-searches/:id",
+    "cleanPath": "/api/v1/saved-searches/:id",
+    "pathPattern": "/api/v1/saved-searches/:id",
+    "hasBody": false
+  },
+  {
+    "folder": "18. Saved Searches",
+    "name": "Update Saved Search (PUT)",
+    "method": "PUT",
+    "rawUrl": "{{baseUrl}}/saved-searches/{{savedSearchId}}",
+    "cleanPath": "/api/v1/saved-searches/{{savedSearchId}}",
+    "pathPattern": "/api/v1/saved-searches/:id",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"title\": \"Updated Search Alert\",\n  \"alertEnabled\": true,\n  \"alertFrequency\": \"instant\"\n}",
+    "auth": {
+      "type": "bearer",
+      "bearer": [
+        {
+          "key": "token",
+          "value": "{{authToken}}",
+          "type": "string"
+        }
+      ]
+    }
+  },
+  {
+    "folder": "19. Property Comparisons",
+    "name": "Compare Multiple Properties",
+    "method": "POST",
+    "rawUrl": "{{baseUrl}}/comparisons",
+    "cleanPath": "/api/v1/comparisons",
+    "pathPattern": "/api/v1/comparisons",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"propertyIds\": [\n    \"{{propertyId}}\",\n    \"650000000000000000000099\"\n  ]\n}",
+    "auth": {
+      "type": "noauth"
+    }
+  },
+  {
+    "folder": "20. Analytics",
+    "name": "Get Locality Hotspots & Heatmap Data (Public)",
+    "method": "GET",
+    "rawUrl": "{{baseUrl}}/analytics/hotspots?city=Hyderabad&limit=20",
+    "cleanPath": "/api/v1/analytics/hotspots",
+    "pathPattern": "/api/v1/analytics/hotspots",
+    "hasBody": false,
+    "auth": {
+      "type": "noauth"
+    }
+  },
+  {
+    "folder": "20. Analytics",
+    "name": "Get User Dashboard Analytics",
+    "method": "GET",
+    "rawUrl": "{{baseUrl}}/analytics/dashboard",
+    "cleanPath": "/api/v1/analytics/dashboard",
+    "pathPattern": "/api/v1/analytics/dashboard",
+    "hasBody": false
+  },
+  {
+    "folder": "20. Analytics",
+    "name": "Get Analytics Root",
+    "method": "GET",
+    "rawUrl": "{{baseUrl}}/analytics",
+    "cleanPath": "/api/v1/analytics",
+    "pathPattern": "/api/v1/analytics",
+    "hasBody": false,
+    "auth": {
+      "type": "bearer",
+      "bearer": [
+        {
+          "key": "token",
+          "value": "{{authToken}}",
+          "type": "string"
+        }
+      ]
+    }
+  },
+  {
+    "folder": "20. Analytics",
+    "name": "Get Locality Appreciation Forecast (Public)",
+    "method": "GET",
+    "rawUrl": "{{baseUrl}}/analytics/forecast/Gachibowli?city=Hyderabad",
+    "cleanPath": "/api/v1/analytics/forecast/Gachibowli",
+    "pathPattern": "/api/v1/analytics/forecast/Gachibowli",
+    "hasBody": false,
+    "auth": {
+      "type": "noauth"
+    }
+  },
+  {
+    "folder": "20. Analytics",
+    "name": "Get Locality Price & Growth Forecast",
+    "method": "GET",
+    "rawUrl": "{{baseUrl}}/analytics/forecast/:locality",
+    "cleanPath": "/api/v1/analytics/forecast/:locality",
+    "pathPattern": "/api/v1/analytics/forecast/:id",
+    "hasBody": false,
+    "auth": {
+      "type": "noauth"
+    }
+  },
+  {
+    "folder": "21. File Uploads",
+    "name": "Upload Property Images (High-Res 1080p+)",
+    "method": "POST",
+    "rawUrl": "{{baseUrl}}/uploads/property-images",
+    "cleanPath": "/api/v1/uploads/property-images",
+    "pathPattern": "/api/v1/uploads/property-images",
+    "hasBody": true,
+    "bodyMode": "formdata"
+  },
+  {
+    "folder": "21. File Uploads",
+    "name": "Upload Profile Avatar (Min 300px)",
+    "method": "POST",
+    "rawUrl": "{{baseUrl}}/uploads/profile-image",
+    "cleanPath": "/api/v1/uploads/profile-image",
+    "pathPattern": "/api/v1/uploads/profile-image",
+    "hasBody": true,
+    "bodyMode": "formdata"
+  },
+  {
+    "folder": "21. File Uploads",
+    "name": "Upload Documents & Floorplans",
+    "method": "POST",
+    "rawUrl": "{{baseUrl}}/uploads/documents",
+    "cleanPath": "/api/v1/uploads/documents",
+    "pathPattern": "/api/v1/uploads/documents",
+    "hasBody": true,
+    "bodyMode": "formdata"
+  },
+  {
+    "folder": "21. File Uploads",
+    "name": "Upload Project Brochures",
+    "method": "POST",
+    "rawUrl": "{{baseUrl}}/uploads/brochures",
+    "cleanPath": "/api/v1/uploads/brochures",
+    "pathPattern": "/api/v1/uploads/brochures",
+    "hasBody": true,
+    "bodyMode": "formdata"
+  },
+  {
+    "folder": "21. File Uploads",
+    "name": "Upload Property Videos (MP4)",
+    "method": "POST",
+    "rawUrl": "{{baseUrl}}/uploads/property-videos",
+    "cleanPath": "/api/v1/uploads/property-videos",
+    "pathPattern": "/api/v1/uploads/property-videos",
+    "hasBody": true,
+    "bodyMode": "formdata"
+  },
+  {
+    "folder": "21. File Uploads",
+    "name": "Generate Direct Cloud Presigned Upload URL",
+    "method": "POST",
+    "rawUrl": "{{baseUrl}}/uploads/presigned-url",
+    "cleanPath": "/api/v1/uploads/presigned-url",
+    "pathPattern": "/api/v1/uploads/presigned-url",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"filename\": \"drone-walkthrough-4k.mp4\",\n  \"contentType\": \"video/mp4\",\n  \"targetFolder\": \"property-videos\",\n  \"fileSize\": 104857600\n}"
+  },
+  {
+    "folder": "21. File Uploads",
+    "name": "Upload Secure Legal Document (with SHA-256)",
+    "method": "POST",
+    "rawUrl": "{{baseUrl}}/uploads/document-secure",
+    "cleanPath": "/api/v1/uploads/document-secure",
+    "pathPattern": "/api/v1/uploads/document-secure",
+    "hasBody": true,
+    "bodyMode": "formdata"
+  },
+  {
+    "folder": "21. File Uploads",
+    "name": "Delete Uploaded File Asset",
+    "method": "DELETE",
+    "rawUrl": "{{baseUrl}}/uploads/:key",
+    "cleanPath": "/api/v1/uploads/:key",
+    "pathPattern": "/api/v1/uploads/:id",
+    "hasBody": false
+  },
+  {
+    "folder": "21. File Uploads",
+    "name": "Delete Uploaded Asset (By Key in Body)",
+    "method": "DELETE",
+    "rawUrl": "{{baseUrl}}/uploads",
+    "cleanPath": "/api/v1/uploads",
+    "pathPattern": "/api/v1/uploads",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"key\": \"property-images/prop-1029-highres.webp\"\n}",
+    "auth": {
+      "type": "bearer",
+      "bearer": [
+        {
+          "key": "token",
+          "value": "{{authToken}}",
+          "type": "string"
+        }
+      ]
+    }
+  },
+  {
+    "folder": "22. Newsletter",
+    "name": "Subscribe to Newsletter",
+    "method": "POST",
+    "rawUrl": "{{baseUrl}}/newsletter/subscribe",
+    "cleanPath": "/api/v1/newsletter/subscribe",
+    "pathPattern": "/api/v1/newsletter/subscribe",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"email\": \"subscriber@example.com\",\n  \"preferences\": [\n    \"magazine\",\n    \"market_updates\"\n  ]\n}",
+    "auth": {
+      "type": "noauth"
+    }
+  },
+  {
+    "folder": "22. Newsletter",
+    "name": "Unsubscribe from Newsletter",
+    "method": "POST",
+    "rawUrl": "{{baseUrl}}/newsletter/unsubscribe",
+    "cleanPath": "/api/v1/newsletter/unsubscribe",
+    "pathPattern": "/api/v1/newsletter/unsubscribe",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"email\": \"subscriber@example.com\"\n}",
+    "auth": {
+      "type": "noauth"
+    }
+  },
+  {
+    "folder": "22. Newsletter",
+    "name": "List Subscribers (Admin Only)",
+    "method": "GET",
+    "rawUrl": "{{baseUrl}}/newsletter/subscribers?status=subscribed&page=1&limit=20",
+    "cleanPath": "/api/v1/newsletter/subscribers",
+    "pathPattern": "/api/v1/newsletter/subscribers",
+    "hasBody": false
+  },
+  {
+    "folder": "23. Support & Ticketing",
+    "name": "Create Support Ticket (Guest / User)",
+    "method": "POST",
+    "rawUrl": "{{baseUrl}}/support/tickets",
+    "cleanPath": "/api/v1/support/tickets",
+    "pathPattern": "/api/v1/support/tickets",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"name\": \"Jane Doe\",\n  \"email\": \"jane.doe@example.com\",\n  \"phone\": \"+919876543210\",\n  \"subject\": \"Issue with payment verification\",\n  \"category\": \"billing\",\n  \"priority\": \"high\",\n  \"message\": \"My Razorpay payment succeeded but subscription status did not update automatically.\",\n  \"attachments\": [\n    \"https://example.com/receipts/payment-receipt.pdf\"\n  ]\n}",
+    "auth": {
+      "type": "noauth"
+    }
+  },
+  {
+    "folder": "23. Support & Ticketing",
+    "name": "Get My Support Tickets",
+    "method": "GET",
+    "rawUrl": "{{baseUrl}}/support/tickets/my-tickets?status=open&category=billing&page=1&limit=10",
+    "cleanPath": "/api/v1/support/tickets/my-tickets",
+    "pathPattern": "/api/v1/support/tickets/my-tickets",
+    "hasBody": false
+  },
+  {
+    "folder": "23. Support & Ticketing",
+    "name": "Get Ticket Details by ID",
+    "method": "GET",
+    "rawUrl": "{{baseUrl}}/support/tickets/:id",
+    "cleanPath": "/api/v1/support/tickets/:id",
+    "pathPattern": "/api/v1/support/tickets/:id",
+    "hasBody": false,
+    "auth": {
+      "type": "noauth"
+    }
+  },
+  {
+    "folder": "23. Support & Ticketing",
+    "name": "Add Reply to Ticket",
+    "method": "POST",
+    "rawUrl": "{{baseUrl}}/support/tickets/:id/reply",
+    "cleanPath": "/api/v1/support/tickets/:id/reply",
+    "pathPattern": "/api/v1/support/tickets/:id/reply",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"message\": \"Here is the Razorpay Payment ID pay_Kxyz987654 for reference.\",\n  \"attachments\": [\n    \"https://example.com/receipts/screenshot.png\"\n  ]\n}",
+    "auth": {
+      "type": "noauth"
+    }
+  },
+  {
+    "folder": "23. Support & Ticketing",
+    "name": "Update Support Ticket Status",
+    "method": "PATCH",
+    "rawUrl": "{{baseUrl}}/support/tickets/:id/status",
+    "cleanPath": "/api/v1/support/tickets/:id/status",
+    "pathPattern": "/api/v1/support/tickets/:id/status",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"status\": \"in_progress\"\n}"
+  },
+  {
+    "folder": "23. Support & Ticketing",
+    "name": "Get All Support Tickets (Admin Only)",
+    "method": "GET",
+    "rawUrl": "{{baseUrl}}/support/admin/tickets?status=open&priority=high&page=1&limit=10",
+    "cleanPath": "/api/v1/support/admin/tickets",
+    "pathPattern": "/api/v1/support/admin/tickets",
+    "hasBody": false
+  },
+  {
+    "folder": "23. Support & Ticketing",
+    "name": "Escalate Support Ticket",
+    "method": "POST",
+    "rawUrl": "{{baseUrl}}/support/tickets/:id/escalate",
+    "cleanPath": "/api/v1/support/tickets/:id/escalate",
+    "pathPattern": "/api/v1/support/tickets/:id/escalate",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"reason\": \"Critical issue pending beyond standard turnaround SLA\",\n  \"level\": 1\n}"
+  },
+  {
+    "folder": "23. Support & Ticketing",
+    "name": "Get SLA Breached Tickets (Admin Only)",
+    "method": "GET",
+    "rawUrl": "{{baseUrl}}/support/admin/tickets/sla-breached?page=1&limit=10",
+    "cleanPath": "/api/v1/support/admin/tickets/sla-breached",
+    "pathPattern": "/api/v1/support/admin/tickets/sla-breached",
+    "hasBody": false
+  },
+  {
+    "folder": "24. Real-time Chat",
+    "name": "Start Conversation",
+    "method": "POST",
+    "rawUrl": "{{baseUrl}}/chat/conversations",
+    "cleanPath": "/api/v1/chat/conversations",
+    "pathPattern": "/api/v1/chat/conversations",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"recipientId\": \"650000000000000000000006\",\n  \"propertyId\": \"{{propertyId}}\",\n  \"initialMessage\": \"Hi, is this 3BHK flat still available for site visit?\"\n}"
+  },
+  {
+    "folder": "24. Real-time Chat",
+    "name": "Get User Active Conversations",
+    "method": "GET",
+    "rawUrl": "{{baseUrl}}/chat/conversations?page=1&limit=20",
+    "cleanPath": "/api/v1/chat/conversations",
+    "pathPattern": "/api/v1/chat/conversations",
+    "hasBody": false
+  },
+  {
+    "folder": "24. Real-time Chat",
+    "name": "Get Conversation Details by ID",
+    "method": "GET",
+    "rawUrl": "{{baseUrl}}/chat/conversations/:id",
+    "cleanPath": "/api/v1/chat/conversations/:id",
+    "pathPattern": "/api/v1/chat/conversations/:id",
+    "hasBody": false
+  },
+  {
+    "folder": "24. Real-time Chat",
+    "name": "Get Message History for Conversation",
+    "method": "GET",
+    "rawUrl": "{{baseUrl}}/chat/conversations/:id/messages?page=1&limit=50",
+    "cleanPath": "/api/v1/chat/conversations/:id/messages",
+    "pathPattern": "/api/v1/chat/conversations/:id/messages",
+    "hasBody": false
+  },
+  {
+    "folder": "24. Real-time Chat",
+    "name": "Send Message in Conversation",
+    "method": "POST",
+    "rawUrl": "{{baseUrl}}/chat/conversations/:id/messages",
+    "cleanPath": "/api/v1/chat/conversations/:id/messages",
+    "pathPattern": "/api/v1/chat/conversations/:id/messages",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"content\": \"Yes, it is available! Would Saturday 11 AM work for you?\",\n  \"attachments\": [\n    {\n      \"url\": \"https://example.com/docs/brochure.pdf\",\n      \"fileType\": \"application/pdf\",\n      \"fileName\": \"Brochure.pdf\"\n    }\n  ]\n}"
+  },
+  {
+    "folder": "24. Real-time Chat",
+    "name": "Mark Conversation as Read",
+    "method": "PATCH",
+    "rawUrl": "{{baseUrl}}/chat/conversations/:id/read",
+    "cleanPath": "/api/v1/chat/conversations/:id/read",
+    "pathPattern": "/api/v1/chat/conversations/:id/read",
+    "hasBody": false
+  },
+  {
+    "folder": "24. Real-time Chat",
+    "name": "Send Message with File Attachment",
+    "method": "POST",
+    "rawUrl": "{{baseUrl}}/chat/conversations/{{conversationId}}/attachment",
+    "cleanPath": "/api/v1/chat/conversations/{{conversationId}}/attachment",
+    "pathPattern": "/api/v1/chat/conversations/:id/attachment",
+    "hasBody": true,
+    "bodyMode": "formdata"
+  },
+  {
+    "folder": "25. Advertisements & Monetization > 01. Public Display & Tracking Beacons",
+    "name": "Get Active Advertisements (A/B Rotated)",
+    "method": "GET",
+    "rawUrl": "{{baseUrl}}/ads/active?placement=hero_banner&city=Hyderabad",
+    "cleanPath": "/api/v1/ads/active",
+    "pathPattern": "/api/v1/ads/active",
+    "hasBody": false
+  },
+  {
+    "folder": "25. Advertisements & Monetization > 01. Public Display & Tracking Beacons",
+    "name": "Get Sponsored Listings",
+    "method": "GET",
+    "rawUrl": "{{baseUrl}}/ads/sponsored-listings?type=property&city=Hyderabad&limit=10",
+    "cleanPath": "/api/v1/ads/sponsored-listings",
+    "pathPattern": "/api/v1/ads/sponsored-listings",
+    "hasBody": false
+  },
+  {
+    "folder": "25. Advertisements & Monetization > 01. Public Display & Tracking Beacons",
+    "name": "Record Ad Click Beacon",
+    "method": "POST",
+    "rawUrl": "{{baseUrl}}/ads/{{adId}}/click",
+    "cleanPath": "/api/v1/ads/{{adId}}/click",
+    "pathPattern": "/api/v1/ads/:id/click",
+    "hasBody": false
+  },
+  {
+    "folder": "25. Advertisements & Monetization > 01. Public Display & Tracking Beacons",
+    "name": "Record Ad Impression Beacon",
+    "method": "POST",
+    "rawUrl": "{{baseUrl}}/ads/{{adId}}/impression",
+    "cleanPath": "/api/v1/ads/{{adId}}/impression",
+    "pathPattern": "/api/v1/ads/:id/impression",
+    "hasBody": false
+  },
+  {
+    "folder": "25. Advertisements & Monetization > 01. Public Display & Tracking Beacons",
+    "name": "Record Batch Impressions",
+    "method": "POST",
+    "rawUrl": "{{baseUrl}}/ads/impressions/batch",
+    "cleanPath": "/api/v1/ads/impressions/batch",
+    "pathPattern": "/api/v1/ads/impressions/batch",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"adIds\": [\n    \"{{adId}}\"\n  ]\n}"
+  },
+  {
+    "folder": "25. Advertisements & Monetization > 01. Public Display & Tracking Beacons",
+    "name": "Record Variant Click Beacon",
+    "method": "POST",
+    "rawUrl": "{{baseUrl}}/ads/{{adId}}/creatives/:creativeId/click",
+    "cleanPath": "/api/v1/ads/{{adId}}/creatives/:creativeId/click",
+    "pathPattern": "/api/v1/ads/:id/creatives/:id/click",
+    "hasBody": false
+  },
+  {
+    "folder": "25. Advertisements & Monetization > 01. Public Display & Tracking Beacons",
+    "name": "Record Variant Impression Beacon",
+    "method": "POST",
+    "rawUrl": "{{baseUrl}}/ads/{{adId}}/creatives/:creativeId/impression",
+    "cleanPath": "/api/v1/ads/{{adId}}/creatives/:creativeId/impression",
+    "pathPattern": "/api/v1/ads/:id/creatives/:id/impression",
+    "hasBody": false
+  },
+  {
+    "folder": "25. Advertisements & Monetization > 02. Campaign Lifecycle & Management",
+    "name": "Get My Advertisements",
+    "method": "GET",
+    "rawUrl": "{{baseUrl}}/ads/my-ads?page=1&limit=10",
+    "cleanPath": "/api/v1/ads/my-ads",
+    "pathPattern": "/api/v1/ads/my-ads",
+    "hasBody": false
+  },
+  {
+    "folder": "25. Advertisements & Monetization > 02. Campaign Lifecycle & Management",
+    "name": "Get Advertisement Details by ID",
+    "method": "GET",
+    "rawUrl": "{{baseUrl}}/ads/{{adId}}",
+    "cleanPath": "/api/v1/ads/{{adId}}",
+    "pathPattern": "/api/v1/ads/:id",
+    "hasBody": false
+  },
+  {
+    "folder": "25. Advertisements & Monetization > 02. Campaign Lifecycle & Management",
+    "name": "Get Advertisement Analytics & Budget",
+    "method": "GET",
+    "rawUrl": "{{baseUrl}}/ads/{{adId}}/analytics",
+    "cleanPath": "/api/v1/ads/{{adId}}/analytics",
+    "pathPattern": "/api/v1/ads/:id/analytics",
+    "hasBody": false
+  },
+  {
+    "folder": "25. Advertisements & Monetization > 02. Campaign Lifecycle & Management",
+    "name": "Get A/B Test Performance & Winner",
+    "method": "GET",
+    "rawUrl": "{{baseUrl}}/ads/{{adId}}/ab-test",
+    "cleanPath": "/api/v1/ads/{{adId}}/ab-test",
+    "pathPattern": "/api/v1/ads/:id/ab-test",
+    "hasBody": false
+  },
+  {
+    "folder": "25. Advertisements & Monetization > 02. Campaign Lifecycle & Management",
+    "name": "Get Admin Monetization Overview",
+    "method": "GET",
+    "rawUrl": "{{baseUrl}}/ads/admin/overview",
+    "cleanPath": "/api/v1/ads/admin/overview",
+    "pathPattern": "/api/v1/ads/admin/overview",
+    "hasBody": false
+  },
+  {
+    "folder": "25. Advertisements & Monetization > 02. Campaign Lifecycle & Management",
+    "name": "Create Advertisement Campaign",
+    "method": "POST",
+    "rawUrl": "{{baseUrl}}/ads",
+    "cleanPath": "/api/v1/ads",
+    "pathPattern": "/api/v1/ads",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"title\": \"Luxury Penthouse Launch\",\n  \"placement\": \"hero_banner\",\n  \"imageUrl\": \"https://images.unsplash.com/photo-1600596542815-ffad4c1539a9\",\n  \"targetUrl\": \"https://realitysnap.com/properties/luxury-penthouse\",\n  \"targetCities\": [\"Hyderabad\", \"Bangalore\"],\n  \"budget\": {\n    \"totalBudget\": 50000,\n    \"dailyBudget\": 2000,\n    \"costPerClick\": 5,\n    \"costPerImpression\": 0.1\n  },\n  \"creatives\": [\n    {\n      \"title\": \"Variant A - Sunset View\",\n      \"imageUrl\": \"https://images.unsplash.com/photo-1600596542815-ffad4c1539a9\",\n      \"targetUrl\": \"https://realitysnap.com/properties/luxury-penthouse?src=sunset\",\n      \"weight\": 50,\n      \"tag\": \"Sunset\"\n    }\n  ],\n  \"isABTestEnabled\": true,\n  \"startDate\": \"2026-08-20T00:00:00.000Z\",\n  \"endDate\": \"2026-09-20T23:59:59.000Z\",\n  \"tier\": \"premium\"\n}"
+  },
+  {
+    "folder": "25. Advertisements & Monetization > 02. Campaign Lifecycle & Management",
+    "name": "Update Advertisement Campaign",
+    "method": "PATCH",
+    "rawUrl": "{{baseUrl}}/ads/{{adId}}",
+    "cleanPath": "/api/v1/ads/{{adId}}",
+    "pathPattern": "/api/v1/ads/:id",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"title\": \"Luxury Penthouse Prime Launch\",\n  \"tier\": \"platinum\"\n}"
+  },
+  {
+    "folder": "25. Advertisements & Monetization > 02. Campaign Lifecycle & Management",
+    "name": "Pause / Resume Advertisement (PATCH Status)",
+    "method": "PATCH",
+    "rawUrl": "{{baseUrl}}/ads/{{adId}}/status",
+    "cleanPath": "/api/v1/ads/{{adId}}/status",
+    "pathPattern": "/api/v1/ads/:id/status",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"status\": \"paused\"\n}"
+  },
+  {
+    "folder": "25. Advertisements & Monetization > 02. Campaign Lifecycle & Management",
+    "name": "Delete Advertisement Campaign",
+    "method": "DELETE",
+    "rawUrl": "{{baseUrl}}/ads/{{adId}}",
+    "cleanPath": "/api/v1/ads/{{adId}}",
+    "pathPattern": "/api/v1/ads/:id",
+    "hasBody": false
+  },
+  {
+    "folder": "25. Advertisements & Monetization > 03. A/B Creative Variants Management",
+    "name": "Add Creative Variant",
+    "method": "POST",
+    "rawUrl": "{{baseUrl}}/ads/{{adId}}/creatives",
+    "cleanPath": "/api/v1/ads/{{adId}}/creatives",
+    "pathPattern": "/api/v1/ads/:id/creatives",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"title\": \"Variant B - Poolside View\",\n  \"imageUrl\": \"https://images.unsplash.com/photo-1512917774080-9991f1c4c750\",\n  \"targetUrl\": \"https://realitysnap.com/properties/luxury-penthouse?src=pool\",\n  \"weight\": 50,\n  \"tag\": \"Pool\"\n}"
+  },
+  {
+    "folder": "25. Advertisements & Monetization > 03. A/B Creative Variants Management",
+    "name": "Update Creative Variant",
+    "method": "PATCH",
+    "rawUrl": "{{baseUrl}}/ads/{{adId}}/creatives/:creativeId",
+    "cleanPath": "/api/v1/ads/{{adId}}/creatives/:creativeId",
+    "pathPattern": "/api/v1/ads/:id/creatives/:id",
+    "hasBody": true,
+    "bodyMode": "raw",
+    "bodyRaw": "{\n  \"title\": \"Variant B - Poolside Evening View\",\n  \"weight\": 75\n}"
+  },
+  {
+    "folder": "25. Advertisements & Monetization > 03. A/B Creative Variants Management",
+    "name": "Delete Creative Variant",
+    "method": "DELETE",
+    "rawUrl": "{{baseUrl}}/ads/{{adId}}/creatives/:creativeId",
+    "cleanPath": "/api/v1/ads/{{adId}}/creatives/:creativeId",
+    "pathPattern": "/api/v1/ads/:id/creatives/:id",
+    "hasBody": false
+  },
+  {
+    "folder": "26. Backup Management",
+    "name": "List Backups & Storage Metrics",
+    "method": "GET",
+    "rawUrl": "{{baseUrl}}/admin/backups?env=production",
+    "cleanPath": "/api/v1/admin/backups",
+    "pathPattern": "/api/v1/admin/backups",
+    "hasBody": false,
+    "auth": {
+      "type": "bearer",
+      "bearer": [
+        {
+          "key": "token",
+          "value": "{{adminToken}}",
+          "type": "string"
+        }
+      ]
+    }
+  },
+  {
+    "folder": "26. Backup Management",
+    "name": "Trigger Manual Database Backup",
+    "method": "POST",
+    "rawUrl": "{{baseUrl}}/admin/backups/run",
+    "cleanPath": "/api/v1/admin/backups/run",
+    "pathPattern": "/api/v1/admin/backups/run",
+    "hasBody": false,
+    "auth": {
+      "type": "bearer",
+      "bearer": [
+        {
+          "key": "token",
+          "value": "{{adminToken}}",
+          "type": "string"
+        }
+      ]
+    }
+  },
+  {
+    "folder": "26. Backup Management",
+    "name": "Get Backup Details",
+    "method": "GET",
+    "rawUrl": "{{baseUrl}}/admin/backups/:id",
+    "cleanPath": "/api/v1/admin/backups/:id",
+    "pathPattern": "/api/v1/admin/backups/:id",
+    "hasBody": false,
+    "auth": {
+      "type": "bearer",
+      "bearer": [
+        {
+          "key": "token",
+          "value": "{{adminToken}}",
+          "type": "string"
+        }
+      ]
+    }
+  },
+  {
+    "folder": "26. Backup Management",
+    "name": "Get Signed Backup Download URL",
+    "method": "GET",
+    "rawUrl": "{{baseUrl}}/admin/backups/:id/download",
+    "cleanPath": "/api/v1/admin/backups/:id/download",
+    "pathPattern": "/api/v1/admin/backups/:id/download",
+    "hasBody": false,
+    "auth": {
+      "type": "bearer",
+      "bearer": [
+        {
+          "key": "token",
+          "value": "{{adminToken}}",
+          "type": "string"
+        }
+      ]
+    }
+  },
+  {
+    "folder": "26. Backup Management",
+    "name": "Download Backup Archive File (Stream)",
+    "method": "GET",
+    "rawUrl": "{{baseUrl}}/admin/backups/:id/download-file",
+    "cleanPath": "/api/v1/admin/backups/:id/download-file",
+    "pathPattern": "/api/v1/admin/backups/:id/download-file",
+    "hasBody": false,
+    "auth": {
+      "type": "bearer",
+      "bearer": [
+        {
+          "key": "token",
+          "value": "{{adminToken}}",
+          "type": "string"
+        }
+      ]
+    }
+  },
+  {
+    "folder": "26. Backup Management",
+    "name": "Restore Database from Backup",
+    "method": "POST",
+    "rawUrl": "{{baseUrl}}/admin/backups/:id/restore",
+    "cleanPath": "/api/v1/admin/backups/:id/restore",
+    "pathPattern": "/api/v1/admin/backups/:id/restore",
+    "hasBody": false,
+    "auth": {
+      "type": "bearer",
+      "bearer": [
+        {
+          "key": "token",
+          "value": "{{adminToken}}",
+          "type": "string"
+        }
+      ]
+    }
+  },
+  {
+    "folder": "26. Backup Management",
+    "name": "Delete Backup Archive",
+    "method": "DELETE",
+    "rawUrl": "{{baseUrl}}/admin/backups/:id",
+    "cleanPath": "/api/v1/admin/backups/:id",
+    "pathPattern": "/api/v1/admin/backups/:id",
+    "hasBody": false,
+    "auth": {
+      "type": "bearer",
+      "bearer": [
+        {
+          "key": "token",
+          "value": "{{adminToken}}",
+          "type": "string"
+        }
+      ]
+    }
+  }
+]

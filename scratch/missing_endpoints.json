@@ -1,0 +1,1162 @@
+[
+  {
+    "prefix": "/api/v1/users",
+    "moduleFile": "src\\modules\\user\\user.routes.ts",
+    "method": "POST",
+    "subpath": "/saved-vendors/:vendorId",
+    "fullUrl": "/api/v1/users/saved-vendors/:vendorId",
+    "hasAuth": false,
+    "hasAdmin": false,
+    "validation": "params: savedVendorParamsSchema"
+  },
+  {
+    "prefix": "/api/v1/users",
+    "moduleFile": "src\\modules\\user\\user.routes.ts",
+    "method": "DELETE",
+    "subpath": "/saved-vendors/:vendorId",
+    "fullUrl": "/api/v1/users/saved-vendors/:vendorId",
+    "hasAuth": false,
+    "hasAdmin": false,
+    "validation": "params: savedVendorParamsSchema"
+  },
+  {
+    "prefix": "/api/v1/users",
+    "moduleFile": "src\\modules\\user\\user.routes.ts",
+    "method": "GET",
+    "subpath": "/saved-vendors",
+    "fullUrl": "/api/v1/users/saved-vendors",
+    "hasAuth": false,
+    "hasAdmin": false,
+    "validation": "query: savedVendorsQuerySchema"
+  },
+  {
+    "prefix": "/api/v1/users",
+    "moduleFile": "src\\modules\\user\\user.routes.ts",
+    "method": "POST",
+    "subpath": "/",
+    "fullUrl": "/api/v1/users",
+    "hasAuth": false,
+    "hasAdmin": false,
+    "validation": "body: adminCreateUserSchema"
+  },
+  {
+    "prefix": "/api/v1/users",
+    "moduleFile": "src\\modules\\user\\user.routes.ts",
+    "method": "POST",
+    "subpath": "/backfill-ids",
+    "fullUrl": "/api/v1/users/backfill-ids",
+    "hasAuth": false,
+    "hasAdmin": false,
+    "validation": null
+  },
+  {
+    "prefix": "/api/v1/roles",
+    "moduleFile": "src\\modules\\role\\role.routes.ts",
+    "method": "GET",
+    "subpath": "/",
+    "fullUrl": "/api/v1/roles",
+    "hasAuth": true,
+    "hasAdmin": true,
+    "validation": null
+  },
+  {
+    "prefix": "/api/v1/roles",
+    "moduleFile": "src\\modules\\role\\role.routes.ts",
+    "method": "GET",
+    "subpath": "/permissions",
+    "fullUrl": "/api/v1/roles/permissions",
+    "hasAuth": true,
+    "hasAdmin": true,
+    "validation": null
+  },
+  {
+    "prefix": "/api/v1/roles",
+    "moduleFile": "src\\modules\\role\\role.routes.ts",
+    "method": "GET",
+    "subpath": "/:id",
+    "fullUrl": "/api/v1/roles/:id",
+    "hasAuth": true,
+    "hasAdmin": true,
+    "validation": null
+  },
+  {
+    "prefix": "/api/v1/roles",
+    "moduleFile": "src\\modules\\role\\role.routes.ts",
+    "method": "POST",
+    "subpath": "/",
+    "fullUrl": "/api/v1/roles",
+    "hasAuth": false,
+    "hasAdmin": false,
+    "validation": null
+  },
+  {
+    "prefix": "/api/v1/roles",
+    "moduleFile": "src\\modules\\role\\role.routes.ts",
+    "method": "PUT",
+    "subpath": "/:id",
+    "fullUrl": "/api/v1/roles/:id",
+    "hasAuth": false,
+    "hasAdmin": false,
+    "validation": null
+  },
+  {
+    "prefix": "/api/v1/roles",
+    "moduleFile": "src\\modules\\role\\role.routes.ts",
+    "method": "DELETE",
+    "subpath": "/:id",
+    "fullUrl": "/api/v1/roles/:id",
+    "hasAuth": false,
+    "hasAdmin": false,
+    "validation": null
+  },
+  {
+    "prefix": "/api/v1/roles",
+    "moduleFile": "src\\modules\\role\\role.routes.ts",
+    "method": "POST",
+    "subpath": "/users/:userId/assign",
+    "fullUrl": "/api/v1/roles/users/:userId/assign",
+    "hasAuth": false,
+    "hasAdmin": false,
+    "validation": null
+  },
+  {
+    "prefix": "/api/v1/admin/roles",
+    "moduleFile": "src\\modules\\role\\role.routes.ts",
+    "method": "GET",
+    "subpath": "/permissions",
+    "fullUrl": "/api/v1/admin/roles/permissions",
+    "hasAuth": true,
+    "hasAdmin": true,
+    "validation": null
+  },
+  {
+    "prefix": "/api/v1/admin/roles",
+    "moduleFile": "src\\modules\\role\\role.routes.ts",
+    "method": "POST",
+    "subpath": "/users/:userId/assign",
+    "fullUrl": "/api/v1/admin/roles/users/:userId/assign",
+    "hasAuth": false,
+    "hasAdmin": false,
+    "validation": null
+  },
+  {
+    "prefix": "/api/v1/properties",
+    "moduleFile": "src\\modules\\property\\property.routes.ts",
+    "method": "GET",
+    "subpath": "/:id/similar",
+    "fullUrl": "/api/v1/properties/:id/similar",
+    "hasAuth": true,
+    "hasAdmin": false,
+    "validation": "body: savePropertyDraftSchema"
+  },
+  {
+    "prefix": "/api/v1/properties",
+    "moduleFile": "src\\modules\\property\\property.routes.ts",
+    "method": "GET",
+    "subpath": "/:id/brochure",
+    "fullUrl": "/api/v1/properties/:id/brochure",
+    "hasAuth": true,
+    "hasAdmin": false,
+    "validation": "body: savePropertyDraftSchema"
+  },
+  {
+    "prefix": "/api/v1/properties",
+    "moduleFile": "src\\modules\\property\\property.routes.ts",
+    "method": "POST",
+    "subpath": "/draft",
+    "fullUrl": "/api/v1/properties/draft",
+    "hasAuth": true,
+    "hasAdmin": false,
+    "validation": "body: savePropertyDraftSchema"
+  },
+  {
+    "prefix": "/api/v1/properties",
+    "moduleFile": "src\\modules\\property\\property.routes.ts",
+    "method": "PUT",
+    "subpath": "/draft/:id",
+    "fullUrl": "/api/v1/properties/draft/:id",
+    "hasAuth": true,
+    "hasAdmin": false,
+    "validation": "body: savePropertyDraftSchema"
+  },
+  {
+    "prefix": "/api/v1/properties",
+    "moduleFile": "src\\modules\\property\\property.routes.ts",
+    "method": "PATCH",
+    "subpath": "/draft/:id",
+    "fullUrl": "/api/v1/properties/draft/:id",
+    "hasAuth": true,
+    "hasAdmin": false,
+    "validation": "body: savePropertyDraftSchema"
+  },
+  {
+    "prefix": "/api/v1/properties",
+    "moduleFile": "src\\modules\\property\\property.routes.ts",
+    "method": "POST",
+    "subpath": "/:id/publish",
+    "fullUrl": "/api/v1/properties/:id/publish",
+    "hasAuth": true,
+    "hasAdmin": false,
+    "validation": "body: publishPropertySchema"
+  },
+  {
+    "prefix": "/api/v1/properties",
+    "moduleFile": "src\\modules\\property\\property.routes.ts",
+    "method": "POST",
+    "subpath": "/:id/renew",
+    "fullUrl": "/api/v1/properties/:id/renew",
+    "hasAuth": true,
+    "hasAdmin": false,
+    "validation": null
+  },
+  {
+    "prefix": "/api/v1/properties",
+    "moduleFile": "src\\modules\\property\\property.routes.ts",
+    "method": "POST",
+    "subpath": "/:id/relist",
+    "fullUrl": "/api/v1/properties/:id/relist",
+    "hasAuth": true,
+    "hasAdmin": false,
+    "validation": "body: upgradeTierSchema"
+  },
+  {
+    "prefix": "/api/v1/properties",
+    "moduleFile": "src\\modules\\property\\property.routes.ts",
+    "method": "GET",
+    "subpath": "/:id/completion",
+    "fullUrl": "/api/v1/properties/:id/completion",
+    "hasAuth": true,
+    "hasAdmin": false,
+    "validation": "body: upgradeTierSchema"
+  },
+  {
+    "prefix": "/api/v1/properties",
+    "moduleFile": "src\\modules\\property\\property.routes.ts",
+    "method": "GET",
+    "subpath": "/:id/questions",
+    "fullUrl": "/api/v1/properties/:id/questions",
+    "hasAuth": true,
+    "hasAdmin": false,
+    "validation": null
+  },
+  {
+    "prefix": "/api/v1/properties",
+    "moduleFile": "src\\modules\\property\\property.routes.ts",
+    "method": "POST",
+    "subpath": "/:id/questions",
+    "fullUrl": "/api/v1/properties/:id/questions",
+    "hasAuth": true,
+    "hasAdmin": false,
+    "validation": null
+  },
+  {
+    "prefix": "/api/v1/properties",
+    "moduleFile": "src\\modules\\property\\property.routes.ts",
+    "method": "GET",
+    "subpath": "/:id/qa-stats",
+    "fullUrl": "/api/v1/properties/:id/qa-stats",
+    "hasAuth": false,
+    "hasAdmin": false,
+    "validation": null
+  },
+  {
+    "prefix": "/api/v1/builders",
+    "moduleFile": "src\\modules\\builder\\builder.routes.ts",
+    "method": "GET",
+    "subpath": "/:id/completion",
+    "fullUrl": "/api/v1/builders/:id/completion",
+    "hasAuth": false,
+    "hasAdmin": false,
+    "validation": null
+  },
+  {
+    "prefix": "/api/v1/builders",
+    "moduleFile": "src\\modules\\builder\\builder.routes.ts",
+    "method": "POST",
+    "subpath": "/:id/inquire",
+    "fullUrl": "/api/v1/builders/:id/inquire",
+    "hasAuth": false,
+    "hasAdmin": false,
+    "validation": null
+  },
+  {
+    "prefix": "/api/v1/builders",
+    "moduleFile": "src\\modules\\builder\\builder.routes.ts",
+    "method": "GET",
+    "subpath": "/:id/questions",
+    "fullUrl": "/api/v1/builders/:id/questions",
+    "hasAuth": true,
+    "hasAdmin": false,
+    "validation": null
+  },
+  {
+    "prefix": "/api/v1/builders",
+    "moduleFile": "src\\modules\\builder\\builder.routes.ts",
+    "method": "POST",
+    "subpath": "/:id/questions",
+    "fullUrl": "/api/v1/builders/:id/questions",
+    "hasAuth": true,
+    "hasAdmin": false,
+    "validation": null
+  },
+  {
+    "prefix": "/api/v1/builders",
+    "moduleFile": "src\\modules\\builder\\builder.routes.ts",
+    "method": "GET",
+    "subpath": "/:id/qa-stats",
+    "fullUrl": "/api/v1/builders/:id/qa-stats",
+    "hasAuth": true,
+    "hasAdmin": false,
+    "validation": "body: createBuilderSchema"
+  },
+  {
+    "prefix": "/api/v1/builders",
+    "moduleFile": "src\\modules\\builder\\builder.routes.ts",
+    "method": "POST",
+    "subpath": "/:id/portfolio",
+    "fullUrl": "/api/v1/builders/:id/portfolio",
+    "hasAuth": true,
+    "hasAdmin": false,
+    "validation": "body: builderPortfolioItemSchema"
+  },
+  {
+    "prefix": "/api/v1/builders",
+    "moduleFile": "src\\modules\\builder\\builder.routes.ts",
+    "method": "PUT",
+    "subpath": "/:id/portfolio/:portfolioId",
+    "fullUrl": "/api/v1/builders/:id/portfolio/:portfolioId",
+    "hasAuth": true,
+    "hasAdmin": false,
+    "validation": "body: builderPortfolioItemSchema.partial()"
+  },
+  {
+    "prefix": "/api/v1/builders",
+    "moduleFile": "src\\modules\\builder\\builder.routes.ts",
+    "method": "DELETE",
+    "subpath": "/:id/portfolio/:portfolioId",
+    "fullUrl": "/api/v1/builders/:id/portfolio/:portfolioId",
+    "hasAuth": true,
+    "hasAdmin": false,
+    "validation": null
+  },
+  {
+    "prefix": "/api/v1/vendors",
+    "moduleFile": "src\\modules\\vendor\\vendor.routes.ts",
+    "method": "POST",
+    "subpath": "/draft",
+    "fullUrl": "/api/v1/vendors/draft",
+    "hasAuth": true,
+    "hasAdmin": false,
+    "validation": "body: saveVendorDraftSchema"
+  },
+  {
+    "prefix": "/api/v1/vendors",
+    "moduleFile": "src\\modules\\vendor\\vendor.routes.ts",
+    "method": "PUT",
+    "subpath": "/draft/:id",
+    "fullUrl": "/api/v1/vendors/draft/:id",
+    "hasAuth": true,
+    "hasAdmin": false,
+    "validation": "body: saveVendorDraftSchema"
+  },
+  {
+    "prefix": "/api/v1/vendors",
+    "moduleFile": "src\\modules\\vendor\\vendor.routes.ts",
+    "method": "PATCH",
+    "subpath": "/draft/:id",
+    "fullUrl": "/api/v1/vendors/draft/:id",
+    "hasAuth": true,
+    "hasAdmin": false,
+    "validation": "body: saveVendorDraftSchema"
+  },
+  {
+    "prefix": "/api/v1/vendors",
+    "moduleFile": "src\\modules\\vendor\\vendor.routes.ts",
+    "method": "POST",
+    "subpath": "/:id/publish",
+    "fullUrl": "/api/v1/vendors/:id/publish",
+    "hasAuth": true,
+    "hasAdmin": false,
+    "validation": "body: publishVendorSchema"
+  },
+  {
+    "prefix": "/api/v1/vendors",
+    "moduleFile": "src\\modules\\vendor\\vendor.routes.ts",
+    "method": "GET",
+    "subpath": "/:id/completion",
+    "fullUrl": "/api/v1/vendors/:id/completion",
+    "hasAuth": false,
+    "hasAdmin": false,
+    "validation": null
+  },
+  {
+    "prefix": "/api/v1/vendors",
+    "moduleFile": "src\\modules\\vendor\\vendor.routes.ts",
+    "method": "GET",
+    "subpath": "/:id/questions",
+    "fullUrl": "/api/v1/vendors/:id/questions",
+    "hasAuth": true,
+    "hasAdmin": false,
+    "validation": null
+  },
+  {
+    "prefix": "/api/v1/vendors",
+    "moduleFile": "src\\modules\\vendor\\vendor.routes.ts",
+    "method": "POST",
+    "subpath": "/:id/questions",
+    "fullUrl": "/api/v1/vendors/:id/questions",
+    "hasAuth": true,
+    "hasAdmin": false,
+    "validation": null
+  },
+  {
+    "prefix": "/api/v1/vendors",
+    "moduleFile": "src\\modules\\vendor\\vendor.routes.ts",
+    "method": "GET",
+    "subpath": "/:id/qa-stats",
+    "fullUrl": "/api/v1/vendors/:id/qa-stats",
+    "hasAuth": false,
+    "hasAdmin": false,
+    "validation": null
+  },
+  {
+    "prefix": "/api/v1/agents",
+    "moduleFile": "src\\modules\\agent\\agent.routes.ts",
+    "method": "GET",
+    "subpath": "/me",
+    "fullUrl": "/api/v1/agents/me",
+    "hasAuth": true,
+    "hasAdmin": false,
+    "validation": "query: agentQuerySchema"
+  },
+  {
+    "prefix": "/api/v1/agents",
+    "moduleFile": "src\\modules\\agent\\agent.routes.ts",
+    "method": "GET",
+    "subpath": "/:id/completion",
+    "fullUrl": "/api/v1/agents/:id/completion",
+    "hasAuth": false,
+    "hasAdmin": false,
+    "validation": "query: agentPropertiesQuerySchema"
+  },
+  {
+    "prefix": "/api/v1/agents",
+    "moduleFile": "src\\modules\\agent\\agent.routes.ts",
+    "method": "GET",
+    "subpath": "/:id/properties",
+    "fullUrl": "/api/v1/agents/:id/properties",
+    "hasAuth": false,
+    "hasAdmin": false,
+    "validation": "query: agentPropertiesQuerySchema"
+  },
+  {
+    "prefix": "/api/v1/agents",
+    "moduleFile": "src\\modules\\agent\\agent.routes.ts",
+    "method": "POST",
+    "subpath": "/:id/inquire",
+    "fullUrl": "/api/v1/agents/:id/inquire",
+    "hasAuth": false,
+    "hasAdmin": false,
+    "validation": null
+  },
+  {
+    "prefix": "/api/v1/agents",
+    "moduleFile": "src\\modules\\agent\\agent.routes.ts",
+    "method": "GET",
+    "subpath": "/:id/questions",
+    "fullUrl": "/api/v1/agents/:id/questions",
+    "hasAuth": true,
+    "hasAdmin": false,
+    "validation": null
+  },
+  {
+    "prefix": "/api/v1/agents",
+    "moduleFile": "src\\modules\\agent\\agent.routes.ts",
+    "method": "POST",
+    "subpath": "/:id/questions",
+    "fullUrl": "/api/v1/agents/:id/questions",
+    "hasAuth": true,
+    "hasAdmin": false,
+    "validation": null
+  },
+  {
+    "prefix": "/api/v1/agents",
+    "moduleFile": "src\\modules\\agent\\agent.routes.ts",
+    "method": "GET",
+    "subpath": "/:id/qa-stats",
+    "fullUrl": "/api/v1/agents/:id/qa-stats",
+    "hasAuth": true,
+    "hasAdmin": false,
+    "validation": "body: createAgentSchema"
+  },
+  {
+    "prefix": "/api/v1/agents",
+    "moduleFile": "src\\modules\\agent\\agent.routes.ts",
+    "method": "POST",
+    "subpath": "/:id/portfolio",
+    "fullUrl": "/api/v1/agents/:id/portfolio",
+    "hasAuth": true,
+    "hasAdmin": false,
+    "validation": "body: agentPortfolioItemSchema"
+  },
+  {
+    "prefix": "/api/v1/agents",
+    "moduleFile": "src\\modules\\agent\\agent.routes.ts",
+    "method": "PUT",
+    "subpath": "/:id/portfolio/:portfolioId",
+    "fullUrl": "/api/v1/agents/:id/portfolio/:portfolioId",
+    "hasAuth": true,
+    "hasAdmin": false,
+    "validation": "body: agentPortfolioItemSchema.partial()"
+  },
+  {
+    "prefix": "/api/v1/agents",
+    "moduleFile": "src\\modules\\agent\\agent.routes.ts",
+    "method": "DELETE",
+    "subpath": "/:id/portfolio/:portfolioId",
+    "fullUrl": "/api/v1/agents/:id/portfolio/:portfolioId",
+    "hasAuth": true,
+    "hasAdmin": false,
+    "validation": null
+  },
+  {
+    "prefix": "/api/v1/auctions",
+    "moduleFile": "src\\modules\\auction\\auction.routes.ts",
+    "method": "DELETE",
+    "subpath": "/:id",
+    "fullUrl": "/api/v1/auctions/:id",
+    "hasAuth": true,
+    "hasAdmin": false,
+    "validation": "body: addAuctionDocumentSchema"
+  },
+  {
+    "prefix": "/api/v1/auctions",
+    "moduleFile": "src\\modules\\auction\\auction.routes.ts",
+    "method": "POST",
+    "subpath": "/:id/complete",
+    "fullUrl": "/api/v1/auctions/:id/complete",
+    "hasAuth": true,
+    "hasAdmin": false,
+    "validation": "body: addAuctionDocumentSchema"
+  },
+  {
+    "prefix": "/api/v1/payments",
+    "moduleFile": "src\\modules\\payment\\payment.routes.ts",
+    "method": "GET",
+    "subpath": "/invoice/:transactionId/pdf",
+    "fullUrl": "/api/v1/payments/invoice/:transactionId/pdf",
+    "hasAuth": false,
+    "hasAdmin": false,
+    "validation": "body: upgradeListingSchema"
+  },
+  {
+    "prefix": "/api/v1/qa",
+    "moduleFile": "src\\modules\\qa\\qa.routes.ts",
+    "method": "GET",
+    "subpath": "/my-questions",
+    "fullUrl": "/api/v1/qa/my-questions",
+    "hasAuth": true,
+    "hasAdmin": false,
+    "validation": "params: qaStatsParamsSchema"
+  },
+  {
+    "prefix": "/api/v1/qa",
+    "moduleFile": "src\\modules\\qa\\qa.routes.ts",
+    "method": "GET",
+    "subpath": "/my-assigned",
+    "fullUrl": "/api/v1/qa/my-assigned",
+    "hasAuth": true,
+    "hasAdmin": false,
+    "validation": "params: qaStatsParamsSchema"
+  },
+  {
+    "prefix": "/api/v1/qa",
+    "moduleFile": "src\\modules\\qa\\qa.routes.ts",
+    "method": "GET",
+    "subpath": "/stats/:targetType/:targetId",
+    "fullUrl": "/api/v1/qa/stats/:targetType/:targetId",
+    "hasAuth": false,
+    "hasAdmin": false,
+    "validation": "params: qaStatsParamsSchema"
+  },
+  {
+    "prefix": "/api/v1/qa",
+    "moduleFile": "src\\modules\\qa\\qa.routes.ts",
+    "method": "GET",
+    "subpath": "/questions",
+    "fullUrl": "/api/v1/qa/questions",
+    "hasAuth": true,
+    "hasAdmin": false,
+    "validation": "query: questionQuerySchema"
+  },
+  {
+    "prefix": "/api/v1/qa",
+    "moduleFile": "src\\modules\\qa\\qa.routes.ts",
+    "method": "GET",
+    "subpath": "/questions/:id",
+    "fullUrl": "/api/v1/qa/questions/:id",
+    "hasAuth": true,
+    "hasAdmin": false,
+    "validation": "body: createQuestionSchema"
+  },
+  {
+    "prefix": "/api/v1/qa",
+    "moduleFile": "src\\modules\\qa\\qa.routes.ts",
+    "method": "POST",
+    "subpath": "/questions",
+    "fullUrl": "/api/v1/qa/questions",
+    "hasAuth": true,
+    "hasAdmin": false,
+    "validation": "body: createQuestionSchema"
+  },
+  {
+    "prefix": "/api/v1/qa",
+    "moduleFile": "src\\modules\\qa\\qa.routes.ts",
+    "method": "PATCH",
+    "subpath": "/questions/:id",
+    "fullUrl": "/api/v1/qa/questions/:id",
+    "hasAuth": true,
+    "hasAdmin": false,
+    "validation": "body: updateQuestionSchema"
+  },
+  {
+    "prefix": "/api/v1/qa",
+    "moduleFile": "src\\modules\\qa\\qa.routes.ts",
+    "method": "DELETE",
+    "subpath": "/questions/:id",
+    "fullUrl": "/api/v1/qa/questions/:id",
+    "hasAuth": true,
+    "hasAdmin": false,
+    "validation": "body: pinQuestionSchema"
+  },
+  {
+    "prefix": "/api/v1/qa",
+    "moduleFile": "src\\modules\\qa\\qa.routes.ts",
+    "method": "POST",
+    "subpath": "/questions/:id/helpful",
+    "fullUrl": "/api/v1/qa/questions/:id/helpful",
+    "hasAuth": true,
+    "hasAdmin": false,
+    "validation": "body: pinQuestionSchema"
+  },
+  {
+    "prefix": "/api/v1/qa",
+    "moduleFile": "src\\modules\\qa\\qa.routes.ts",
+    "method": "PATCH",
+    "subpath": "/questions/:id/pin",
+    "fullUrl": "/api/v1/qa/questions/:id/pin",
+    "hasAuth": true,
+    "hasAdmin": false,
+    "validation": "body: pinQuestionSchema"
+  },
+  {
+    "prefix": "/api/v1/qa",
+    "moduleFile": "src\\modules\\qa\\qa.routes.ts",
+    "method": "PATCH",
+    "subpath": "/questions/:id/status",
+    "fullUrl": "/api/v1/qa/questions/:id/status",
+    "hasAuth": true,
+    "hasAdmin": false,
+    "validation": "body: updateQAStatusSchema"
+  },
+  {
+    "prefix": "/api/v1/qa",
+    "moduleFile": "src\\modules\\qa\\qa.routes.ts",
+    "method": "POST",
+    "subpath": "/questions/:id/report",
+    "fullUrl": "/api/v1/qa/questions/:id/report",
+    "hasAuth": true,
+    "hasAdmin": false,
+    "validation": "body: reportQASchema"
+  },
+  {
+    "prefix": "/api/v1/qa",
+    "moduleFile": "src\\modules\\qa\\qa.routes.ts",
+    "method": "POST",
+    "subpath": "/questions/:id/answers",
+    "fullUrl": "/api/v1/qa/questions/:id/answers",
+    "hasAuth": true,
+    "hasAdmin": false,
+    "validation": "body: createAnswerSchema"
+  },
+  {
+    "prefix": "/api/v1/qa",
+    "moduleFile": "src\\modules\\qa\\qa.routes.ts",
+    "method": "PATCH",
+    "subpath": "/questions/:id/answers/:answerId",
+    "fullUrl": "/api/v1/qa/questions/:id/answers/:answerId",
+    "hasAuth": true,
+    "hasAdmin": false,
+    "validation": "body: updateAnswerSchema"
+  },
+  {
+    "prefix": "/api/v1/qa",
+    "moduleFile": "src\\modules\\qa\\qa.routes.ts",
+    "method": "DELETE",
+    "subpath": "/questions/:id/answers/:answerId",
+    "fullUrl": "/api/v1/qa/questions/:id/answers/:answerId",
+    "hasAuth": true,
+    "hasAdmin": false,
+    "validation": null
+  },
+  {
+    "prefix": "/api/v1/qa",
+    "moduleFile": "src\\modules\\qa\\qa.routes.ts",
+    "method": "POST",
+    "subpath": "/questions/:id/answers/:answerId/helpful",
+    "fullUrl": "/api/v1/qa/questions/:id/answers/:answerId/helpful",
+    "hasAuth": true,
+    "hasAdmin": false,
+    "validation": "body: reportQASchema"
+  },
+  {
+    "prefix": "/api/v1/qa",
+    "moduleFile": "src\\modules\\qa\\qa.routes.ts",
+    "method": "POST",
+    "subpath": "/questions/:id/answers/:answerId/accept",
+    "fullUrl": "/api/v1/qa/questions/:id/answers/:answerId/accept",
+    "hasAuth": true,
+    "hasAdmin": false,
+    "validation": "body: reportQASchema"
+  },
+  {
+    "prefix": "/api/v1/qa",
+    "moduleFile": "src\\modules\\qa\\qa.routes.ts",
+    "method": "POST",
+    "subpath": "/questions/:id/answers/:answerId/report",
+    "fullUrl": "/api/v1/qa/questions/:id/answers/:answerId/report",
+    "hasAuth": true,
+    "hasAdmin": false,
+    "validation": "body: reportQASchema"
+  },
+  {
+    "prefix": "/api/v1/content",
+    "moduleFile": "src\\modules\\content\\content.routes.ts",
+    "method": "POST",
+    "subpath": "/categories",
+    "fullUrl": "/api/v1/content/categories",
+    "hasAuth": true,
+    "hasAdmin": true,
+    "validation": "body: createCategorySchema"
+  },
+  {
+    "prefix": "/api/v1/content",
+    "moduleFile": "src\\modules\\content\\content.routes.ts",
+    "method": "PATCH",
+    "subpath": "/categories/:id",
+    "fullUrl": "/api/v1/content/categories/:id",
+    "hasAuth": true,
+    "hasAdmin": true,
+    "validation": "body: updateCategorySchema"
+  },
+  {
+    "prefix": "/api/v1/content",
+    "moduleFile": "src\\modules\\content\\content.routes.ts",
+    "method": "DELETE",
+    "subpath": "/categories/:id",
+    "fullUrl": "/api/v1/content/categories/:id",
+    "hasAuth": true,
+    "hasAdmin": true,
+    "validation": "query: articleQuerySchema"
+  },
+  {
+    "prefix": "/api/v1/content",
+    "moduleFile": "src\\modules\\content\\content.routes.ts",
+    "method": "POST",
+    "subpath": "/:id/like",
+    "fullUrl": "/api/v1/content/:id/like",
+    "hasAuth": true,
+    "hasAdmin": false,
+    "validation": "query: articleQuerySchema"
+  },
+  {
+    "prefix": "/api/v1/content",
+    "moduleFile": "src\\modules\\content\\content.routes.ts",
+    "method": "GET",
+    "subpath": "/:slug/pdf",
+    "fullUrl": "/api/v1/content/:slug/pdf",
+    "hasAuth": false,
+    "hasAdmin": false,
+    "validation": null
+  },
+  {
+    "prefix": "/api/v1/content",
+    "moduleFile": "src\\modules\\content\\content.routes.ts",
+    "method": "POST",
+    "subpath": "/import-pdf",
+    "fullUrl": "/api/v1/content/import-pdf",
+    "hasAuth": true,
+    "hasAdmin": true,
+    "validation": "body: createArticleSchema"
+  },
+  {
+    "prefix": "/api/v1/magazine",
+    "moduleFile": "src\\modules\\content\\content.routes.ts",
+    "method": "GET",
+    "subpath": "/locations/suggest",
+    "fullUrl": "/api/v1/magazine/locations/suggest",
+    "hasAuth": false,
+    "hasAdmin": false,
+    "validation": null
+  },
+  {
+    "prefix": "/api/v1/magazine",
+    "moduleFile": "src\\modules\\content\\content.routes.ts",
+    "method": "GET",
+    "subpath": "/locations/popular",
+    "fullUrl": "/api/v1/magazine/locations/popular",
+    "hasAuth": false,
+    "hasAdmin": false,
+    "validation": null
+  },
+  {
+    "prefix": "/api/v1/magazine",
+    "moduleFile": "src\\modules\\content\\content.routes.ts",
+    "method": "POST",
+    "subpath": "/categories",
+    "fullUrl": "/api/v1/magazine/categories",
+    "hasAuth": true,
+    "hasAdmin": true,
+    "validation": "body: createCategorySchema"
+  },
+  {
+    "prefix": "/api/v1/magazine",
+    "moduleFile": "src\\modules\\content\\content.routes.ts",
+    "method": "PATCH",
+    "subpath": "/categories/:id",
+    "fullUrl": "/api/v1/magazine/categories/:id",
+    "hasAuth": true,
+    "hasAdmin": true,
+    "validation": "body: updateCategorySchema"
+  },
+  {
+    "prefix": "/api/v1/magazine",
+    "moduleFile": "src\\modules\\content\\content.routes.ts",
+    "method": "DELETE",
+    "subpath": "/categories/:id",
+    "fullUrl": "/api/v1/magazine/categories/:id",
+    "hasAuth": true,
+    "hasAdmin": true,
+    "validation": "query: articleQuerySchema"
+  },
+  {
+    "prefix": "/api/v1/magazine",
+    "moduleFile": "src\\modules\\content\\content.routes.ts",
+    "method": "POST",
+    "subpath": "/:id/like",
+    "fullUrl": "/api/v1/magazine/:id/like",
+    "hasAuth": true,
+    "hasAdmin": false,
+    "validation": "query: articleQuerySchema"
+  },
+  {
+    "prefix": "/api/v1/magazine",
+    "moduleFile": "src\\modules\\content\\content.routes.ts",
+    "method": "GET",
+    "subpath": "/:slug/pdf",
+    "fullUrl": "/api/v1/magazine/:slug/pdf",
+    "hasAuth": false,
+    "hasAdmin": false,
+    "validation": null
+  },
+  {
+    "prefix": "/api/v1/magazine",
+    "moduleFile": "src\\modules\\content\\content.routes.ts",
+    "method": "GET",
+    "subpath": "/:slug",
+    "fullUrl": "/api/v1/magazine/:slug",
+    "hasAuth": false,
+    "hasAdmin": false,
+    "validation": null
+  },
+  {
+    "prefix": "/api/v1/magazine",
+    "moduleFile": "src\\modules\\content\\content.routes.ts",
+    "method": "POST",
+    "subpath": "/import-pdf",
+    "fullUrl": "/api/v1/magazine/import-pdf",
+    "hasAuth": true,
+    "hasAdmin": true,
+    "validation": "body: createArticleSchema"
+  },
+  {
+    "prefix": "/api/v1/magazine",
+    "moduleFile": "src\\modules\\content\\content.routes.ts",
+    "method": "POST",
+    "subpath": "/",
+    "fullUrl": "/api/v1/magazine",
+    "hasAuth": true,
+    "hasAdmin": true,
+    "validation": "body: createArticleSchema"
+  },
+  {
+    "prefix": "/api/v1/magazine",
+    "moduleFile": "src\\modules\\content\\content.routes.ts",
+    "method": "POST",
+    "subpath": "/:id/publish",
+    "fullUrl": "/api/v1/magazine/:id/publish",
+    "hasAuth": true,
+    "hasAdmin": true,
+    "validation": "body: updateArticleSchema"
+  },
+  {
+    "prefix": "/api/v1/magazine",
+    "moduleFile": "src\\modules\\content\\content.routes.ts",
+    "method": "PATCH",
+    "subpath": "/:id",
+    "fullUrl": "/api/v1/magazine/:id",
+    "hasAuth": true,
+    "hasAdmin": true,
+    "validation": "body: updateArticleSchema"
+  },
+  {
+    "prefix": "/api/v1/magazine",
+    "moduleFile": "src\\modules\\content\\content.routes.ts",
+    "method": "PUT",
+    "subpath": "/:id",
+    "fullUrl": "/api/v1/magazine/:id",
+    "hasAuth": true,
+    "hasAdmin": true,
+    "validation": "body: updateArticleSchema"
+  },
+  {
+    "prefix": "/api/v1/magazine",
+    "moduleFile": "src\\modules\\content\\content.routes.ts",
+    "method": "DELETE",
+    "subpath": "/:id",
+    "fullUrl": "/api/v1/magazine/:id",
+    "hasAuth": true,
+    "hasAdmin": true,
+    "validation": null
+  },
+  {
+    "prefix": "/api/v1/notifications",
+    "moduleFile": "src\\modules\\notification\\notification.routes.ts",
+    "method": "GET",
+    "subpath": "/unread-count",
+    "fullUrl": "/api/v1/notifications/unread-count",
+    "hasAuth": false,
+    "hasAdmin": false,
+    "validation": "body: updateNotificationPreferencesSchema"
+  },
+  {
+    "prefix": "/api/v1/admin",
+    "moduleFile": "src\\modules\\admin\\admin.routes.ts",
+    "method": "GET",
+    "subpath": "/reported-entities",
+    "fullUrl": "/api/v1/admin/reported-entities",
+    "hasAuth": false,
+    "hasAdmin": false,
+    "validation": null
+  },
+  {
+    "prefix": "/api/v1/admin/backups",
+    "moduleFile": "src\\modules\\backup\\backup.routes.ts",
+    "method": "POST",
+    "subpath": "/",
+    "fullUrl": "/api/v1/admin/backups",
+    "hasAuth": false,
+    "hasAdmin": false,
+    "validation": null
+  },
+  {
+    "prefix": "/api/v1/upload",
+    "moduleFile": "src\\modules\\upload\\upload.routes.ts",
+    "method": "POST",
+    "subpath": "/property-images",
+    "fullUrl": "/api/v1/upload/property-images",
+    "hasAuth": false,
+    "hasAdmin": false,
+    "validation": null
+  },
+  {
+    "prefix": "/api/v1/upload",
+    "moduleFile": "src\\modules\\upload\\upload.routes.ts",
+    "method": "POST",
+    "subpath": "/property-videos",
+    "fullUrl": "/api/v1/upload/property-videos",
+    "hasAuth": false,
+    "hasAdmin": false,
+    "validation": null
+  },
+  {
+    "prefix": "/api/v1/upload",
+    "moduleFile": "src\\modules\\upload\\upload.routes.ts",
+    "method": "POST",
+    "subpath": "/price-sheet",
+    "fullUrl": "/api/v1/upload/price-sheet",
+    "hasAuth": false,
+    "hasAdmin": false,
+    "validation": null
+  },
+  {
+    "prefix": "/api/v1/upload",
+    "moduleFile": "src\\modules\\upload\\upload.routes.ts",
+    "method": "POST",
+    "subpath": "/documents",
+    "fullUrl": "/api/v1/upload/documents",
+    "hasAuth": false,
+    "hasAdmin": false,
+    "validation": null
+  },
+  {
+    "prefix": "/api/v1/upload",
+    "moduleFile": "src\\modules\\upload\\upload.routes.ts",
+    "method": "POST",
+    "subpath": "/brochures",
+    "fullUrl": "/api/v1/upload/brochures",
+    "hasAuth": false,
+    "hasAdmin": false,
+    "validation": null
+  },
+  {
+    "prefix": "/api/v1/upload",
+    "moduleFile": "src\\modules\\upload\\upload.routes.ts",
+    "method": "POST",
+    "subpath": "/profile-image",
+    "fullUrl": "/api/v1/upload/profile-image",
+    "hasAuth": false,
+    "hasAdmin": false,
+    "validation": null
+  },
+  {
+    "prefix": "/api/v1/upload",
+    "moduleFile": "src\\modules\\upload\\upload.routes.ts",
+    "method": "POST",
+    "subpath": "/presigned-url",
+    "fullUrl": "/api/v1/upload/presigned-url",
+    "hasAuth": false,
+    "hasAdmin": false,
+    "validation": "body: presignedUrlSchema"
+  },
+  {
+    "prefix": "/api/v1/upload",
+    "moduleFile": "src\\modules\\upload\\upload.routes.ts",
+    "method": "POST",
+    "subpath": "/document-secure",
+    "fullUrl": "/api/v1/upload/document-secure",
+    "hasAuth": false,
+    "hasAdmin": false,
+    "validation": "body: secureDocumentSchema"
+  },
+  {
+    "prefix": "/api/v1/upload",
+    "moduleFile": "src\\modules\\upload\\upload.routes.ts",
+    "method": "DELETE",
+    "subpath": "/:key(*)",
+    "fullUrl": "/api/v1/upload/:key(*)",
+    "hasAuth": false,
+    "hasAdmin": false,
+    "validation": "body: deleteFileSchema"
+  },
+  {
+    "prefix": "/api/v1/upload",
+    "moduleFile": "src\\modules\\upload\\upload.routes.ts",
+    "method": "DELETE",
+    "subpath": "/",
+    "fullUrl": "/api/v1/upload",
+    "hasAuth": false,
+    "hasAdmin": false,
+    "validation": "body: deleteFileSchema"
+  },
+  {
+    "prefix": "/api/v1/uploads",
+    "moduleFile": "src\\modules\\upload\\upload.routes.ts",
+    "method": "POST",
+    "subpath": "/price-sheet",
+    "fullUrl": "/api/v1/uploads/price-sheet",
+    "hasAuth": false,
+    "hasAdmin": false,
+    "validation": null
+  },
+  {
+    "prefix": "/api/v1/uploads",
+    "moduleFile": "src\\modules\\upload\\upload.routes.ts",
+    "method": "DELETE",
+    "subpath": "/:key(*)",
+    "fullUrl": "/api/v1/uploads/:key(*)",
+    "hasAuth": false,
+    "hasAdmin": false,
+    "validation": "body: deleteFileSchema"
+  },
+  {
+    "prefix": "/api/v1/backups",
+    "moduleFile": "src\\modules\\backup\\backup.routes.ts",
+    "method": "GET",
+    "subpath": "/",
+    "fullUrl": "/api/v1/backups",
+    "hasAuth": false,
+    "hasAdmin": false,
+    "validation": null
+  },
+  {
+    "prefix": "/api/v1/backups",
+    "moduleFile": "src\\modules\\backup\\backup.routes.ts",
+    "method": "POST",
+    "subpath": "/",
+    "fullUrl": "/api/v1/backups",
+    "hasAuth": false,
+    "hasAdmin": false,
+    "validation": null
+  },
+  {
+    "prefix": "/api/v1/backups",
+    "moduleFile": "src\\modules\\backup\\backup.routes.ts",
+    "method": "POST",
+    "subpath": "/run",
+    "fullUrl": "/api/v1/backups/run",
+    "hasAuth": false,
+    "hasAdmin": false,
+    "validation": null
+  },
+  {
+    "prefix": "/api/v1/backups",
+    "moduleFile": "src\\modules\\backup\\backup.routes.ts",
+    "method": "GET",
+    "subpath": "/:id",
+    "fullUrl": "/api/v1/backups/:id",
+    "hasAuth": false,
+    "hasAdmin": false,
+    "validation": null
+  },
+  {
+    "prefix": "/api/v1/backups",
+    "moduleFile": "src\\modules\\backup\\backup.routes.ts",
+    "method": "GET",
+    "subpath": "/:id/download",
+    "fullUrl": "/api/v1/backups/:id/download",
+    "hasAuth": false,
+    "hasAdmin": false,
+    "validation": null
+  },
+  {
+    "prefix": "/api/v1/backups",
+    "moduleFile": "src\\modules\\backup\\backup.routes.ts",
+    "method": "GET",
+    "subpath": "/:id/download-file",
+    "fullUrl": "/api/v1/backups/:id/download-file",
+    "hasAuth": false,
+    "hasAdmin": false,
+    "validation": null
+  },
+  {
+    "prefix": "/api/v1/backups",
+    "moduleFile": "src\\modules\\backup\\backup.routes.ts",
+    "method": "POST",
+    "subpath": "/:id/restore",
+    "fullUrl": "/api/v1/backups/:id/restore",
+    "hasAuth": false,
+    "hasAdmin": false,
+    "validation": null
+  },
+  {
+    "prefix": "/api/v1/backups",
+    "moduleFile": "src\\modules\\backup\\backup.routes.ts",
+    "method": "DELETE",
+    "subpath": "/:id",
+    "fullUrl": "/api/v1/backups/:id",
+    "hasAuth": false,
+    "hasAdmin": false,
+    "validation": null
+  }
+]

@@ -104,3 +104,109 @@ sequenceDiagram
         Server-->>User: HTTP 200 OK (EMI / Max Property Price breakdown)
     end
 ```
+
+---
+
+## 📌 5. AI Vastu Compliance Analysis Sequence
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor User
+    participant Server as AI Service
+    participant Cache as Redis Cache
+    participant DB as MongoDB (Property)
+    participant OpenAI as OpenAI API (GPT-4o)
+
+    alt Property-Bound Request
+        User->>Server: GET /api/v1/ai/vastu-analysis/:propertyId
+        Server->>DB: Fetch property facing & room layout features
+    else Standalone On-Demand Request
+        User->>Server: POST /api/v1/ai/vastu-analysis (facing, entrance, kitchen, bedroom, pooja)
+    end
+    Server->>Cache: Check cached Vastu result key (24h TTL)
+    alt Cache Hit
+        Cache-->>Server: Return cached compliance payload
+    else Cache Miss
+        Server->>Server: Compute deterministic 8-quadrant directional score matrix
+        alt OpenAI API Key Available
+            Server->>OpenAI: Request Vastu Shastra analysis & non-destructive remedies
+            OpenAI-->>Server: Return structured JSON (quadrant analysis, doshas, remedies)
+        else Offline / Heuristic Fallback
+            Server->>Server: Generate rule-based dosha identification and traditional remedies
+        end
+        Server->>Cache: Store computed analysis in Redis
+    end
+    Server-->>User: HTTP 200 OK (Vastu Score, Directional Breakdown, Remedies)
+```
+
+---
+
+## 📌 6. AI Rental Yield & 3-Year Cashflow Forecaster Sequence
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor User
+    participant Server as AI Service
+    participant Cache as Redis Cache
+    participant DB as MongoDB (Property Comps)
+
+    alt Property-Bound Request
+        User->>Server: GET /api/v1/ai/rental-forecast/:propertyId
+        Server->>DB: Fetch listing price, size, bedrooms & locality
+    else Standalone Deal Analyzer
+        User->>Server: POST /api/v1/ai/rental-forecast (price, areaSqFt, locality, furnishing)
+    end
+    Server->>Cache: Check rental forecast cache key (24h TTL)
+    alt Cache Hit
+        Cache-->>Server: Return cached rental projection
+    else Cache Miss
+        Server->>DB: Aggregate active rental comps (listingType: 'rent') in locality
+        DB-->>Server: Return avgRentPerSqFt & sample count
+        Server->>Server: Apply furnishing multipliers (unfurnished/semi/fully)
+        Server->>Server: Deduct maintenance dues, property taxes & vacancy allowance (NOI)
+        Server->>Server: Compute 3-year escalation schedule (compound 6.5% - 7.5% YoY)
+        Server->>Cache: Store forecast in Redis
+    end
+    Server-->>User: HTTP 200 OK (Gross/Net Yields, 3-Year Cashflow, Tenant Profile)
+```
+
+---
+
+## 📌 7. AI Smart Deal Negotiation Insights Sequence
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor User
+    participant Server as AI Service
+    participant Cache as Redis Cache
+    participant DB as MongoDB (Property & Comps)
+    participant OpenAI as OpenAI API (GPT-4o)
+
+    alt 1-Click Property Negotiation Playbook
+        User->>Server: GET /api/v1/ai/negotiation-insights/:propertyId (Auth)
+        Server->>DB: Fetch property listing details
+        Server->>Server: Derive Days on Market (DOM) from createdAt / relistedAt
+    else Custom Deal Analyzer
+        User->>Server: POST /api/v1/ai/negotiation-insights (Auth, price, DOM, condition)
+    end
+    Server->>Cache: Check negotiation insights cache key (12h TTL)
+    alt Cache Hit
+        Cache-->>Server: Return cached negotiation playbook
+    else Cache Miss
+        Server->>DB: Aggregate average price/sq.ft in locality
+        DB-->>Server: Return locality average rate benchmark
+        Server->>Server: Calculate price delta, opening anchor offer & walkaway ceiling
+        alt OpenAI API Key Available
+            Server->>OpenAI: Request tactical negotiation playbook & non-price concessions
+            OpenAI-->>Server: Return structured negotiation strategy
+        else Offline / Heuristic Fallback
+            Server->>Server: Generate rule-based tactics (stamp duty split, parking slot inclusion)
+        end
+        Server->>Cache: Store negotiation playbook in Redis
+    end
+    Server-->>User: HTTP 200 OK (Anchor Offer, Closing Target, Tactics & Concessions)
+```
+

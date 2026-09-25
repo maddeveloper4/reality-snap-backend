@@ -57,6 +57,11 @@ export const getVastuAnalysisController = asyncHandler(async (req: Request, res:
   return sendSuccess(res, 200, 'Vastu compliance analysis completed', vastu);
 });
 
+export const getVastuAnalysisStandaloneController = asyncHandler(async (req: Request, res: Response) => {
+  const vastu = await AIService.analyzeVastuCompliance(req.body);
+  return sendSuccess(res, 200, 'Vastu compliance analysis completed', vastu);
+});
+
 export const getRentalForecastController = asyncHandler(async (req: Request, res: Response) => {
   if (!Types.ObjectId.isValid(req.params.propertyId)) {
     throw new AppError('Invalid property ID format', 400);
@@ -70,14 +75,33 @@ export const getRentalForecastController = asyncHandler(async (req: Request, res
   return sendSuccess(res, 200, 'Rental yield and cashflow forecast generated', forecast);
 });
 
+export const getRentalForecastStandaloneController = asyncHandler(async (req: Request, res: Response) => {
+  const forecast = await AIService.forecastRentalYield(req.body);
+  return sendSuccess(res, 200, 'Rental yield and cashflow forecast generated', forecast);
+});
+
 export const getNegotiationInsightsController = asyncHandler(async (req: Request, res: Response) => {
   const result = await AIService.analyzeNegotiationInsights(req.body);
+  return sendSuccess(res, 200, 'Smart negotiation insights generated', result);
+});
+
+export const getNegotiationInsightsByPropertyController = asyncHandler(async (req: Request, res: Response) => {
+  if (!Types.ObjectId.isValid(req.params.propertyId)) {
+    throw new AppError('Invalid property ID format', 400);
+  }
+  const property = await Property.findById(req.params.propertyId);
+  if (!property) {
+    throw new AppError('Property not found', 404);
+  }
+
+  const result = await AIService.analyzeNegotiationInsights(property);
   return sendSuccess(res, 200, 'Smart negotiation insights generated', result);
 });
 
 export const getNeighborhoodScoreController = asyncHandler(async (req: Request, res: Response) => {
   let locality = 'Gachibowli';
   let city = 'Hyderabad';
+  let propertyType: string | undefined;
 
   if (req.params.propertyId) {
     if (!Types.ObjectId.isValid(req.params.propertyId)) {
@@ -89,12 +113,14 @@ export const getNeighborhoodScoreController = asyncHandler(async (req: Request, 
     }
     locality = property.address?.locality || locality;
     city = property.address?.city || city;
+    propertyType = property.propertyType;
   } else {
     locality = String(req.query.locality || req.body.locality || locality);
     city = String(req.query.city || req.body.city || city);
+    propertyType = req.query.propertyType ? String(req.query.propertyType) : req.body.propertyType;
   }
 
-  const score = await AIService.getNeighborhoodScore(locality, city);
+  const score = await AIService.getNeighborhoodScore(locality, city, propertyType);
   return sendSuccess(res, 200, 'Neighborhood lifestyle and safety score retrieved', score);
 });
 
