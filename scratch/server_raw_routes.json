@@ -1,0 +1,2107 @@
+[
+  {
+    "file": "src\\modules\\ad\\ad.routes.ts",
+    "method": "GET",
+    "path": "/active"
+  },
+  {
+    "file": "src\\modules\\ad\\ad.routes.ts",
+    "method": "GET",
+    "path": "/sponsored-listings"
+  },
+  {
+    "file": "src\\modules\\ad\\ad.routes.ts",
+    "method": "POST",
+    "path": "/:id/click"
+  },
+  {
+    "file": "src\\modules\\ad\\ad.routes.ts",
+    "method": "POST",
+    "path": "/:id/impression"
+  },
+  {
+    "file": "src\\modules\\ad\\ad.routes.ts",
+    "method": "POST",
+    "path": "/impressions/batch"
+  },
+  {
+    "file": "src\\modules\\ad\\ad.routes.ts",
+    "method": "POST",
+    "path": "/:id/creatives/:creativeId/click"
+  },
+  {
+    "file": "src\\modules\\ad\\ad.routes.ts",
+    "method": "POST",
+    "path": "/:id/creatives/:creativeId/impression"
+  },
+  {
+    "file": "src\\modules\\ad\\ad.routes.ts",
+    "method": "GET",
+    "path": "/my-ads"
+  },
+  {
+    "file": "src\\modules\\ad\\ad.routes.ts",
+    "method": "GET",
+    "path": "/admin/overview"
+  },
+  {
+    "file": "src\\modules\\ad\\ad.routes.ts",
+    "method": "GET",
+    "path": "/:id"
+  },
+  {
+    "file": "src\\modules\\ad\\ad.routes.ts",
+    "method": "GET",
+    "path": "/:id/analytics"
+  },
+  {
+    "file": "src\\modules\\ad\\ad.routes.ts",
+    "method": "GET",
+    "path": "/:id/ab-test"
+  },
+  {
+    "file": "src\\modules\\ad\\ad.routes.ts",
+    "method": "POST",
+    "path": "/"
+  },
+  {
+    "file": "src\\modules\\ad\\ad.routes.ts",
+    "method": "PATCH",
+    "path": "/:id"
+  },
+  {
+    "file": "src\\modules\\ad\\ad.routes.ts",
+    "method": "PATCH",
+    "path": "/:id/status"
+  },
+  {
+    "file": "src\\modules\\ad\\ad.routes.ts",
+    "method": "DELETE",
+    "path": "/:id"
+  },
+  {
+    "file": "src\\modules\\ad\\ad.routes.ts",
+    "method": "POST",
+    "path": "/:id/creatives"
+  },
+  {
+    "file": "src\\modules\\ad\\ad.routes.ts",
+    "method": "PATCH",
+    "path": "/:id/creatives/:creativeId"
+  },
+  {
+    "file": "src\\modules\\ad\\ad.routes.ts",
+    "method": "DELETE",
+    "path": "/:id/creatives/:creativeId"
+  },
+  {
+    "file": "src\\modules\\admin\\admin.routes.ts",
+    "method": "GET",
+    "path": "/dashboard-stats"
+  },
+  {
+    "file": "src\\modules\\admin\\admin.routes.ts",
+    "method": "GET",
+    "path": "/moderation-queue"
+  },
+  {
+    "file": "src\\modules\\admin\\admin.routes.ts",
+    "method": "GET",
+    "path": "/reported-entities"
+  },
+  {
+    "file": "src\\modules\\admin\\admin.routes.ts",
+    "method": "PATCH",
+    "path": "/properties/:propertyId/verify"
+  },
+  {
+    "file": "src\\modules\\admin\\admin.routes.ts",
+    "method": "PUT",
+    "path": "/users/:userId/verify-badge"
+  },
+  {
+    "file": "src\\modules\\admin\\admin.routes.ts",
+    "method": "POST",
+    "path": "/bulk-approve"
+  },
+  {
+    "file": "src\\modules\\admin\\admin.routes.ts",
+    "method": "GET",
+    "path": "/revenue"
+  },
+  {
+    "file": "src\\modules\\admin\\admin.routes.ts",
+    "method": "GET",
+    "path": "/export"
+  },
+  {
+    "file": "src\\modules\\admin\\admin.routes.ts",
+    "method": "GET",
+    "path": "/audit-logs"
+  },
+  {
+    "file": "src\\modules\\admin\\admin.routes.ts",
+    "method": "GET",
+    "path": "/kyc/pending"
+  },
+  {
+    "file": "src\\modules\\admin\\admin.routes.ts",
+    "method": "PATCH",
+    "path": "/kyc/:id/approve"
+  },
+  {
+    "file": "src\\modules\\admin\\admin.routes.ts",
+    "method": "PATCH",
+    "path": "/kyc/:id/reject"
+  },
+  {
+    "file": "src\\modules\\admin\\admin.routes.ts",
+    "method": "GET",
+    "path": "/subscriptions"
+  },
+  {
+    "file": "src\\modules\\admin\\admin.routes.ts",
+    "method": "POST",
+    "path": "/banners"
+  },
+  {
+    "file": "src\\modules\\admin\\admin.routes.ts",
+    "method": "POST",
+    "path": "/seo"
+  },
+  {
+    "file": "src\\modules\\admin\\admin.routes.ts",
+    "method": "GET",
+    "path": "/roles"
+  },
+  {
+    "file": "src\\modules\\admin\\admin.routes.ts",
+    "method": "POST",
+    "path": "/roles"
+  },
+  {
+    "file": "src\\modules\\admin\\admin.routes.ts",
+    "method": "GET",
+    "path": "/roles/:id"
+  },
+  {
+    "file": "src\\modules\\admin\\admin.routes.ts",
+    "method": "PUT",
+    "path": "/roles/:id"
+  },
+  {
+    "file": "src\\modules\\admin\\admin.routes.ts",
+    "method": "DELETE",
+    "path": "/roles/:id"
+  },
+  {
+    "file": "src\\modules\\admin\\admin.routes.ts",
+    "method": "POST",
+    "path": "/users/:userId/assign-role"
+  },
+  {
+    "file": "src\\modules\\admin\\admin.routes.ts",
+    "method": "GET",
+    "path": "/entities/:type"
+  },
+  {
+    "file": "src\\modules\\admin\\admin.routes.ts",
+    "method": "GET",
+    "path": "/entities/:type/:id"
+  },
+  {
+    "file": "src\\modules\\admin\\admin.routes.ts",
+    "method": "PUT",
+    "path": "/entities/:type/:id"
+  },
+  {
+    "file": "src\\modules\\admin\\admin.routes.ts",
+    "method": "DELETE",
+    "path": "/entities/:type/:id"
+  },
+  {
+    "file": "src\\modules\\agent\\agent.routes.ts",
+    "method": "GET",
+    "path": "/me"
+  },
+  {
+    "file": "src\\modules\\agent\\agent.routes.ts",
+    "method": "GET",
+    "path": "/"
+  },
+  {
+    "file": "src\\modules\\agent\\agent.routes.ts",
+    "method": "GET",
+    "path": "/:id"
+  },
+  {
+    "file": "src\\modules\\agent\\agent.routes.ts",
+    "method": "GET",
+    "path": "/:id/completion"
+  },
+  {
+    "file": "src\\modules\\agent\\agent.routes.ts",
+    "method": "GET",
+    "path": "/:id/stats"
+  },
+  {
+    "file": "src\\modules\\agent\\agent.routes.ts",
+    "method": "GET",
+    "path": "/:id/properties"
+  },
+  {
+    "file": "src\\modules\\agent\\agent.routes.ts",
+    "method": "POST",
+    "path": "/:id/inquire"
+  },
+  {
+    "file": "src\\modules\\agent\\agent.routes.ts",
+    "method": "GET",
+    "path": "/:id/team"
+  },
+  {
+    "file": "src\\modules\\agent\\agent.routes.ts",
+    "method": "GET",
+    "path": "/:id/questions"
+  },
+  {
+    "file": "src\\modules\\agent\\agent.routes.ts",
+    "method": "POST",
+    "path": "/:id/questions"
+  },
+  {
+    "file": "src\\modules\\agent\\agent.routes.ts",
+    "method": "GET",
+    "path": "/:id/qa-stats"
+  },
+  {
+    "file": "src\\modules\\agent\\agent.routes.ts",
+    "method": "POST",
+    "path": "/"
+  },
+  {
+    "file": "src\\modules\\agent\\agent.routes.ts",
+    "method": "POST",
+    "path": "/:id/team"
+  },
+  {
+    "file": "src\\modules\\agent\\agent.routes.ts",
+    "method": "PATCH",
+    "path": "/:id/team/:memberId"
+  },
+  {
+    "file": "src\\modules\\agent\\agent.routes.ts",
+    "method": "DELETE",
+    "path": "/:id/team/:memberId"
+  },
+  {
+    "file": "src\\modules\\agent\\agent.routes.ts",
+    "method": "PATCH",
+    "path": "/:id"
+  },
+  {
+    "file": "src\\modules\\agent\\agent.routes.ts",
+    "method": "DELETE",
+    "path": "/:id"
+  },
+  {
+    "file": "src\\modules\\agent\\agent.routes.ts",
+    "method": "PATCH",
+    "path": "/:id/verify"
+  },
+  {
+    "file": "src\\modules\\agent\\agent.routes.ts",
+    "method": "POST",
+    "path": "/:id/portfolio"
+  },
+  {
+    "file": "src\\modules\\agent\\agent.routes.ts",
+    "method": "PUT",
+    "path": "/:id/portfolio/:portfolioId"
+  },
+  {
+    "file": "src\\modules\\agent\\agent.routes.ts",
+    "method": "DELETE",
+    "path": "/:id/portfolio/:portfolioId"
+  },
+  {
+    "file": "src\\modules\\ai\\ai.routes.ts",
+    "method": "GET",
+    "path": "/investment-score/:propertyId"
+  },
+  {
+    "file": "src\\modules\\ai\\ai.routes.ts",
+    "method": "GET",
+    "path": "/growth-prediction/:propertyId"
+  },
+  {
+    "file": "src\\modules\\ai\\ai.routes.ts",
+    "method": "GET",
+    "path": "/legal-analysis/:propertyId"
+  },
+  {
+    "file": "src\\modules\\ai\\ai.routes.ts",
+    "method": "GET",
+    "path": "/vastu-analysis/:propertyId"
+  },
+  {
+    "file": "src\\modules\\ai\\ai.routes.ts",
+    "method": "GET",
+    "path": "/rental-forecast/:propertyId"
+  },
+  {
+    "file": "src\\modules\\ai\\ai.routes.ts",
+    "method": "GET",
+    "path": "/neighborhood-score/:propertyId"
+  },
+  {
+    "file": "src\\modules\\ai\\ai.routes.ts",
+    "method": "GET",
+    "path": "/neighborhood-score"
+  },
+  {
+    "file": "src\\modules\\ai\\ai.routes.ts",
+    "method": "POST",
+    "path": "/neighborhood-score"
+  },
+  {
+    "file": "src\\modules\\ai\\ai.routes.ts",
+    "method": "POST",
+    "path": "/negotiation-insights"
+  },
+  {
+    "file": "src\\modules\\ai\\ai.routes.ts",
+    "method": "GET",
+    "path": "/project-report/:id"
+  },
+  {
+    "file": "src\\modules\\ai\\ai.routes.ts",
+    "method": "POST",
+    "path": "/valuation"
+  },
+  {
+    "file": "src\\modules\\ai\\ai.routes.ts",
+    "method": "GET",
+    "path": "/market-trends"
+  },
+  {
+    "file": "src\\modules\\ai\\ai.routes.ts",
+    "method": "POST",
+    "path": "/generate-description"
+  },
+  {
+    "file": "src\\modules\\ai\\ai.routes.ts",
+    "method": "POST",
+    "path": "/chat"
+  },
+  {
+    "file": "src\\modules\\ai\\ai.routes.ts",
+    "method": "GET",
+    "path": "/recommendations"
+  },
+  {
+    "file": "src\\modules\\ai\\ai.routes.ts",
+    "method": "POST",
+    "path": "/recommendations"
+  },
+  {
+    "file": "src\\modules\\ai\\ai.routes.ts",
+    "method": "POST",
+    "path": "/staging/:propertyId?"
+  },
+  {
+    "file": "src\\modules\\ai\\ai.routes.ts",
+    "method": "GET",
+    "path": "/emi-calculator"
+  },
+  {
+    "file": "src\\modules\\ai\\ai.routes.ts",
+    "method": "GET",
+    "path": "/affordability"
+  },
+  {
+    "file": "src\\modules\\analytics\\analytics.routes.ts",
+    "method": "GET",
+    "path": "/hotspots"
+  },
+  {
+    "file": "src\\modules\\analytics\\analytics.routes.ts",
+    "method": "GET",
+    "path": "/forecast/:locality"
+  },
+  {
+    "file": "src\\modules\\analytics\\analytics.routes.ts",
+    "method": "GET",
+    "path": "/"
+  },
+  {
+    "file": "src\\modules\\analytics\\analytics.routes.ts",
+    "method": "GET",
+    "path": "/dashboard"
+  },
+  {
+    "file": "src\\modules\\auction\\auction.routes.ts",
+    "method": "GET",
+    "path": "/upcoming"
+  },
+  {
+    "file": "src\\modules\\auction\\auction.routes.ts",
+    "method": "GET",
+    "path": "/my-auctions"
+  },
+  {
+    "file": "src\\modules\\auction\\auction.routes.ts",
+    "method": "GET",
+    "path": "/won"
+  },
+  {
+    "file": "src\\modules\\auction\\auction.routes.ts",
+    "method": "GET",
+    "path": "/top-banks"
+  },
+  {
+    "file": "src\\modules\\auction\\auction.routes.ts",
+    "method": "GET",
+    "path": "/"
+  },
+  {
+    "file": "src\\modules\\auction\\auction.routes.ts",
+    "method": "GET",
+    "path": "/:id"
+  },
+  {
+    "file": "src\\modules\\auction\\auction.routes.ts",
+    "method": "GET",
+    "path": "/:id/brochure"
+  },
+  {
+    "file": "src\\modules\\auction\\auction.routes.ts",
+    "method": "POST",
+    "path": "/"
+  },
+  {
+    "file": "src\\modules\\auction\\auction.routes.ts",
+    "method": "PUT",
+    "path": "/:id"
+  },
+  {
+    "file": "src\\modules\\auction\\auction.routes.ts",
+    "method": "DELETE",
+    "path": "/:id"
+  },
+  {
+    "file": "src\\modules\\auction\\auction.routes.ts",
+    "method": "PATCH",
+    "path": "/:id/complete"
+  },
+  {
+    "file": "src\\modules\\auction\\auction.routes.ts",
+    "method": "POST",
+    "path": "/:id/complete"
+  },
+  {
+    "file": "src\\modules\\auction\\auction.routes.ts",
+    "method": "POST",
+    "path": "/:id/documents"
+  },
+  {
+    "file": "src\\modules\\auction\\auction.routes.ts",
+    "method": "DELETE",
+    "path": "/:id/documents/:docId"
+  },
+  {
+    "file": "src\\modules\\auction\\auction.routes.ts",
+    "method": "POST",
+    "path": "/:id/register"
+  },
+  {
+    "file": "src\\modules\\auction\\auction.routes.ts",
+    "method": "GET",
+    "path": "/:id/my-registration"
+  },
+  {
+    "file": "src\\modules\\auction\\auction.routes.ts",
+    "method": "GET",
+    "path": "/:id/registrations"
+  },
+  {
+    "file": "src\\modules\\auction\\auction.routes.ts",
+    "method": "POST",
+    "path": "/:id/inquire"
+  },
+  {
+    "file": "src\\modules\\auction\\auction.routes.ts",
+    "method": "POST",
+    "path": "/:id/bid"
+  },
+  {
+    "file": "src\\modules\\auth\\auth.routes.ts",
+    "method": "POST",
+    "path": "/register"
+  },
+  {
+    "file": "src\\modules\\auth\\auth.routes.ts",
+    "method": "POST",
+    "path": "/login"
+  },
+  {
+    "file": "src\\modules\\auth\\auth.routes.ts",
+    "method": "POST",
+    "path": "/biometric/login"
+  },
+  {
+    "file": "src\\modules\\auth\\auth.routes.ts",
+    "method": "POST",
+    "path": "/google"
+  },
+  {
+    "file": "src\\modules\\auth\\auth.routes.ts",
+    "method": "POST",
+    "path": "/password/forgot"
+  },
+  {
+    "file": "src\\modules\\auth\\auth.routes.ts",
+    "method": "POST",
+    "path": "/forgot-password"
+  },
+  {
+    "file": "src\\modules\\auth\\auth.routes.ts",
+    "method": "POST",
+    "path": "/password/reset"
+  },
+  {
+    "file": "src\\modules\\auth\\auth.routes.ts",
+    "method": "POST",
+    "path": "/reset-password"
+  },
+  {
+    "file": "src\\modules\\auth\\auth.routes.ts",
+    "method": "POST",
+    "path": "/otp/request"
+  },
+  {
+    "file": "src\\modules\\auth\\auth.routes.ts",
+    "method": "POST",
+    "path": "/send-phone-otp"
+  },
+  {
+    "file": "src\\modules\\auth\\auth.routes.ts",
+    "method": "POST",
+    "path": "/otp/verify"
+  },
+  {
+    "file": "src\\modules\\auth\\auth.routes.ts",
+    "method": "POST",
+    "path": "/verify-phone"
+  },
+  {
+    "file": "src\\modules\\auth\\auth.routes.ts",
+    "method": "POST",
+    "path": "/email/verify"
+  },
+  {
+    "file": "src\\modules\\auth\\auth.routes.ts",
+    "method": "POST",
+    "path": "/verify-email"
+  },
+  {
+    "file": "src\\modules\\auth\\auth.routes.ts",
+    "method": "POST",
+    "path": "/refresh"
+  },
+  {
+    "file": "src\\modules\\auth\\auth.routes.ts",
+    "method": "POST",
+    "path": "/logout"
+  },
+  {
+    "file": "src\\modules\\auth\\auth.routes.ts",
+    "method": "GET",
+    "path": "/me"
+  },
+  {
+    "file": "src\\modules\\auth\\auth.routes.ts",
+    "method": "POST",
+    "path": "/password/change"
+  },
+  {
+    "file": "src\\modules\\auth\\auth.routes.ts",
+    "method": "POST",
+    "path": "/change-password"
+  },
+  {
+    "file": "src\\modules\\auth\\auth.routes.ts",
+    "method": "PUT",
+    "path": "/change-password"
+  },
+  {
+    "file": "src\\modules\\auth\\auth.routes.ts",
+    "method": "PUT",
+    "path": "/update-profile"
+  },
+  {
+    "file": "src\\modules\\auth\\auth.routes.ts",
+    "method": "PATCH",
+    "path": "/update-profile"
+  },
+  {
+    "file": "src\\modules\\auth\\auth.routes.ts",
+    "method": "GET",
+    "path": "/sessions"
+  },
+  {
+    "file": "src\\modules\\auth\\auth.routes.ts",
+    "method": "DELETE",
+    "path": "/sessions/:sessionId"
+  },
+  {
+    "file": "src\\modules\\auth\\auth.routes.ts",
+    "method": "POST",
+    "path": "/logout-all"
+  },
+  {
+    "file": "src\\modules\\auth\\auth.routes.ts",
+    "method": "POST",
+    "path": "/biometric/enable"
+  },
+  {
+    "file": "src\\modules\\auth\\auth.routes.ts",
+    "method": "POST",
+    "path": "/biometric/disable"
+  },
+  {
+    "file": "src\\modules\\backup\\backup.routes.ts",
+    "method": "GET",
+    "path": "/"
+  },
+  {
+    "file": "src\\modules\\backup\\backup.routes.ts",
+    "method": "POST",
+    "path": "/"
+  },
+  {
+    "file": "src\\modules\\backup\\backup.routes.ts",
+    "method": "POST",
+    "path": "/run"
+  },
+  {
+    "file": "src\\modules\\backup\\backup.routes.ts",
+    "method": "GET",
+    "path": "/:id"
+  },
+  {
+    "file": "src\\modules\\backup\\backup.routes.ts",
+    "method": "GET",
+    "path": "/:id/download"
+  },
+  {
+    "file": "src\\modules\\backup\\backup.routes.ts",
+    "method": "GET",
+    "path": "/:id/download-file"
+  },
+  {
+    "file": "src\\modules\\backup\\backup.routes.ts",
+    "method": "POST",
+    "path": "/:id/restore"
+  },
+  {
+    "file": "src\\modules\\backup\\backup.routes.ts",
+    "method": "DELETE",
+    "path": "/:id"
+  },
+  {
+    "file": "src\\modules\\builder\\builder.routes.ts",
+    "method": "GET",
+    "path": "/my-profile"
+  },
+  {
+    "file": "src\\modules\\builder\\builder.routes.ts",
+    "method": "GET",
+    "path": "/"
+  },
+  {
+    "file": "src\\modules\\builder\\builder.routes.ts",
+    "method": "GET",
+    "path": "/:id"
+  },
+  {
+    "file": "src\\modules\\builder\\builder.routes.ts",
+    "method": "GET",
+    "path": "/:id/completion"
+  },
+  {
+    "file": "src\\modules\\builder\\builder.routes.ts",
+    "method": "GET",
+    "path": "/:id/projects"
+  },
+  {
+    "file": "src\\modules\\builder\\builder.routes.ts",
+    "method": "POST",
+    "path": "/:id/inquire"
+  },
+  {
+    "file": "src\\modules\\builder\\builder.routes.ts",
+    "method": "GET",
+    "path": "/:id/questions"
+  },
+  {
+    "file": "src\\modules\\builder\\builder.routes.ts",
+    "method": "POST",
+    "path": "/:id/questions"
+  },
+  {
+    "file": "src\\modules\\builder\\builder.routes.ts",
+    "method": "GET",
+    "path": "/:id/qa-stats"
+  },
+  {
+    "file": "src\\modules\\builder\\builder.routes.ts",
+    "method": "POST",
+    "path": "/"
+  },
+  {
+    "file": "src\\modules\\builder\\builder.routes.ts",
+    "method": "PATCH",
+    "path": "/:id"
+  },
+  {
+    "file": "src\\modules\\builder\\builder.routes.ts",
+    "method": "PUT",
+    "path": "/:id"
+  },
+  {
+    "file": "src\\modules\\builder\\builder.routes.ts",
+    "method": "DELETE",
+    "path": "/:id"
+  },
+  {
+    "file": "src\\modules\\builder\\builder.routes.ts",
+    "method": "PATCH",
+    "path": "/:id/verify"
+  },
+  {
+    "file": "src\\modules\\builder\\builder.routes.ts",
+    "method": "POST",
+    "path": "/:id/awards"
+  },
+  {
+    "file": "src\\modules\\builder\\builder.routes.ts",
+    "method": "DELETE",
+    "path": "/:id/awards/:awardId"
+  },
+  {
+    "file": "src\\modules\\builder\\builder.routes.ts",
+    "method": "PATCH",
+    "path": "/:id/awards/:awardId/verify"
+  },
+  {
+    "file": "src\\modules\\builder\\builder.routes.ts",
+    "method": "POST",
+    "path": "/:id/accreditations"
+  },
+  {
+    "file": "src\\modules\\builder\\builder.routes.ts",
+    "method": "DELETE",
+    "path": "/:id/accreditations/:accreditationId"
+  },
+  {
+    "file": "src\\modules\\builder\\builder.routes.ts",
+    "method": "PATCH",
+    "path": "/:id/accreditations/:accreditationId/verify"
+  },
+  {
+    "file": "src\\modules\\builder\\builder.routes.ts",
+    "method": "POST",
+    "path": "/:id/portfolio"
+  },
+  {
+    "file": "src\\modules\\builder\\builder.routes.ts",
+    "method": "PUT",
+    "path": "/:id/portfolio/:portfolioId"
+  },
+  {
+    "file": "src\\modules\\builder\\builder.routes.ts",
+    "method": "DELETE",
+    "path": "/:id/portfolio/:portfolioId"
+  },
+  {
+    "file": "src\\modules\\chat\\chat.routes.ts",
+    "method": "POST",
+    "path": "/conversations"
+  },
+  {
+    "file": "src\\modules\\chat\\chat.routes.ts",
+    "method": "GET",
+    "path": "/conversations"
+  },
+  {
+    "file": "src\\modules\\chat\\chat.routes.ts",
+    "method": "GET",
+    "path": "/conversations/:id"
+  },
+  {
+    "file": "src\\modules\\chat\\chat.routes.ts",
+    "method": "GET",
+    "path": "/conversations/:id/messages"
+  },
+  {
+    "file": "src\\modules\\chat\\chat.routes.ts",
+    "method": "POST",
+    "path": "/conversations/:id/messages"
+  },
+  {
+    "file": "src\\modules\\chat\\chat.routes.ts",
+    "method": "POST",
+    "path": "/conversations/:id/attachment"
+  },
+  {
+    "file": "src\\modules\\chat\\chat.routes.ts",
+    "method": "PATCH",
+    "path": "/conversations/:id/read"
+  },
+  {
+    "file": "src\\modules\\content\\content.routes.ts",
+    "method": "GET",
+    "path": "/locations/suggest"
+  },
+  {
+    "file": "src\\modules\\content\\content.routes.ts",
+    "method": "GET",
+    "path": "/locations/popular"
+  },
+  {
+    "file": "src\\modules\\content\\content.routes.ts",
+    "method": "GET",
+    "path": "/featured"
+  },
+  {
+    "file": "src\\modules\\content\\content.routes.ts",
+    "method": "GET",
+    "path": "/trending"
+  },
+  {
+    "file": "src\\modules\\content\\content.routes.ts",
+    "method": "GET",
+    "path": "/categories"
+  },
+  {
+    "file": "src\\modules\\content\\content.routes.ts",
+    "method": "POST",
+    "path": "/categories"
+  },
+  {
+    "file": "src\\modules\\content\\content.routes.ts",
+    "method": "PATCH",
+    "path": "/categories/:id"
+  },
+  {
+    "file": "src\\modules\\content\\content.routes.ts",
+    "method": "DELETE",
+    "path": "/categories/:id"
+  },
+  {
+    "file": "src\\modules\\content\\content.routes.ts",
+    "method": "POST",
+    "path": "/:id/like"
+  },
+  {
+    "file": "src\\modules\\content\\content.routes.ts",
+    "method": "GET",
+    "path": "/"
+  },
+  {
+    "file": "src\\modules\\content\\content.routes.ts",
+    "method": "GET",
+    "path": "/:slug/pdf"
+  },
+  {
+    "file": "src\\modules\\content\\content.routes.ts",
+    "method": "GET",
+    "path": "/:slug"
+  },
+  {
+    "file": "src\\modules\\content\\content.routes.ts",
+    "method": "POST",
+    "path": "/import-pdf"
+  },
+  {
+    "file": "src\\modules\\content\\content.routes.ts",
+    "method": "POST",
+    "path": "/"
+  },
+  {
+    "file": "src\\modules\\content\\content.routes.ts",
+    "method": "POST",
+    "path": "/:id/publish"
+  },
+  {
+    "file": "src\\modules\\content\\content.routes.ts",
+    "method": "PATCH",
+    "path": "/:id"
+  },
+  {
+    "file": "src\\modules\\content\\content.routes.ts",
+    "method": "PUT",
+    "path": "/:id"
+  },
+  {
+    "file": "src\\modules\\content\\content.routes.ts",
+    "method": "DELETE",
+    "path": "/:id"
+  },
+  {
+    "file": "src\\modules\\health\\health.routes.ts",
+    "method": "GET",
+    "path": "/"
+  },
+  {
+    "file": "src\\modules\\lead\\lead.routes.ts",
+    "method": "POST",
+    "path": "/"
+  },
+  {
+    "file": "src\\modules\\lead\\lead.routes.ts",
+    "method": "GET",
+    "path": "/"
+  },
+  {
+    "file": "src\\modules\\lead\\lead.routes.ts",
+    "method": "GET",
+    "path": "/my-leads"
+  },
+  {
+    "file": "src\\modules\\lead\\lead.routes.ts",
+    "method": "GET",
+    "path": "/export"
+  },
+  {
+    "file": "src\\modules\\lead\\lead.routes.ts",
+    "method": "GET",
+    "path": "/webhooks"
+  },
+  {
+    "file": "src\\modules\\lead\\lead.routes.ts",
+    "method": "POST",
+    "path": "/webhooks"
+  },
+  {
+    "file": "src\\modules\\lead\\lead.routes.ts",
+    "method": "DELETE",
+    "path": "/webhooks/:id"
+  },
+  {
+    "file": "src\\modules\\lead\\lead.routes.ts",
+    "method": "POST",
+    "path": "/webhooks/:id/test"
+  },
+  {
+    "file": "src\\modules\\lead\\lead.routes.ts",
+    "method": "GET",
+    "path": "/marketplace"
+  },
+  {
+    "file": "src\\modules\\lead\\lead.routes.ts",
+    "method": "POST",
+    "path": "/marketplace/:id/purchase"
+  },
+  {
+    "file": "src\\modules\\lead\\lead.routes.ts",
+    "method": "GET",
+    "path": "/:id"
+  },
+  {
+    "file": "src\\modules\\lead\\lead.routes.ts",
+    "method": "PATCH",
+    "path": "/:id/status"
+  },
+  {
+    "file": "src\\modules\\lead\\lead.routes.ts",
+    "method": "DELETE",
+    "path": "/:id"
+  },
+  {
+    "file": "src\\modules\\newsletter\\newsletter.routes.ts",
+    "method": "POST",
+    "path": "/subscribe"
+  },
+  {
+    "file": "src\\modules\\newsletter\\newsletter.routes.ts",
+    "method": "POST",
+    "path": "/unsubscribe"
+  },
+  {
+    "file": "src\\modules\\newsletter\\newsletter.routes.ts",
+    "method": "GET",
+    "path": "/subscribers"
+  },
+  {
+    "file": "src\\modules\\notification\\notification.routes.ts",
+    "method": "GET",
+    "path": "/unread-count"
+  },
+  {
+    "file": "src\\modules\\notification\\notification.routes.ts",
+    "method": "GET",
+    "path": "/preferences"
+  },
+  {
+    "file": "src\\modules\\notification\\notification.routes.ts",
+    "method": "PUT",
+    "path": "/preferences"
+  },
+  {
+    "file": "src\\modules\\notification\\notification.routes.ts",
+    "method": "PATCH",
+    "path": "/preferences"
+  },
+  {
+    "file": "src\\modules\\notification\\notification.routes.ts",
+    "method": "POST",
+    "path": "/push-token"
+  },
+  {
+    "file": "src\\modules\\notification\\notification.routes.ts",
+    "method": "POST",
+    "path": "/fcm-token"
+  },
+  {
+    "file": "src\\modules\\notification\\notification.routes.ts",
+    "method": "DELETE",
+    "path": "/push-token"
+  },
+  {
+    "file": "src\\modules\\notification\\notification.routes.ts",
+    "method": "GET",
+    "path": "/"
+  },
+  {
+    "file": "src\\modules\\notification\\notification.routes.ts",
+    "method": "PATCH",
+    "path": "/read-all"
+  },
+  {
+    "file": "src\\modules\\notification\\notification.routes.ts",
+    "method": "PUT",
+    "path": "/read-all"
+  },
+  {
+    "file": "src\\modules\\notification\\notification.routes.ts",
+    "method": "PATCH",
+    "path": "/:id/read"
+  },
+  {
+    "file": "src\\modules\\notification\\notification.routes.ts",
+    "method": "PUT",
+    "path": "/:id/read"
+  },
+  {
+    "file": "src\\modules\\notification\\notification.routes.ts",
+    "method": "DELETE",
+    "path": "/clear-all"
+  },
+  {
+    "file": "src\\modules\\notification\\notification.routes.ts",
+    "method": "DELETE",
+    "path": "/:id"
+  },
+  {
+    "file": "src\\modules\\payment\\payment.routes.ts",
+    "method": "POST",
+    "path": "/webhook"
+  },
+  {
+    "file": "src\\modules\\payment\\payment.routes.ts",
+    "method": "GET",
+    "path": "/coupons/active"
+  },
+  {
+    "file": "src\\modules\\payment\\payment.routes.ts",
+    "method": "GET",
+    "path": "/plans"
+  },
+  {
+    "file": "src\\modules\\payment\\payment.routes.ts",
+    "method": "POST",
+    "path": "/create-order"
+  },
+  {
+    "file": "src\\modules\\payment\\payment.routes.ts",
+    "method": "POST",
+    "path": "/verify"
+  },
+  {
+    "file": "src\\modules\\payment\\payment.routes.ts",
+    "method": "POST",
+    "path": "/verify-stripe"
+  },
+  {
+    "file": "src\\modules\\payment\\payment.routes.ts",
+    "method": "POST",
+    "path": "/apply-coupon"
+  },
+  {
+    "file": "src\\modules\\payment\\payment.routes.ts",
+    "method": "GET",
+    "path": "/invoice/:transactionId"
+  },
+  {
+    "file": "src\\modules\\payment\\payment.routes.ts",
+    "method": "GET",
+    "path": "/invoice/:transactionId/pdf"
+  },
+  {
+    "file": "src\\modules\\payment\\payment.routes.ts",
+    "method": "POST",
+    "path": "/upgrade-listing"
+  },
+  {
+    "file": "src\\modules\\payment\\payment.routes.ts",
+    "method": "POST",
+    "path": "/upgrade-listing/order"
+  },
+  {
+    "file": "src\\modules\\payment\\payment.routes.ts",
+    "method": "POST",
+    "path": "/upgrade-listing/verify"
+  },
+  {
+    "file": "src\\modules\\payment\\payment.routes.ts",
+    "method": "GET",
+    "path": "/subscription"
+  },
+  {
+    "file": "src\\modules\\payment\\payment.routes.ts",
+    "method": "GET",
+    "path": "/subscription/my"
+  },
+  {
+    "file": "src\\modules\\payment\\payment.routes.ts",
+    "method": "GET",
+    "path": "/subscription/history"
+  },
+  {
+    "file": "src\\modules\\payment\\payment.routes.ts",
+    "method": "POST",
+    "path": "/subscription/renew"
+  },
+  {
+    "file": "src\\modules\\payment\\payment.routes.ts",
+    "method": "POST",
+    "path": "/subscription/:id/renew"
+  },
+  {
+    "file": "src\\modules\\payment\\payment.routes.ts",
+    "method": "PUT",
+    "path": "/subscription/:id/cancel"
+  },
+  {
+    "file": "src\\modules\\payment\\payment.routes.ts",
+    "method": "POST",
+    "path": "/transactions/:id/refund"
+  },
+  {
+    "file": "src\\modules\\payment\\payment.routes.ts",
+    "method": "GET",
+    "path": "/admin/analytics"
+  },
+  {
+    "file": "src\\modules\\project\\project.routes.ts",
+    "method": "GET",
+    "path": "/"
+  },
+  {
+    "file": "src\\modules\\project\\project.routes.ts",
+    "method": "GET",
+    "path": "/stats"
+  },
+  {
+    "file": "src\\modules\\project\\project.routes.ts",
+    "method": "GET",
+    "path": "/my-projects"
+  },
+  {
+    "file": "src\\modules\\project\\project.routes.ts",
+    "method": "POST",
+    "path": "/compare"
+  },
+  {
+    "file": "src\\modules\\project\\project.routes.ts",
+    "method": "POST",
+    "path": "/search-polygon"
+  },
+  {
+    "file": "src\\modules\\project\\project.routes.ts",
+    "method": "GET",
+    "path": "/slug/:slug"
+  },
+  {
+    "file": "src\\modules\\project\\project.routes.ts",
+    "method": "GET",
+    "path": "/slug/:slug/brochure"
+  },
+  {
+    "file": "src\\modules\\project\\project.routes.ts",
+    "method": "GET",
+    "path": "/:id"
+  },
+  {
+    "file": "src\\modules\\project\\project.routes.ts",
+    "method": "GET",
+    "path": "/:id/brochure"
+  },
+  {
+    "file": "src\\modules\\project\\project.routes.ts",
+    "method": "GET",
+    "path": "/:id/properties"
+  },
+  {
+    "file": "src\\modules\\project\\project.routes.ts",
+    "method": "GET",
+    "path": "/:id/comparable"
+  },
+  {
+    "file": "src\\modules\\project\\project.routes.ts",
+    "method": "GET",
+    "path": "/:id/analytics"
+  },
+  {
+    "file": "src\\modules\\project\\project.routes.ts",
+    "method": "POST",
+    "path": "/"
+  },
+  {
+    "file": "src\\modules\\project\\project.routes.ts",
+    "method": "PATCH",
+    "path": "/:id"
+  },
+  {
+    "file": "src\\modules\\project\\project.routes.ts",
+    "method": "PUT",
+    "path": "/:id"
+  },
+  {
+    "file": "src\\modules\\project\\project.routes.ts",
+    "method": "DELETE",
+    "path": "/:id"
+  },
+  {
+    "file": "src\\modules\\project\\project.routes.ts",
+    "method": "POST",
+    "path": "/:id/visit"
+  },
+  {
+    "file": "src\\modules\\project\\project.routes.ts",
+    "method": "POST",
+    "path": "/:id/site-visit"
+  },
+  {
+    "file": "src\\modules\\project\\project.routes.ts",
+    "method": "GET",
+    "path": "/:id/visits"
+  },
+  {
+    "file": "src\\modules\\project\\project.routes.ts",
+    "method": "GET",
+    "path": "/:id/site-visits"
+  },
+  {
+    "file": "src\\modules\\project\\project.routes.ts",
+    "method": "PATCH",
+    "path": "/:id/visits/:visitId"
+  },
+  {
+    "file": "src\\modules\\project\\project.routes.ts",
+    "method": "PATCH",
+    "path": "/:id/site-visits/:visitId"
+  },
+  {
+    "file": "src\\modules\\project\\project.routes.ts",
+    "method": "POST",
+    "path": "/:id/milestones"
+  },
+  {
+    "file": "src\\modules\\project\\project.routes.ts",
+    "method": "PATCH",
+    "path": "/:id/milestones/:milestoneId"
+  },
+  {
+    "file": "src\\modules\\project\\project.routes.ts",
+    "method": "DELETE",
+    "path": "/:id/milestones/:milestoneId"
+  },
+  {
+    "file": "src\\modules\\project\\project.routes.ts",
+    "method": "POST",
+    "path": "/:id/floor-plans"
+  },
+  {
+    "file": "src\\modules\\project\\project.routes.ts",
+    "method": "DELETE",
+    "path": "/:id/floor-plans/:floorPlanId"
+  },
+  {
+    "file": "src\\modules\\project\\project.routes.ts",
+    "method": "POST",
+    "path": "/:id/bank-partners"
+  },
+  {
+    "file": "src\\modules\\project\\project.routes.ts",
+    "method": "DELETE",
+    "path": "/:id/bank-partners/:partnerId"
+  },
+  {
+    "file": "src\\modules\\project\\project.routes.ts",
+    "method": "POST",
+    "path": "/:id/documents"
+  },
+  {
+    "file": "src\\modules\\project\\project.routes.ts",
+    "method": "DELETE",
+    "path": "/:id/documents/:docId"
+  },
+  {
+    "file": "src\\modules\\property\\property.routes.ts",
+    "method": "GET",
+    "path": "/"
+  },
+  {
+    "file": "src\\modules\\property\\property.routes.ts",
+    "method": "GET",
+    "path": "/explore-bundle"
+  },
+  {
+    "file": "src\\modules\\property\\property.routes.ts",
+    "method": "GET",
+    "path": "/featured"
+  },
+  {
+    "file": "src\\modules\\property\\property.routes.ts",
+    "method": "GET",
+    "path": "/nearby"
+  },
+  {
+    "file": "src\\modules\\property\\property.routes.ts",
+    "method": "GET",
+    "path": "/map"
+  },
+  {
+    "file": "src\\modules\\property\\property.routes.ts",
+    "method": "GET",
+    "path": "/hotspots"
+  },
+  {
+    "file": "src\\modules\\property\\property.routes.ts",
+    "method": "POST",
+    "path": "/search-polygon"
+  },
+  {
+    "file": "src\\modules\\property\\property.routes.ts",
+    "method": "GET",
+    "path": "/search-polygon"
+  },
+  {
+    "file": "src\\modules\\property\\property.routes.ts",
+    "method": "GET",
+    "path": "/compare"
+  },
+  {
+    "file": "src\\modules\\property\\property.routes.ts",
+    "method": "GET",
+    "path": "/locality-stats"
+  },
+  {
+    "file": "src\\modules\\property\\property.routes.ts",
+    "method": "GET",
+    "path": "/my-listings"
+  },
+  {
+    "file": "src\\modules\\property\\property.routes.ts",
+    "method": "GET",
+    "path": "/saved"
+  },
+  {
+    "file": "src\\modules\\property\\property.routes.ts",
+    "method": "GET",
+    "path": "/sold"
+  },
+  {
+    "file": "src\\modules\\property\\property.routes.ts",
+    "method": "GET",
+    "path": "/rented"
+  },
+  {
+    "file": "src\\modules\\property\\property.routes.ts",
+    "method": "GET",
+    "path": "/in-auction"
+  },
+  {
+    "file": "src\\modules\\property\\property.routes.ts",
+    "method": "GET",
+    "path": "/top-banks"
+  },
+  {
+    "file": "src\\modules\\property\\property.routes.ts",
+    "method": "GET",
+    "path": "/:id/similar"
+  },
+  {
+    "file": "src\\modules\\property\\property.routes.ts",
+    "method": "GET",
+    "path": "/:id/brochure"
+  },
+  {
+    "file": "src\\modules\\property\\property.routes.ts",
+    "method": "POST",
+    "path": "/draft"
+  },
+  {
+    "file": "src\\modules\\property\\property.routes.ts",
+    "method": "PUT",
+    "path": "/draft/:id"
+  },
+  {
+    "file": "src\\modules\\property\\property.routes.ts",
+    "method": "PATCH",
+    "path": "/draft/:id"
+  },
+  {
+    "file": "src\\modules\\property\\property.routes.ts",
+    "method": "GET",
+    "path": "/:id"
+  },
+  {
+    "file": "src\\modules\\property\\property.routes.ts",
+    "method": "POST",
+    "path": "/:id/publish"
+  },
+  {
+    "file": "src\\modules\\property\\property.routes.ts",
+    "method": "POST",
+    "path": "/"
+  },
+  {
+    "file": "src\\modules\\property\\property.routes.ts",
+    "method": "PUT",
+    "path": "/:id"
+  },
+  {
+    "file": "src\\modules\\property\\property.routes.ts",
+    "method": "PATCH",
+    "path": "/:id"
+  },
+  {
+    "file": "src\\modules\\property\\property.routes.ts",
+    "method": "DELETE",
+    "path": "/:id"
+  },
+  {
+    "file": "src\\modules\\property\\property.routes.ts",
+    "method": "GET",
+    "path": "/:id/analytics"
+  },
+  {
+    "file": "src\\modules\\property\\property.routes.ts",
+    "method": "PUT",
+    "path": "/:id/status"
+  },
+  {
+    "file": "src\\modules\\property\\property.routes.ts",
+    "method": "POST",
+    "path": "/:id/renew"
+  },
+  {
+    "file": "src\\modules\\property\\property.routes.ts",
+    "method": "POST",
+    "path": "/:id/relist"
+  },
+  {
+    "file": "src\\modules\\property\\property.routes.ts",
+    "method": "GET",
+    "path": "/:id/completion"
+  },
+  {
+    "file": "src\\modules\\property\\property.routes.ts",
+    "method": "PUT",
+    "path": "/:id/upgrade"
+  },
+  {
+    "file": "src\\modules\\property\\property.routes.ts",
+    "method": "POST",
+    "path": "/:id/report"
+  },
+  {
+    "file": "src\\modules\\property\\property.routes.ts",
+    "method": "GET",
+    "path": "/:id/questions"
+  },
+  {
+    "file": "src\\modules\\property\\property.routes.ts",
+    "method": "POST",
+    "path": "/:id/questions"
+  },
+  {
+    "file": "src\\modules\\property\\property.routes.ts",
+    "method": "GET",
+    "path": "/:id/qa-stats"
+  },
+  {
+    "file": "src\\modules\\qa\\qa.routes.ts",
+    "method": "GET",
+    "path": "/my-questions"
+  },
+  {
+    "file": "src\\modules\\qa\\qa.routes.ts",
+    "method": "GET",
+    "path": "/my-assigned"
+  },
+  {
+    "file": "src\\modules\\qa\\qa.routes.ts",
+    "method": "GET",
+    "path": "/stats/:targetType/:targetId"
+  },
+  {
+    "file": "src\\modules\\qa\\qa.routes.ts",
+    "method": "GET",
+    "path": "/questions"
+  },
+  {
+    "file": "src\\modules\\qa\\qa.routes.ts",
+    "method": "GET",
+    "path": "/questions/:id"
+  },
+  {
+    "file": "src\\modules\\qa\\qa.routes.ts",
+    "method": "POST",
+    "path": "/questions"
+  },
+  {
+    "file": "src\\modules\\qa\\qa.routes.ts",
+    "method": "PATCH",
+    "path": "/questions/:id"
+  },
+  {
+    "file": "src\\modules\\qa\\qa.routes.ts",
+    "method": "DELETE",
+    "path": "/questions/:id"
+  },
+  {
+    "file": "src\\modules\\qa\\qa.routes.ts",
+    "method": "POST",
+    "path": "/questions/:id/helpful"
+  },
+  {
+    "file": "src\\modules\\qa\\qa.routes.ts",
+    "method": "PATCH",
+    "path": "/questions/:id/pin"
+  },
+  {
+    "file": "src\\modules\\qa\\qa.routes.ts",
+    "method": "PATCH",
+    "path": "/questions/:id/status"
+  },
+  {
+    "file": "src\\modules\\qa\\qa.routes.ts",
+    "method": "POST",
+    "path": "/questions/:id/report"
+  },
+  {
+    "file": "src\\modules\\qa\\qa.routes.ts",
+    "method": "POST",
+    "path": "/questions/:id/answers"
+  },
+  {
+    "file": "src\\modules\\qa\\qa.routes.ts",
+    "method": "PATCH",
+    "path": "/questions/:id/answers/:answerId"
+  },
+  {
+    "file": "src\\modules\\qa\\qa.routes.ts",
+    "method": "DELETE",
+    "path": "/questions/:id/answers/:answerId"
+  },
+  {
+    "file": "src\\modules\\qa\\qa.routes.ts",
+    "method": "POST",
+    "path": "/questions/:id/answers/:answerId/helpful"
+  },
+  {
+    "file": "src\\modules\\qa\\qa.routes.ts",
+    "method": "POST",
+    "path": "/questions/:id/answers/:answerId/accept"
+  },
+  {
+    "file": "src\\modules\\qa\\qa.routes.ts",
+    "method": "POST",
+    "path": "/questions/:id/answers/:answerId/report"
+  },
+  {
+    "file": "src\\modules\\review\\review.routes.ts",
+    "method": "GET",
+    "path": "/"
+  },
+  {
+    "file": "src\\modules\\review\\review.routes.ts",
+    "method": "POST",
+    "path": "/"
+  },
+  {
+    "file": "src\\modules\\review\\review.routes.ts",
+    "method": "PATCH",
+    "path": "/:id"
+  },
+  {
+    "file": "src\\modules\\review\\review.routes.ts",
+    "method": "PUT",
+    "path": "/:id"
+  },
+  {
+    "file": "src\\modules\\review\\review.routes.ts",
+    "method": "DELETE",
+    "path": "/:id"
+  },
+  {
+    "file": "src\\modules\\review\\review.routes.ts",
+    "method": "POST",
+    "path": "/:id/reply"
+  },
+  {
+    "file": "src\\modules\\review\\review.routes.ts",
+    "method": "POST",
+    "path": "/:id/helpful"
+  },
+  {
+    "file": "src\\modules\\role\\role.routes.ts",
+    "method": "GET",
+    "path": "/"
+  },
+  {
+    "file": "src\\modules\\role\\role.routes.ts",
+    "method": "GET",
+    "path": "/permissions"
+  },
+  {
+    "file": "src\\modules\\role\\role.routes.ts",
+    "method": "GET",
+    "path": "/:id"
+  },
+  {
+    "file": "src\\modules\\role\\role.routes.ts",
+    "method": "POST",
+    "path": "/"
+  },
+  {
+    "file": "src\\modules\\role\\role.routes.ts",
+    "method": "PUT",
+    "path": "/:id"
+  },
+  {
+    "file": "src\\modules\\role\\role.routes.ts",
+    "method": "DELETE",
+    "path": "/:id"
+  },
+  {
+    "file": "src\\modules\\role\\role.routes.ts",
+    "method": "POST",
+    "path": "/users/:userId/assign"
+  },
+  {
+    "file": "src\\modules\\support\\support.routes.ts",
+    "method": "POST",
+    "path": "/tickets"
+  },
+  {
+    "file": "src\\modules\\support\\support.routes.ts",
+    "method": "GET",
+    "path": "/tickets/my-tickets"
+  },
+  {
+    "file": "src\\modules\\support\\support.routes.ts",
+    "method": "GET",
+    "path": "/admin/tickets/sla-breached"
+  },
+  {
+    "file": "src\\modules\\support\\support.routes.ts",
+    "method": "GET",
+    "path": "/tickets/:id"
+  },
+  {
+    "file": "src\\modules\\support\\support.routes.ts",
+    "method": "POST",
+    "path": "/tickets/:id/reply"
+  },
+  {
+    "file": "src\\modules\\support\\support.routes.ts",
+    "method": "POST",
+    "path": "/tickets/:id/escalate"
+  },
+  {
+    "file": "src\\modules\\support\\support.routes.ts",
+    "method": "PATCH",
+    "path": "/tickets/:id/status"
+  },
+  {
+    "file": "src\\modules\\support\\support.routes.ts",
+    "method": "GET",
+    "path": "/admin/tickets"
+  },
+  {
+    "file": "src\\modules\\upload\\upload.routes.ts",
+    "method": "POST",
+    "path": "/property-images"
+  },
+  {
+    "file": "src\\modules\\upload\\upload.routes.ts",
+    "method": "POST",
+    "path": "/property-videos"
+  },
+  {
+    "file": "src\\modules\\upload\\upload.routes.ts",
+    "method": "POST",
+    "path": "/price-sheet"
+  },
+  {
+    "file": "src\\modules\\upload\\upload.routes.ts",
+    "method": "POST",
+    "path": "/documents"
+  },
+  {
+    "file": "src\\modules\\upload\\upload.routes.ts",
+    "method": "POST",
+    "path": "/brochures"
+  },
+  {
+    "file": "src\\modules\\upload\\upload.routes.ts",
+    "method": "POST",
+    "path": "/profile-image"
+  },
+  {
+    "file": "src\\modules\\upload\\upload.routes.ts",
+    "method": "POST",
+    "path": "/presigned-url"
+  },
+  {
+    "file": "src\\modules\\upload\\upload.routes.ts",
+    "method": "POST",
+    "path": "/document-secure"
+  },
+  {
+    "file": "src\\modules\\upload\\upload.routes.ts",
+    "method": "DELETE",
+    "path": "/:key(*)"
+  },
+  {
+    "file": "src\\modules\\upload\\upload.routes.ts",
+    "method": "DELETE",
+    "path": "/"
+  },
+  {
+    "file": "src\\modules\\user\\user.routes.ts",
+    "method": "GET",
+    "path": "/profile"
+  },
+  {
+    "file": "src\\modules\\user\\user.routes.ts",
+    "method": "PATCH",
+    "path": "/profile"
+  },
+  {
+    "file": "src\\modules\\user\\user.routes.ts",
+    "method": "PUT",
+    "path": "/profile"
+  },
+  {
+    "file": "src\\modules\\user\\user.routes.ts",
+    "method": "DELETE",
+    "path": "/me"
+  },
+  {
+    "file": "src\\modules\\user\\user.routes.ts",
+    "method": "POST",
+    "path": "/change-password"
+  },
+  {
+    "file": "src\\modules\\user\\user.routes.ts",
+    "method": "POST",
+    "path": "/save-property/:propertyId"
+  },
+  {
+    "file": "src\\modules\\user\\user.routes.ts",
+    "method": "POST",
+    "path": "/save-search"
+  },
+  {
+    "file": "src\\modules\\user\\user.routes.ts",
+    "method": "POST",
+    "path": "/saved-vendors/:vendorId"
+  },
+  {
+    "file": "src\\modules\\user\\user.routes.ts",
+    "method": "DELETE",
+    "path": "/saved-vendors/:vendorId"
+  },
+  {
+    "file": "src\\modules\\user\\user.routes.ts",
+    "method": "GET",
+    "path": "/saved-vendors"
+  },
+  {
+    "file": "src\\modules\\user\\user.routes.ts",
+    "method": "GET",
+    "path": "/addresses"
+  },
+  {
+    "file": "src\\modules\\user\\user.routes.ts",
+    "method": "POST",
+    "path": "/addresses"
+  },
+  {
+    "file": "src\\modules\\user\\user.routes.ts",
+    "method": "DELETE",
+    "path": "/addresses/:addressId"
+  },
+  {
+    "file": "src\\modules\\user\\user.routes.ts",
+    "method": "PUT",
+    "path": "/preferences"
+  },
+  {
+    "file": "src\\modules\\user\\user.routes.ts",
+    "method": "GET",
+    "path": "/search-history"
+  },
+  {
+    "file": "src\\modules\\user\\user.routes.ts",
+    "method": "DELETE",
+    "path": "/search-history"
+  },
+  {
+    "file": "src\\modules\\user\\user.routes.ts",
+    "method": "POST",
+    "path": "/kyc"
+  },
+  {
+    "file": "src\\modules\\user\\user.routes.ts",
+    "method": "GET",
+    "path": "/kyc/status"
+  },
+  {
+    "file": "src\\modules\\user\\user.routes.ts",
+    "method": "GET",
+    "path": "/"
+  },
+  {
+    "file": "src\\modules\\user\\user.routes.ts",
+    "method": "POST",
+    "path": "/"
+  },
+  {
+    "file": "src\\modules\\user\\user.routes.ts",
+    "method": "GET",
+    "path": "/:id"
+  },
+  {
+    "file": "src\\modules\\user\\user.routes.ts",
+    "method": "PATCH",
+    "path": "/:id"
+  },
+  {
+    "file": "src\\modules\\user\\user.routes.ts",
+    "method": "POST",
+    "path": "/:id/ban"
+  },
+  {
+    "file": "src\\modules\\user\\user.routes.ts",
+    "method": "POST",
+    "path": "/:id/unban"
+  },
+  {
+    "file": "src\\modules\\user\\user.routes.ts",
+    "method": "DELETE",
+    "path": "/:id"
+  },
+  {
+    "file": "src\\modules\\user\\user.routes.ts",
+    "method": "POST",
+    "path": "/backfill-ids"
+  },
+  {
+    "file": "src\\modules\\vendor\\vendor.routes.ts",
+    "method": "POST",
+    "path": "/register"
+  },
+  {
+    "file": "src\\modules\\vendor\\vendor.routes.ts",
+    "method": "POST",
+    "path": "/login"
+  },
+  {
+    "file": "src\\modules\\vendor\\vendor.routes.ts",
+    "method": "POST",
+    "path": "/logout"
+  },
+  {
+    "file": "src\\modules\\vendor\\vendor.routes.ts",
+    "method": "GET",
+    "path": "/categories"
+  },
+  {
+    "file": "src\\modules\\vendor\\vendor.routes.ts",
+    "method": "GET",
+    "path": "/category/:category"
+  },
+  {
+    "file": "src\\modules\\vendor\\vendor.routes.ts",
+    "method": "GET",
+    "path": "/my-profile"
+  },
+  {
+    "file": "src\\modules\\vendor\\vendor.routes.ts",
+    "method": "GET",
+    "path": "/my-listings"
+  },
+  {
+    "file": "src\\modules\\vendor\\vendor.routes.ts",
+    "method": "GET",
+    "path": "/inquiries"
+  },
+  {
+    "file": "src\\modules\\vendor\\vendor.routes.ts",
+    "method": "POST",
+    "path": "/kyc"
+  },
+  {
+    "file": "src\\modules\\vendor\\vendor.routes.ts",
+    "method": "GET",
+    "path": "/"
+  },
+  {
+    "file": "src\\modules\\vendor\\vendor.routes.ts",
+    "method": "POST",
+    "path": "/draft"
+  },
+  {
+    "file": "src\\modules\\vendor\\vendor.routes.ts",
+    "method": "PUT",
+    "path": "/draft/:id"
+  },
+  {
+    "file": "src\\modules\\vendor\\vendor.routes.ts",
+    "method": "PATCH",
+    "path": "/draft/:id"
+  },
+  {
+    "file": "src\\modules\\vendor\\vendor.routes.ts",
+    "method": "GET",
+    "path": "/listings"
+  },
+  {
+    "file": "src\\modules\\vendor\\vendor.routes.ts",
+    "method": "GET",
+    "path": "/listings/:id"
+  },
+  {
+    "file": "src\\modules\\vendor\\vendor.routes.ts",
+    "method": "POST",
+    "path": "/:id/publish"
+  },
+  {
+    "file": "src\\modules\\vendor\\vendor.routes.ts",
+    "method": "GET",
+    "path": "/:id"
+  },
+  {
+    "file": "src\\modules\\vendor\\vendor.routes.ts",
+    "method": "GET",
+    "path": "/:id/completion"
+  },
+  {
+    "file": "src\\modules\\vendor\\vendor.routes.ts",
+    "method": "POST",
+    "path": "/:id/quote"
+  },
+  {
+    "file": "src\\modules\\vendor\\vendor.routes.ts",
+    "method": "POST",
+    "path": "/"
+  },
+  {
+    "file": "src\\modules\\vendor\\vendor.routes.ts",
+    "method": "POST",
+    "path": "/listings"
+  },
+  {
+    "file": "src\\modules\\vendor\\vendor.routes.ts",
+    "method": "PATCH",
+    "path": "/:id"
+  },
+  {
+    "file": "src\\modules\\vendor\\vendor.routes.ts",
+    "method": "PUT",
+    "path": "/:id"
+  },
+  {
+    "file": "src\\modules\\vendor\\vendor.routes.ts",
+    "method": "PATCH",
+    "path": "/listings/:id"
+  },
+  {
+    "file": "src\\modules\\vendor\\vendor.routes.ts",
+    "method": "PUT",
+    "path": "/listings/:id"
+  },
+  {
+    "file": "src\\modules\\vendor\\vendor.routes.ts",
+    "method": "DELETE",
+    "path": "/:id"
+  },
+  {
+    "file": "src\\modules\\vendor\\vendor.routes.ts",
+    "method": "DELETE",
+    "path": "/listings/:id"
+  },
+  {
+    "file": "src\\modules\\vendor\\vendor.routes.ts",
+    "method": "PATCH",
+    "path": "/:id/verify"
+  },
+  {
+    "file": "src\\modules\\vendor\\vendor.routes.ts",
+    "method": "GET",
+    "path": "/:id/slots"
+  },
+  {
+    "file": "src\\modules\\vendor\\vendor.routes.ts",
+    "method": "POST",
+    "path": "/:id/slots"
+  },
+  {
+    "file": "src\\modules\\vendor\\vendor.routes.ts",
+    "method": "POST",
+    "path": "/:id/book-slot"
+  },
+  {
+    "file": "src\\modules\\vendor\\vendor.routes.ts",
+    "method": "PATCH",
+    "path": "/:id/slots/:slotId"
+  },
+  {
+    "file": "src\\modules\\vendor\\vendor.routes.ts",
+    "method": "DELETE",
+    "path": "/:id/slots/:slotId"
+  },
+  {
+    "file": "src\\modules\\vendor\\vendor.routes.ts",
+    "method": "GET",
+    "path": "/:id/questions"
+  },
+  {
+    "file": "src\\modules\\vendor\\vendor.routes.ts",
+    "method": "POST",
+    "path": "/:id/questions"
+  },
+  {
+    "file": "src\\modules\\vendor\\vendor.routes.ts",
+    "method": "GET",
+    "path": "/:id/qa-stats"
+  }
+]

@@ -1,0 +1,1932 @@
+[
+  {
+    "name": "Check Health Status",
+    "method": "GET",
+    "url": "{{baseUrl}}/health"
+  },
+  {
+    "name": "Login as Buyer (Demo)",
+    "method": "POST",
+    "url": "{{baseUrl}}/auth/login"
+  },
+  {
+    "name": "Login as Agent (Demo)",
+    "method": "POST",
+    "url": "{{baseUrl}}/auth/login"
+  },
+  {
+    "name": "Login as Owner (Demo)",
+    "method": "POST",
+    "url": "{{baseUrl}}/auth/login"
+  },
+  {
+    "name": "Login as Builder (Demo)",
+    "method": "POST",
+    "url": "{{baseUrl}}/auth/login"
+  },
+  {
+    "name": "Login as Vendor (Demo)",
+    "method": "POST",
+    "url": "{{baseUrl}}/auth/login"
+  },
+  {
+    "name": "Login as Admin (Demo)",
+    "method": "POST",
+    "url": "{{baseUrl}}/auth/login"
+  },
+  {
+    "name": "Google OAuth 2.0 Login / Sign-up",
+    "method": "POST",
+    "url": "{{baseUrl}}/auth/google"
+  },
+  {
+    "name": "Login User (Generic / Custom)",
+    "method": "POST",
+    "url": "{{baseUrl}}/auth/login"
+  },
+  {
+    "name": "Register Buyer Account",
+    "method": "POST",
+    "url": "{{baseUrl}}/auth/register"
+  },
+  {
+    "name": "Register Agent Account",
+    "method": "POST",
+    "url": "{{baseUrl}}/auth/register"
+  },
+  {
+    "name": "Register Owner Account",
+    "method": "POST",
+    "url": "{{baseUrl}}/auth/register"
+  },
+  {
+    "name": "Register Builder Account",
+    "method": "POST",
+    "url": "{{baseUrl}}/auth/register"
+  },
+  {
+    "name": "Register Vendor Account",
+    "method": "POST",
+    "url": "{{baseUrl}}/auth/register"
+  },
+  {
+    "name": "Register Admin Account (Dev/Test)",
+    "method": "POST",
+    "url": "{{baseUrl}}/auth/register"
+  },
+  {
+    "name": "Register User (Generic)",
+    "method": "POST",
+    "url": "{{baseUrl}}/auth/register"
+  },
+  {
+    "name": "Get Authenticated User Profile (Me)",
+    "method": "GET",
+    "url": "{{baseUrl}}/auth/me"
+  },
+  {
+    "name": "Update Profile (PUT Alias)",
+    "method": "PUT",
+    "url": "{{baseUrl}}/auth/update-profile"
+  },
+  {
+    "name": "Update Profile (PATCH Alias)",
+    "method": "PATCH",
+    "url": "{{baseUrl}}/auth/update-profile"
+  },
+  {
+    "name": "Refresh Access Token",
+    "method": "POST",
+    "url": "{{baseUrl}}/auth/refresh"
+  },
+  {
+    "name": "Change Password (Authenticated)",
+    "method": "POST",
+    "url": "{{baseUrl}}/auth/password/change"
+  },
+  {
+    "name": "Change Password (POST Alias)",
+    "method": "POST",
+    "url": "{{baseUrl}}/auth/change-password"
+  },
+  {
+    "name": "Change Password (PUT Alias)",
+    "method": "PUT",
+    "url": "{{baseUrl}}/auth/change-password"
+  },
+  {
+    "name": "List Active User Sessions",
+    "method": "GET",
+    "url": "{{baseUrl}}/auth/sessions"
+  },
+  {
+    "name": "Revoke Specific Session",
+    "method": "DELETE",
+    "url": "{{baseUrl}}/auth/sessions/:sessionId"
+  },
+  {
+    "name": "Logout Everywhere (Revoke All Sessions)",
+    "method": "POST",
+    "url": "{{baseUrl}}/auth/logout-all"
+  },
+  {
+    "name": "Logout User",
+    "method": "POST",
+    "url": "{{baseUrl}}/auth/logout"
+  },
+  {
+    "name": "Request OTP (Email / Phone)",
+    "method": "POST",
+    "url": "{{baseUrl}}/auth/otp/request"
+  },
+  {
+    "name": "Send Phone OTP (Alias)",
+    "method": "POST",
+    "url": "{{baseUrl}}/auth/send-phone-otp"
+  },
+  {
+    "name": "Verify OTP",
+    "method": "POST",
+    "url": "{{baseUrl}}/auth/otp/verify"
+  },
+  {
+    "name": "Verify Phone OTP (Alias)",
+    "method": "POST",
+    "url": "{{baseUrl}}/auth/verify-phone"
+  },
+  {
+    "name": "Verify Email with OTP (Authenticated)",
+    "method": "POST",
+    "url": "{{baseUrl}}/auth/email/verify"
+  },
+  {
+    "name": "Verify Email (Alias)",
+    "method": "POST",
+    "url": "{{baseUrl}}/auth/verify-email"
+  },
+  {
+    "name": "Forgot Password - Request OTP",
+    "method": "POST",
+    "url": "{{baseUrl}}/auth/password/forgot"
+  },
+  {
+    "name": "Forgot Password (Alias)",
+    "method": "POST",
+    "url": "{{baseUrl}}/auth/forgot-password"
+  },
+  {
+    "name": "Reset Password with OTP",
+    "method": "POST",
+    "url": "{{baseUrl}}/auth/password/reset"
+  },
+  {
+    "name": "Reset Password (Alias)",
+    "method": "POST",
+    "url": "{{baseUrl}}/auth/reset-password"
+  },
+  {
+    "name": "Enable Biometric Authentication (Authenticated)",
+    "method": "POST",
+    "url": "{{baseUrl}}/auth/biometric/enable"
+  },
+  {
+    "name": "Biometric Login & Session Refresh (Public)",
+    "method": "POST",
+    "url": "{{baseUrl}}/auth/biometric/login"
+  },
+  {
+    "name": "Disable Biometric Authentication (Authenticated)",
+    "method": "POST",
+    "url": "{{baseUrl}}/auth/biometric/disable"
+  },
+  {
+    "name": "Get User Profile",
+    "method": "GET",
+    "url": "{{baseUrl}}/users/profile"
+  },
+  {
+    "name": "Update User Profile",
+    "method": "PATCH",
+    "url": "{{baseUrl}}/users/profile"
+  },
+  {
+    "name": "Delete My Account",
+    "method": "DELETE",
+    "url": "{{baseUrl}}/users/me"
+  },
+  {
+    "name": "Change Password (User Route)",
+    "method": "POST",
+    "url": "{{baseUrl}}/users/change-password"
+  },
+  {
+    "name": "Toggle Save Property",
+    "method": "POST",
+    "url": "{{baseUrl}}/users/save-property/:propertyId"
+  },
+  {
+    "name": "Save Search Criteria",
+    "method": "POST",
+    "url": "{{baseUrl}}/users/save-search"
+  },
+  {
+    "name": "Get Saved Addresses",
+    "method": "GET",
+    "url": "{{baseUrl}}/users/addresses"
+  },
+  {
+    "name": "Add Saved Address",
+    "method": "POST",
+    "url": "{{baseUrl}}/users/addresses"
+  },
+  {
+    "name": "Delete Saved Address",
+    "method": "DELETE",
+    "url": "{{baseUrl}}/users/addresses/:addressId"
+  },
+  {
+    "name": "Update Preferences",
+    "method": "PUT",
+    "url": "{{baseUrl}}/users/preferences"
+  },
+  {
+    "name": "Get Search History",
+    "method": "GET",
+    "url": "{{baseUrl}}/users/search-history"
+  },
+  {
+    "name": "Submit KYC Document",
+    "method": "POST",
+    "url": "{{baseUrl}}/users/kyc"
+  },
+  {
+    "name": "Get KYC Verification Status",
+    "method": "GET",
+    "url": "{{baseUrl}}/users/kyc/status"
+  },
+  {
+    "name": "List Users (Admin Only)",
+    "method": "GET",
+    "url": "{{baseUrl}}/users?page=1&limit=20&search=john&role=buyer&isBanned=false"
+  },
+  {
+    "name": "Get User By ID (Admin Only)",
+    "method": "GET",
+    "url": "{{baseUrl}}/users/:id"
+  },
+  {
+    "name": "Update User (Admin Only)",
+    "method": "PATCH",
+    "url": "{{baseUrl}}/users/:id"
+  },
+  {
+    "name": "Ban User (Admin Only)",
+    "method": "POST",
+    "url": "{{baseUrl}}/users/:id/ban"
+  },
+  {
+    "name": "Unban User (Admin Only)",
+    "method": "POST",
+    "url": "{{baseUrl}}/users/:id/unban"
+  },
+  {
+    "name": "Delete User (Admin Only)",
+    "method": "DELETE",
+    "url": "{{baseUrl}}/users/:id"
+  },
+  {
+    "name": "Clear Search History",
+    "method": "DELETE",
+    "url": "{{baseUrl}}/users/search-history"
+  },
+  {
+    "name": "Update User Profile (Full Replace)",
+    "method": "PUT",
+    "url": "{{baseUrl}}/users/profile"
+  },
+  {
+    "name": "Search Properties by Custom Drawn Polygon (POST)",
+    "method": "POST",
+    "url": "{{baseUrl}}/properties/search-polygon"
+  },
+  {
+    "name": "Get Properties List (Catalogue with Filters)",
+    "method": "GET",
+    "url": "{{baseUrl}}/properties?status=available&city=Hyderabad&locality=Gachibowli&listingType=sale&propertyType=apartment&minPrice=5000000&maxPrice=25000000&bedrooms=3&search=luxury&nearLat=17.4401&nearLng=78.3489&radiusKm=10&page=1&limit=10&sort=newest"
+  },
+  {
+    "name": "Get Consolidated Explore Bundle",
+    "method": "GET",
+    "url": "{{baseUrl}}/properties/explore-bundle?city=Hyderabad"
+  },
+  {
+    "name": "Get Featured Properties",
+    "method": "GET",
+    "url": "{{baseUrl}}/properties/featured"
+  },
+  {
+    "name": "Get Nearby Properties",
+    "method": "GET",
+    "url": "{{baseUrl}}/properties/nearby?lat=17.4401&lng=78.3489&maxDistanceKm=10"
+  },
+  {
+    "name": "Get Properties in Map Bounding Box",
+    "method": "GET",
+    "url": "{{baseUrl}}/properties/map?swLat=17.4000&swLng=78.3000&neLat=17.5000&neLng=78.4000"
+  },
+  {
+    "name": "Compare Properties by Query IDs",
+    "method": "GET",
+    "url": "{{baseUrl}}/properties/compare?ids=650000000000000000000002,650000000000000000000099"
+  },
+  {
+    "name": "Get Locality Statistics",
+    "method": "GET",
+    "url": "{{baseUrl}}/properties/locality-stats"
+  },
+  {
+    "name": "Get My Listings (Seller / Agent)",
+    "method": "GET",
+    "url": "{{baseUrl}}/properties/my-listings"
+  },
+  {
+    "name": "Get My Saved Properties",
+    "method": "GET",
+    "url": "{{baseUrl}}/properties/saved"
+  },
+  {
+    "name": "Get Property Details by ID",
+    "method": "GET",
+    "url": "{{baseUrl}}/properties/:id"
+  },
+  {
+    "name": "Create New Property Listing",
+    "method": "POST",
+    "url": "{{baseUrl}}/properties"
+  },
+  {
+    "name": "Create Property with Parcel Polygon (Aerial Outline)",
+    "method": "POST",
+    "url": "{{baseUrl}}/properties"
+  },
+  {
+    "name": "Update Property Listing (Full - PUT)",
+    "method": "PUT",
+    "url": "{{baseUrl}}/properties/:id"
+  },
+  {
+    "name": "Update Property Listing (Partial - PATCH)",
+    "method": "PATCH",
+    "url": "{{baseUrl}}/properties/:id"
+  },
+  {
+    "name": "Delete Property Listing",
+    "method": "DELETE",
+    "url": "{{baseUrl}}/properties/:id"
+  },
+  {
+    "name": "Get Property Listing Analytics",
+    "method": "GET",
+    "url": "{{baseUrl}}/properties/:id/analytics"
+  },
+  {
+    "name": "Update Listing Status (Available/Sold/Rented)",
+    "method": "PUT",
+    "url": "{{baseUrl}}/properties/:id/status"
+  },
+  {
+    "name": "Upgrade Listing Tier (Basic/Featured/Premium)",
+    "method": "PUT",
+    "url": "{{baseUrl}}/properties/:id/upgrade"
+  },
+  {
+    "name": "Report Listing (Spam/Fraud)",
+    "method": "POST",
+    "url": "{{baseUrl}}/properties/:id/report"
+  },
+  {
+    "name": "Get Sold Properties (/properties/sold)",
+    "method": "GET",
+    "url": "{{baseUrl}}/properties/sold"
+  },
+  {
+    "name": "Get Rented Properties (/properties/rented)",
+    "method": "GET",
+    "url": "{{baseUrl}}/properties/rented"
+  },
+  {
+    "name": "Get In-Auction Properties (/properties/in-auction)",
+    "method": "GET",
+    "url": "{{baseUrl}}/properties/in-auction"
+  },
+  {
+    "name": "Get Property Hotspots & Locality Trends",
+    "method": "GET",
+    "url": "{{baseUrl}}/properties/hotspots?city=Hyderabad&limit=10"
+  },
+  {
+    "name": "Search Properties by Geo-Polygon Bounding",
+    "method": "GET",
+    "url": "{{baseUrl}}/properties/search-polygon?polygon=[[78.34,17.44],[78.38,17.44],[78.38,17.48],[78.34,17.48],[78.34,17.44]]"
+  },
+  {
+    "name": "Get Top Lending Banks for Properties",
+    "method": "GET",
+    "url": "{{baseUrl}}/properties/top-banks?limit=20&status=active"
+  },
+  {
+    "name": "Get Builders List",
+    "method": "GET",
+    "url": "{{baseUrl}}/builders?city=Hyderabad&search=Prestige&isVerified=true&page=1&limit=10"
+  },
+  {
+    "name": "Get Builder Details by ID",
+    "method": "GET",
+    "url": "{{baseUrl}}/builders/:id"
+  },
+  {
+    "name": "Create Builder Profile",
+    "method": "POST",
+    "url": "{{baseUrl}}/builders"
+  },
+  {
+    "name": "Update Builder Profile",
+    "method": "PATCH",
+    "url": "{{baseUrl}}/builders/:id"
+  },
+  {
+    "name": "Verify Builder Badge (Admin Only)",
+    "method": "PATCH",
+    "url": "{{baseUrl}}/builders/:id/verify"
+  },
+  {
+    "name": "Delete Builder Profile",
+    "method": "DELETE",
+    "url": "{{baseUrl}}/builders/:id"
+  },
+  {
+    "name": "Get My Builder Profile",
+    "method": "GET",
+    "url": "{{baseUrl}}/builders/my-profile"
+  },
+  {
+    "name": "Get Builder Projects",
+    "method": "GET",
+    "url": "{{baseUrl}}/builders/{{builderId}}/projects"
+  },
+  {
+    "name": "Update Builder Profile (PUT)",
+    "method": "PUT",
+    "url": "{{baseUrl}}/builders/{{builderId}}"
+  },
+  {
+    "name": "Add Builder Award",
+    "method": "POST",
+    "url": "{{baseUrl}}/builders/{{builderId}}/awards"
+  },
+  {
+    "name": "Verify Builder Award (Admin)",
+    "method": "PATCH",
+    "url": "{{baseUrl}}/builders/{{builderId}}/awards/650000000000000000000099/verify"
+  },
+  {
+    "name": "Delete Builder Award",
+    "method": "DELETE",
+    "url": "{{baseUrl}}/builders/{{builderId}}/awards/650000000000000000000099"
+  },
+  {
+    "name": "Add Builder Award",
+    "method": "POST",
+    "url": "{{baseUrl}}/builders/{{builderId}}/awards"
+  },
+  {
+    "name": "Remove Builder Award",
+    "method": "DELETE",
+    "url": "{{baseUrl}}/builders/{{builderId}}/awards/:awardId"
+  },
+  {
+    "name": "Verify Builder Award (Admin)",
+    "method": "PATCH",
+    "url": "{{baseUrl}}/builders/{{builderId}}/awards/:awardId/verify"
+  },
+  {
+    "name": "Add Builder Accreditation",
+    "method": "POST",
+    "url": "{{baseUrl}}/builders/{{builderId}}/accreditations"
+  },
+  {
+    "name": "Remove Builder Accreditation",
+    "method": "DELETE",
+    "url": "{{baseUrl}}/builders/{{builderId}}/accreditations/:accreditationId"
+  },
+  {
+    "name": "Verify Builder Accreditation (Admin)",
+    "method": "PATCH",
+    "url": "{{baseUrl}}/builders/{{builderId}}/accreditations/:accreditationId/verify"
+  },
+  {
+    "name": "Get Projects List",
+    "method": "GET",
+    "url": "{{baseUrl}}/projects?city=Bangalore&locality=Whitefield&projectType=residential&status=under_construction&minPrice=5000000&maxPrice=20000000&isFeatured=true&sort=newest&page=1&limit=10"
+  },
+  {
+    "name": "Get Project Details by ID",
+    "method": "GET",
+    "url": "{{baseUrl}}/projects/{{projectId}}"
+  },
+  {
+    "name": "Get Project Details by Slug",
+    "method": "GET",
+    "url": "{{baseUrl}}/projects/slug/:slug"
+  },
+  {
+    "name": "Download Project PDF Brochure",
+    "method": "GET",
+    "url": "{{baseUrl}}/projects/{{projectId}}/brochure"
+  },
+  {
+    "name": "Compare Projects Side-by-Side",
+    "method": "POST",
+    "url": "{{baseUrl}}/projects/compare"
+  },
+  {
+    "name": "Search Projects by Map Polygon",
+    "method": "POST",
+    "url": "{{baseUrl}}/projects/search-polygon"
+  },
+  {
+    "name": "Get Project Properties / Units",
+    "method": "GET",
+    "url": "{{baseUrl}}/projects/{{projectId}}/properties?page=1&limit=10"
+  },
+  {
+    "name": "Get Comparable Projects",
+    "method": "GET",
+    "url": "{{baseUrl}}/projects/{{projectId}}/comparable"
+  },
+  {
+    "name": "Get Project Stats",
+    "method": "GET",
+    "url": "{{baseUrl}}/projects/stats"
+  },
+  {
+    "name": "Book Site Visit Appointment",
+    "method": "POST",
+    "url": "{{baseUrl}}/projects/{{projectId}}/visit"
+  },
+  {
+    "name": "Get Scheduled Site Visits (Builder)",
+    "method": "GET",
+    "url": "{{baseUrl}}/projects/{{projectId}}/visits?status=scheduled&page=1&limit=20"
+  },
+  {
+    "name": "Update Site Visit Status (Builder)",
+    "method": "PATCH",
+    "url": "{{baseUrl}}/projects/{{projectId}}/visits/:visitId"
+  },
+  {
+    "name": "Get My Projects (Builder)",
+    "method": "GET",
+    "url": "{{baseUrl}}/projects/my-projects"
+  },
+  {
+    "name": "Get Project Traffic & Lead Analytics",
+    "method": "GET",
+    "url": "{{baseUrl}}/projects/{{projectId}}/analytics"
+  },
+  {
+    "name": "Create Project Development",
+    "method": "POST",
+    "url": "{{baseUrl}}/projects"
+  },
+  {
+    "name": "Update Project Development (PATCH)",
+    "method": "PATCH",
+    "url": "{{baseUrl}}/projects/{{projectId}}"
+  },
+  {
+    "name": "Update Project Development (PUT)",
+    "method": "PUT",
+    "url": "{{baseUrl}}/projects/{{projectId}}"
+  },
+  {
+    "name": "Delete Project Development",
+    "method": "DELETE",
+    "url": "{{baseUrl}}/projects/{{projectId}}"
+  },
+  {
+    "name": "Add Construction Milestone",
+    "method": "POST",
+    "url": "{{baseUrl}}/projects/{{projectId}}/milestones"
+  },
+  {
+    "name": "Update Construction Milestone",
+    "method": "PATCH",
+    "url": "{{baseUrl}}/projects/{{projectId}}/milestones/:milestoneId"
+  },
+  {
+    "name": "Delete Construction Milestone",
+    "method": "DELETE",
+    "url": "{{baseUrl}}/projects/{{projectId}}/milestones/:milestoneId"
+  },
+  {
+    "name": "Add Floor Plan",
+    "method": "POST",
+    "url": "{{baseUrl}}/projects/{{projectId}}/floor-plans"
+  },
+  {
+    "name": "Delete Floor Plan",
+    "method": "DELETE",
+    "url": "{{baseUrl}}/projects/{{projectId}}/floor-plans/:floorPlanId"
+  },
+  {
+    "name": "Add Approved Bank Partner",
+    "method": "POST",
+    "url": "{{baseUrl}}/projects/{{projectId}}/bank-partners"
+  },
+  {
+    "name": "Delete Approved Bank Partner",
+    "method": "DELETE",
+    "url": "{{baseUrl}}/projects/{{projectId}}/bank-partners/:partnerId"
+  },
+  {
+    "name": "Attach Project Document",
+    "method": "POST",
+    "url": "{{baseUrl}}/projects/{{projectId}}/documents"
+  },
+  {
+    "name": "Delete Project Document",
+    "method": "DELETE",
+    "url": "{{baseUrl}}/projects/{{projectId}}/documents/:docId"
+  },
+  {
+    "name": "Download Project Brochure PDF",
+    "method": "GET",
+    "url": "{{baseUrl}}/projects/slug/:slug/brochure"
+  },
+  {
+    "name": "Book Project Site Visit",
+    "method": "POST",
+    "url": "{{baseUrl}}/projects/{{projectId}}/site-visit"
+  },
+  {
+    "name": "Get Project Site Visits (Builder/Admin)",
+    "method": "GET",
+    "url": "{{baseUrl}}/projects/{{projectId}}/site-visits"
+  },
+  {
+    "name": "Update Site Visit Status",
+    "method": "PATCH",
+    "url": "{{baseUrl}}/projects/{{projectId}}/site-visits/:visitId"
+  },
+  {
+    "name": "Get Vendors Directory",
+    "method": "GET",
+    "url": "{{baseUrl}}/vendors?category=interior_design&city=Hyderabad&search=Designers&page=1&limit=10"
+  },
+  {
+    "name": "Get Vendor Details by ID",
+    "method": "GET",
+    "url": "{{baseUrl}}/vendors/:id"
+  },
+  {
+    "name": "Create Vendor Profile",
+    "method": "POST",
+    "url": "{{baseUrl}}/vendors"
+  },
+  {
+    "name": "Update Vendor Profile",
+    "method": "PATCH",
+    "url": "{{baseUrl}}/vendors/:id"
+  },
+  {
+    "name": "Delete Vendor Profile",
+    "method": "DELETE",
+    "url": "{{baseUrl}}/vendors/:id"
+  },
+  {
+    "name": "Verify Vendor Profile (Admin Badge)",
+    "method": "PATCH",
+    "url": "{{baseUrl}}/vendors/:id/verify"
+  },
+  {
+    "name": "Register Vendor Account",
+    "method": "POST",
+    "url": "{{baseUrl}}/vendors/register"
+  },
+  {
+    "name": "Get Vendor Categories",
+    "method": "GET",
+    "url": "{{baseUrl}}/vendors/categories"
+  },
+  {
+    "name": "Get Vendors by Category",
+    "method": "GET",
+    "url": "{{baseUrl}}/vendors/category/interior_designer"
+  },
+  {
+    "name": "Get My Vendor Profile",
+    "method": "GET",
+    "url": "{{baseUrl}}/vendors/my-profile"
+  },
+  {
+    "name": "Create Vendor Listing (Alias)",
+    "method": "POST",
+    "url": "{{baseUrl}}/vendors/listings"
+  },
+  {
+    "name": "Update Vendor Listing (PUT)",
+    "method": "PUT",
+    "url": "{{baseUrl}}/vendors/listings/{{vendorId}}"
+  },
+  {
+    "name": "Delete Vendor Listing (Alias)",
+    "method": "DELETE",
+    "url": "{{baseUrl}}/vendors/listings/{{vendorId}}"
+  },
+  {
+    "name": "Get Available Booking Slots",
+    "method": "GET",
+    "url": "{{baseUrl}}/vendors/{{vendorId}}/slots?date=2026-09-15"
+  },
+  {
+    "name": "Add Vendor Booking Slots",
+    "method": "POST",
+    "url": "{{baseUrl}}/vendors/{{vendorId}}/slots"
+  },
+  {
+    "name": "Book Vendor Consultation Slot",
+    "method": "POST",
+    "url": "{{baseUrl}}/vendors/{{vendorId}}/book-slot"
+  },
+  {
+    "name": "Update Slot Status",
+    "method": "PATCH",
+    "url": "{{baseUrl}}/vendors/{{vendorId}}/slots/650000000000000000000099"
+  },
+  {
+    "name": "Vendor Logout",
+    "method": "POST",
+    "url": "{{baseUrl}}/vendors/logout"
+  },
+  {
+    "name": "Get Vendors by Category",
+    "method": "GET",
+    "url": "{{baseUrl}}/vendors/category/:category"
+  },
+  {
+    "name": "Get My Vendor Listings",
+    "method": "GET",
+    "url": "{{baseUrl}}/vendors/my-listings"
+  },
+  {
+    "name": "Get Vendor Inquiries Received",
+    "method": "GET",
+    "url": "{{baseUrl}}/vendors/inquiries"
+  },
+  {
+    "name": "Get Public Vendor Services List",
+    "method": "GET",
+    "url": "{{baseUrl}}/vendors/listings?page=1&limit=10"
+  },
+  {
+    "name": "Get Vendor Service Detail by ID",
+    "method": "GET",
+    "url": "{{baseUrl}}/vendors/listings/:id"
+  },
+  {
+    "name": "Vendor Login",
+    "method": "POST",
+    "url": "{{baseUrl}}/vendors/login"
+  },
+  {
+    "name": "Submit Vendor KYC",
+    "method": "POST",
+    "url": "{{baseUrl}}/vendors/kyc"
+  },
+  {
+    "name": "Request Vendor Quote (Lead)",
+    "method": "POST",
+    "url": "{{baseUrl}}/vendors/{{vendorId}}/quote"
+  },
+  {
+    "name": "Update Vendor Profile (Full Replace)",
+    "method": "PUT",
+    "url": "{{baseUrl}}/vendors/{{vendorId}}"
+  },
+  {
+    "name": "Update Vendor Listing (Alias)",
+    "method": "PATCH",
+    "url": "{{baseUrl}}/vendors/listings/{{vendorId}}"
+  },
+  {
+    "name": "Get Vendor Consultation Slots",
+    "method": "GET",
+    "url": "{{baseUrl}}/vendors/{{vendorId}}/slots"
+  },
+  {
+    "name": "Add Consultation Slots (Vendor)",
+    "method": "POST",
+    "url": "{{baseUrl}}/vendors/{{vendorId}}/slots"
+  },
+  {
+    "name": "Book Vendor Consultation Slot",
+    "method": "POST",
+    "url": "{{baseUrl}}/vendors/{{vendorId}}/book-slot"
+  },
+  {
+    "name": "Update Vendor Slot Status",
+    "method": "PATCH",
+    "url": "{{baseUrl}}/vendors/{{vendorId}}/slots/:slotId"
+  },
+  {
+    "name": "Delete Vendor Consultation Slot",
+    "method": "DELETE",
+    "url": "{{baseUrl}}/vendors/{{vendorId}}/slots/:slotId"
+  },
+  {
+    "name": "Get Agents Directory",
+    "method": "GET",
+    "url": "{{baseUrl}}/agents?city=Hyderabad&locality=Kondapur&page=1&limit=10"
+  },
+  {
+    "name": "Get Agent Details by ID",
+    "method": "GET",
+    "url": "{{baseUrl}}/agents/:id"
+  },
+  {
+    "name": "Create Agent Profile",
+    "method": "POST",
+    "url": "{{baseUrl}}/agents"
+  },
+  {
+    "name": "Update Agent Profile",
+    "method": "PATCH",
+    "url": "{{baseUrl}}/agents/:id"
+  },
+  {
+    "name": "Delete Agent Profile",
+    "method": "DELETE",
+    "url": "{{baseUrl}}/agents/:id"
+  },
+  {
+    "name": "Verify Agent Profile (Admin Badge)",
+    "method": "PATCH",
+    "url": "{{baseUrl}}/agents/:id/verify"
+  },
+  {
+    "name": "Get Agent Team Roster",
+    "method": "GET",
+    "url": "{{baseUrl}}/agents/:id/team"
+  },
+  {
+    "name": "Add Agent Team Member",
+    "method": "POST",
+    "url": "{{baseUrl}}/agents/:id/team"
+  },
+  {
+    "name": "Update Team Member",
+    "method": "PATCH",
+    "url": "{{baseUrl}}/agents/:id/team/:memberId"
+  },
+  {
+    "name": "Get Agent Performance & Sales Stats",
+    "method": "GET",
+    "url": "{{baseUrl}}/agents/:id/stats"
+  },
+  {
+    "name": "Remove Agent Team Member",
+    "method": "DELETE",
+    "url": "{{baseUrl}}/agents/{{agentId}}/team/:memberId"
+  },
+  {
+    "name": "Submit Lead / Property Inquiry",
+    "method": "POST",
+    "url": "{{baseUrl}}/leads"
+  },
+  {
+    "name": "Submit Project Lead Inquiry",
+    "method": "POST",
+    "url": "{{baseUrl}}/leads"
+  },
+  {
+    "name": "Get My Assigned / Purchased Leads",
+    "method": "GET",
+    "url": "{{baseUrl}}/leads?status=new&city=Hyderabad&page=1&limit=10"
+  },
+  {
+    "name": "Get Marketplace Leads Pool (Masked PII)",
+    "method": "GET",
+    "url": "{{baseUrl}}/leads/marketplace?city=Hyderabad&locality=Kondapur&minPrice=5000000&maxPrice=15000000&page=1&limit=20"
+  },
+  {
+    "name": "Purchase / Unlock Marketplace Lead",
+    "method": "POST",
+    "url": "{{baseUrl}}/leads/marketplace/:id/purchase"
+  },
+  {
+    "name": "Get Lead Details by ID",
+    "method": "GET",
+    "url": "{{baseUrl}}/leads/:id"
+  },
+  {
+    "name": "Update Lead Pipeline Status & Notes",
+    "method": "PATCH",
+    "url": "{{baseUrl}}/leads/:id/status"
+  },
+  {
+    "name": "Delete Lead Record",
+    "method": "DELETE",
+    "url": "{{baseUrl}}/leads/:id"
+  },
+  {
+    "name": "Export Leads (CSV/JSON)",
+    "method": "GET",
+    "url": "{{baseUrl}}/leads/export?format=csv"
+  },
+  {
+    "name": "Register Outbound CRM Webhook",
+    "method": "POST",
+    "url": "{{baseUrl}}/leads/webhooks"
+  },
+  {
+    "name": "List Configured CRM Webhooks",
+    "method": "GET",
+    "url": "{{baseUrl}}/leads/webhooks"
+  },
+  {
+    "name": "Test Outbound Webhook Ping",
+    "method": "POST",
+    "url": "{{baseUrl}}/leads/webhooks/{{webhookId}}/test"
+  },
+  {
+    "name": "Delete Outbound CRM Webhook",
+    "method": "DELETE",
+    "url": "{{baseUrl}}/leads/webhooks/{{webhookId}}"
+  },
+  {
+    "name": "Get My Inquired Leads",
+    "method": "GET",
+    "url": "{{baseUrl}}/leads/my-leads?page=1&limit=20"
+  },
+  {
+    "name": "List Auctions (Upcoming / Active / Completed)",
+    "method": "GET",
+    "url": "{{baseUrl}}/auctions?status=active&page=1&limit=10"
+  },
+  {
+    "name": "Get My Auctions",
+    "method": "GET",
+    "url": "{{baseUrl}}/auctions/my-auctions"
+  },
+  {
+    "name": "Get Auction Details by ID",
+    "method": "GET",
+    "url": "{{baseUrl}}/auctions/:id"
+  },
+  {
+    "name": "Update Auction Listing",
+    "method": "PUT",
+    "url": "{{baseUrl}}/auctions/:id"
+  },
+  {
+    "name": "Create Auction Listing",
+    "method": "POST",
+    "url": "{{baseUrl}}/auctions"
+  },
+  {
+    "name": "Register for Live Auction (EMD Deposit)",
+    "method": "POST",
+    "url": "{{baseUrl}}/auctions/:id/register"
+  },
+  {
+    "name": "Place Live Bid (HTTP Endpoint)",
+    "method": "POST",
+    "url": "{{baseUrl}}/auctions/:id/bid"
+  },
+  {
+    "name": "Get Upcoming Auctions",
+    "method": "GET",
+    "url": "{{baseUrl}}/auctions/upcoming"
+  },
+  {
+    "name": "Lock EMD Escrow Deposit",
+    "method": "POST",
+    "url": "{{baseUrl}}/auctions/{{auctionId}}/emd/lock"
+  },
+  {
+    "name": "Get My Auction Registration & Bidder Badge",
+    "method": "GET",
+    "url": "{{baseUrl}}/auctions/{{auctionId}}/my-registration"
+  },
+  {
+    "name": "List Auction Registrations (Owner / Admin)",
+    "method": "GET",
+    "url": "{{baseUrl}}/auctions/{{auctionId}}/registrations"
+  },
+  {
+    "name": "Settle EMD Escrow (Refund / Release)",
+    "method": "POST",
+    "url": "{{baseUrl}}/auctions/{{auctionId}}/emd/settle/650000000000000000000099"
+  },
+  {
+    "name": "Download Auction Brochure PDF (GET /auctions/:id/brochure)",
+    "method": "GET",
+    "url": "{{baseUrl}}/auctions/:id/brochure"
+  },
+  {
+    "name": "Attach Document to Auction (POST /auctions/:id/documents)",
+    "method": "POST",
+    "url": "{{baseUrl}}/auctions/:id/documents"
+  },
+  {
+    "name": "Delete Auction Document (DELETE /auctions/:id/documents/:docId)",
+    "method": "DELETE",
+    "url": "{{baseUrl}}/auctions/:id/documents/:docId"
+  },
+  {
+    "name": "Get Won Auctions",
+    "method": "GET",
+    "url": "{{baseUrl}}/auctions/won"
+  },
+  {
+    "name": "Get Top Auction Lending Banks",
+    "method": "GET",
+    "url": "{{baseUrl}}/auctions/top-banks?limit=20&status=active"
+  },
+  {
+    "name": "Complete Auction (Settle Winner)",
+    "method": "PATCH",
+    "url": "{{baseUrl}}/auctions/{{auctionId}}/complete"
+  },
+  {
+    "name": "Lock EMD Deposit",
+    "method": "POST",
+    "url": "{{baseUrl}}/auctions/{{auctionId}}/lock-emd"
+  },
+  {
+    "name": "Settle Bidder Registration Escrow",
+    "method": "POST",
+    "url": "{{baseUrl}}/auctions/{{auctionId}}/registrations/:registrationId/settle"
+  },
+  {
+    "name": "Inquire on Auction Property",
+    "method": "POST",
+    "url": "{{baseUrl}}/auctions/{{auctionId}}/inquire"
+  },
+  {
+    "name": "Create Subscription Order",
+    "method": "POST",
+    "url": "{{baseUrl}}/payments/subscription/order"
+  },
+  {
+    "name": "Verify Subscription Payment",
+    "method": "POST",
+    "url": "{{baseUrl}}/payments/subscription/verify"
+  },
+  {
+    "name": "Upgrade Listing Tier via Payment",
+    "method": "POST",
+    "url": "{{baseUrl}}/payments/upgrade-listing"
+  },
+  {
+    "name": "Get My Active Subscription",
+    "method": "GET",
+    "url": "{{baseUrl}}/payments/subscription"
+  },
+  {
+    "name": "Get My Subscription Details (Alias)",
+    "method": "GET",
+    "url": "{{baseUrl}}/payments/subscription/my"
+  },
+  {
+    "name": "Get Billing & Transaction History",
+    "method": "GET",
+    "url": "{{baseUrl}}/payments/subscription/history"
+  },
+  {
+    "name": "Cancel Active Subscription",
+    "method": "PUT",
+    "url": "{{baseUrl}}/payments/subscription/:id/cancel"
+  },
+  {
+    "name": "Razorpay Webhook Handler",
+    "method": "POST",
+    "url": "{{baseUrl}}/payments/webhook"
+  },
+  {
+    "name": "Get Active Promo Coupons",
+    "method": "GET",
+    "url": "{{baseUrl}}/payments/coupons/active"
+  },
+  {
+    "name": "Apply Promo Discount Coupon",
+    "method": "POST",
+    "url": "{{baseUrl}}/payments/apply-coupon"
+  },
+  {
+    "name": "Create Razorpay Payment Order (with Coupon)",
+    "method": "POST",
+    "url": "{{baseUrl}}/payments/create-order"
+  },
+  {
+    "name": "Verify Payment & Activate Subscription",
+    "method": "POST",
+    "url": "{{baseUrl}}/payments/verify"
+  },
+  {
+    "name": "Verify Stripe International Payment",
+    "method": "POST",
+    "url": "{{baseUrl}}/payments/verify-stripe"
+  },
+  {
+    "name": "Get GST Tax Invoice",
+    "method": "GET",
+    "url": "{{baseUrl}}/payments/invoice/:transactionId"
+  },
+  {
+    "name": "Renew Subscription",
+    "method": "POST",
+    "url": "{{baseUrl}}/payments/subscription/renew"
+  },
+  {
+    "name": "Submit Refund Request",
+    "method": "POST",
+    "url": "{{baseUrl}}/payments/transactions/:id/refund"
+  },
+  {
+    "name": "Get Available Subscription Plans (Public)",
+    "method": "GET",
+    "url": "{{baseUrl}}/payments/plans"
+  },
+  {
+    "name": "Renew Subscription by ID",
+    "method": "POST",
+    "url": "{{baseUrl}}/payments/subscription/:id/renew"
+  },
+  {
+    "name": "Get Platform Subscription & Revenue Analytics (Admin)",
+    "method": "GET",
+    "url": "{{baseUrl}}/payments/admin/analytics"
+  },
+  {
+    "name": "Create Listing Upgrade Order",
+    "method": "POST",
+    "url": "{{baseUrl}}/payments/upgrade-listing/order"
+  },
+  {
+    "name": "Verify Listing Upgrade Payment",
+    "method": "POST",
+    "url": "{{baseUrl}}/payments/upgrade-listing/verify"
+  },
+  {
+    "name": "Get Reviews List",
+    "method": "GET",
+    "url": "{{baseUrl}}/reviews?targetType=agent&targetId={{agentId}}&page=1&limit=10"
+  },
+  {
+    "name": "Post Review & Rating",
+    "method": "POST",
+    "url": "{{baseUrl}}/reviews"
+  },
+  {
+    "name": "Post Project Review (Verified Buyer)",
+    "method": "POST",
+    "url": "{{baseUrl}}/reviews"
+  },
+  {
+    "name": "Reply to Review (Entity Owner / Admin)",
+    "method": "POST",
+    "url": "{{baseUrl}}/reviews/:id/reply"
+  },
+  {
+    "name": "Update Review (PUT)",
+    "method": "PUT",
+    "url": "{{baseUrl}}/reviews/{{reviewId}}"
+  },
+  {
+    "name": "Delete Review",
+    "method": "DELETE",
+    "url": "{{baseUrl}}/reviews/{{reviewId}}"
+  },
+  {
+    "name": "Mark Review as Helpful",
+    "method": "POST",
+    "url": "{{baseUrl}}/reviews/{{reviewId}}/helpful"
+  },
+  {
+    "name": "Update Review (Partial)",
+    "method": "PATCH",
+    "url": "{{baseUrl}}/reviews/:id"
+  },
+  {
+    "name": "Location Suggestions (Autocomplete)",
+    "method": "GET",
+    "url": "{{baseUrl}}/content/locations/suggest?q=Gachi"
+  },
+  {
+    "name": "Get Popular Localities",
+    "method": "GET",
+    "url": "{{baseUrl}}/content/locations/popular"
+  },
+  {
+    "name": "Get Magazine Articles Feed",
+    "method": "GET",
+    "url": "{{baseUrl}}/magazine?category=market_trends&page=1&limit=10"
+  },
+  {
+    "name": "Get Featured Magazine Articles",
+    "method": "GET",
+    "url": "{{baseUrl}}/magazine/featured?limit=5"
+  },
+  {
+    "name": "Get Trending Magazine Articles",
+    "method": "GET",
+    "url": "{{baseUrl}}/magazine/trending?limit=5"
+  },
+  {
+    "name": "Get Magazine Categories",
+    "method": "GET",
+    "url": "{{baseUrl}}/magazine/categories"
+  },
+  {
+    "name": "Get Articles List",
+    "method": "GET",
+    "url": "{{baseUrl}}/content?category=market_trends&search=Hyderabad&page=1&limit=10"
+  },
+  {
+    "name": "Get Article by Slug",
+    "method": "GET",
+    "url": "{{baseUrl}}/content/:slug"
+  },
+  {
+    "name": "Create Article (Admin Only)",
+    "method": "POST",
+    "url": "{{baseUrl}}/content"
+  },
+  {
+    "name": "Publish Article (Admin Only)",
+    "method": "POST",
+    "url": "{{baseUrl}}/content/:id/publish"
+  },
+  {
+    "name": "Update Article (Admin Only)",
+    "method": "PATCH",
+    "url": "{{baseUrl}}/content/:id"
+  },
+  {
+    "name": "Delete Article (Admin Only)",
+    "method": "DELETE",
+    "url": "{{baseUrl}}/content/:id"
+  },
+  {
+    "name": "Get Featured Magazine Articles",
+    "method": "GET",
+    "url": "{{baseUrl}}/content/featured"
+  },
+  {
+    "name": "Get Trending News & Market Insights",
+    "method": "GET",
+    "url": "{{baseUrl}}/content/trending"
+  },
+  {
+    "name": "Get Article Categories",
+    "method": "GET",
+    "url": "{{baseUrl}}/content/categories"
+  },
+  {
+    "name": "Replace Content Article (Full Replace)",
+    "method": "PUT",
+    "url": "{{baseUrl}}/content/:id"
+  },
+  {
+    "name": "Get User Notifications",
+    "method": "GET",
+    "url": "{{baseUrl}}/notifications"
+  },
+  {
+    "name": "Mark All Notifications as Read",
+    "method": "PATCH",
+    "url": "{{baseUrl}}/notifications/read-all"
+  },
+  {
+    "name": "Mark Notification as Read by ID",
+    "method": "PATCH",
+    "url": "{{baseUrl}}/notifications/:id/read"
+  },
+  {
+    "name": "Mark All Notifications Read (PUT)",
+    "method": "PUT",
+    "url": "{{baseUrl}}/notifications/read-all"
+  },
+  {
+    "name": "Mark Single Notification Read (PUT)",
+    "method": "PUT",
+    "url": "{{baseUrl}}/notifications/{{notificationId}}/read"
+  },
+  {
+    "name": "Delete Notification",
+    "method": "DELETE",
+    "url": "{{baseUrl}}/notifications/{{notificationId}}"
+  },
+  {
+    "name": "Register FCM Push Token (Alias)",
+    "method": "POST",
+    "url": "{{baseUrl}}/notifications/fcm-token"
+  },
+  {
+    "name": "Get Notification Preferences",
+    "method": "GET",
+    "url": "{{baseUrl}}/notifications/preferences"
+  },
+  {
+    "name": "Update Notification Preferences",
+    "method": "PUT",
+    "url": "{{baseUrl}}/notifications/preferences"
+  },
+  {
+    "name": "Register Web / FCM Push Notification Token",
+    "method": "POST",
+    "url": "{{baseUrl}}/notifications/push-token"
+  },
+  {
+    "name": "Unregister Push Token",
+    "method": "DELETE",
+    "url": "{{baseUrl}}/notifications/push-token"
+  },
+  {
+    "name": "Clear All In-App Notifications",
+    "method": "DELETE",
+    "url": "{{baseUrl}}/notifications/clear-all"
+  },
+  {
+    "name": "Update Notification Preferences (Partial)",
+    "method": "PATCH",
+    "url": "{{baseUrl}}/notifications/preferences"
+  },
+  {
+    "name": "List Generic Entities (properties, projects, builders, vendors, users, leads)",
+    "method": "GET",
+    "url": "{{baseUrl}}/admin/entities/:type?page=1&limit=25&q="
+  },
+  {
+    "name": "Get Generic Entity By ID",
+    "method": "GET",
+    "url": "{{baseUrl}}/admin/entities/:type/:id"
+  },
+  {
+    "name": "Update Generic Entity By ID",
+    "method": "PUT",
+    "url": "{{baseUrl}}/admin/entities/:type/:id"
+  },
+  {
+    "name": "Delete Generic Entity By ID",
+    "method": "DELETE",
+    "url": "{{baseUrl}}/admin/entities/:type/:id"
+  },
+  {
+    "name": "Get Admin Dashboard Statistics",
+    "method": "GET",
+    "url": "{{baseUrl}}/admin/dashboard-stats"
+  },
+  {
+    "name": "Get Moderation Queue (Pending Listings)",
+    "method": "GET",
+    "url": "{{baseUrl}}/admin/moderation-queue"
+  },
+  {
+    "name": "Verify / Approve Property Listing",
+    "method": "PATCH",
+    "url": "{{baseUrl}}/admin/properties/:propertyId/verify"
+  },
+  {
+    "name": "Toggle User Verification Badge",
+    "method": "PUT",
+    "url": "{{baseUrl}}/admin/users/:userId/verify-badge"
+  },
+  {
+    "name": "Bulk Approve Properties",
+    "method": "POST",
+    "url": "{{baseUrl}}/admin/bulk-approve"
+  },
+  {
+    "name": "Get Pending KYC Submissions",
+    "method": "GET",
+    "url": "{{baseUrl}}/admin/kyc/pending"
+  },
+  {
+    "name": "Approve KYC Submission",
+    "method": "PATCH",
+    "url": "{{baseUrl}}/admin/kyc/:id/approve"
+  },
+  {
+    "name": "Reject KYC Submission",
+    "method": "PATCH",
+    "url": "{{baseUrl}}/admin/kyc/:id/reject"
+  },
+  {
+    "name": "Get Revenue Report Analytics",
+    "method": "GET",
+    "url": "{{baseUrl}}/admin/revenue"
+  },
+  {
+    "name": "Get System Export Data",
+    "method": "GET",
+    "url": "{{baseUrl}}/admin/export"
+  },
+  {
+    "name": "Get System Audit Logs",
+    "method": "GET",
+    "url": "{{baseUrl}}/admin/audit-logs"
+  },
+  {
+    "name": "Get All Subscriptions",
+    "method": "GET",
+    "url": "{{baseUrl}}/admin/subscriptions"
+  },
+  {
+    "name": "Manage Promotional Banners",
+    "method": "POST",
+    "url": "{{baseUrl}}/admin/banners"
+  },
+  {
+    "name": "Manage Global SEO Settings",
+    "method": "POST",
+    "url": "{{baseUrl}}/admin/seo"
+  },
+  {
+    "name": "List Admin Roles",
+    "method": "GET",
+    "url": "{{baseUrl}}/admin/roles"
+  },
+  {
+    "name": "Create Custom Admin Role",
+    "method": "POST",
+    "url": "{{baseUrl}}/admin/roles"
+  },
+  {
+    "name": "Assign Custom Role to User",
+    "method": "POST",
+    "url": "{{baseUrl}}/admin/users/:userId/assign-role"
+  },
+  {
+    "name": "Get Custom Role by ID",
+    "method": "GET",
+    "url": "{{baseUrl}}/admin/roles/:id"
+  },
+  {
+    "name": "Update Custom Role by ID",
+    "method": "PUT",
+    "url": "{{baseUrl}}/admin/roles/:id"
+  },
+  {
+    "name": "Delete Custom Role by ID",
+    "method": "DELETE",
+    "url": "{{baseUrl}}/admin/roles/:id"
+  },
+  {
+    "name": "Get Property Investment Score",
+    "method": "GET",
+    "url": "{{baseUrl}}/ai/investment-score/:propertyId"
+  },
+  {
+    "name": "Get Price Growth Prediction",
+    "method": "GET",
+    "url": "{{baseUrl}}/ai/growth-prediction/:propertyId"
+  },
+  {
+    "name": "Get AI Legal Analysis Report",
+    "method": "GET",
+    "url": "{{baseUrl}}/ai/legal-analysis/:propertyId"
+  },
+  {
+    "name": "Predict Property Valuation",
+    "method": "POST",
+    "url": "{{baseUrl}}/ai/valuation"
+  },
+  {
+    "name": "Get Locality Market Trends",
+    "method": "GET",
+    "url": "{{baseUrl}}/ai/market-trends?locality=Gachibowli&city=Hyderabad"
+  },
+  {
+    "name": "Generate AI Property Description",
+    "method": "POST",
+    "url": "{{baseUrl}}/ai/generate-description"
+  },
+  {
+    "name": "Generate AI Virtual Staging",
+    "method": "POST",
+    "url": "{{baseUrl}}/ai/staging/:propertyId"
+  },
+  {
+    "name": "Calculate Home Loan EMI",
+    "method": "GET",
+    "url": "{{baseUrl}}/ai/emi-calculator?principal=8000000&rateOfInterest=8.5&tenureYears=20"
+  },
+  {
+    "name": "Calculate Home Affordability",
+    "method": "GET",
+    "url": "{{baseUrl}}/ai/affordability?monthlyIncome=200000&existingEmi=20000&downPayment=2000000&rateOfInterest=8.5&tenureYears=20"
+  },
+  {
+    "name": "Get AI Property Recommendations (GET)",
+    "method": "GET",
+    "url": "{{baseUrl}}/ai/recommendations?city=Hyderabad&budget=15000000"
+  },
+  {
+    "name": "Get AI Project Investment Report",
+    "method": "GET",
+    "url": "{{baseUrl}}/ai/project-report/{{projectId}}"
+  },
+  {
+    "name": "Get Vastu Shastra Compliance Analysis",
+    "method": "GET",
+    "url": "{{baseUrl}}/ai/vastu-analysis/:propertyId"
+  },
+  {
+    "name": "Get Rental Yield & Cashflow Forecast",
+    "method": "GET",
+    "url": "{{baseUrl}}/ai/rental-forecast/:propertyId"
+  },
+  {
+    "name": "Get Property Neighborhood Score",
+    "method": "GET",
+    "url": "{{baseUrl}}/ai/neighborhood-score/:propertyId"
+  },
+  {
+    "name": "Get Locality Neighborhood Score",
+    "method": "GET",
+    "url": "{{baseUrl}}/ai/neighborhood-score?locality=Gachibowli&city=Hyderabad"
+  },
+  {
+    "name": "Analyze Deal Negotiation Insights",
+    "method": "POST",
+    "url": "{{baseUrl}}/ai/negotiation-insights"
+  },
+  {
+    "name": "Chat with Real Estate AI Assistant",
+    "method": "POST",
+    "url": "{{baseUrl}}/ai/chat"
+  },
+  {
+    "name": "Get AI Property Recommendations",
+    "method": "POST",
+    "url": "{{baseUrl}}/ai/recommendations"
+  },
+  {
+    "name": "Get AI Project Investment Report",
+    "method": "GET",
+    "url": "{{baseUrl}}/ai/project-report/:id"
+  },
+  {
+    "name": "Get Locality Neighborhood Score (POST Body)",
+    "method": "POST",
+    "url": "{{baseUrl}}/ai/neighborhood-score"
+  },
+  {
+    "name": "Global Multi-Entity Search",
+    "method": "GET",
+    "url": "{{baseUrl}}/search?q=Gachibowli&type=properties"
+  },
+  {
+    "name": "Autocomplete Search Suggestions",
+    "method": "GET",
+    "url": "{{baseUrl}}/search/autocomplete?q=Apar"
+  },
+  {
+    "name": "Search Properties",
+    "method": "GET",
+    "url": "{{baseUrl}}/search/properties?city=Hyderabad&propertyType=apartment"
+  },
+  {
+    "name": "Get Frequent / Trending Searches",
+    "method": "GET",
+    "url": "{{baseUrl}}/search/frequent"
+  },
+  {
+    "name": "Search Nearby Places & Amenities (Google Places)",
+    "method": "GET",
+    "url": "{{baseUrl}}/search/nearby-places?lat=17.4401&lng=78.3489&type=school&radius=3000"
+  },
+  {
+    "name": "Get User Saved Searches",
+    "method": "GET",
+    "url": "{{baseUrl}}/saved-searches"
+  },
+  {
+    "name": "Create Saved Search",
+    "method": "POST",
+    "url": "{{baseUrl}}/saved-searches"
+  },
+  {
+    "name": "Update Saved Search",
+    "method": "PATCH",
+    "url": "{{baseUrl}}/saved-searches/:id"
+  },
+  {
+    "name": "Delete Saved Search",
+    "method": "DELETE",
+    "url": "{{baseUrl}}/saved-searches/:id"
+  },
+  {
+    "name": "Update Saved Search (PUT)",
+    "method": "PUT",
+    "url": "{{baseUrl}}/saved-searches/{{savedSearchId}}"
+  },
+  {
+    "name": "Compare Multiple Properties",
+    "method": "POST",
+    "url": "{{baseUrl}}/comparisons"
+  },
+  {
+    "name": "Get Locality Hotspots & Heatmap Data (Public)",
+    "method": "GET",
+    "url": "{{baseUrl}}/analytics/hotspots?city=Hyderabad&limit=20"
+  },
+  {
+    "name": "Get User Dashboard Analytics",
+    "method": "GET",
+    "url": "{{baseUrl}}/analytics/dashboard"
+  },
+  {
+    "name": "Get Analytics Root",
+    "method": "GET",
+    "url": "{{baseUrl}}/analytics"
+  },
+  {
+    "name": "Get Locality Appreciation Forecast (Public)",
+    "method": "GET",
+    "url": "{{baseUrl}}/analytics/forecast/Gachibowli?city=Hyderabad"
+  },
+  {
+    "name": "Get Locality Price & Growth Forecast",
+    "method": "GET",
+    "url": "{{baseUrl}}/analytics/forecast/:locality"
+  },
+  {
+    "name": "Upload Property Images (High-Res 1080p+)",
+    "method": "POST",
+    "url": "{{baseUrl}}/uploads/property-images"
+  },
+  {
+    "name": "Upload Profile Avatar (Min 300px)",
+    "method": "POST",
+    "url": "{{baseUrl}}/uploads/profile-image"
+  },
+  {
+    "name": "Upload Documents & Floorplans",
+    "method": "POST",
+    "url": "{{baseUrl}}/uploads/documents"
+  },
+  {
+    "name": "Upload Project Brochures",
+    "method": "POST",
+    "url": "{{baseUrl}}/uploads/brochures"
+  },
+  {
+    "name": "Upload Property Videos (MP4)",
+    "method": "POST",
+    "url": "{{baseUrl}}/uploads/property-videos"
+  },
+  {
+    "name": "Generate Direct Cloud Presigned Upload URL",
+    "method": "POST",
+    "url": "{{baseUrl}}/uploads/presigned-url"
+  },
+  {
+    "name": "Upload Secure Legal Document (with SHA-256)",
+    "method": "POST",
+    "url": "{{baseUrl}}/uploads/document-secure"
+  },
+  {
+    "name": "Delete Uploaded File Asset",
+    "method": "DELETE",
+    "url": "{{baseUrl}}/uploads/:key"
+  },
+  {
+    "name": "Delete Uploaded Asset (By Key in Body)",
+    "method": "DELETE",
+    "url": "{{baseUrl}}/uploads"
+  },
+  {
+    "name": "Subscribe to Newsletter",
+    "method": "POST",
+    "url": "{{baseUrl}}/newsletter/subscribe"
+  },
+  {
+    "name": "Unsubscribe from Newsletter",
+    "method": "POST",
+    "url": "{{baseUrl}}/newsletter/unsubscribe"
+  },
+  {
+    "name": "List Subscribers (Admin Only)",
+    "method": "GET",
+    "url": "{{baseUrl}}/newsletter/subscribers?status=subscribed&page=1&limit=20"
+  },
+  {
+    "name": "Create Support Ticket (Guest / User)",
+    "method": "POST",
+    "url": "{{baseUrl}}/support/tickets"
+  },
+  {
+    "name": "Get My Support Tickets",
+    "method": "GET",
+    "url": "{{baseUrl}}/support/tickets/my-tickets?status=open&category=billing&page=1&limit=10"
+  },
+  {
+    "name": "Get Ticket Details by ID",
+    "method": "GET",
+    "url": "{{baseUrl}}/support/tickets/:id"
+  },
+  {
+    "name": "Add Reply to Ticket",
+    "method": "POST",
+    "url": "{{baseUrl}}/support/tickets/:id/reply"
+  },
+  {
+    "name": "Update Support Ticket Status",
+    "method": "PATCH",
+    "url": "{{baseUrl}}/support/tickets/:id/status"
+  },
+  {
+    "name": "Get All Support Tickets (Admin Only)",
+    "method": "GET",
+    "url": "{{baseUrl}}/support/admin/tickets?status=open&priority=high&page=1&limit=10"
+  },
+  {
+    "name": "Escalate Support Ticket",
+    "method": "POST",
+    "url": "{{baseUrl}}/support/tickets/:id/escalate"
+  },
+  {
+    "name": "Get SLA Breached Tickets (Admin Only)",
+    "method": "GET",
+    "url": "{{baseUrl}}/support/admin/tickets/sla-breached?page=1&limit=10"
+  },
+  {
+    "name": "Start Conversation",
+    "method": "POST",
+    "url": "{{baseUrl}}/chat/conversations"
+  },
+  {
+    "name": "Get User Active Conversations",
+    "method": "GET",
+    "url": "{{baseUrl}}/chat/conversations?page=1&limit=20"
+  },
+  {
+    "name": "Get Conversation Details by ID",
+    "method": "GET",
+    "url": "{{baseUrl}}/chat/conversations/:id"
+  },
+  {
+    "name": "Get Message History for Conversation",
+    "method": "GET",
+    "url": "{{baseUrl}}/chat/conversations/:id/messages?page=1&limit=50"
+  },
+  {
+    "name": "Send Message in Conversation",
+    "method": "POST",
+    "url": "{{baseUrl}}/chat/conversations/:id/messages"
+  },
+  {
+    "name": "Mark Conversation as Read",
+    "method": "PATCH",
+    "url": "{{baseUrl}}/chat/conversations/:id/read"
+  },
+  {
+    "name": "Send Message with File Attachment",
+    "method": "POST",
+    "url": "{{baseUrl}}/chat/conversations/{{conversationId}}/attachment"
+  },
+  {
+    "name": "Get Active Advertisements (A/B Rotated)",
+    "method": "GET",
+    "url": "{{baseUrl}}/ads/active?placement=hero_banner&city=Hyderabad"
+  },
+  {
+    "name": "Get Sponsored Listings",
+    "method": "GET",
+    "url": "{{baseUrl}}/ads/sponsored-listings?type=property&city=Hyderabad&limit=10"
+  },
+  {
+    "name": "Record Ad Click Beacon",
+    "method": "POST",
+    "url": "{{baseUrl}}/ads/{{adId}}/click"
+  },
+  {
+    "name": "Record Ad Impression Beacon",
+    "method": "POST",
+    "url": "{{baseUrl}}/ads/{{adId}}/impression"
+  },
+  {
+    "name": "Record Batch Impressions",
+    "method": "POST",
+    "url": "{{baseUrl}}/ads/impressions/batch"
+  },
+  {
+    "name": "Record Variant Click Beacon",
+    "method": "POST",
+    "url": "{{baseUrl}}/ads/{{adId}}/creatives/:creativeId/click"
+  },
+  {
+    "name": "Record Variant Impression Beacon",
+    "method": "POST",
+    "url": "{{baseUrl}}/ads/{{adId}}/creatives/:creativeId/impression"
+  },
+  {
+    "name": "Get My Advertisements",
+    "method": "GET",
+    "url": "{{baseUrl}}/ads/my-ads?page=1&limit=10"
+  },
+  {
+    "name": "Get Advertisement Details by ID",
+    "method": "GET",
+    "url": "{{baseUrl}}/ads/{{adId}}"
+  },
+  {
+    "name": "Get Advertisement Analytics & Budget",
+    "method": "GET",
+    "url": "{{baseUrl}}/ads/{{adId}}/analytics"
+  },
+  {
+    "name": "Get A/B Test Performance & Winner",
+    "method": "GET",
+    "url": "{{baseUrl}}/ads/{{adId}}/ab-test"
+  },
+  {
+    "name": "Get Admin Monetization Overview",
+    "method": "GET",
+    "url": "{{baseUrl}}/ads/admin/overview"
+  },
+  {
+    "name": "Create Advertisement Campaign",
+    "method": "POST",
+    "url": "{{baseUrl}}/ads"
+  },
+  {
+    "name": "Update Advertisement Campaign",
+    "method": "PATCH",
+    "url": "{{baseUrl}}/ads/{{adId}}"
+  },
+  {
+    "name": "Pause / Resume Advertisement (PATCH Status)",
+    "method": "PATCH",
+    "url": "{{baseUrl}}/ads/{{adId}}/status"
+  },
+  {
+    "name": "Delete Advertisement Campaign",
+    "method": "DELETE",
+    "url": "{{baseUrl}}/ads/{{adId}}"
+  },
+  {
+    "name": "Add Creative Variant",
+    "method": "POST",
+    "url": "{{baseUrl}}/ads/{{adId}}/creatives"
+  },
+  {
+    "name": "Update Creative Variant",
+    "method": "PATCH",
+    "url": "{{baseUrl}}/ads/{{adId}}/creatives/:creativeId"
+  },
+  {
+    "name": "Delete Creative Variant",
+    "method": "DELETE",
+    "url": "{{baseUrl}}/ads/{{adId}}/creatives/:creativeId"
+  },
+  {
+    "name": "List Backups & Storage Metrics",
+    "method": "GET",
+    "url": "{{baseUrl}}/admin/backups?env=production"
+  },
+  {
+    "name": "Trigger Manual Database Backup",
+    "method": "POST",
+    "url": "{{baseUrl}}/admin/backups/run"
+  },
+  {
+    "name": "Get Backup Details",
+    "method": "GET",
+    "url": "{{baseUrl}}/admin/backups/:id"
+  },
+  {
+    "name": "Get Signed Backup Download URL",
+    "method": "GET",
+    "url": "{{baseUrl}}/admin/backups/:id/download"
+  },
+  {
+    "name": "Download Backup Archive File (Stream)",
+    "method": "GET",
+    "url": "{{baseUrl}}/admin/backups/:id/download-file"
+  },
+  {
+    "name": "Restore Database from Backup",
+    "method": "POST",
+    "url": "{{baseUrl}}/admin/backups/:id/restore"
+  },
+  {
+    "name": "Delete Backup Archive",
+    "method": "DELETE",
+    "url": "{{baseUrl}}/admin/backups/:id"
+  }
+]
