@@ -9,6 +9,9 @@ export interface LocalityConfig {
   landmarks: string[];
   streets: string[];
   vibe: string;
+  city?: string;
+  state?: string;
+  country?: string;
 }
 
 export const LOCALITIES_CONFIG: LocalityConfig[] = [
@@ -626,10 +629,10 @@ export function generateMockProperties(): IPropertyData[] {
           address: {
             line1: `${street}, ${landmark}`,
             locality: locality.name,
-            city: 'Hyderabad',
-            state: 'Telangana',
+            city: locality.city || 'Hyderabad',
+            state: locality.state || 'Telangana',
             pincode: locality.pincode,
-            country: 'India',
+            country: locality.country || 'India',
           },
           location: {
             type: 'Point',
