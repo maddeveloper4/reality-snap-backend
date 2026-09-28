@@ -447,6 +447,7 @@ export class ContentService {
     }
 
     Object.assign(article, input);
+    article.version = (article.version || 1.0) + 1.0;
     await article.save();
 
     return this.formatArticle(article);
