@@ -14,8 +14,11 @@ import {
 } from './ai.validator';
 
 let openaiClient: OpenAI | null = null;
-if (config.openai?.apiKey) {
-  openaiClient = new OpenAI({ apiKey: config.openai.apiKey });
+if (config.openrouter?.apiKey) {
+  openaiClient = new OpenAI({ 
+    apiKey: config.openrouter.apiKey,
+    baseURL: 'https://openrouter.ai/api/v1',
+  });
 }
 
 export class AIService {
@@ -24,13 +27,9 @@ export class AIService {
     return cacheRemember(cacheKey, 86400, async () => {
       if (!openaiClient) {
         return {
-          overall: 8.2,
-          rentalYield: 7.5,
-          capitalAppreciation: 8.8,
-          proximityScore: 8.5,
-          infrastructureScore: 8.0,
-          demandSupplyScore: 8.2,
-          details: `Heuristic score for ${property.title} in ${property.address?.city || 'the area'}. Strong rental yield potential and infrastructure growth.`,
+          score: 0,
+          breakdown: { location: 0, growth: 0, rental: 0, demand: 0, risk: 0 },
+          recommendation: "AI analysis unavailable.",
         };
       }
 
@@ -51,10 +50,10 @@ Score these factors (each 1-10):
 4. Infrastructure Development
 5. Demand vs Supply
 
-Return a JSON object with keys: overall (weighted average number), rentalYield, capitalAppreciation, proximityScore, infrastructureScore, demandSupplyScore, details (2-3 sentence summary string).`;
+Return a JSON object with keys: score (number 1-100), breakdown (object with keys: location, growth, rental, demand, risk - each number 1-100), recommendation (2-3 sentence string).`;
 
         const response = await openaiClient.chat.completions.create({
-          model: config.openai.model || 'gpt-4o',
+          model: config.openrouter.model as string,
           messages: [
             { role: 'system', content: 'You are an Indian real estate investment analyst. Return only valid JSON.' },
             { role: 'user', content: prompt },
@@ -65,15 +64,12 @@ Return a JSON object with keys: overall (weighted average number), rentalYield, 
 
         const content = response.choices[0].message.content;
         return content ? JSON.parse(content) : null;
-      } catch {
+      } catch (err) {
+        console.error('AI calculateInvestmentScore Error:', err);
         return {
-          overall: 8.2,
-          rentalYield: 7.5,
-          capitalAppreciation: 8.8,
-          proximityScore: 8.5,
-          infrastructureScore: 8.0,
-          demandSupplyScore: 8.2,
-          details: `Heuristic score for ${property.title} in ${property.address?.city || 'the area'}. Strong rental yield potential and infrastructure growth.`,
+          score: 0,
+          breakdown: { location: 0, growth: 0, rental: 0, demand: 0, risk: 0 },
+          recommendation: "AI analysis unavailable.",
         };
       }
     });
@@ -84,14 +80,12 @@ Return a JSON object with keys: overall (weighted average number), rentalYield, 
     return cacheRemember(cacheKey, 86400, async () => {
       if (!openaiClient) {
         return {
-          oneYear: { percentage: 7.5, confidence: 0.85 },
-          threeYear: { percentage: 24.0, confidence: 0.8 },
-          fiveYear: { percentage: 45.0, confidence: 0.75 },
-          drivers: [
-            'Upcoming metro connectivity extension',
-            'High demand for residential hubs nearby',
-            'Commercial tech-park expansion',
-          ],
+          confidence: "Not Available",
+          currentValue: property.price || 0,
+          oneYearValue: 0,
+          threeYearValue: 0,
+          fiveYearValue: 0,
+          fiveYearGrowthPercentage: 0,
         };
       }
 
@@ -103,14 +97,16 @@ Property Type: ${property.propertyType}
 
 Provide growth predictions as JSON:
 {
-  "oneYear": { "percentage": number, "confidence": number (0-1) },
-  "threeYear": { "percentage": number, "confidence": number (0-1) },
-  "fiveYear": { "percentage": number, "confidence": number (0-1) },
-  "drivers": ["key driver 1", "key driver 2", "key driver 3"]
+  "confidence": "string (e.g. High Confidence)",
+  "currentValue": number (base it off ₹${property.price || 10000000}),
+  "oneYearValue": number,
+  "threeYearValue": number,
+  "fiveYearValue": number,
+  "fiveYearGrowthPercentage": number
 }`;
 
         const response = await openaiClient.chat.completions.create({
-          model: config.openai.model || 'gpt-4o',
+          model: config.openrouter.model as string,
           messages: [
             { role: 'system', content: 'You are an Indian real estate market analyst. Return only valid JSON.' },
             { role: 'user', content: prompt },
@@ -123,14 +119,12 @@ Provide growth predictions as JSON:
         return content ? JSON.parse(content) : null;
       } catch {
         return {
-          oneYear: { percentage: 7.5, confidence: 0.85 },
-          threeYear: { percentage: 24.0, confidence: 0.8 },
-          fiveYear: { percentage: 45.0, confidence: 0.75 },
-          drivers: [
-            'Upcoming metro connectivity extension',
-            'High demand for residential hubs nearby',
-            'Commercial tech-park expansion',
-          ],
+          confidence: "Not Available",
+          currentValue: property.price || 0,
+          oneYearValue: 0,
+          threeYearValue: 0,
+          fiveYearValue: 0,
+          fiveYearGrowthPercentage: 0,
         };
       }
     });
@@ -142,10 +136,10 @@ Provide growth predictions as JSON:
       if (!openaiClient) {
         return {
           reraCompliant: Boolean(property.reraNumber),
-          titleRisk: 'low',
+          titleRisk: 'unknown',
           encumbranceFlags: [],
           environmentalFlags: [],
-          details: `Property has ${property.reraNumber ? 'valid RERA registration' : 'standard documentation verification required'}. Low title risk indicated.`,
+          details: 'AI analysis unavailable.',
         };
       }
 
@@ -165,7 +159,7 @@ Provide analysis as JSON:
 }`;
 
         const response = await openaiClient.chat.completions.create({
-          model: config.openai.model || 'gpt-4o',
+          model: config.openrouter.model as string,
           messages: [
             { role: 'system', content: 'You are an Indian real estate legal analyst. Return only valid JSON.' },
             { role: 'user', content: prompt },
@@ -179,10 +173,10 @@ Provide analysis as JSON:
       } catch {
         return {
           reraCompliant: Boolean(property.reraNumber),
-          titleRisk: 'low',
+          titleRisk: 'unknown',
           encumbranceFlags: [],
           environmentalFlags: [],
-          details: `Property has ${property.reraNumber ? 'valid RERA registration' : 'standard documentation verification required'}. Low title risk indicated.`,
+          details: 'AI analysis unavailable.',
         };
       }
     });
@@ -501,7 +495,7 @@ Return JSON:
 }`;
 
         const response = await openaiClient.chat.completions.create({
-          model: config.openai.model || 'gpt-4o',
+          model: config.openrouter.model as string,
           messages: [
             { role: 'system', content: 'You are an Indian Vastu Shastra architectural consultant. Return only valid JSON.' },
             { role: 'user', content: prompt },
@@ -868,7 +862,7 @@ Generate structured JSON:
 }`;
 
         const response = await openaiClient.chat.completions.create({
-          model: config.openai.model || 'gpt-4o',
+          model: config.openrouter.model as string,
           messages: [
             { role: 'system', content: 'You are an Indian property negotiation strategist. Return only valid JSON.' },
             { role: 'user', content: prompt },
@@ -1224,7 +1218,7 @@ Return JSON:
 }`;
 
         const response = await openaiClient.chat.completions.create({
-          model: config.openai.model || 'gpt-4o',
+          model: config.openrouter.model as string,
           messages: [
             { role: 'system', content: 'You are an expert Indian real estate valuation model. Return only valid JSON.' },
             { role: 'user', content: prompt },
@@ -1254,14 +1248,11 @@ Return JSON:
     return cacheRemember(cacheKey, 43200, async () => {
       if (!openaiClient) {
         return {
-          locality,
-          city,
-          averagePricePerSqFt: 7200,
-          priceChangeYoY: 12.5,
-          rentalYieldAverage: 4.2,
-          demandIndex: 'High',
-          inventoryLevel: 'Moderate',
-          summary: `Market trends for ${locality}, ${city} show positive momentum with 12.5% YoY price appreciation.`,
+          averagePricePerSqFt: 0,
+          quarterlyGrowthPercentage: 0,
+          rentalYieldPercentage: 0,
+          yoyGrowthPercentage: 0,
+          topDemandPropertyType: 'Unknown'
         };
       }
 
@@ -1269,18 +1260,15 @@ Return JSON:
         const prompt = `Analyze current real estate market trends for ${locality}, ${city}, India.
 Provide JSON:
 {
-  "locality": "${locality}",
-  "city": "${city}",
   "averagePricePerSqFt": number,
-  "priceChangeYoY": number,
-  "rentalYieldAverage": number,
-  "demandIndex": "Low" | "Moderate" | "High" | "Very High",
-  "inventoryLevel": "Low" | "Moderate" | "High",
-  "summary": string
+  "quarterlyGrowthPercentage": number,
+  "rentalYieldPercentage": number,
+  "yoyGrowthPercentage": number,
+  "topDemandPropertyType": "string (e.g. 3 BHK Apartments)"
 }`;
 
         const response = await openaiClient.chat.completions.create({
-          model: config.openai.model || 'gpt-4o',
+          model: config.openrouter.model as string,
           messages: [
             { role: 'system', content: 'You are an Indian property trends analyst. Return only valid JSON.' },
             { role: 'user', content: prompt },
@@ -1293,14 +1281,11 @@ Provide JSON:
         return content ? JSON.parse(content) : null;
       } catch {
         return {
-          locality,
-          city,
-          averagePricePerSqFt: 7200,
-          priceChangeYoY: 12.5,
-          rentalYieldAverage: 4.2,
-          demandIndex: 'High',
-          inventoryLevel: 'Moderate',
-          summary: `Market trends for ${locality}, ${city} show positive momentum with 12.5% YoY price appreciation.`,
+          averagePricePerSqFt: 0,
+          quarterlyGrowthPercentage: 0,
+          rentalYieldPercentage: 0,
+          yoyGrowthPercentage: 0,
+          topDemandPropertyType: 'Unknown'
         };
       }
     });
@@ -1340,7 +1325,7 @@ Return JSON:
 }`;
 
       const response = await openaiClient.chat.completions.create({
-        model: config.openai.model || 'gpt-4o',
+        model: config.openrouter.model as string,
         messages: [
           { role: 'system', content: 'You are an expert real estate copywriter in India. Return only valid JSON.' },
           { role: 'user', content: prompt },
@@ -1404,7 +1389,7 @@ Return JSON:
       ];
 
       const response = await openaiClient.chat.completions.create({
-        model: config.openai.model || 'gpt-4o',
+        model: config.openrouter.model as string,
         messages,
         temperature: 0.7,
         max_tokens: 500,
@@ -1481,15 +1466,15 @@ Return JSON:
       projectId: project._id,
       projectName: project.name,
       builder: project.builder,
-      overallScore: 8.7,
-      growthProspects: `High (12-16% YoY projected appreciation in ${project.address?.locality || 'the area'})`,
-      infrastructureRating: 8.5,
-      connectivityScore: 9.0,
-      legalComplianceScore: project.reraNumber ? 10.0 : 7.0,
+      overallScore: 0,
+      growthProspects: 'Unknown',
+      infrastructureRating: 0,
+      connectivityScore: 0,
+      legalComplianceScore: project.reraNumber ? 10.0 : 0,
       highlights: [
-        `Prime location in ${project.address?.city || 'the city'}`,
-        'Comprehensive lifestyle amenities and modern architecture',
-        project.reraNumber ? `RERA Approved (${project.reraNumber})` : 'Under verified builder development',
+        `Location: ${project.address?.city || 'Unknown'}`,
+        'Details unavailable',
+        project.reraNumber ? `RERA Approved (${project.reraNumber})` : 'Unverified',
       ],
       aiSummary: `${project.name} represents a high-potential ${project.projectType} project with robust capital appreciation and steady rental demand metrics.`,
     };
