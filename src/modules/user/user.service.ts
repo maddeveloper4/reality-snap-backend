@@ -509,8 +509,12 @@ export class UserService {
       if (v.owner) {
         const ownerUser = await User.findById(v.owner).select('customId');
         if (ownerUser?.customId) {
-          await Vendor.updateOne({ _id: v._id }, { $set: { vendorId: ownerUser.customId } });
-          vendorCount++;
+          try {
+            await Vendor.updateOne({ _id: v._id }, { $set: { vendorId: ownerUser.customId } });
+            vendorCount++;
+          } catch (err: any) {
+            console.error(`[Backfill] Failed to update vendorId for vendor ${v._id}:`, err.message);
+          }
         }
       }
     }
@@ -525,8 +529,12 @@ export class UserService {
       if (a.user) {
         const userDoc = await User.findById(a.user).select('customId');
         if (userDoc?.customId) {
-          await Agent.updateOne({ _id: a._id }, { $set: { agentId: userDoc.customId } });
-          agentCount++;
+          try {
+            await Agent.updateOne({ _id: a._id }, { $set: { agentId: userDoc.customId } });
+            agentCount++;
+          } catch (err: any) {
+            console.error(`[Backfill] Failed to update agentId for agent ${a._id}:`, err.message);
+          }
         }
       }
     }
