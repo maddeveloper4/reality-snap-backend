@@ -1,4 +1,5 @@
 import { Request, Response } from 'express';
+import mongoose from 'mongoose';
 import { AuthService } from './auth.service';
 import { sendSuccess, asyncHandler } from '../../utils';
 
@@ -144,7 +145,13 @@ export const logoutController = asyncHandler(async (req: Request, res: Response)
 });
 
 export const getMeController = asyncHandler(async (req: Request, res: Response) => {
-  return sendSuccess(res, 200, 'User authenticated', { user: req.user });
+  const dbUser = await mongoose.model('User').findById(req.user!.id).select('bio city').lean() as any;
+  const userPayload = {
+    ...req.user,
+    bio: dbUser?.bio,
+    city: dbUser?.city,
+  };
+  return sendSuccess(res, 200, 'User authenticated', { user: userPayload });
 });
 
 export const enableBiometricController = asyncHandler(async (req: Request, res: Response) => {
