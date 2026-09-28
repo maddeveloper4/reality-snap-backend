@@ -67,9 +67,12 @@ export class UserService {
   }
 
   static async getUserById(userId: string) {
-    const user = await User.findById(userId).populate('savedProperties').populate('role');
+    const user = await User.findById(userId).populate('savedProperties');
     if (!user) {
       throw new AppError('User not found', 404);
+    }
+    if (user.role && Types.ObjectId.isValid(user.role)) {
+      await user.populate('role');
     }
     if (!user.customId) {
       await this.ensureCustomId(user);
@@ -362,18 +365,19 @@ export class UserService {
 
     const skip = (page - 1) * limit;
     let findQuery: any = User.find(filter);
-    if (typeof findQuery.populate === 'function') {
-      findQuery = findQuery.populate('role');
-    }
+    
     const [users, total] = await Promise.all([
       findQuery.sort({ createdAt: -1 }).skip(skip).limit(limit),
       User.countDocuments(filter),
     ]);
 
-    // Lazy-backfill any returned users missing customId
+    // Lazy-backfill any returned users missing customId and conditionally populate role
     for (const user of users) {
       if (!user.customId) {
         await this.ensureCustomId(user);
+      }
+      if (user.role && Types.ObjectId.isValid(user.role)) {
+        await user.populate('role');
       }
     }
 
@@ -406,8 +410,11 @@ export class UserService {
       }
     }
 
-    const user = await User.findByIdAndUpdate(id, updateData, { new: true, runValidators: true }).populate('role');
+    const user = await User.findByIdAndUpdate(id, updateData, { new: true, runValidators: true });
     if (!user) throw new AppError('User not found', 404);
+    if (user.role && Types.ObjectId.isValid(user.role)) {
+      await user.populate('role');
+    }
     if (!user.customId) {
       await this.ensureCustomId(user);
     }
