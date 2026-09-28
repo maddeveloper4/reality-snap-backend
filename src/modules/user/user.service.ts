@@ -89,6 +89,8 @@ export class UserService {
     if (input.name) user.name = input.name;
     if (input.phone) user.phone = input.phone;
     if (input.avatar !== undefined) user.avatar = input.avatar as string | undefined;
+    if (input.bio !== undefined) user.bio = input.bio;
+    if (input.city !== undefined) user.city = input.city;
     if (input.preferences) {
       user.preferences = {
         ...user.preferences,
