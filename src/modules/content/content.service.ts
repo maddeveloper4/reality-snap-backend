@@ -413,6 +413,11 @@ export class ContentService {
     return localities;
   }
 
+  static async getAllCities() {
+    const distinctCities = await Property.distinct('address.city');
+    return distinctCities.filter(city => city);
+  }
+
   static async updateArticle(id: string, authorId: string, userRole: string, input: UpdateArticleInput & { image?: string }) {
     const article = await Article.findById(id);
     if (!article) {
