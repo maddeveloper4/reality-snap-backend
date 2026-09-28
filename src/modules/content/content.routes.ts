@@ -14,6 +14,7 @@ import {
   publishArticleController,
   suggestLocationsController,
   getPopularLocalitiesController,
+  getAllCitiesController,
   updateArticleController,
   deleteArticleController,
   importPdfController,
@@ -39,6 +40,7 @@ const router = Router();
 // Location routes
 router.get('/locations/suggest', cacheResponse('content:location', 600), suggestLocationsController);
 router.get('/locations/popular', cacheResponse('content:location', 600), getPopularLocalitiesController);
+router.get('/locations/cities', cacheResponse('content:location', 600), getAllCitiesController);
 
 // Magazine & Content featured / trending / categories sub-routes (Must precede `/:slug`)
 router.get('/featured', cacheResponse('content:featured', 300), getFeaturedArticlesController);
