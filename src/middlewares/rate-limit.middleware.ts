@@ -211,7 +211,7 @@ export const leadRateLimiter = createLimiter({
 export const aiRateLimiter = createLimiter({
   prefix: 'ai',
   windowMs: 15 * 60 * 1000,
-  max: 10,
+  max: 50,
   keyGenerator: (req: any) => req.user?.id ?? req.user?._id?.toString() ?? req.ip ?? 'anonymous',
 });
 

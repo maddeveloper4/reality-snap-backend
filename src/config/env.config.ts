@@ -85,8 +85,8 @@ const envSchema = z.object({
   LEAD_RATE_LIMIT_WINDOW_MS: z.coerce.number().default(60 * 60 * 1000),
   LEAD_RATE_LIMIT_MAX: z.coerce.number().default(20),
 
-  OPENAI_API_KEY: z.string().optional(),
-  OPENAI_MODEL: z.string().default('gpt-4o'),
+  OPENROUTER_API_KEY: z.string().optional().default(process.env.OPENAI_API_KEY || ''),
+  OPENROUTER_MODEL: z.string().optional().default(process.env.OPENAI_MODEL || 'google/gemini-2.5-flash-pro'),
 
   GOOGLE_CLIENT_ID: z.string().optional(),
   GOOGLE_MAPS_API_KEY: z.string().optional(),
@@ -271,9 +271,9 @@ export const config = {
     leadMax: envData.LEAD_RATE_LIMIT_MAX,
   },
 
-  openai: {
-    apiKey: envData.OPENAI_API_KEY,
-    model: envData.OPENAI_MODEL,
+  openrouter: {
+    apiKey: envData.OPENROUTER_API_KEY,
+    model: envData.OPENROUTER_MODEL,
   },
 
   maps: {
