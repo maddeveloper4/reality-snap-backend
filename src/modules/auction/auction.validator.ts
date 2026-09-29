@@ -2,6 +2,8 @@ import { z } from 'zod';
 
 export const AUCTION_DOCUMENT_CATEGORIES = [
   'auction_notice',
+  'sale_notice',
+  'drt_order',
   'property_details',
   'sale_terms',
   'emd_details',
@@ -44,6 +46,16 @@ export const createAuctionSchema = z.object({
   documents: z.array(auctionDocumentItemSchema).optional(),
   bankDetails: bankDetailsValidationSchema.optional(),
   emdAmount: z.number().positive().optional(),
+  propertySpecs: z.array(z.object({
+    label: z.string().trim().optional(),
+    value: z.string().trim().optional(),
+  })).optional(),
+  inspectionSchedule: z.array(z.object({
+    date: z.coerce.date().optional(),
+    startTime: z.string().trim().optional(),
+    endTime: z.string().trim().optional(),
+    notes: z.string().trim().optional(),
+  })).optional(),
 });
 
 export const placeBidSchema = z.object({
@@ -87,6 +99,16 @@ export const updateAuctionSchema = z.object({
   documents: z.array(auctionDocumentItemSchema).optional(),
   bankDetails: bankDetailsValidationSchema.optional(),
   emdAmount: z.number().positive().optional(),
+  propertySpecs: z.array(z.object({
+    label: z.string().trim().optional(),
+    value: z.string().trim().optional(),
+  })).optional(),
+  inspectionSchedule: z.array(z.object({
+    date: z.coerce.date().optional(),
+    startTime: z.string().trim().optional(),
+    endTime: z.string().trim().optional(),
+    notes: z.string().trim().optional(),
+  })).optional(),
   status: z.enum(['upcoming', 'active', 'completed', 'cancelled']).optional(),
 });
 

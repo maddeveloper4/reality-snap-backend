@@ -114,6 +114,8 @@ export class AuthService {
       roleId: meta.id,
       permissions: meta.permissions,
       name: user.name,
+      bio: user.bio,
+      city: user.city,
     };
 
     const accessToken = jwt.sign(payload, config.jwt.secret, {

@@ -93,6 +93,11 @@ export const getPopularLocalitiesController = asyncHandler(async (req: Request, 
   return sendSuccess(res, 200, 'Popular localities retrieved', localities);
 });
 
+export const getAllCitiesController = asyncHandler(async (req: Request, res: Response) => {
+  const cities = await ContentService.getAllCities();
+  return sendSuccess(res, 200, 'All cities retrieved', cities);
+});
+
 export const updateArticleController = asyncHandler(async (req: Request, res: Response) => {
   const article = await ContentService.updateArticle(
     req.params.id,

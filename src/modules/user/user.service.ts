@@ -67,9 +67,12 @@ export class UserService {
   }
 
   static async getUserById(userId: string) {
-    const user = await User.findById(userId).populate('savedProperties').populate('role');
+    const user = await User.findById(userId).populate('savedProperties');
     if (!user) {
       throw new AppError('User not found', 404);
+    }
+    if (user.role && Types.ObjectId.isValid(user.role)) {
+      await user.populate('role');
     }
     if (!user.customId) {
       await this.ensureCustomId(user);
@@ -86,6 +89,8 @@ export class UserService {
     if (input.name) user.name = input.name;
     if (input.phone) user.phone = input.phone;
     if (input.avatar !== undefined) user.avatar = input.avatar as string | undefined;
+    if (input.bio !== undefined) user.bio = input.bio;
+    if (input.city !== undefined) user.city = input.city;
     if (input.preferences) {
       user.preferences = {
         ...user.preferences,
@@ -362,18 +367,19 @@ export class UserService {
 
     const skip = (page - 1) * limit;
     let findQuery: any = User.find(filter);
-    if (typeof findQuery.populate === 'function') {
-      findQuery = findQuery.populate('role');
-    }
+    
     const [users, total] = await Promise.all([
       findQuery.sort({ createdAt: -1 }).skip(skip).limit(limit),
       User.countDocuments(filter),
     ]);
 
-    // Lazy-backfill any returned users missing customId
+    // Lazy-backfill any returned users missing customId and conditionally populate role
     for (const user of users) {
       if (!user.customId) {
         await this.ensureCustomId(user);
+      }
+      if (user.role && Types.ObjectId.isValid(user.role)) {
+        await user.populate('role');
       }
     }
 
@@ -406,8 +412,11 @@ export class UserService {
       }
     }
 
-    const user = await User.findByIdAndUpdate(id, updateData, { new: true, runValidators: true }).populate('role');
+    const user = await User.findByIdAndUpdate(id, updateData, { new: true, runValidators: true });
     if (!user) throw new AppError('User not found', 404);
+    if (user.role && Types.ObjectId.isValid(user.role)) {
+      await user.populate('role');
+    }
     if (!user.customId) {
       await this.ensureCustomId(user);
     }
@@ -502,8 +511,12 @@ export class UserService {
       if (v.owner) {
         const ownerUser = await User.findById(v.owner).select('customId');
         if (ownerUser?.customId) {
-          await Vendor.updateOne({ _id: v._id }, { $set: { vendorId: ownerUser.customId } });
-          vendorCount++;
+          try {
+            await Vendor.updateOne({ _id: v._id }, { $set: { vendorId: ownerUser.customId } });
+            vendorCount++;
+          } catch (err: any) {
+            console.error(`[Backfill] Failed to update vendorId for vendor ${v._id}:`, err.message);
+          }
         }
       }
     }
@@ -518,8 +531,12 @@ export class UserService {
       if (a.user) {
         const userDoc = await User.findById(a.user).select('customId');
         if (userDoc?.customId) {
-          await Agent.updateOne({ _id: a._id }, { $set: { agentId: userDoc.customId } });
-          agentCount++;
+          try {
+            await Agent.updateOne({ _id: a._id }, { $set: { agentId: userDoc.customId } });
+            agentCount++;
+          } catch (err: any) {
+            console.error(`[Backfill] Failed to update agentId for agent ${a._id}:`, err.message);
+          }
         }
       }
     }

@@ -4,6 +4,8 @@ export type AuctionStatus = 'upcoming' | 'active' | 'completed' | 'cancelled';
 
 export type AuctionDocumentCategory =
   | 'auction_notice'
+  | 'sale_notice'
+  | 'drt_order'
   | 'property_details'
   | 'sale_terms'
   | 'emd_details'
@@ -47,6 +49,8 @@ export interface IAuctionDocument extends Document<Types.ObjectId> {
   documents?: IAuctionDocumentAttachment[];
   bankDetails?: IBankDetails;
   emdAmount?: number;
+  propertySpecs?: { label: string; value: string }[];
+  inspectionSchedule?: { date: Date; startTime: string; endTime: string; notes?: string }[];
   reminder24hSent?: boolean;
   reminder1hSent?: boolean;
   createdAt: Date;
@@ -85,6 +89,20 @@ const auctionSchema = new Schema<IAuctionDocument>(
       email: { type: String, trim: true },
     },
     emdAmount: { type: Number, min: 0 },
+    propertySpecs: [
+      {
+        label: { type: String, trim: true },
+        value: { type: String, trim: true },
+      },
+    ],
+    inspectionSchedule: [
+      {
+        date: { type: Date },
+        startTime: { type: String, trim: true },
+        endTime: { type: String, trim: true },
+        notes: { type: String, trim: true },
+      },
+    ],
     reminder24hSent: { type: Boolean, default: false, index: true },
     reminder1hSent: { type: Boolean, default: false, index: true },
     documents: [
@@ -93,7 +111,7 @@ const auctionSchema = new Schema<IAuctionDocument>(
         url: { type: String, required: true },
         category: {
           type: String,
-          enum: ['auction_notice', 'property_details', 'sale_terms', 'emd_details', 'title_report', 'other'],
+          enum: ['auction_notice', 'sale_notice', 'drt_order', 'property_details', 'sale_terms', 'emd_details', 'title_report', 'other'],
           default: 'other',
         },
         uploadedAt: { type: Date, default: Date.now },

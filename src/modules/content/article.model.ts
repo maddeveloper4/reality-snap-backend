@@ -31,6 +31,7 @@ export interface IArticleDocument extends Document<Types.ObjectId> {
   totalPages?: number;
   edition?: string;
   publishedAt?: Date;
+  version: number;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -68,6 +69,7 @@ const articleSchema = new Schema<IArticleDocument>(
     totalPages: { type: Number, min: 1 },
     edition: { type: String, trim: true },
     publishedAt: { type: Date },
+    version: { type: Number, default: 1.0 },
   },
   { timestamps: true }
 );

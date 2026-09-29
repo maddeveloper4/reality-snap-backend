@@ -4,6 +4,8 @@ export const updateProfileSchema = z.object({
   name: z.string().min(2).max(120).optional(),
   phone: z.string().optional(),
   avatar: z.string().nullable().optional(),
+  bio: z.string().max(500).optional(),
+  city: z.string().optional(),
   preferences: z.object({
     notifications: z.boolean().optional(),
     currency: z.string().optional(),

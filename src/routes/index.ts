@@ -27,6 +27,7 @@ import { adRoutes } from '../modules/ad/ad.routes';
 import { backupRoutes } from '../modules/backup/backup.routes';
 import { qaRoutes } from '../modules/qa';
 import { roleRoutes } from '../modules/role/role.routes';
+import { requirementRoutes } from '../modules/requirement/requirement.routes';
 
 const apiRouter = Router();
 
@@ -48,6 +49,7 @@ apiRouter.use('/qa', qaRoutes);
 apiRouter.use('/content', contentRoutes);
 apiRouter.use('/magazine', contentRoutes);
 apiRouter.use('/notifications', notificationRoutes);
+apiRouter.use('/requirements', requirementRoutes);
 apiRouter.use('/admin', adminRoutes);
 apiRouter.use('/admin/backups', backupRoutes);
 

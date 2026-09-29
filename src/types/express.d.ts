@@ -8,6 +8,8 @@ export interface UserPayload extends JwtPayload {
   roleId?: string;
   permissions?: string[];
   name?: string;
+  bio?: string;
+  city?: string;
 }
 
 declare global {
