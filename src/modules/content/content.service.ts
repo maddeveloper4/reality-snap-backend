@@ -70,6 +70,7 @@ export class ContentService {
     }
     article.isLiked = isLiked;
     article.likes = typeof article.likes === 'number' ? article.likes : (article.likedBy ? article.likedBy.length : 0);
+    article.version = typeof article.version === 'number' ? article.version : 1.0;
 
     return article;
   }
@@ -452,7 +453,7 @@ export class ContentService {
     }
 
     Object.assign(article, input);
-    article.version = (article.version || 1.0) + 1.0;
+    article.version = Math.round(((article.version || 1.0) + 0.1) * 10) / 10;
     await article.save();
 
     return this.formatArticle(article);
