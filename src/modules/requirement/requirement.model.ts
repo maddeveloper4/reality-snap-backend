@@ -1,7 +1,10 @@
 import { Schema, model, Document, Types } from 'mongoose';
 
 export interface IRequirementDocument extends Document<Types.ObjectId> {
-  user: Types.ObjectId;
+  user?: Types.ObjectId;
+  guestName?: string;
+  guestEmail?: string;
+  guestPhone?: string;
   propertyType: string;
   budgetMin?: number;
   budgetMax?: number;
@@ -18,7 +21,10 @@ export interface IRequirementDocument extends Document<Types.ObjectId> {
 
 const requirementSchema = new Schema<IRequirementDocument>(
   {
-    user: { type: Schema.Types.ObjectId, ref: 'User', required: true, index: true },
+    user: { type: Schema.Types.ObjectId, ref: 'User', required: false, index: true },
+    guestName: { type: String, trim: true },
+    guestEmail: { type: String, trim: true },
+    guestPhone: { type: String, trim: true },
     propertyType: { type: String, required: true, trim: true },
     budgetMin: { type: Number, min: 0 },
     budgetMax: { type: Number, min: 0 },

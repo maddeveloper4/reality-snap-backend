@@ -305,6 +305,7 @@ export class SearchService {
     const popularCategories = [
       { label: 'Apartments in Hyderabad', query: 'Apartment', type: 'propertyType' },
       { label: 'Luxury Villas', query: 'Villa', type: 'propertyType' },
+      { label: 'Independent Builder Floors', query: 'Builder Floor', type: 'propertyType' },
       { label: 'Residential Plots & Lands', query: 'Plot', type: 'propertyType' },
       { label: 'Commercial Spaces & Offices', query: 'Commercial', type: 'propertyType' },
       { label: 'Gated Community Projects', query: 'Gated Community', type: 'project' },

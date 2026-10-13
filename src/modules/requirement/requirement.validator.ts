@@ -9,6 +9,9 @@ export const createRequirementSchema = z.object({
   bedrooms: z.coerce.number().min(0).optional(),
   bathrooms: z.coerce.number().min(0).optional(),
   description: z.string().max(2000).optional(),
+  guestName: z.string().optional(),
+  guestEmail: z.string().email().optional(),
+  guestPhone: z.string().optional(),
 });
 
 export const updateRequirementSchema = createRequirementSchema.partial().extend({

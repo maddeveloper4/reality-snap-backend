@@ -18,6 +18,13 @@ import {
 
 export const requirementRoutes = Router();
 
+// Public requirement submission (for guests or unauthenticated buyers)
+requirementRoutes.post(
+  '/public',
+  validateRequest({ body: createRequirementSchema }),
+  asyncHandler(createRequirement as any)
+);
+
 requirementRoutes.use(authenticate);
 
 // All users can view their own and create
