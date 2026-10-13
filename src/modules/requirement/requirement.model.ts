@@ -5,6 +5,7 @@ export interface IRequirementDocument extends Document<Types.ObjectId> {
   guestName?: string;
   guestEmail?: string;
   guestPhone?: string;
+  purpose?: 'buy' | 'rent' | 'sell';
   propertyType: string;
   budgetMin?: number;
   budgetMax?: number;
@@ -25,6 +26,12 @@ const requirementSchema = new Schema<IRequirementDocument>(
     guestName: { type: String, trim: true },
     guestEmail: { type: String, trim: true },
     guestPhone: { type: String, trim: true },
+    purpose: {
+      type: String,
+      enum: ['buy', 'rent', 'sell'],
+      default: 'buy',
+      index: true,
+    },
     propertyType: { type: String, required: true, trim: true },
     budgetMin: { type: Number, min: 0 },
     budgetMax: { type: Number, min: 0 },

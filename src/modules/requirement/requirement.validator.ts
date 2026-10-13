@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 export const createRequirementSchema = z.object({
+  purpose: z.enum(['buy', 'rent', 'sell']).optional(),
   propertyType: z.string().min(1, 'Property type is required'),
   budgetMin: z.coerce.number().min(0).optional(),
   budgetMax: z.coerce.number().min(0).optional(),
@@ -19,6 +20,7 @@ export const updateRequirementSchema = createRequirementSchema.partial().extend(
 });
 
 export const requirementQuerySchema = z.object({
+  purpose: z.enum(['buy', 'rent', 'sell']).optional(),
   propertyType: z.string().optional(),
   city: z.string().optional(),
   locality: z.string().optional(),

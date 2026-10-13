@@ -17,11 +17,12 @@ export const createRequirement = async (req: Request<{}, {}, CreateRequirementIn
 };
 
 export const getRequirements = async (req: Request<{}, {}, {}, RequirementQueryInput>, res: Response) => {
-  const { page, limit, propertyType, city, locality, minBudget, maxBudget, bedrooms, status } = req.query;
+  const { page, limit, purpose, propertyType, city, locality, minBudget, maxBudget, bedrooms, status } = req.query;
   const skip = (page - 1) * limit;
 
   const query: any = {};
   if (status) query.status = status;
+  if (purpose) query.purpose = purpose;
   if (propertyType) query.propertyType = propertyType;
   if (city) query.city = city;
   if (locality) query.localities = { $in: [locality] };
@@ -125,7 +126,9 @@ export const pitchRequirement = async (req: Request, res: Response) => {
       });
     }
 
-    const pitchMessage = `I saw your requirement for a ${requirement.propertyType} in ${requirement.city}. ${req.body.message}`;
+    const pitchMessage = requirement.purpose === 'sell'
+      ? `Regarding your listing/requirement to sell a ${requirement.propertyType} in ${requirement.city}: ${req.body.message}`
+      : `I saw your requirement for a ${requirement.propertyType} in ${requirement.city}. ${req.body.message}`;
     const message = await Message.create({
       conversation: conversation._id,
       sender: req.user?.id,
