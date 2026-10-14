@@ -7,7 +7,7 @@ import { Conversation, Message } from '../chat/chat.model';
 export const createRequirement = async (req: Request<{}, {}, CreateRequirementInput>, res: Response) => {
   const requirement = await Requirement.create({
     ...req.body,
-    user: req.user?.id,
+    user: (req as any).user?.id || undefined,
   });
 
   res.status(201).json({
@@ -17,11 +17,12 @@ export const createRequirement = async (req: Request<{}, {}, CreateRequirementIn
 };
 
 export const getRequirements = async (req: Request<{}, {}, {}, RequirementQueryInput>, res: Response) => {
-  const { page, limit, propertyType, city, locality, minBudget, maxBudget, bedrooms, status } = req.query;
+  const { page, limit, purpose, propertyType, city, locality, minBudget, maxBudget, bedrooms, status } = req.query;
   const skip = (page - 1) * limit;
 
   const query: any = {};
   if (status) query.status = status;
+  if (purpose) query.purpose = purpose;
   if (propertyType) query.propertyType = propertyType;
   if (city) query.city = city;
   if (locality) query.localities = { $in: [locality] };
@@ -106,42 +107,46 @@ export const deleteRequirement = async (req: Request, res: Response) => {
 export const pitchRequirement = async (req: Request, res: Response) => {
   const requirement = await Requirement.findById(req.params.id).populate('user');
   if (!requirement) throw new AppError('Requirement not found', 404);
-  if (requirement.user._id.toString() === req.user?.id.toString()) {
+  if (requirement.user && (requirement.user as any)._id?.toString() === req.user?.id?.toString()) {
     throw new AppError('Cannot pitch to your own requirement', 400);
   }
 
-  // Create a chat conversation
-  let conversation = await Conversation.findOne({
-    participants: { $all: [req.user?.id, requirement.user._id] },
-    relatedProperty: req.body.propertyId || undefined
-  });
-
-  if (!conversation) {
-    conversation = await Conversation.create({
-      participants: [req.user?.id, requirement.user._id],
+  // Create a chat conversation if registered user
+  let conversationId: any = null;
+  if (requirement.user) {
+    let conversation = await Conversation.findOne({
+      participants: { $all: [req.user?.id, (requirement.user as any)._id] },
       relatedProperty: req.body.propertyId || undefined
     });
+
+    if (!conversation) {
+      conversation = await Conversation.create({
+        participants: [req.user?.id, (requirement.user as any)._id],
+        relatedProperty: req.body.propertyId || undefined
+      });
+    }
+
+    const pitchMessage = requirement.purpose === 'sell'
+      ? `Regarding your listing/requirement to sell a ${requirement.propertyType} in ${requirement.city}: ${req.body.message}`
+      : `I saw your requirement for a ${requirement.propertyType} in ${requirement.city}. ${req.body.message}`;
+    const message = await Message.create({
+      conversation: conversation._id,
+      sender: req.user?.id,
+      content: pitchMessage,
+    });
+
+    conversation.lastMessage = message._id as any;
+    conversation.updatedAt = new Date();
+    await conversation.save();
+    conversationId = conversation._id;
   }
-
-  // Add the message
-  const pitchMessage = `I saw your requirement for a ${requirement.propertyType} in ${requirement.city}. ${req.body.message}`;
-  
-  const message = await Message.create({
-    conversation: conversation._id,
-    sender: req.user?.id,
-    content: pitchMessage,
-  });
-
-  conversation.lastMessage = message._id as any;
-  conversation.updatedAt = new Date();
-  await conversation.save();
 
   requirement.pitchCount = (requirement.pitchCount || 0) + 1;
   await requirement.save();
 
   res.status(200).json({
     status: 'success',
-    message: 'Pitch sent via chat',
-    data: { conversation: conversation._id }
+    message: requirement.user ? 'Pitch sent via chat' : 'Pitch recorded for buyer inquiry',
+    data: { conversation: conversationId }
   });
 };
