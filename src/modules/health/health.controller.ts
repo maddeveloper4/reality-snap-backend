@@ -22,6 +22,7 @@ export const checkHealth = asyncHandler(async (_req: Request, res: Response) => 
     message: isDbConnected ? 'Service is healthy' : 'Service Unavailable: Database is disconnected',
     timestamp: new Date().toISOString(),
     uptime: process.uptime(),
+    version: "1.0.1",
     database: {
       status: dbStatusMap[dbState] || 'unknown',
       readyState: dbState,
