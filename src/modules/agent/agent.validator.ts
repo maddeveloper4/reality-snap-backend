@@ -62,6 +62,9 @@ export const agentQuerySchema = z.object({
   userId: z.string().optional(),
   city: z.string().optional(),
   locality: z.string().optional(),
+  specialization: z.string().optional(),
+  search: z.string().optional(),
+  sort: z.enum(['rating', 'deals', 'experience', 'newest']).default('rating'),
   page: z.coerce.number().min(1).default(1),
   limit: z.coerce.number().min(1).max(100).default(10),
 });

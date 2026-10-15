@@ -49,12 +49,47 @@ export class AgentService {
       filter.$or = [{ operatingLocalities: localityRegex }, { serviceAreas: localityRegex }];
     }
 
+    if (query.specialization) {
+      filter.specialization = createSafeSearchRegExp(query.specialization);
+    }
+
+    if (query.search) {
+      const searchRegex = createSafeSearchRegExp(query.search);
+      const matchingUsers = await User.find({
+        $or: [{ name: searchRegex }, { phone: searchRegex }, { email: searchRegex }],
+      }).select('_id');
+      const userIds = matchingUsers.map((u) => u._id);
+
+      const searchConditions: any[] = [
+        { agencyName: searchRegex },
+        { city: searchRegex },
+        { operatingLocalities: searchRegex },
+        { serviceAreas: searchRegex },
+        { specialization: searchRegex },
+      ];
+      if (userIds.length > 0) {
+        searchConditions.push({ user: { $in: userIds } });
+      }
+
+      if (filter.$or) {
+        filter.$and = [{ $or: filter.$or }, { $or: searchConditions }];
+        delete filter.$or;
+      } else {
+        filter.$or = searchConditions;
+      }
+    }
+
+    let sortOption: Record<string, any> = { rating: -1, createdAt: -1 };
+    if (query.sort === 'deals') sortOption = { dealsClosed: -1, createdAt: -1 };
+    else if (query.sort === 'experience') sortOption = { experienceYears: -1, createdAt: -1 };
+    else if (query.sort === 'newest') sortOption = { createdAt: -1 };
+
     const skip = (query.page - 1) * query.limit;
 
     const [agents, total] = await Promise.all([
       Agent.find(filter)
         .populate('user', 'name email phone avatar customId')
-        .sort({ rating: -1, createdAt: -1 })
+        .sort(sortOption)
         .skip(skip)
         .limit(query.limit),
       Agent.countDocuments(filter),

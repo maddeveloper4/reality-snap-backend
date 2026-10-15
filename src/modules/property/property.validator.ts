@@ -234,6 +234,8 @@ export const propertyQuerySchema = z.object({
   maxPrice: z.coerce.number().optional(),
   bedrooms: z.coerce.number().optional(),
   bathrooms: z.coerce.number().optional(),
+  minAreaSqFt: z.coerce.number().optional(),
+  maxAreaSqFt: z.coerce.number().optional(),
   search: z.string().optional(),
   polygon: z.any().optional(),
   nearLat: z.coerce.number().optional(),

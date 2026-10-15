@@ -22,6 +22,7 @@ import {
   parsePaginationParams,
   buildPaginationMeta,
   buildDeterministicSort,
+  createSafeSearchRegExp,
 } from '../../utils';
 import { NotificationService } from '../notification/notification.service';
 import { Types } from 'mongoose';
@@ -265,7 +266,7 @@ export class AuctionService {
   static async getAuctions(query: AuctionQueryInput) {
     const filter: Record<string, any> = {};
 
-    if (query.status) {
+    if (query.status && query.status !== 'all') {
       if (query.status === 'upcoming') {
         // Include both upcoming and live/active auctions that have not ended yet
         filter.status = { $in: ['upcoming', 'active'] };
@@ -283,11 +284,70 @@ export class AuctionService {
       filter.property = new Types.ObjectId(query.property);
     }
 
+    const searchTerm = (query.search || (query as any).q)?.trim();
+    if (searchTerm) {
+      const safeRegex = createSafeSearchRegExp(searchTerm);
+      const matchingProps = await Property.find({
+        $or: [
+          { title: safeRegex },
+          { 'address.city': safeRegex },
+          { 'address.locality': safeRegex },
+        ],
+      }).select('_id');
+      const propIds = matchingProps.map((p) => p._id);
+
+      const searchConditions: any[] = [
+        { title: safeRegex },
+        { auctionId: safeRegex },
+        { 'bankDetails.bankName': safeRegex },
+      ];
+      if (propIds.length > 0) {
+        searchConditions.push({ property: { $in: propIds } });
+      }
+
+      filter.$or = searchConditions;
+    }
+
+    const aType = (query as any).auctionType || (query as any).type;
+    if (aType && aType !== 'all') {
+      const typeRegex = createSafeSearchRegExp(aType);
+      const typeCond = {
+        $or: [
+          { 'bankDetails.auctionType': typeRegex },
+          { title: typeRegex },
+          { 'bankDetails.bankName': typeRegex },
+        ],
+      };
+      if (filter.$or) {
+        filter.$and = [{ $or: filter.$or }, typeCond];
+        delete filter.$or;
+      } else {
+        filter.$and = [typeCond];
+      }
+    }
+
+    if ((query as any).bank) {
+      filter['bankDetails.bankName'] = createSafeSearchRegExp((query as any).bank);
+    }
+
+    if ((query as any).minPrice !== undefined || (query as any).maxPrice !== undefined) {
+      const priceFilter: Record<string, any> = {};
+      if ((query as any).minPrice !== undefined) priceFilter.$gte = Number((query as any).minPrice);
+      if ((query as any).maxPrice !== undefined) priceFilter.$lte = Number((query as any).maxPrice);
+      filter.startingBid = priceFilter;
+    }
+
     const page = Number(query.page) || 1;
     const limit = Math.min(Math.max(Number(query.limit) || 10, 1), 100);
     const skip = (page - 1) * limit;
 
-    const deterministicSort = buildDeterministicSort({ startTime: 1 });
+    let sortOption: Record<string, any> = { startTime: 1 };
+    if ((query as any).sort === 'newest') sortOption = { createdAt: -1 };
+    else if ((query as any).sort === 'ending_soon') sortOption = { endTime: 1 };
+    else if ((query as any).sort === 'price_asc') sortOption = { startingBid: 1 };
+    else if ((query as any).sort === 'price_desc') sortOption = { startingBid: -1 };
+
+    const deterministicSort = buildDeterministicSort(sortOption);
 
     const [auctions, total] = await Promise.all([
       Auction.find(filter)

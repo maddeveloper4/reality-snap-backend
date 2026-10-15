@@ -64,8 +64,17 @@ export const placeBidSchema = z.object({
 
 export const auctionQuerySchema = z.object({
   auctionId: z.string().optional(),
-  status: z.enum(['upcoming', 'active', 'completed', 'cancelled']).optional(),
+  status: z.enum(['upcoming', 'active', 'completed', 'cancelled', 'all']).optional(),
   property: z.string().optional(),
+  search: z.string().optional(),
+  q: z.string().optional(),
+  type: z.string().optional(),
+  auctionType: z.string().optional(),
+  minPrice: z.coerce.number().optional(),
+  maxPrice: z.coerce.number().optional(),
+  bank: z.string().optional(),
+  city: z.string().optional(),
+  sort: z.enum(['newest', 'ending_soon', 'price_asc', 'price_desc']).optional(),
   page: z.coerce.number().min(1).default(1),
   limit: z.coerce.number().min(1).max(100).default(10),
 });
