@@ -15,6 +15,9 @@ export const VENDOR_CATEGORIES = [
   'home_vastu',
   'property_management',
   'landscaping',
+  'decor',
+  'flooring_tiles',
+  'general_maintenance',
 ] as const;
 
 export const VENDOR_PRIMARY_CATEGORIES = ['residential', 'commercial'] as const;
@@ -23,17 +26,22 @@ export const VENDOR_LISTING_TYPES = ['sell', 'rent', 'lease'] as const;
 export const VENDOR_CATEGORY_ALIASES: Record<string, typeof VENDOR_CATEGORIES[number]> = {
   interiors: 'interior_design',
   interior: 'interior_design',
+  legal_analysis: 'legal_advisory',
+  legal: 'legal_advisory',
   vastu: 'home_vastu',
   vaastu: 'home_vastu',
   home_vaastu: 'home_vastu',
   loans: 'home_loans',
   loan: 'home_loans',
   maintenance: 'home_essentials',
+  general_maintenance: 'home_essentials',
   packers: 'packers_movers',
-  legal: 'legal_advisory',
   electrician: 'electrical',
   plumber: 'plumbing',
+  tiles: 'flooring_tiles',
+  flooring: 'flooring_tiles',
 };
+
 
 export const normalizeVendorCategory = (cat?: string): typeof VENDOR_CATEGORIES[number] | undefined => {
   if (!cat) return undefined;

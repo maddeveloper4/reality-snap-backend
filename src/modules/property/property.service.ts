@@ -383,8 +383,6 @@ export class PropertyService {
         filter.owner = currentUserId ? new Types.ObjectId(currentUserId) : new Types.ObjectId();
       } else if (query.status !== 'all') {
         filter.status = query.status;
-      } else {
-        filter.status = { $ne: 'draft' };
       }
     } else {
       filter.status = 'available';
@@ -447,6 +445,16 @@ export class PropertyService {
 
     if (query.bedrooms !== undefined) {
       filter['features.bedrooms'] = query.bedrooms;
+    }
+
+    if (query.bathrooms !== undefined) {
+      filter['features.bathrooms'] = query.bathrooms;
+    }
+
+    if (query.minAreaSqFt !== undefined || query.maxAreaSqFt !== undefined) {
+      filter['features.areaSqFt'] = {};
+      if (query.minAreaSqFt !== undefined) filter['features.areaSqFt'].$gte = query.minAreaSqFt;
+      if (query.maxAreaSqFt !== undefined) filter['features.areaSqFt'].$lte = query.maxAreaSqFt;
     }
 
     if (query.minPrice !== undefined || query.maxPrice !== undefined) {

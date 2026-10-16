@@ -3,19 +3,24 @@ import { IdGeneratorService } from '../../services/id-generator.service';
 
 export type VendorCategory =
   | 'interior_design'
+  | 'interiors'
   | 'legal_advisory'
+  | 'legal_analysis'
   | 'architecture'
   | 'home_loans'
   | 'cleaning'
   | 'packers_movers'
   | 'home_essentials'
+  | 'general_maintenance'
   | 'electrical'
   | 'plumbing'
   | 'furniture'
   | 'renovation'
   | 'home_vastu'
   | 'property_management'
-  | 'landscaping';
+  | 'landscaping'
+  | 'decor'
+  | 'flooring_tiles';
 
 export type VendorStatus = 'draft' | 'active' | 'pending' | 'suspended';
 
@@ -126,11 +131,14 @@ const vendorSchema = new Schema<IVendorDocument>(
       type: String,
       enum: [
         'interior_design',
+        'interiors',
         'legal_advisory',
+        'legal_analysis',
         'architecture',
         'home_loans',
         'cleaning',
         'packers_movers',
+        'home_essentials',
         'general_maintenance',
         'electrical',
         'plumbing',
@@ -139,6 +147,8 @@ const vendorSchema = new Schema<IVendorDocument>(
         'home_vastu',
         'property_management',
         'landscaping',
+        'decor',
+        'flooring_tiles',
       ],
       required: function (this: any) {
         return this.status !== 'draft';

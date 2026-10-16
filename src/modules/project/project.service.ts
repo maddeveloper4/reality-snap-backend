@@ -168,8 +168,9 @@ export class ProjectService {
       filter.unitConfigurations = { $elemMatch: priceElemMatch };
     }
 
-    if (query.search) {
-      const safeRegex = createSafeSearchRegExp(query.search);
+    const searchTerm = query.search || (query as any).q;
+    if (searchTerm) {
+      const safeRegex = createSafeSearchRegExp(searchTerm);
       filter.$or = [
         { name: safeRegex },
         { 'address.city': safeRegex },
