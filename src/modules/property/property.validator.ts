@@ -40,7 +40,7 @@ export const createPropertySchema = z.object({
     landmark: z.string().optional(),
     locality: z.string().min(1, 'Locality is required'),
     city: z.string().min(1, 'City is required'),
-    state: z.string().min(1, 'State is required'),
+    state: z.preprocess((val: any) => (!val || typeof val !== 'string' || !val.trim() ? 'Telangana' : val.trim()), z.string()).default('Telangana'),
     pincode: z.string().optional(),
     country: z.string().default('India'),
   }),

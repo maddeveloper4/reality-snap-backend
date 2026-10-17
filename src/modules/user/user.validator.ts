@@ -69,6 +69,7 @@ export const adminCreateUserSchema = z.object({
   password: z.string().min(6, 'Password must be at least 6 characters'),
   role: z.string().min(1).default('buyer'),
   phone: z.string().optional(),
+  category: z.string().optional(),
   isEmailVerified: z.boolean().default(true),
 });
 
@@ -85,6 +86,7 @@ export const adminUpdateUserSchema = z.object({
   name: z.string().min(2).max(120).optional(),
   phone: z.string().optional(),
   role: z.string().min(1).optional(),
+  category: z.string().optional(),
   isBanned: z.boolean().optional(),
   isActive: z.boolean().optional(),
 });

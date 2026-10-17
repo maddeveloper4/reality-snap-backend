@@ -250,8 +250,11 @@ vendorSchema.pre('validate', async function (next) {
       if (this.owner) {
         const ownerUser: any = await model('User').findById(this.owner).select('customId');
         if (ownerUser && ownerUser.customId) {
-          this.vendorId = ownerUser.customId;
-          return next();
+          const isTaken = await model('Vendor').exists({ vendorId: ownerUser.customId });
+          if (!isTaken) {
+            this.vendorId = ownerUser.customId;
+            return next();
+          }
         }
       }
       this.vendorId = await IdGeneratorService.getNextId('vendor');

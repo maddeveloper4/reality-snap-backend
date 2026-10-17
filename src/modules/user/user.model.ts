@@ -58,6 +58,7 @@ export interface IUserDocument extends Document<Types.ObjectId> {
   avatar?: string;
   bio?: string;
   city?: string;
+  category?: string;
   isEmailVerified: boolean;
   isPhoneVerified: boolean;
   otp?: {
@@ -140,6 +141,7 @@ const userSchema = new Schema<IUserDocument>(
     avatar: { type: String, trim: true, default: null },
     bio: { type: String, trim: true, maxlength: 500 },
     city: { type: String, trim: true },
+    category: { type: String, trim: true },
     isEmailVerified: { type: Boolean, default: false },
     isPhoneVerified: { type: Boolean, default: false },
     otp: {
