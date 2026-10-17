@@ -200,6 +200,25 @@ export class UploadService {
    * Generates a direct presigned upload URL for direct-to-cloud client uploads.
    */
   public static async generatePresignedUploadUrl(input: PresignedUrlInput) {
+    if (input.fileSize) {
+      let maxAllowedMb = config.storage.maxFileSizeMb;
+      if (input.targetFolder === 'property-images' || input.targetFolder === 'profile-image') {
+        maxAllowedMb = config.storage.maxImageSizeMb;
+      } else if (input.targetFolder === 'property-videos') {
+        maxAllowedMb = config.storage.maxVideoSizeMb;
+      } else if (input.targetFolder === 'documents' || input.targetFolder === 'brochures') {
+        maxAllowedMb = config.storage.maxDocumentSizeMb;
+      }
+
+      const maxAllowedBytes = maxAllowedMb * 1024 * 1024;
+      if (input.fileSize > maxAllowedBytes) {
+        throw new AppError(
+          `File size exceeds maximum allowed limit of ${maxAllowedMb}MB for ${input.targetFolder}`,
+          400
+        );
+      }
+    }
+
     const ext = path.extname(input.filename).toLowerCase();
     const safeExt = ext.length > 0 ? ext : '.bin';
     const timestamp = Date.now();
