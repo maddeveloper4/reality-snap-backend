@@ -29,12 +29,20 @@ export class UploadService {
   public static buildPublicUrl(key: string): string {
     const cleanKey = key.replace(/^\//, '');
 
-    if (config.storage.aws.cloudfrontUrl) {
-      return `${config.storage.aws.cloudfrontUrl.replace(/\/$/, '')}/${cleanKey}`;
+    const cfUrl = config.storage.aws.cloudfrontUrl;
+    const isPlaceholderCf =
+      cfUrl &&
+      (cfUrl.includes('your-') ||
+        cfUrl.includes('placeholder') ||
+        cfUrl.includes('example.com') ||
+        cfUrl.includes('your-production-cloudfront-id'));
+
+    if (cfUrl && !isPlaceholderCf) {
+      return `${cfUrl.replace(/\/$/, '')}/${cleanKey}`;
     }
 
     if (config.storage.driver === 's3' && config.storage.aws.bucket) {
-      return `https://${config.storage.aws.bucket}.s3.${config.storage.aws.region}.amazonaws.com/${cleanKey}`;
+      return `https://${config.storage.aws.bucket}.s3.${config.storage.aws.region || 'ap-south-1'}.amazonaws.com/${cleanKey}`;
     }
 
     const baseUrl = config.app.backendUrl
