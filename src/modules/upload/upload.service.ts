@@ -31,11 +31,12 @@ export class UploadService {
 
     const cfUrl = config.storage.aws.cloudfrontUrl;
     const isPlaceholderCf =
-      cfUrl &&
-      (cfUrl.includes('your-') ||
-        cfUrl.includes('placeholder') ||
-        cfUrl.includes('example.com') ||
-        cfUrl.includes('your-production-cloudfront-id'));
+      !cfUrl ||
+      cfUrl.includes('your-') ||
+      cfUrl.includes('placeholder') ||
+      cfUrl.includes('example.com') ||
+      cfUrl.includes('your-production-cloudfront-id') ||
+      cfUrl.includes('cloudfront.net'); // User explicitly clarified CloudFront is NOT used
 
     if (cfUrl && !isPlaceholderCf) {
       return `${cfUrl.replace(/\/$/, '')}/${cleanKey}`;
