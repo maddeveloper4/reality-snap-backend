@@ -469,6 +469,7 @@ export class UserService {
       password: input.password,
       role: roleId,
       phone: input.phone,
+      category: input.category,
       isEmailVerified: input.isEmailVerified ?? true,
     });
     if (!user.customId) {
