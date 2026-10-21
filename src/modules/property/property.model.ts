@@ -27,7 +27,8 @@ export type PropertyType =
   | 'serviced_apartment'
   | 'builder_floor'
   | 'farmhouse'
-  | 'farm_land';
+  | 'farm_land'
+  | 'coworking';
 export type PropertyStatus = 'draft' | 'available' | 'sold' | 'rented' | 'pending' | 'in-auction' | 'expired' | 'rejected';
 export type ListingTier = 'basic' | 'featured' | 'premium';
 
