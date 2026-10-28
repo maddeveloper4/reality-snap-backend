@@ -57,7 +57,7 @@ export const submitKYCSchema = z.preprocess((val: any) => {
   }
   return val;
 }, z.object({
-  docType: z.enum(['aadhaar', 'pan', 'passport', 'business_registration', 'voter_id']).or(z.string().min(1)),
+  docType: z.enum(['aadhaar', 'pan', 'passport', 'business_registration', 'rera_license', 'gst_certificate', 'voter_id']).or(z.string().min(1)),
   docNumberMasked: z.string().min(1, 'Document number is required').max(50),
   frontImageUrl: z.string().url('Front document image must be a valid URL').or(z.string().regex(/^\/?uploads\//)).optional(),
   backImageUrl: z.string().url('Back document image must be a valid URL').or(z.string().regex(/^\/?uploads\//)).optional(),

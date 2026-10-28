@@ -1,6 +1,6 @@
 import { Schema, model, Document, Types } from 'mongoose';
 
-export type KYCDocType = 'aadhaar' | 'pan' | 'passport' | 'business_registration';
+export type KYCDocType = 'aadhaar' | 'pan' | 'passport' | 'business_registration' | 'rera_license' | 'gst_certificate' | 'voter_id';
 export type KYCStatus = 'pending' | 'approved' | 'rejected';
 
 export interface IKYCSubmissionDocument extends Document<Types.ObjectId> {
@@ -22,7 +22,7 @@ const kycSubmissionSchema = new Schema<IKYCSubmissionDocument>(
     user: { type: Schema.Types.ObjectId, ref: 'User', required: true, index: true },
     docType: {
       type: String,
-      enum: ['aadhaar', 'pan', 'passport', 'business_registration'],
+      enum: ['aadhaar', 'pan', 'passport', 'business_registration', 'rera_license', 'gst_certificate', 'voter_id'],
       required: true,
     },
     docNumberMasked: { type: String, required: true, trim: true },

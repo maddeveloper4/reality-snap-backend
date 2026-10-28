@@ -93,6 +93,10 @@ export interface IPropertyDocument extends Document<Types.ObjectId> {
   videoUrls?: string[];
   virtualTourUrl?: string;
   ownershipDocument?: string;
+  floorPlanUrl?: string;
+  floorPlanName?: string;
+  brochureUrl?: string;
+  brochureName?: string;
   deposit?: number;
   operatingExpense?: number;
   maintenanceFee?: number;
@@ -313,6 +317,10 @@ const propertySchema = new Schema<IPropertyDocument>(
     videoUrls: [{ type: String, trim: true }],
     virtualTourUrl: { type: String, trim: true },
     ownershipDocument: { type: String, trim: true },
+    floorPlanUrl: { type: String, trim: true },
+    floorPlanName: { type: String, trim: true },
+    brochureUrl: { type: String, trim: true },
+    brochureName: { type: String, trim: true },
     owner: { type: Schema.Types.ObjectId, ref: 'User', required: true, index: true },
     builder: { type: Schema.Types.ObjectId, ref: 'Builder', sparse: true },
     project: { type: Schema.Types.ObjectId, ref: 'Project', sparse: true },

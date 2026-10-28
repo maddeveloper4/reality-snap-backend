@@ -14,6 +14,14 @@ export const getProfileController = asyncHandler(async (req: Request, res: Respo
     (userObj as any).permissions = userObj.role.permissions || [];
     (userObj as any).role = userObj.role.slug;
   }
+  let latestKyc: any = null;
+  try {
+    latestKyc = await KYCSubmission.findOne({ user: req.user!.id }).sort({ createdAt: -1 }).lean();
+  } catch {
+    latestKyc = null;
+  }
+  (userObj as any).kycStatus = latestKyc ? latestKyc.status : 'unsubmitted';
+  (userObj as any).kyc = latestKyc || null;
   return sendSuccess(res, 200, 'Profile retrieved successfully', userObj);
 });
 
@@ -27,6 +35,14 @@ export const updateProfileController = asyncHandler(async (req: Request, res: Re
     (userObj as any).permissions = userObj.role.permissions || [];
     (userObj as any).role = userObj.role.slug;
   }
+  let latestKyc: any = null;
+  try {
+    latestKyc = await KYCSubmission.findOne({ user: req.user!.id }).sort({ createdAt: -1 }).lean();
+  } catch {
+    latestKyc = null;
+  }
+  (userObj as any).kycStatus = latestKyc ? latestKyc.status : 'unsubmitted';
+  (userObj as any).kyc = latestKyc || null;
   return sendSuccess(res, 200, 'Profile updated successfully', userObj);
 });
 
