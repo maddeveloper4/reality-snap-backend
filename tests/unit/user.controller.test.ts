@@ -8,6 +8,15 @@ import {
 import { UserService } from '../../src/modules/user/user.service';
 
 jest.mock('../../src/modules/user/user.service');
+jest.mock('../../src/modules/user/kyc.model', () => ({
+  KYCSubmission: {
+    findOne: jest.fn().mockReturnValue({
+      sort: jest.fn().mockReturnValue({
+        lean: jest.fn().mockResolvedValue({ status: 'approved', docType: 'aadhaar' }),
+      }),
+    }),
+  },
+}));
 
 describe('Unit: UserController Profile Endpoints', () => {
   let mockReq: Partial<Request>;
@@ -62,6 +71,7 @@ describe('Unit: UserController Profile Endpoints', () => {
             email: 'buyer@mailinator.com',
             role: 'buyer',
             customId: 'BYR-10001',
+            kycStatus: 'approved',
           }),
         })
       );
@@ -106,6 +116,7 @@ describe('Unit: UserController Profile Endpoints', () => {
           data: expect.objectContaining({
             customId: 'BYR-10001',
             name: 'Rahul Updated',
+            kycStatus: 'approved',
           }),
         })
       );

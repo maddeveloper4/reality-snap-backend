@@ -44,6 +44,53 @@ import { Types } from 'mongoose';
 
 
 export class PropertyService {
+  private static buildPropertyTypeFilter(rawPropertyType: string) {
+    const rawType = String(rawPropertyType).toLowerCase().trim();
+    if (rawType === 'plot' || rawType === 'land' || rawType === 'plot_land' || rawType === 'plot/land') {
+      return {
+        $in: [
+          'plot',
+          'land',
+          'residential_plot',
+          'commercial_plot',
+          'agricultural_land',
+          'industrial_plot',
+          'farm_land',
+        ],
+      };
+    } else if (rawType === 'commercial') {
+      return {
+        $in: [
+          'commercial',
+          'office',
+          'shop',
+          'warehouse',
+          'showroom',
+          'coworking',
+          'factory',
+          'industrial_plot',
+          'commercial_plot',
+        ],
+      };
+    } else if (rawType === 'residential') {
+      return {
+        $in: [
+          'residential',
+          'apartment',
+          'villa',
+          'house',
+          'independent_house',
+          'penthouse',
+          'studio',
+          'builder_floor',
+          'serviced_apartment',
+          'farmhouse',
+        ],
+      };
+    }
+    return rawPropertyType;
+  }
+
   private static async getSavedPropertyIdSet(userId?: string): Promise<Set<string>> {
     if (!userId) return new Set<string>();
     try {
@@ -405,7 +452,7 @@ export class PropertyService {
     }
 
     if (query.propertyType) {
-      filter.propertyType = query.propertyType;
+      filter.propertyType = this.buildPropertyTypeFilter(query.propertyType);
     }
 
     if (query.propertySubType) {
@@ -615,7 +662,7 @@ export class PropertyService {
     }
 
     if (input.propertyType) {
-      filter.propertyType = input.propertyType;
+      filter.propertyType = this.buildPropertyTypeFilter(input.propertyType);
     }
 
     if (input.bedrooms !== undefined) {

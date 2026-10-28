@@ -24,11 +24,11 @@ const router = Router();
 router.use(authenticate);
 router.use(writeRateLimiter);
 
-// 1. Property Images (JPEG, PNG, WEBP) - Requires High-Resolution (Min 1080p) & Watermark Filter
+// 1. Property Images & Media (JPEG, PNG, WEBP, PDF)
 router.post(
   '/property-images',
   uploadImageMemory.array('images', MEDIA_LIMITS.PROPERTY_MAX_IMAGES),
-  validateMagicNumberMiddleware(['image/jpeg', 'image/png', 'image/webp']),
+  validateMagicNumberMiddleware(['image/jpeg', 'image/png', 'image/webp', 'application/pdf']),
   validateImageQualityMiddleware({ targetType: 'property', minDimension: 1080, rejectWatermarks: true }),
   handleFileUploadController
 );

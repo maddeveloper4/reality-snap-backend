@@ -154,7 +154,7 @@ export const savePropertyDraftSchema = z.object({
   description: z.string().max(6000).optional(),
   price: z.number().min(0).optional(),
   listingType: z.enum(['sale', 'rent', 'lease', 'buy', 'sell']).optional(),
-  propertyType: z.enum(PROPERTY_TYPES).optional(),
+  propertyType: z.string().optional(),
   propertySubType: z.string().optional(),
   address: draftAddressSchema.optional(),
   location: z
@@ -262,7 +262,7 @@ export const polygonSearchSchema = z.object({
   city: z.string().optional(),
   locality: z.string().optional(),
   listingType: z.enum(['sale', 'rent', 'lease', 'buy', 'sell']).optional(),
-  propertyType: z.enum(PROPERTY_TYPES).optional(),
+  propertyType: z.string().optional(),
   furnishing: z.enum(['unfurnished', 'semi-furnished', 'fully-furnished', 'furnished']).optional(),
   possessionStatus: z.string().optional(),
   isVerified: z
